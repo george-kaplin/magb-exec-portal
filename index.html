@@ -886,7 +886,7 @@
         <button type="button" data-tab="setsprojects" class="nav-tab w-full xl:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300"><svg class="w-3.5 h-3.5 inline-block mr-1.5 shrink-0" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="6" width="12" height="7" fill="currentColor"/><rect x="5" y="3" width="6" height="3" fill="currentColor"/><rect x="6" y="4" width="4" height="2" fill="#090d16"/><rect x="4" y="8" width="8" height="3" fill="#090d16"/><rect x="6" y="9" width="4" height="1" fill="currentColor"/></svg>Sets &amp; Projects</button>
         <button type="button" data-tab="finance" class="nav-tab w-full xl:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300"><svg class="w-3.5 h-3.5 inline-block mr-1.5 shrink-0" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="3" width="12" height="10" fill="currentColor"/><rect x="4" y="5" width="8" height="6" fill="#090d16"/><rect x="7" y="6" width="2" height="4" fill="currentColor"/><rect x="6" y="7" width="4" height="2" fill="currentColor"/></svg>Finance</button>
         <button type="button" data-tab="docs" class="nav-tab w-full xl:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300"><svg class="w-3.5 h-3.5 inline-block mr-1.5 shrink-0" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="1" width="8" height="14" fill="currentColor"/><rect x="11" y="3" width="2" height="12" fill="currentColor"/><rect x="5" y="4" width="6" height="2" fill="#090d16"/><rect x="5" y="8" width="6" height="2" fill="#090d16"/><rect x="5" y="11" width="4" height="2" fill="#090d16"/></svg>Docs</button>
-        <button type="button" data-tab="polls" class="nav-tab w-full xl:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300">🗳️ Votes <span id="nav-polls-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] bg-lime-400 text-slate-950 font-bold rounded">0</span></button>
+        <button type="button" data-tab="polls" class="nav-tab w-full xl:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300">🗳️ Polls <span id="nav-polls-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] bg-lime-400 text-slate-950 font-bold rounded">0</span></button>
         <button type="button" data-tab="approvals" class="nav-tab w-full xl:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-amber-300">🛡️ Approvals <span id="nav-approvals-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] bg-amber-400 text-slate-950 font-bold rounded">0</span></button>
       </nav>
     </header>
@@ -965,7 +965,7 @@
             <button id="filter-all" type="button" class="px-3 py-1.5 text-xs font-medium rounded-md text-slate-400 hover:text-white">All Events</button>
           </div>
           <select id="event-year-select" aria-label="Filter by year" class="bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-lime-300 focus:outline-none focus:border-lime-400"></select>
-          <select id="event-sort-select" aria-label="Sort events" class="bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-lime-300 focus:outline-none focus:border-lime-400"><option value="date-asc" selected>Sort: Date (Soonest)</option><option value="date-desc">Sort: Date (Latest)</option><option value="name-asc">Sort: Name (A–Z)</option><option value="name-desc">Sort: Name (Z–A)</option></select>
+          <select id="event-sort-select" aria-label="Sort events" class="bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-lime-300 focus:outline-none focus:border-lime-400"><option value="date-desc" selected>Sort: Date (Newest First)</option><option value="date-asc">Sort: Date (Oldest First)</option><option value="name-asc">Sort: Name (A–Z)</option><option value="name-desc">Sort: Name (Z–A)</option></select>
           <span id="events-count-label" class="text-xs text-slate-400"></span>
         </div>
         <div class="flex flex-wrap items-center gap-2 shrink-0 w-full lg:w-auto">
@@ -1474,19 +1474,19 @@
       <div id="docs-list" class="columns-1 md:columns-2 gap-4"></div>
     </section>
 
-    <!-- TAB 7: CREW VOTES (Persistent Yea / Nay Polls) -->
+    <!-- TAB 7: EXECUTIVE POLLS (Yes/No & Multiple Choice) -->
     <section id="panel-polls" class="hidden mt-5 space-y-4">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
-          <h2 class="text-base font-bold text-white">Executive Votes (Yes / No)</h2>
-          <p class="text-xs text-slate-400">Post quick persistent Yes/No questions for members—track responses against the active roster and copy a Discord ping in one click.</p>
+          <h2 class="text-base font-bold text-white">Executive Polls</h2>
+          <p class="text-xs text-slate-400">Executive-only polls—create Yes/No votes or multi-option polls (with optional custom write-in choices) and vote directly on each card.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 shrink-0">
           <select id="polls-status-filter" aria-label="Filter polls" class="bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-2 text-xs font-semibold text-lime-300">
-            <option value="open" selected>Open Votes</option>
-            <option value="all">All Votes</option>
+            <option value="open" selected>Open Polls</option>
+            <option value="all">All Polls</option>
           </select>
-          <button id="btn-add-poll" type="button" class="px-3.5 py-2 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs">+ New Vote</button>
+          <button id="btn-add-poll" type="button" class="px-3.5 py-2 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs">+ New Poll</button>
         </div>
       </div>
       <div id="polls-list" class="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch"></div>
@@ -1664,430 +1664,8 @@
         </div>
         <button id="btn-close-sync" type="button" class="text-slate-400 hover:text-white text-sm px-2.5 py-1 rounded-lg border border-slate-800">Close</button>
       </div>
-      <pre id="exec-apps-script" class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-xs text-lime-300 overflow-x-auto leading-relaxed">// ============================================================================
-// MAGB EXECUTIVE PORTAL — APPS SCRIPT HOST &amp; SYNC BACKEND (Code_Exec.gs)
-// Deploy in david@maghostbusters.com&#x27;s Apps Script project alongside exec_app.html
-// Deployment settings: Execute as: Me | Who has access: Anyone within maghostbusters.com (or Anyone with Google account; script enforces EXEC_ALLOWED_EMAILS below)
-// ============================================================================
-
-var SHEET_ID = &#x27;1Avfu8Q1AS4tN1CSrKhtCjfAcOMXn9KiDTQZzGblkgks&#x27;;
-
-// Only emails listed here can load the Executive Portal or read/write Exec data:
-var EXEC_ALLOWED_EMAILS = [
-  &#x27;david@maghostbusters.com&#x27;
-];
-
-// Only emails listed here can access Finance tabs (Bank Deposits, Donations, Dues, Invoices, Disbursements, Charities):
-var TREASURER_EMAILS = [
-  &#x27;david@maghostbusters.com&#x27;
-];
-
-function getAuthInfo_() {
-  var email = (Session.getActiveUser().getEmail() || &#x27;&#x27;).trim().toLowerCase();
-  var allowedList = EXEC_ALLOWED_EMAILS.map(function(x) { return String(x || &#x27;&#x27;).trim().toLowerCase(); }).filter(Boolean);
-  var treasList = TREASURER_EMAILS.map(function(x) { return String(x || &#x27;&#x27;).trim().toLowerCase(); }).filter(Boolean);
-  var isAllowed = email &amp;&amp; allowedList.indexOf(email) !== -1;
-  var isTreasurer = isAllowed &amp;&amp; treasList.indexOf(email) !== -1;
-  return {
-    email: email,
-    allowed: isAllowed,
-    role: isTreasurer ? &#x27;treasurer&#x27; : &#x27;exec&#x27;
-  };
-}
-
-function doGet(e) {
-  var auth = getAuthInfo_();
-
-  // Optional JSON mode for local/testing fetch calls
-  if (e &amp;&amp; e.parameter &amp;&amp; e.parameter.mode === &#x27;json&#x27;) {
-    if (!auth.allowed) {
-      return ContentService.createTextOutput(JSON.stringify({
-        error: &#x27;UNAUTHORIZED&#x27;,
-        email: auth.email || &#x27;anonymous&#x27;
-      })).setMimeType(ContentService.MimeType.JSON);
-    }
-    return ContentService.createTextOutput(JSON.stringify(buildExecPayload_(auth)))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
-
-  // HtmlService mode (recommended): Google authenticates the user before serving the app
-  if (!auth.allowed) {
-    var deniedHtml = [
-      &#x27;&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;&#x27;,
-      &#x27;&lt;title&gt;MAGB Executive Portal — Access Denied&lt;/title&gt;&#x27;,
-      &#x27;&lt;style&gt;body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#020617;color:#e2e8f0;font-family:system-ui,-apple-system,sans-serif;padding:24px;}&#x27;,
-      &#x27;.card{max-width:460px;background:#0f172a;border:1px solid #334155;border-radius:16px;padding:28px;box-shadow:0 20px 50px rgba(0,0,0,.5);}&#x27;,
-      &#x27;h1{margin:0 0 8px;font-size:20px;color:#f87171;}p{margin:8px 0;font-size:14px;line-height:1.5;color:#cbd5e1;}code{background:#1e293b;padding:2px 6px;border-radius:6px;color:#a3e635;}&lt;/style&gt;&#x27;,
-      &#x27;&lt;/head&gt;&lt;body&gt;&lt;div class=&quot;card&quot;&gt;&#x27;,
-      &#x27;&lt;h1&gt;Access Denied&lt;/h1&gt;&#x27;,
-      &#x27;&lt;p&gt;The &lt;strong&gt;Massachusetts Ghostbusters Executive Portal&lt;/strong&gt; is restricted to authorized officers.&lt;/p&gt;&#x27;,
-      &#x27;&lt;p&gt;Signed-in account: &lt;code&gt;&#x27; + (auth.email || &#x27;Not detected / Signed out&#x27;) + &#x27;&lt;/code&gt;&lt;/p&gt;&#x27;,
-      &#x27;&lt;p&gt;Please switch to an authorized &lt;code&gt;@maghostbusters.com&lt;/code&gt; account and reload this page.&lt;/p&gt;&#x27;,
-      &#x27;&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;&#x27;
-    ].join(&#x27;&#x27;);
-    return HtmlService.createHtmlOutput(deniedHtml)
-      .setTitle(&#x27;MAGB Executive Portal — Access Denied&#x27;)
-      .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
-  }
-
-  return HtmlService.createHtmlOutputFromFile(&#x27;exec_app&#x27;)
-    .setTitle(&#x27;MAGB Executive Operations Portal&#x27;)
-    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
-}
-
-// Called directly by exec_app.html via google.script.run
-function getExecData() {
-  var auth = getAuthInfo_();
-  if (!auth.allowed) {
-    throw new Error(&#x27;UNAUTHORIZED: &#x27; + (auth.email || &#x27;unknown&#x27;));
-  }
-  return buildExecPayload_(auth);
-}
-
-// Called directly by exec_app.html via google.script.run
-function execPostAction(data) {
-  var auth = getAuthInfo_();
-  if (!auth.allowed) {
-    throw new Error(&#x27;UNAUTHORIZED: &#x27; + (auth.email || &#x27;unknown&#x27;));
-  }
-  return handleExecMutation_(data, auth);
-}
-
-function buildExecPayload_(auth) {
-  var ss = SpreadsheetApp.openById(SHEET_ID);
-  var role = auth.role;
-
-  function readTab(name, exclude) {
-    var sh = ss.getSheetByName(name);
-    if (!sh) return [];
-    var vals = sh.getDataRange().getValues();
-    if (!vals.length) return [];
-    var h = vals[0].map(function(x) { return String(x || &#x27;&#x27;).trim(); });
-    return vals.slice(1).map(function(r, idx) {
-      var obj = { _row: idx + 2 };
-      var has = false;
-      h.forEach(function(col, ci) {
-        if (!col || (exclude &amp;&amp; exclude.indexOf(col) !== -1)) return;
-        var v = r[ci] instanceof Date
-          ? Utilities.formatDate(r[ci], &#x27;America/New_York&#x27;, &#x27;yyyy-MM-dd&#x27;)
-          : String(r[ci] === null || r[ci] === undefined ? &#x27;&#x27; : r[ci]).trim();
-        if (v) has = true;
-        obj[col] = v;
-      });
-      return has ? obj : null;
-    }).filter(Boolean);
-  }
-
-  return {
-    userEmail: auth.email,
-    role: role,
-    events: readTab(&#x27;Events&#x27;),
-    intake: readTab(&#x27;Event Intake&#x27;),
-    inventory: readTab(&#x27;Inventory&#x27;),
-    raffles: readTab(&#x27;Raffle Items&#x27;),
-    baskets: readTab(&#x27;Raffle Packages&#x27;),
-    auctions: readTab(&#x27;Auctions&#x27;),
-    storageLocations: readTab(&#x27;Storage Locations&#x27;),
-    vendors: readTab(&#x27;Vendors&#x27;),
-    props: readTab(&#x27;Set Inventory&#x27;),
-    projects: readTab(&#x27;PROJECTS&#x27;),
-    docs: readTab(&#x27;Docs&#x27;),
-    expenses: readTab(&#x27;Expenses&#x27;),
-    deposits: role === &#x27;treasurer&#x27; ? readTab(&#x27;Bank Deposits&#x27;) : [],
-    donations: role === &#x27;treasurer&#x27; ? readTab(&#x27;Donations&#x27;) : [],
-    dues: role === &#x27;treasurer&#x27; ? readTab(&#x27;Membership Dues&#x27;) : [],
-    invoices: role === &#x27;treasurer&#x27; ? readTab(&#x27;Invoices&#x27;) : [],
-    disbursements: role === &#x27;treasurer&#x27; ? readTab(&#x27;Charity Disbursements&#x27;) : [],
-    charities: role === &#x27;treasurer&#x27; ? readTab(&#x27;Charities&#x27;).filter(function(c) { return !!(c[&#x27;Charity Name&#x27;] || &#x27;&#x27;).trim(); }) : [],
-    members: readTab(&#x27;Members&#x27;),
-    feedback: (function() {
-      var fSh = ss.getSheetByName(&#x27;Event Feedback&#x27;);
-      if (!fSh) return [];
-      return fSh.getDataRange().getValues().slice(1).filter(function(r) { return r[4]; }).map(function(r) {
-        return {
-          id: String(r[0] || &#x27;&#x27;),
-          event: String(r[2] || &#x27;&#x27;),
-          type: String(r[3] || &#x27;Comment&#x27;),
-          text: String(r[4] || &#x27;&#x27;),
-          author: String(r[5] || &#x27;Member&#x27;)
-        };
-      }).reverse();
-    })()
-  };
-}
-
-function doPost(e) {
-  var auth = getAuthInfo_();
-  if (!auth.allowed) {
-    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: &#x27;UNAUTHORIZED&#x27; }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
-  var data = JSON.parse(e.postData.contents);
-  var result = handleExecMutation_(data, auth);
-  return ContentService.createTextOutput(JSON.stringify(result)).setMimeType(ContentService.MimeType.JSON);
-}
-
-function handleExecMutation_(data, auth) {
-  var ss = SpreadsheetApp.openById(SHEET_ID);
-  var financeTabs = [&#x27;Bank Deposits&#x27;, &#x27;Donations&#x27;, &#x27;Membership Dues&#x27;, &#x27;Invoices&#x27;, &#x27;Charity Disbursements&#x27;, &#x27;Charities&#x27;, &#x27;Expenses&#x27;];
-  if (data.sheetName &amp;&amp; financeTabs.indexOf(data.sheetName) !== -1 &amp;&amp; auth.role !== &#x27;treasurer&#x27;) {
-    return { ok: false, error: &#x27;TREASURER_ONLY&#x27; };
-  }
-  if ((data.action === &#x27;zeffyDues&#x27; || data.action === &#x27;generateInvoiceDoc&#x27;) &amp;&amp; auth.role !== &#x27;treasurer&#x27;) {
-    return { ok: false, error: &#x27;TREASURER_ONLY&#x27; };
-  }
-
-  var sh = data.sheetName ? ss.getSheetByName(data.sheetName) : null;
-  if (data.sheetName &amp;&amp; !sh) return { ok: false, error: &#x27;SHEET_NOT_FOUND&#x27; };
-
-  if (data.action === &#x27;zeffyDues&#x27;) {
-    var dSh = ss.getSheetByName(&#x27;Membership Dues&#x27;);
-    var mSh = ss.getSheetByName(&#x27;Members&#x27;);
-    var email = String(data.payerEmail || data.email || &#x27;&#x27;).trim().toLowerCase();
-    var pname = String(data.memberName || data.payerName || &#x27;&#x27;).trim();
-    var year = String(data.duesYear || new Date().getFullYear());
-    var matchedName = &#x27;&#x27;;
-    var matchStatus = &#x27;Unmatched&#x27;;
-    if (mSh) {
-      var mVals = mSh.getDataRange().getValues();
-      var mh = mVals[0].map(function(x) { return String(x || &#x27;&#x27;).trim(); });
-      var nameCol = mh.indexOf(&#x27;Full Name&#x27;);
-      var emailCol = mh.indexOf(&#x27;Email Address&#x27;);
-      var obCol = mh.indexOf(&#x27;Onboarding&#x27;);
-      var duesCol = mh.indexOf(&#x27;Dues Paid&#x27;);
-      for (var i = 1; i &lt; mVals.length; i++) {
-        var rEmail = emailCol &gt;= 0 ? String(mVals[i][emailCol] || &#x27;&#x27;).trim().toLowerCase() : &#x27;&#x27;;
-        var rName = nameCol &gt;= 0 ? String(mVals[i][nameCol] || &#x27;&#x27;).trim() : &#x27;&#x27;;
-        if ((email &amp;&amp; rEmail &amp;&amp; rEmail === email) || (pname &amp;&amp; rName &amp;&amp; rName.toLowerCase() === pname.toLowerCase())) {
-          matchedName = rName;
-          matchStatus = &#x27;Matched&#x27;;
-          if (duesCol &gt;= 0) mSh.getRange(i + 1, duesCol + 1).setValue(year);
-          if (obCol &gt;= 0) {
-            var curOb = String(mVals[i][obCol] || &#x27;&#x27;);
-            var step8 = &#x27;$100 annual dues collected &amp; Discord role updated&#x27;;
-            if (curOb &amp;&amp; curOb.indexOf(step8 + &#x27;:0&#x27;) !== -1) {
-              mSh.getRange(i + 1, obCol + 1).setValue(curOb.replace(step8 + &#x27;:0&#x27;, step8 + &#x27;:1&#x27;));
-            }
-          }
-          break;
-        }
-      }
-    }
-    if (dSh) {
-      dSh.appendRow([
-        &#x27;DUE-&#x27; + Date.now().toString().slice(-5),
-        data.paymentDate || Utilities.formatDate(new Date(), &#x27;America/New_York&#x27;, &#x27;yyyy-MM-dd&#x27;),
-        matchedName || pname || &#x27;Unknown Payer&#x27;,
-        email,
-        data.amount || 100,
-        data.paymentMethod || &#x27;Zeffy&#x27;,
-        year,
-        data.zeffyId || &#x27;&#x27;,
-        matchStatus,
-        data.notes || &#x27;Zeffy automated payment&#x27;
-      ]);
-    }
-    return { ok: true, matchStatus: matchStatus, matchedName: matchedName };
-  }
-
-  if (data.action === &#x27;addFeedback&#x27; &amp;&amp; data.text) {
-    var fSh = ss.getSheetByName(&#x27;Event Feedback&#x27;);
-    if (fSh) {
-      fSh.appendRow([&#x27;FBK-&#x27; + Date.now(), new Date(), data.eventName || &#x27;&#x27;, data.type || &#x27;Comment&#x27;, data.text, data.author || auth.email || &#x27;Executive&#x27;, &#x27;Open&#x27;, &#x27;&#x27;, &#x27;Executive Portal&#x27;]);
-    }
-    return { ok: true };
-  }
-
-  if (data.action === &#x27;upsertRsvp&#x27;) {
-    var rSh = ss.getSheetByName(&#x27;RSVPs&#x27;);
-    var rVals = rSh.getDataRange().getValues();
-    var fRow = -1;
-    for (var ri = 1; ri &lt; rVals.length; ri++) {
-      if (String(rVals[ri][2]).trim() === String(data.eventName).trim() &amp;&amp; String(rVals[ri][3]).trim().toLowerCase() === String(data.memberName).trim().toLowerCase()) {
-        fRow = ri + 1;
-        break;
-      }
-    }
-    if (fRow &gt; 0) {
-      rSh.getRange(fRow, 2).setValue(new Date());
-      rSh.getRange(fRow, 5).setValue(data.status || &#x27;Yes&#x27;);
-      rSh.getRange(fRow, 6).setValue(data.note || &#x27;Exec RSVP&#x27;);
-    } else {
-      rSh.appendRow([&#x27;RSVP-&#x27; + Math.floor(1000 + Math.random() * 9000), new Date(), data.eventName, data.memberName, data.status || &#x27;Yes&#x27;, data.note || &#x27;Exec RSVP&#x27;, &#x27;Day 1&#x27;]);
-    }
-    return { ok: true };
-  }
-
-  if (data.action === &#x27;deleteRow&#x27; &amp;&amp; data.rowIndex &gt;= 2 &amp;&amp; sh) {
-    sh.deleteRow(Number(data.rowIndex));
-    return { ok: true };
-  }
-
-  if (data.action === &#x27;upsertRow&#x27; &amp;&amp; data.rowObj &amp;&amp; sh) {
-    if (data.rowObj[&#x27;Photo&#x27;] &amp;&amp; (String(data.rowObj[&#x27;Photo&#x27;]).indexOf(&#x27;data:image/&#x27;) === 0 || String(data.rowObj[&#x27;Photo&#x27;]).indexOf(&#x27;data:application/pdf&#x27;) === 0)) {
-      var parts = String(data.rowObj[&#x27;Photo&#x27;]).split(&#x27;,&#x27;);
-      var mime = (parts[0].match(/data:([^;]+);/) || [])[1] || &#x27;image/jpeg&#x27;;
-      var isPdf = mime.indexOf(&#x27;pdf&#x27;) !== -1;
-      var ext = isPdf ? &#x27;.pdf&#x27; : &#x27;.jpg&#x27;;
-      var bytes = Utilities.base64Decode(parts[1]);
-      var itemLabel = String(data.rowObj[&#x27;Item Name&#x27;] || data.rowObj[&#x27;Equipment / Prop Name&#x27;] || data.rowObj[&#x27;Vendor / Payee&#x27;] || data.rowObj[&#x27;Expense ID&#x27;] || &#x27;magb_item&#x27;).replace(/[^a-zA-Z0-9_-]/g, &#x27;_&#x27;);
-      var blob = Utilities.newBlob(bytes, mime, itemLabel + &#x27;_&#x27; + Date.now() + ext);
-      var rootFolder = DriveApp.getFolderById(&#x27;1d0MIq2ZSzWpM745G13yOBla3qPPtpwqQ&#x27;);
-      var subName = String(data.photoFolder || &#x27;&#x27;).trim();
-      var folder = rootFolder;
-      if (subName) {
-        var subs = rootFolder.getFoldersByName(subName);
-        folder = subs.hasNext() ? subs.next() : rootFolder.createFolder(subName);
-      }
-      var file = folder.createFile(blob);
-      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-      data.rowObj[&#x27;Photo&#x27;] = isPdf
-        ? (&#x27;https://drive.google.com/file/d/&#x27; + file.getId() + &#x27;/view?usp=drivesdk#pdf&#x27;)
-        : (&#x27;https://drive.google.com/thumbnail?id=&#x27; + file.getId() + &#x27;&amp;sz=w2000&#x27;);
-    }
-    if (data.rowObj[&#x27;URL&#x27;] &amp;&amp; String(data.rowObj[&#x27;URL&#x27;]).indexOf(&#x27;data:&#x27;) === 0) {
-      var dParts = String(data.rowObj[&#x27;URL&#x27;]).split(&#x27;,&#x27;);
-      var dMime = (dParts[0].match(/data:([^;]+);/) || [])[1] || &#x27;application/pdf&#x27;;
-      var dBytes = Utilities.base64Decode(dParts[1]);
-      var dName = String(data.docFileName || data.rowObj[&#x27;Title&#x27;] || &#x27;MAGB_Document&#x27;).replace(/[^a-zA-Z0-9_.-]/g, &#x27;_&#x27;);
-      var docFolder = DriveApp.getFolderById(&#x27;1O4KeJgvOjuGEjD0DglhDLNryPh4RywzJ&#x27;);
-      var oldUrl = String(data.oldDocUrl || &#x27;&#x27;);
-      if (oldUrl) {
-        try {
-          var existing = docFolder.getFilesByName(dName);
-          while (existing.hasNext()) { existing.next().setTrashed(true); }
-        } catch (err) {}
-      }
-      var dBlob = Utilities.newBlob(dBytes, dMime, dName);
-      var dFile = docFolder.createFile(dBlob);
-      dFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-      data.rowObj[&#x27;URL&#x27;] = dFile.getUrl();
-    }
-    var h = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(function(x) { return String(x || &#x27;&#x27;).trim(); });
-    var rowNum = data.rowIndex &amp;&amp; Number(data.rowIndex) &gt;= 2 ? Number(data.rowIndex) : sh.getLastRow() + 1;
-    var arr = h.map(function(col, ci) {
-      if (Object.prototype.hasOwnProperty.call(data.rowObj, col)) return data.rowObj[col];
-      return rowNum &lt;= sh.getLastRow() ? sh.getRange(rowNum, ci + 1).getValue() : &#x27;&#x27;;
-    });
-    sh.getRange(rowNum, 1, 1, arr.length).setValues([arr]);
-    return { ok: true, row: rowNum };
-  }
-
-  if (data.action === &#x27;generateInvoiceDoc&#x27; &amp;&amp; data.invoice) {
-    var inv = data.invoice;
-    var tpl = DriveApp.getFileById(&#x27;1lLarOKJbVaJsh0qVYdqbtpQrEDScBmlkg2n-CAQWZSE&#x27;);
-    var invFolder = DriveApp.getFolderById(&#x27;1vPh8b2EGkiht_y3kpKZ-DVJMmf8Z1V1Y&#x27;);
-    var docTitle = (inv[&#x27;Invoice ID&#x27;] || &#x27;INV&#x27;) + &#x27; - &#x27; + (inv[&#x27;Client / Bill To&#x27;] || inv[&#x27;Linked Event&#x27;] || &#x27;MAGB Invoice&#x27;);
-    var copy = tpl.makeCopy(docTitle, invFolder);
-    copy.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-    var doc = DocumentApp.openById(copy.getId());
-    var body = doc.getBody();
-    body.replaceText(&#x27;\\{\\{INVOICE_NO\\}\\}&#x27;, String(inv[&#x27;Invoice ID&#x27;] || &#x27;&#x27;));
-    body.replaceText(&#x27;\\{\\{INVOICE_DATE\\}\\}&#x27;, String(inv[&#x27;Invoice Date&#x27;] || &#x27;&#x27;));
-    body.replaceText(&#x27;\\{\\{DUE_DATE\\}\\}&#x27;, String(inv[&#x27;Due Date&#x27;] || &#x27;Upon Receipt&#x27;));
-    body.replaceText(&#x27;\\{\\{BILL_TO\\}\\}&#x27;, String(inv[&#x27;Client / Bill To&#x27;] || &#x27;&#x27;));
-    body.replaceText(&#x27;\\{\\{EMAIL\\}\\}&#x27;, String(inv[&#x27;Client Email&#x27;] || &#x27;&#x27;));
-    body.replaceText(&#x27;\\{\\{PHONE\\}\\}&#x27;, String(inv[&#x27;Client Phone&#x27;] || &#x27;&#x27;));
-    body.replaceText(&#x27;\\{\\{EVENT_NAME\\}\\}&#x27;, String(inv[&#x27;Linked Event&#x27;] || &#x27;General Appearance&#x27;));
-    body.replaceText(&#x27;\\{\\{SUMMARY\\}\\}&#x27;, String(inv[&#x27;Summary / Line Items&#x27;] || &#x27;&#x27;));
-    body.replaceText(&#x27;\\{\\{AMOUNT\\}\\}&#x27;, String(inv[&#x27;Amount&#x27;] || &#x27;0.00&#x27;));
-    body.replaceText(&#x27;\\{\\{NOTES\\}\\}&#x27;, String(inv[&#x27;Notes&#x27;] || &#x27;&#x27;));
-    doc.saveAndClose();
-    var docUrl = copy.getUrl();
-    if (data.rowIndex &amp;&amp; Number(data.rowIndex) &gt;= 2 &amp;&amp; sh) {
-      var ih = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(function(x) { return String(x || &#x27;&#x27;).trim(); });
-      var uCol = ih.indexOf(&#x27;Doc URL&#x27;);
-      if (uCol &gt;= 0) sh.getRange(Number(data.rowIndex), uCol + 1).setValue(docUrl);
-    }
-    return { ok: true, docUrl: docUrl };
-  }
-
-  if (data.action === &#x27;generateContractDoc&#x27; &amp;&amp; data.contract) {
-    var ct = data.contract;
-    var cTpl = DriveApp.getFileById(&#x27;1shKiRHWm0wg3udSDYpwRlmxBjt6sVmRv9cMQCnDhzpE&#x27;);
-    var cFolder = DriveApp.getFolderById(&#x27;10JlDnmZgxdkipVNa9Uvgq4PKLGY8m7sF&#x27;);
-    var cTitle = &#x27;Contract - &#x27; + (ct.eventName || &#x27;Event&#x27;) + &#x27; (&#x27; + (ct.eventDate || &#x27;&#x27;) + &#x27;)&#x27;;
-    var cCopy = cTpl.makeCopy(cTitle, cFolder);
-    cCopy.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-    var cDoc = DocumentApp.openById(cCopy.getId());
-    var cBody = cDoc.getBody();
-    cBody.replaceText(&#x27;\\{\\{CONTRACT_DATE\\}\\}&#x27;, String(ct.contractDate || &#x27;&#x27;));
-    cBody.replaceText(&#x27;\\{\\{EVENT_NAME\\}\\}&#x27;, String(ct.eventName || &#x27;&#x27;));
-    cBody.replaceText(&#x27;\\{\\{EVENT_DATE\\}\\}&#x27;, String(ct.eventDate || &#x27;&#x27;));
-    cBody.replaceText(&#x27;\\{\\{VENUE\\}\\}&#x27;, String(ct.venue || &#x27;&#x27;));
-    cBody.replaceText(&#x27;\\{\\{CLIENT_NAME\\}\\}&#x27;, String(ct.clientName || &#x27;&#x27;));
-    cBody.replaceText(&#x27;\\{\\{ORGANIZATION\\}\\}&#x27;, String(ct.organization || &#x27;&#x27;));
-    cBody.replaceText(&#x27;\\{\\{CLIENT_EMAIL\\}\\}&#x27;, String(ct.clientEmail || &#x27;&#x27;));
-    cBody.replaceText(&#x27;\\{\\{CLIENT_PHONE\\}\\}&#x27;, String(ct.clientPhone || &#x27;&#x27;));
-    cBody.replaceText(&#x27;\\{\\{SCOPE_SUMMARY\\}\\}&#x27;, String(ct.scopeSummary || &#x27;&#x27;));
-    cBody.replaceText(&#x27;\\{\\{APPEARANCE_FEE\\}\\}&#x27;, String(ct.appearanceFee || &#x27;0.00&#x27;));
-    cBody.replaceText(&#x27;\\{\\{PAYMENT_TERMS\\}\\}&#x27;, String(ct.paymentTerms || &#x27;Due upon receipt&#x27;));
-    cBody.replaceText(&#x27;\\{\\{SPECIAL_REQUIREMENTS\\}\\}&#x27;, String(ct.specialRequirements || &#x27;None&#x27;));
-    cDoc.saveAndClose();
-    var cUrl = cCopy.getUrl();
-    if (data.rowIndex &amp;&amp; Number(data.rowIndex) &gt;= 2 &amp;&amp; sh) {
-      var eh = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(function(x) { return String(x || &#x27;&#x27;).trim(); });
-      var cCol = eh.indexOf(&#x27;Contract URL&#x27;);
-      if (cCol &gt;= 0) sh.getRange(Number(data.rowIndex), cCol + 1).setValue(cUrl);
-    }
-    return { ok: true, docUrl: cUrl };
-  }
-
-  if (data.action === &#x27;sendDocEmail&#x27; &amp;&amp; data.to) {
-    var mailOpts = {};
-    if (data.attachPdf &amp;&amp; data.docUrl) {
-      var idM = String(data.docUrl).match(/[-\w]{25,}/);
-      if (idM) {
-        try {
-          var pdfBlob = DriveApp.getFileById(idM[0]).getAs(&#x27;application/pdf&#x27;);
-          mailOpts.attachments = [pdfBlob];
-        } catch (err) {}
-      }
-    }
-    MailApp.sendEmail(String(data.to), String(data.subject || &#x27;Massachusetts Ghostbusters Document&#x27;), String(data.body || &#x27;&#x27;), mailOpts);
-    return { ok: true };
-  }
-
-  return { ok: true };
-}
-
-function checkEventOutreachReminders() {
-  var ss = SpreadsheetApp.openById(SHEET_ID);
-  var sh = ss.getSheetByName(&#x27;Event Intake&#x27;);
-  if (!sh) return;
-  var vals = sh.getDataRange().getValues();
-  if (vals.length &lt; 2) return;
-  var h = vals[0].map(function(x) { return String(x || &#x27;&#x27;).trim(); });
-  var cName = h.indexOf(&#x27;Event Name&#x27;), cDate = h.indexOf(&#x27;Proposed Date&#x27;), cStage = h.indexOf(&#x27;Stage&#x27;);
-  var cLead = h.indexOf(&#x27;Reminder Lead&#x27;), cSent = h.indexOf(&#x27;Reminder Sent&#x27;), cEmail = h.indexOf(&#x27;Contact Email&#x27;);
-  var today = new Date();
-  var dueList = [];
-  for (var i = 1; i &lt; vals.length; i++) {
-    var st = String(vals[i][cStage] || &#x27;&#x27;).trim().toLowerCase();
-    var sent = String(vals[i][cSent] || &#x27;&#x27;).trim().toLowerCase();
-    if (st !== &#x27;wish list&#x27; || sent === &#x27;yes&#x27; || sent === &#x27;true&#x27;) continue;
-    var dtStr = String(vals[i][cDate] || &#x27;&#x27;).trim();
-    var leadStr = String(vals[i][cLead] || &#x27;&#x27;).trim();
-    var mMatch = leadStr.match(/(\d+)\s*month/i);
-    if (!dtStr || !mMatch) continue;
-    var dt = new Date(dtStr);
-    if (isNaN(dt.getTime())) continue;
-    var remDate = new Date(dt.getTime());
-    remDate.setMonth(remDate.getMonth() - parseInt(mMatch[1], 10));
-    if (today &gt;= remDate) {
-      dueList.push((vals[i][cName] || &#x27;Event&#x27;) + &#x27; (Target: &#x27; + dtStr + &#x27;, &#x27; + leadStr + (cEmail &gt;= 0 &amp;&amp; vals[i][cEmail] ? &#x27;, Contact: &#x27; + vals[i][cEmail] : &#x27;&#x27;) + &#x27;)&#x27;);
-      if (cSent &gt;= 0) sh.getRange(i + 1, cSent + 1).setValue(&#x27;Yes&#x27;);
-    }
-  }
-  if (dueList.length &amp;&amp; TREASURER_EMAILS.length) {
-    MailApp.sendEmail(
-      TREASURER_EMAILS.join(&#x27;,&#x27;),
-      &#x27;MAGB Event Outreach Reminder (&#x27; + dueList.length + &#x27; due)&#x27;,
-      &#x27;Hey! It is time to reach out to these Wish List events:\n\n- &#x27; + dueList.join(&#x27;\n- &#x27;) + &#x27;\n\nOpen your MAGB Executive Portal -&gt; Events &amp; RSVP -&gt; Intake &amp; Wish List to start outreach.&#x27;
-    );
-  }
-}
-</pre>
+      <pre id="exec-apps-script" class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-xs text-lime-300 overflow-x-auto leading-relaxed">// Use the latest Code_Exec.gs from magb_exec_app_backup.zip in your Executive_App Shared Drive folder.
+// Deploy as Web App (Execute as: Me | Who has access: Anyone) and paste the /exec URL below.</pre>
       <div class="flex flex-col sm:flex-row gap-2">
         <input id="sync-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500" />
         <button id="btn-save-sync" type="button" class="px-3.5 py-2 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs shrink-0">Save &amp; Hide Button</button>
@@ -2096,6 +1674,63 @@ function checkEventOutreachReminders() {
   </div>
 
   <!-- Event Set Piece Checklist Modal -->
+  <div id="poll-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 id="poll-modal-title" class="text-base font-bold text-white">New Executive Poll</h3>
+          <p class="text-xs text-slate-400">Choose Yes/No or Multiple Choice with optional executive write-ins.</p>
+        </div>
+        <button id="btn-close-poll-modal" type="button" class="text-slate-400 hover:text-white text-lg leading-none px-2">&times;</button>
+      </div>
+      <form id="poll-builder-form" class="p-5 overflow-y-auto space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Poll Question *</label>
+          <input id="poll-q-input" type="text" required placeholder="e.g. Where should we have the holiday party?" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-lime-400" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Poll Type</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-poll-type-btn="Yes / No" class="px-3 py-2 rounded-lg border text-xs font-bold bg-lime-400 text-slate-950 border-lime-400">👍👎 Yes / No Vote</button>
+            <button type="button" data-poll-type-btn="Multiple Choice" class="px-3 py-2 rounded-lg border text-xs font-semibold bg-slate-950 text-slate-300 border-slate-700 hover:border-lime-400">📊 Multiple Choice</button>
+          </div>
+          <input id="poll-type-input" type="hidden" value="Yes / No" />
+        </div>
+        <div id="poll-choices-wrap" class="hidden space-y-2.5 bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+          <div>
+            <label class="block text-xs font-semibold text-sky-300 mb-1">Starting Options (one per line)</label>
+            <textarea id="poll-choices-input" rows="4" placeholder="Chuck E. Cheese&#10;McDonald's&#10;Dave &amp; Buster's" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-lime-400"></textarea>
+          </div>
+          <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+            <input id="poll-allow-custom-input" type="checkbox" checked class="w-4 h-4 accent-lime-400" />
+            <span>Allow voters to add their own option directly on the card</span>
+          </label>
+        </div>
+        <label class="flex items-center gap-2 text-xs text-sky-200 bg-sky-950/30 border border-sky-500/30 rounded-xl px-3 py-2.5 cursor-pointer">
+          <input id="poll-share-members-input" type="checkbox" class="w-4 h-4 accent-sky-400" />
+          <span><strong>Share with Members</strong> — Show in the Member App (Polls tab) and open voting to all members</span>
+        </label>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Status</label>
+            <select id="poll-status-input" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-lime-400">
+              <option value="Open">Open</option>
+              <option value="Closed">Closed</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Notes / Context</label>
+            <input id="poll-notes-input" type="text" placeholder="Optional details..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-lime-400" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
+          <button id="btn-cancel-poll-modal" type="button" class="px-3.5 py-2 rounded-lg bg-slate-800 text-slate-300 text-xs font-semibold">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 text-xs font-bold">Save Poll</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="pipeline-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-lg bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
       <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
@@ -2348,17 +1983,21 @@ function checkEventOutreachReminders() {
         <button id="btn-close-guide" type="button" class="text-slate-400 hover:text-white text-sm px-2 py-1">✕</button>
       </div>
       <div class="p-5 overflow-y-auto space-y-2.5 text-xs text-slate-200 leading-relaxed">
+        <div class="bg-sky-950/40 border border-sky-500/40 rounded-xl p-3 text-xs text-sky-100">
+          <p class="font-bold text-sky-300 mb-1">📱 Save as a Phone App / Home Screen Shortcut</p>
+          <p><strong>iPhone (Safari):</strong> Tap <strong>Share</strong> (square with ↑ arrow) → <strong>Add to Home Screen</strong> → <strong>Add</strong>. &nbsp;|&nbsp; <strong>Android (Chrome):</strong> Tap <strong>⋮</strong> (top right) → <strong>Add to Home screen</strong> (or <strong>Install app</strong>) → <strong>Add</strong>.</p>
+        </div>
         <details open class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-          <summary class="font-bold text-lime-300 cursor-pointer">1. Events &amp; RSVP (Sub-Nav Views &amp; Past-Event Filtering)</summary>
-          <p class="mt-2 text-slate-300">Each sub-nav shows one focused view per card: <strong>Events Overview</strong> (auto-hides past events under <em>Upcoming</em>; switch to <em>All Events</em> to view past shows), <strong>RSVPs</strong> (attendees + Save RSVP), <strong>Sets Checklist</strong> (prop checklist + Edit Set &amp; Props), <strong>Coordinators &amp; Comms</strong> (Lead/Co, organizer info, 10-step Comms checklist, + Contract, + Invoice, +1 Yr Wish List), and <strong>Feedback</strong>. Event cards display read-only rollups for <strong>Cash</strong>, <strong>Online / Zeffy</strong>, and <strong>Est. Appearance Fee</strong> (with <strong>✓ Paid / Unpaid</strong> status) pulled directly from Finance → Donations.</p>
+          <summary class="font-bold text-lime-300 cursor-pointer">1. Events &amp; RSVP (Sub-Nav Views &amp; Overview Quick Links)</summary>
+          <p class="mt-2 text-slate-300">Each sub-nav shows one focused view per card: <strong>Events Overview</strong> (auto-hides past events under <em>Upcoming</em>; switch to <em>All Events</em> to view past shows), <strong>RSVPs</strong>, <strong>Sets Checklist</strong>, <strong>Coordinators &amp; Comms</strong> (+ Contract, + Invoice, +1 Yr Wish List), and <strong>Feedback</strong>. On any Overview card, tap <strong>Attending</strong>, <strong>Props</strong>, <strong>Comms</strong>, or <strong>Feedback</strong> to jump straight to that sub-nav. <strong>Start Date</strong> and <strong>End Date</strong> sit side by side in the Event modal, and cards display read-only rollups for <strong>Cash</strong>, <strong>Online / Zeffy</strong>, and <strong>Est. Appearance Fee</strong> pulled from Finance → Donations.</p>
         </details>
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
           <summary class="font-bold text-lime-300 cursor-pointer">2. Event Intake, Wish List &amp; Outreach Reminders</summary>
-          <p class="mt-2 text-slate-300">Click <strong>+ Wish List Idea</strong> to log a target show and pick a <strong>Reminder Lead</strong> (e.g., 2 months early). When that date arrives, a <strong>🔔 Outreach Due</strong> alert appears in the top Action Queue and triggers an email reminder. Click <strong>Start Outreach</strong> to move it into active intake and open its Comms checklist; click <strong>Promote to Official Event</strong> once booked.</p>
+          <p class="mt-2 text-slate-300">Click <strong>+ Wish List Idea</strong> or <strong>+ New Request</strong> (with <strong>Event Date Start</strong> &amp; <strong>Event Date End</strong>). <strong>All Pipeline</strong> automatically hides past <em>Promoted</em> and <em>Declined</em> shows—use the <strong>Promoted / Archive</strong> filter pill to view past items or click <strong>Demote to Request</strong> on any promoted card to move it back. When a Wish List reminder arrives, a <strong>🔔 Outreach Due</strong> alert appears in the Action Queue; click <strong>Start Outreach</strong> to open its Comms checklist or <strong>Promote to Official Event</strong> once booked.</p>
         </details>
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-          <summary class="font-bold text-lime-300 cursor-pointer">3. Finance — Summary, Income Channels &amp; Verified Bank Balance</summary>
-          <p class="mt-2 text-slate-300"><strong>Summary</strong> rolls up Total Expenses, Bank Deposits, Direct Donations, Charity Disbursed, and an automatic <strong>Income by Channel</strong> bar chart (Zeffy / Website, Corporate Matching / Benevity, Cash / Check, Fundraiser, Etsy, PayPal, Appearance / EFT) filtered by the top-right <strong>Year</strong> selector.<br/><strong>Rockland Trust Bank &amp; Available Funds:</strong> Enter your confirmed checking balance in <strong>Finance → Bank Deposits</strong> and click <strong>Update Balance</strong>. It saves to the Sheet's <em>Settings</em> tab (syncing across all devices) and subtracts <strong>Approved Project Budgets</strong> to show true <strong>Unallocated Available</strong> cash.</p>
+          <summary class="font-bold text-lime-300 cursor-pointer">3. Finance — Summary, Reports &amp; Verified Bank Balance</summary>
+          <p class="mt-2 text-slate-300"><strong>Summary &amp; Reports (Treasurer-Only):</strong> Rolls up Total Expenses, Bank Deposits, Direct Donations, Charity Disbursed, and <strong>Income by Channel</strong> filtered by the top-right <strong>Year</strong> selector. Use the <strong>Reports &amp; Year-End Exports</strong> card to export CSV, Print/PDF, or Email the <strong>Expenses &amp; Receipts Packet</strong> (automatically bundles that year's receipt files into a read-only Drive folder) and the <strong>Year-End 501(c)(3) Financial Summary</strong>.<br/><strong>Rockland Trust Bank &amp; Available Funds:</strong> Enter your confirmed checking balance in <strong>Finance → Bank Deposits</strong> and click <strong>Update Balance</strong> to save it to <em>Settings</em> and calculate <strong>Unallocated Available</strong> cash.</p>
         </details>
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
           <summary class="font-bold text-lime-300 cursor-pointer">4. Finance — Donations, Event Rollups &amp; Donation Types</summary>
@@ -2381,12 +2020,12 @@ function checkEventOutreachReminders() {
           <p class="mt-2 text-slate-300">New applicants appear under <strong>Applicants / Rookies</strong> with a 9-step Onboarding checklist. Inside each member's <strong>Edit</strong> modal you'll find <strong>Member Patch (One-Time)</strong>, <strong>Give Back Patch (One-Time)</strong>, <strong>YYYY Charity Chevron</strong>, and <strong>Dues Paid</strong> (hidden for Friends &amp; Family). The year selector automatically rolls forward on Jan 1.</p>
         </details>
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-          <summary class="font-bold text-lime-300 cursor-pointer">9. Inventory, Split Storage, Vendors &amp; Sets/Projects</summary>
-          <p class="mt-2 text-slate-300">Items split across locations combine into one card with per-location <strong>-1 / +1 / Edit</strong> controls. Track Give Back Patches under <strong>Inventory → Patches</strong>, supplier MOQs/links under <strong>Vendors &amp; Reorder</strong>, and drag-and-drop project priority under <strong>Sets &amp; Projects → Budget &amp; Priority</strong>.</p>
+          <summary class="font-bold text-lime-300 cursor-pointer">9. Inventory, Merch Report, Split Storage &amp; Sets/Projects</summary>
+          <p class="mt-2 text-slate-300">Items split across locations combine into one card with per-location <strong>-1 / +1 / Edit</strong> controls. Click <strong>📊 Merch Report</strong> in the Merch header (available to all Executives &amp; Treasurers) to export CSV, Print/PDF, or Email a live inventory &amp; valuation report. Track Give Back Patches under <strong>Inventory → Patches</strong>, supplier MOQs under <strong>Vendors &amp; Reorder</strong>, and project priority under <strong>Sets &amp; Projects → Budget &amp; Priority</strong>.</p>
         </details>
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-          <summary class="font-bold text-lime-300 cursor-pointer">10. Docs, Themes &amp; App Settings</summary>
-          <p class="mt-2 text-slate-300">In <strong>Docs</strong>, click <strong>Edit</strong> to replace a file in place without duplicates, or toggle <strong>Share to Members</strong> (<em>Yes / No</em>). In <strong>Settings</strong>, switch between <em>Default</em>, <em>Nostromo</em>, and <em>Synthwave</em> themes, toggle <em>Sound Effects</em> or <em>Glitch Effects</em>, and switch languages.</p>
+          <summary class="font-bold text-lime-300 cursor-pointer">10. Polls, Docs, Themes &amp; App Settings</summary>
+          <p class="mt-2 text-slate-300"><strong>Executive Polls:</strong> Click <strong>+ New Poll</strong> to create a <em>Yes / No</em> vote or a <em>Multiple Choice</em> poll (with optional write-in answers). Vote directly on any card in one click, and toggle <strong>Share w/ Members</strong> to open a poll to everyone in the Member App.<br/><strong>Docs &amp; Settings:</strong> In <strong>Docs</strong>, click <strong>Edit</strong> to replace a file in place or toggle <strong>Share to Members</strong>. In <strong>Settings</strong>, switch between <em>Default</em>, <em>Nostromo</em>, and <em>Synthwave</em> themes, toggle <em>Sound/Glitch Effects</em>, or switch languages (your skin &amp; audio preferences stay saved when signing out).</p>
         </details>
       </div>      </div>
     </div>
@@ -2482,7 +2121,7 @@ function checkEventOutreachReminders() {
     let state = loadState();
     if (!Array.isArray(state.feedback)) state.feedback = INITIAL_FEEDBACK.slice();
     if (!state.headers.baskets) state.headers.baskets = ["Package ID", "Package Name", "Included Items", "Estimated Value", "Ticket Tier", "Quantity", "Storage Location", "Target Show", "Status"];
-    if (!state.headers.polls) state.headers.polls = ["Poll ID", "Question", "Status", "Created Date", "Yea", "Nay", "Notes"];
+    if (!state.headers.polls) state.headers.polls = ["Poll ID", "Question", "Poll Type", "Allow Custom", "Share with Members", "Options", "Status", "Created Date", "Yea", "Nay", "Notes"];
       if (!Array.isArray(state.polls)) state.polls = [];
       if (!state.headers.donations) state.headers.donations = ["Donation ID", "Donation Date", "Donor Name", "Associated Event", "Amount", "Donation Method", "Designation", "Notes"];
     if (!Array.isArray(state.donations)) state.donations = [{ _row: 2, "Donation ID": "DON-001", "Donation Date": "2026-08-08", "Donor Name": "Anonymous", "Associated Event": "Fan Expo Boston", "Amount": "25.00", "Donation Method": "Cash", "Designation": "Project Purple", "Notes": "Booth cash box donation" }];
@@ -2514,9 +2153,10 @@ function checkEventOutreachReminders() {
 
     function loadState() {
       let base = JSON.parse(JSON.stringify(INITIAL_DATA));
+      base.verifiedBank = null;
       try {
-        const raw = localStorage.getItem(EXEC_STORAGE_KEY);
-        if (raw) base = JSON.parse(raw);
+        localStorage.removeItem(EXEC_STORAGE_KEY);
+        localStorage.removeItem('magb_verified_bank_v1');
       } catch (e) {}
       if (!base.dropdowns) base.dropdowns = JSON.parse(JSON.stringify(DEFAULT_DROPDOWNS));
       if (!base.docs) base.docs = JSON.parse(JSON.stringify(INITIAL_DOCS));
@@ -2563,7 +2203,7 @@ function checkEventOutreachReminders() {
     }
 
     function saveState() {
-      try { localStorage.setItem(EXEC_STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      // Security: keep operational & financial data strictly in active tab memory (never persisted to localStorage).
     }
 
 
@@ -2824,12 +2464,12 @@ function checkEventOutreachReminders() {
           authBadge.classList.remove('hidden');
         }
         if (p.verifiedBank && typeof p.verifiedBank.balance === 'number' && !isNaN(p.verifiedBank.balance)) {
-          try { localStorage.setItem('magb_verified_bank_v1', JSON.stringify(p.verifiedBank)); } catch (e) {}
+          state.verifiedBank = p.verifiedBank;
         }
         serverRole = (p.role === 'treasurer') ? 'treasurer' : 'exec';
         currentRole = serverRole;
         applyExecRolePermissions();
-        if (Array.isArray(p.events)) state.events = p.events.sort((a, b) => (a['Start Date'] || '9999').localeCompare(b['Start Date'] || '9999'));
+        if (Array.isArray(p.events)) state.events = p.events.sort((a, b) => (normIsoDate(b['Start Date']) || '0000-00-00').localeCompare(normIsoDate(a['Start Date']) || '0000-00-00'));
         if (Array.isArray(p.intake)) state.intake = p.intake;
         if (Array.isArray(p.vendors)) { state.vendors = p.vendors; if (p.vendors[0]) state.headers.vendors = Object.keys(p.vendors[0]).filter((k) => k !== '_row'); }
         if (Array.isArray(p.dues)) state.dues = p.dues;
@@ -2837,7 +2477,7 @@ function checkEventOutreachReminders() {
         if (Array.isArray(p.inventory)) state.inventory = p.inventory;
         if (Array.isArray(p.raffles)) state.raffles = p.raffles;
         if (Array.isArray(p.props)) state.props = p.props;
-        if (Array.isArray(p.projects)) state.projects = p.projects;
+        if (Array.isArray(p.projects)) state.projects = p.projects.sort((a, b) => (Number(a['Priority Rank']) || 9999) - (Number(b['Priority Rank']) || 9999));
         if (Array.isArray(p.docs)) state.docs = p.docs;
         if (Array.isArray(p.expenses)) state.expenses = p.expenses;
         if (Array.isArray(p.deposits)) state.deposits = p.deposits;
@@ -2926,25 +2566,42 @@ function checkEventOutreachReminders() {
               .withFailureHandler(reject)
               .execPostAction(body);
           });
+          if (res && res.ok === false) {
+            showToast('Save failed: ' + (res.error || 'Unknown error'), true);
+          }
           await syncFromSheet(false);
           return res;
         } else {
           window.__lastLocalWriteAt = Date.now();
           if (window.__pendingPostSyncTimer) clearTimeout(window.__pendingPostSyncTimer);
-          await fetch(syncUrl, {
+          const resp = await fetch(syncUrl, {
             method: 'POST',
-            mode: 'no-cors',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify(execIdToken ? Object.assign({}, body, { idToken: execIdToken }) : body)
           });
+          let parsed = null;
+          try { parsed = await resp.json(); } catch (jsonErr) {}
+          if (parsed && parsed.ok === false) {
+            if (parsed.error === 'UNAUTHORIZED') {
+              execIdToken = '';
+              try { sessionStorage.removeItem(OAUTH_TOK_KEY); } catch (e) {}
+              showExecLoginGate('Your session expired. Sign in again to save changes.');
+            }
+            showToast('Could not save to Google Sheet: ' + (parsed.error || 'Error'), true);
+            if (lbl) lbl.textContent = 'Save Failed';
+            return parsed;
+          }
           window.__lastLocalWriteAt = Date.now();
           const syncDelay = (body && (body.action === 'generateInvoiceDoc' || body.action === 'generateContractDoc')) ? 6500 : 4500;
           window.__pendingPostSyncTimer = setTimeout(() => {
             if (Date.now() - (window.__lastLocalWriteAt || 0) >= 4000) syncFromSheet(false);
           }, syncDelay);
+          return parsed || { ok: true };
         }
       } catch (e) {
         if (lbl) lbl.textContent = 'Sync Error';
+        showToast('Save error — check your connection and try again.', true);
+        return { ok: false, error: 'NETWORK_ERROR' };
       }
     }
 
@@ -3533,6 +3190,11 @@ function checkEventOutreachReminders() {
           (r['Location / Venue'] || '').toLowerCase().includes(q) ||
           (r['Stage'] || '').toLowerCase().includes(q);
       });
+      items.sort((a, b) => {
+        const da = normIsoDate(a['Event Date Start'] || a['Proposed Date'] || a['Start Date']) || '0000-00-00';
+        const db = normIsoDate(b['Event Date Start'] || b['Proposed Date'] || b['Start Date']) || '0000-00-00';
+        return db.localeCompare(da) || String(a['Event Name'] || '').localeCompare(String(b['Event Name'] || ''));
+      });
       const container = document.getElementById('intake-list');
       if (!container) return;
       container.innerHTML = '';
@@ -3618,7 +3280,7 @@ function checkEventOutreachReminders() {
         'Notes': r['Notes'] || ''
       };
       state.events.push(newEvt);
-      state.events.sort((a, b) => (a['Start Date'] || '9999').localeCompare(b['Start Date'] || '9999'));
+      state.events.sort((a, b) => (normIsoDate(b['Start Date']) || '0000-00-00').localeCompare(normIsoDate(a['Start Date']) || '0000-00-00'));
       r['Stage'] = 'Promoted';
       r['Target Event ID'] = evtId;
       saveState();
@@ -3800,7 +3462,7 @@ function checkEventOutreachReminders() {
           (e['Venue'] || e['Location'] || '').toLowerCase().includes(q)
         );
       }
-      const evSort = document.getElementById('event-sort-select')?.value || 'date-asc';
+      const evSort = document.getElementById('event-sort-select')?.value || 'date-desc';
       list = [...list].sort((a, b) => {
         const na = String(a['Event Name'] || '').trim();
         const nb = String(b['Event Name'] || '').trim();
@@ -5180,7 +4842,7 @@ function checkEventOutreachReminders() {
       }, 0);
       const netFlow = depTotal + donTotal - expTotal - disbTotal;
       let savedBank = null;
-      try { savedBank = JSON.parse(localStorage.getItem('magb_verified_bank_v1') || 'null'); } catch (e) {}
+      savedBank = state.verifiedBank || null;
       const verEl = document.getElementById('stat-bank-verified');
       const asOfEl = document.getElementById('stat-bank-asof');
       const allocEl = document.getElementById('stat-bank-allocated');
@@ -5712,7 +5374,8 @@ function checkEventOutreachReminders() {
           if (dragSrcIdx < 0 || dragSrcIdx === idx) return;
           const [moved] = state.projects.splice(dragSrcIdx, 1);
           state.projects.splice(idx, 0, moved);
-          saveState();
+          state.projects.forEach((pr, i) => { pr['Priority Rank'] = i + 1; });
+          postSheetAction({ action: 'saveProjectOrder', order: state.projects.map((pr) => ({ row: pr._row || null, task: pr['Task'] || '' })) });
           renderProjectBudgetList();
           renderProjects();
           showToast(`Moved "${moved['Task'] || 'Project'}" to #${idx + 1}`);
@@ -5728,12 +5391,16 @@ function checkEventOutreachReminders() {
         row.querySelector('[data-move="up"]').addEventListener('click', () => {
           if (idx === 0) return;
           [state.projects[idx - 1], state.projects[idx]] = [state.projects[idx], state.projects[idx - 1]];
-          saveState(); renderProjectBudgetList(); renderProjects();
+          state.projects.forEach((pr, i) => { pr['Priority Rank'] = i + 1; });
+          postSheetAction({ action: 'saveProjectOrder', order: state.projects.map((pr) => ({ row: pr._row || null, task: pr['Task'] || '' })) });
+          renderProjectBudgetList(); renderProjects();
         });
         row.querySelector('[data-move="down"]').addEventListener('click', () => {
           if (idx >= state.projects.length - 1) return;
           [state.projects[idx + 1], state.projects[idx]] = [state.projects[idx], state.projects[idx + 1]];
-          saveState(); renderProjectBudgetList(); renderProjects();
+          state.projects.forEach((pr, i) => { pr['Priority Rank'] = i + 1; });
+          postSheetAction({ action: 'saveProjectOrder', order: state.projects.map((pr) => ({ row: pr._row || null, task: pr['Task'] || '' })) });
+          renderProjectBudgetList(); renderProjects();
         });
         listEl.appendChild(row);
       });
@@ -6655,7 +6322,7 @@ function checkEventOutreachReminders() {
           obj['Year'] = yr;
           eventYear = yr;
         }
-        state.events.sort((a, b) => (a['Start Date'] || '9999').localeCompare(b['Start Date'] || '9999'));
+        state.events.sort((a, b) => (normIsoDate(b['Start Date']) || '0000-00-00').localeCompare(normIsoDate(a['Start Date']) || '0000-00-00'));
         populateYearSelect();
       }
       saveState();
@@ -7037,7 +6704,9 @@ function checkEventOutreachReminders() {
         }
       });
       if (csvLatestBalance !== null && document.getElementById('csv-update-bal-chk').checked) {
-        try { localStorage.setItem('magb_verified_bank_v1', JSON.stringify({ amount: csvLatestBalance, asOf: new Date().toISOString().slice(0, 10) })); } catch (e) {}
+        const csvAsOf = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        state.verifiedBank = { balance: csvLatestBalance, asOf: csvAsOf };
+        postSheetAction({ action: 'saveBankBalance', balance: csvLatestBalance, asOf: csvAsOf });
       }
       saveState();
       renderExpenses();
@@ -7071,7 +6740,7 @@ function checkEventOutreachReminders() {
       const val = parseFloat(document.getElementById('verified-bank-input')?.value || '');
       if (isNaN(val)) { showToast('Enter a valid bank balance amount'); return; }
       const asOf = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-      try { localStorage.setItem('magb_verified_bank_v1', JSON.stringify({ balance: val, asOf })); } catch (e) {}
+      state.verifiedBank = { balance: val, asOf };
       postSheetAction({ action: 'saveBankBalance', balance: val, asOf });
       playProtonPowerUp();
       renderTreasury();
@@ -7107,8 +6776,10 @@ function checkEventOutreachReminders() {
       const inp = document.getElementById('split-new-loc-input');
       const val = inp.value.trim();
       if (!val) return;
-      if (!state.locations.includes(val)) state.locations.push(val);
-      saveState();
+      if (!state.locations.includes(val)) {
+        state.locations.push(val);
+        postSheetAction({ action: 'upsertRow', sheetName: 'Storage Locations', rowIndex: null, rowObj: { 'Location ID': 'LOC-' + Date.now().toString().slice(-4), 'Location Name': val } });
+      }
       refreshDatalists();
       const sel = document.getElementById('split-target-loc');
       const opt = document.createElement('option');
@@ -7607,6 +7278,113 @@ function checkEventOutreachReminders() {
       showToast(`Updated ${etsyPendingUpdates.length} Etsy inventory item(s)!`);
     });
 
+    function getSignedInExecName() {
+      try {
+        if (execIdToken && String(execIdToken).includes('.')) {
+          const b64 = String(execIdToken).split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+          const payload = JSON.parse(atob(b64));
+          const em = String(payload.email || '').trim().toLowerCase();
+          if (em) {
+            const match = (state.members || []).find((m) => String(m['Email Address'] || '').trim().toLowerCase() === em);
+            if (match && match['Full Name']) return String(match['Full Name']).trim();
+            if (payload.name) return String(payload.name).trim();
+            return em.split('@')[0];
+          }
+        }
+      } catch (e) {}
+      return 'Executive';
+    }
+
+    function parsePollOptionsData(p) {
+      try {
+        const raw = String(p['Options'] || '').trim();
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.choices)) {
+            return { choices: parsed.choices.map((c) => String(c || '').trim()).filter(Boolean), votes: parsed.votes && typeof parsed.votes === 'object' ? parsed.votes : {} };
+          }
+        }
+      } catch (e) {}
+      return { choices: [], votes: {} };
+    }
+
+    let pollModalIdx = -1;
+    function setPollBuilderType(t) {
+      const isMc = t === 'Multiple Choice';
+      document.getElementById('poll-type-input').value = isMc ? 'Multiple Choice' : 'Yes / No';
+      document.getElementById('poll-choices-wrap').classList.toggle('hidden', !isMc);
+      document.querySelectorAll('[data-poll-type-btn]').forEach((btn) => {
+        const active = btn.dataset.pollTypeBtn === (isMc ? 'Multiple Choice' : 'Yes / No');
+        btn.className = active
+          ? 'px-3 py-2 rounded-lg border text-xs font-bold bg-lime-400 text-slate-950 border-lime-400'
+          : 'px-3 py-2 rounded-lg border text-xs font-semibold bg-slate-950 text-slate-300 border-slate-700 hover:border-lime-400';
+      });
+    }
+    document.querySelectorAll('[data-poll-type-btn]').forEach((btn) => {
+      btn.addEventListener('click', () => setPollBuilderType(btn.dataset.pollTypeBtn));
+    });
+    function openPollModal(idx) {
+      pollModalIdx = idx;
+      const isEdit = idx >= 0 && state.polls[idx];
+      const p = isEdit ? state.polls[idx] : {};
+      document.getElementById('poll-modal-title').textContent = isEdit ? 'Edit Executive Poll' : 'New Executive Poll';
+      document.getElementById('poll-q-input').value = p['Question'] || '';
+      const pType = String(p['Poll Type'] || '').trim() === 'Multiple Choice' ? 'Multiple Choice' : 'Yes / No';
+      setPollBuilderType(pType);
+      const optData = parsePollOptionsData(p);
+      document.getElementById('poll-choices-input').value = optData.choices.join('\n');
+      document.getElementById('poll-allow-custom-input').checked = isEdit ? (String(p['Allow Custom'] || 'Yes').toLowerCase() !== 'no') : true;
+      document.getElementById('poll-share-members-input').checked = isEdit && ['yes', 'true'].includes(String(p['Share with Members'] || '').trim().toLowerCase());
+      document.getElementById('poll-status-input').value = String(p['Status'] || 'Open').trim() === 'Closed' ? 'Closed' : 'Open';
+      document.getElementById('poll-notes-input').value = p['Notes'] || '';
+      document.getElementById('poll-modal').classList.remove('hidden');
+    }
+    document.getElementById('btn-close-poll-modal')?.addEventListener('click', () => document.getElementById('poll-modal').classList.add('hidden'));
+    document.getElementById('btn-cancel-poll-modal')?.addEventListener('click', () => document.getElementById('poll-modal').classList.add('hidden'));
+    document.getElementById('poll-builder-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const q = document.getElementById('poll-q-input').value.trim();
+      if (!q) return;
+      const pType = document.getElementById('poll-type-input').value === 'Multiple Choice' ? 'Multiple Choice' : 'Yes / No';
+      const status = document.getElementById('poll-status-input').value || 'Open';
+      const notes = document.getElementById('poll-notes-input').value.trim();
+      const allowCustom = document.getElementById('poll-allow-custom-input').checked ? 'Yes' : 'No';
+      const rawChoices = document.getElementById('poll-choices-input').value.split('\n').map((x) => x.trim()).filter(Boolean);
+      const isEdit = pollModalIdx >= 0 && state.polls[pollModalIdx];
+      let obj = isEdit ? { ...state.polls[pollModalIdx] } : { 'Created Date': TODAY_ISO, 'Yea': '', 'Nay': '' };
+      if (!obj['Poll ID']) {
+        const maxP = (state.polls || []).reduce((mx, r) => {
+          const m = String(r['Poll ID'] || '').match(/(\d+)/);
+          return m ? Math.max(mx, parseInt(m[1], 10)) : mx;
+        }, 0);
+        obj['Poll ID'] = 'POLL-' + String(maxP + 1).padStart(3, '0');
+      }
+      obj['Question'] = q;
+      obj['Poll Type'] = pType;
+      obj['Allow Custom'] = pType === 'Multiple Choice' ? allowCustom : 'No';
+      obj['Share with Members'] = document.getElementById('poll-share-members-input').checked ? 'Yes' : 'No';
+      obj['Status'] = status;
+      obj['Notes'] = notes;
+      if (pType === 'Multiple Choice') {
+        const prev = isEdit ? parsePollOptionsData(obj) : { choices: [], votes: {} };
+        const mergedChoices = Array.from(new Set(rawChoices));
+        const keptVotes = {};
+        Object.keys(prev.votes || {}).forEach((voter) => {
+          if (mergedChoices.includes(prev.votes[voter])) keptVotes[voter] = prev.votes[voter];
+        });
+        obj['Options'] = JSON.stringify({ choices: mergedChoices, votes: keptVotes });
+      }
+      if (isEdit) state.polls[pollModalIdx] = obj;
+      else state.polls.unshift(obj);
+      saveState();
+      postSheetAction({ action: 'upsertRow', sheetName: 'Polls', rowIndex: obj._row || null, rowObj: obj }).then((res) => {
+        if (res && res.row) { obj._row = res.row; saveState(); }
+      });
+      document.getElementById('poll-modal').classList.add('hidden');
+      renderPolls();
+      showToast(isEdit ? 'Poll updated!' : 'Poll created!');
+    });
+
     function renderPolls() {
       const allPolls = state.polls || [];
       const openCount = allPolls.filter((p) => String(p['Status'] || 'Open').trim().toLowerCase() !== 'closed').length;
@@ -7623,11 +7401,12 @@ function checkEventOutreachReminders() {
         : allPolls;
       listEl.innerHTML = '';
       if (!rows.length) {
-        listEl.innerHTML = '<div class="md:col-span-2 bg-slate-900 border border-slate-800 rounded-xl p-5 text-xs text-slate-400">No votes found for this filter. Click <strong>+ New Vote</strong> to post a Yes / No question for the crew.</div>';
+        listEl.innerHTML = '<div class="md:col-span-2 bg-slate-900 border border-slate-800 rounded-xl p-5 text-xs text-slate-400">No polls found for this filter. Click <strong>+ New Poll</strong> to create a Yes/No or Multiple Choice executive poll.</div>';
         return;
       }
-      const activeNames = (state.members || [])
-        .filter((m) => String(m['Status'] || '').toLowerCase() === 'active' && !/family|friend/i.test(m['Membership'] || m['Operational Role'] || ''))
+      const execVoter = getSignedInExecName();
+      const execNames = (state.members || [])
+        .filter((m) => String(m['Status'] || '').toLowerCase() === 'active' && /exec|admin|founder|captain|treasurer|president|secretary/i.test(m['Operational Role'] || m['Membership'] || ''))
         .map((m) => String(m['Full Name'] || '').trim())
         .filter(Boolean);
 
@@ -7636,41 +7415,110 @@ function checkEventOutreachReminders() {
       rows.forEach((p) => {
         const idx = allPolls.indexOf(p);
         const isClosed = String(p['Status'] || 'Open').trim().toLowerCase() === 'closed';
-        const yeas = parseNames(p['Yea']);
-        const nays = parseNames(p['Nay']);
-        const votedSet = new Set([...yeas, ...nays].map((n) => n.toLowerCase()));
-        const pending = activeNames.filter((n) => !votedSet.has(n.toLowerCase()));
-        const total = yeas.length + nays.length;
-        const yeaPct = total > 0 ? Math.round((yeas.length / total) * 100) : 0;
+        const isMc = String(p['Poll Type'] || '').trim() === 'Multiple Choice';
+        const allowCustom = isMc && String(p['Allow Custom'] || 'Yes').trim().toLowerCase() !== 'no';
+        const isShared = ['yes', 'true'].includes(String(p['Share with Members'] || '').trim().toLowerCase());
+        const targetVoterPool = isShared
+          ? (state.members || []).filter((m) => String(m['Status'] || '').toLowerCase() === 'active' && !/family|friend/i.test(m['Membership'] || m['Operational Role'] || '')).map((m) => String(m['Full Name'] || '').trim()).filter(Boolean)
+          : execNames;
 
         const card = document.createElement('article');
         card.className = 'bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col justify-between gap-3';
-        card.innerHTML = `
-          <div class="space-y-2.5">
-            <div class="flex items-start justify-between gap-2">
-              <p class="text-sm font-bold text-white">${escapeHtml(p['Question'] || 'Untitled Vote')}</p>
-              <span class="px-2 py-0.5 text-[10px] font-bold border rounded shrink-0 ${isClosed ? 'bg-slate-800 text-slate-300 border-slate-700' : 'bg-lime-400/15 text-lime-300 border-lime-400/40'}">${isClosed ? 'Closed' : 'Open'}</span>
+
+        let voteBodyHtml = '';
+        if (isMc) {
+          const optData = parsePollOptionsData(p);
+          const votesMap = optData.votes || {};
+          const totalVotes = Object.keys(votesMap).length;
+          const myChoice = votesMap[execVoter] || '';
+          const votedSet = new Set(Object.keys(votesMap).map((n) => n.toLowerCase()));
+          const pending = targetVoterPool.filter((n) => !votedSet.has(n.toLowerCase()));
+
+          voteBodyHtml = `
+            <div class="space-y-2">
+              <div class="flex items-center justify-between text-[11px] text-slate-400">
+                <span>Voting as <strong class="text-lime-300">${escapeHtml(execVoter)}</strong></span>
+                <span>${totalVotes} voted${targetVoterPool.length ? ` • ${pending.length} pending` : ''}</span>
+              </div>
+              <div class="space-y-1.5">
+                ${optData.choices.length ? optData.choices.map((ch) => {
+                  const voters = Object.keys(votesMap).filter((v) => votesMap[v] === ch);
+                  const pct = totalVotes > 0 ? Math.round((voters.length / totalVotes) * 100) : 0;
+                  const isMine = myChoice === ch;
+                  return `
+                    <button type="button" data-mc-choice="${escapeHtml(ch)}" ${isClosed ? 'disabled' : ''} class="w-full text-left rounded-lg border p-2 transition-colors ${isMine ? 'bg-lime-400/15 border-lime-400 text-white' : 'bg-slate-950 border-slate-800 hover:border-sky-400 text-slate-200'} ${isClosed ? 'opacity-75 cursor-default' : 'cursor-pointer'}">
+                      <div class="flex items-center justify-between text-xs font-semibold">
+                        <span>${isMine ? '✓ ' : ''}${escapeHtml(ch)}</span>
+                        <span class="${isMine ? 'text-lime-300' : 'text-slate-400'}">${voters.length} (${pct}%)</span>
+                      </div>
+                      <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mt-1">
+                        <div class="h-full ${isMine ? 'bg-lime-400' : 'bg-sky-400'}" style="width:${pct}%"></div>
+                      </div>
+                      ${voters.length ? `<div class="flex flex-wrap gap-1 mt-1.5">${voters.map((vn) => `<span class="px-1.5 py-0.5 text-[10px] bg-slate-900 text-slate-300 border border-slate-700 rounded">${escapeHtml(vn)}</span>`).join('')}</div>` : ''}
+                    </button>
+                  `;
+                }).join('') : '<p class="text-xs text-slate-500 italic">No options added yet.</p>'}
+              </div>
+              ${(!isClosed && allowCustom) ? `
+                <form data-custom-opt-form class="flex gap-2 pt-1">
+                  <input type="text" placeholder="Add your own option..." class="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" />
+                  <button type="submit" class="px-3 py-1.5 rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 text-xs font-bold shrink-0">+ Add &amp; Vote</button>
+                </form>
+              ` : ''}
+              ${(!isClosed && pending.length) ? `<details class="text-[11px] text-slate-400 pt-1"><summary class="cursor-pointer hover:text-amber-300 font-semibold">${isShared ? 'Members' : 'Execs'} Not Yet Voted (${pending.length})</summary><div class="flex flex-wrap gap-1 mt-1.5">${pending.map((n) => `<span class="px-1.5 py-0.5 bg-slate-950 text-slate-400 border border-slate-800 rounded">${escapeHtml(n)}</span>`).join('')}</div></details>` : ''}
             </div>
-            ${p['Notes'] ? `<p class="text-xs text-slate-400">${escapeHtml(p['Notes'])}</p>` : ''}
-            <div class="space-y-1">
-              <div class="flex items-center justify-between text-xs font-bold">
-                <span class="text-lime-300">👍 Yes: ${yeas.length}</span>
-                <span class="text-slate-400 font-normal">${total} voted • ${pending.length} pending</span>
-                <span class="text-red-300">👎 No: ${nays.length}</span>
+          `;
+        } else {
+          const yeas = parseNames(p['Yea']);
+          const nays = parseNames(p['Nay']);
+          const votedSet = new Set([...yeas, ...nays].map((n) => n.toLowerCase()));
+          const pending = targetVoterPool.filter((n) => !votedSet.has(n.toLowerCase()));
+          const total = yeas.length + nays.length;
+          const yeaPct = total > 0 ? Math.round((yeas.length / total) * 100) : 0;
+          const myYea = yeas.some((n) => n.toLowerCase() === execVoter.toLowerCase());
+          const myNay = nays.some((n) => n.toLowerCase() === execVoter.toLowerCase());
+
+          voteBodyHtml = `
+            <div class="space-y-2">
+              <div class="flex items-center justify-between text-[11px] text-slate-400">
+                <span>Voting as <strong class="text-lime-300">${escapeHtml(execVoter)}</strong></span>
+                <span>${total} voted${targetVoterPool.length ? ` • ${pending.length} pending` : ''}</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" data-yn-vote="Yea" ${isClosed ? 'disabled' : ''} class="px-3 py-2 rounded-lg border text-xs font-bold transition-colors ${myYea ? 'bg-lime-400 text-slate-950 border-lime-400' : 'bg-slate-950 hover:border-lime-400 text-lime-300 border-slate-700'} ${isClosed ? 'opacity-75 cursor-default' : ''}">👍 Yes (${yeas.length})</button>
+                <button type="button" data-yn-vote="Nay" ${isClosed ? 'disabled' : ''} class="px-3 py-2 rounded-lg border text-xs font-bold transition-colors ${myNay ? 'bg-red-500 text-white border-red-400' : 'bg-slate-950 hover:border-red-400 text-red-300 border-slate-700'} ${isClosed ? 'opacity-75 cursor-default' : ''}">👎 No (${nays.length})</button>
               </div>
               <div class="w-full h-2 bg-red-950/60 rounded-full overflow-hidden border border-slate-800">
                 <div class="h-full bg-lime-400" style="width:${yeaPct}%"></div>
               </div>
+              <div class="space-y-1.5 text-[11px]">
+                ${yeas.length ? `<div class="flex flex-wrap gap-1"><span class="text-lime-300 font-semibold mr-1">Yes:</span>${yeas.map((n) => `<span class="px-1.5 py-0.5 bg-lime-400/15 text-lime-200 border border-lime-400/30 rounded">${escapeHtml(n)}</span>`).join('')}</div>` : ''}
+                ${nays.length ? `<div class="flex flex-wrap gap-1"><span class="text-red-300 font-semibold mr-1">No:</span>${nays.map((n) => `<span class="px-1.5 py-0.5 bg-red-500/15 text-red-200 border border-red-500/30 rounded">${escapeHtml(n)}</span>`).join('')}</div>` : ''}
+                ${(!isClosed && pending.length) ? `<details class="text-slate-400 pt-1"><summary class="cursor-pointer hover:text-amber-300 font-semibold">${isShared ? 'Members' : 'Execs'} Not Yet Voted (${pending.length})</summary><div class="flex flex-wrap gap-1 mt-1.5">${pending.map((n) => `<span class="px-1.5 py-0.5 bg-slate-950 text-slate-400 border border-slate-800 rounded">${escapeHtml(n)}</span>`).join('')}</div></details>` : ''}
+              </div>
             </div>
-            <div class="space-y-1.5 text-[11px]">
-              ${yeas.length ? `<div class="flex flex-wrap gap-1"><span class="text-lime-300 font-semibold mr-1">Yes:</span>${yeas.map((n) => `<span class="px-1.5 py-0.5 bg-lime-400/15 text-lime-200 border border-lime-400/30 rounded">${escapeHtml(n)}</span>`).join('')}</div>` : ''}
-              ${nays.length ? `<div class="flex flex-wrap gap-1"><span class="text-red-300 font-semibold mr-1">No:</span>${nays.map((n) => `<span class="px-1.5 py-0.5 bg-red-500/15 text-red-200 border border-red-500/30 rounded">${escapeHtml(n)}</span>`).join('')}</div>` : ''}
-              ${(!isClosed && pending.length) ? `<details class="text-slate-400 pt-1"><summary class="cursor-pointer hover:text-amber-300 font-semibold">Not Yet Voted (${pending.length})</summary><div class="flex flex-wrap gap-1 mt-1.5">${pending.map((n) => `<span class="px-1.5 py-0.5 bg-slate-950 text-slate-400 border border-slate-800 rounded">${escapeHtml(n)}</span>`).join('')}</div></details>` : ''}
+          `;
+        }
+
+        card.innerHTML = `
+          <div class="space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="space-y-0.5">
+                <p class="text-sm font-bold text-white">${escapeHtml(p['Question'] || 'Untitled Poll')}</p>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="inline-block px-1.5 py-0.5 text-[10px] font-semibold bg-slate-800 text-sky-300 border border-slate-700 rounded">${isMc ? (allowCustom ? 'Multiple Choice + Write-ins' : 'Multiple Choice') : 'Yes / No'}</span>
+                  <span class="inline-block px-1.5 py-0.5 text-[10px] font-semibold border rounded ${isShared ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/40' : 'bg-slate-800 text-amber-300 border-slate-700'}">${isShared ? '🌐 Shared w/ Members' : '🔒 Execs Only'}</span>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 text-[10px] font-bold border rounded shrink-0 ${isClosed ? 'bg-slate-800 text-slate-300 border-slate-700' : 'bg-lime-400/15 text-lime-300 border-lime-400/40'}">${isClosed ? 'Closed' : 'Open'}</span>
             </div>
+            ${p['Notes'] ? `<p class="text-xs text-slate-400">${escapeHtml(p['Notes'])}</p>` : ''}
+            ${voteBodyHtml}
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
             <span class="text-[11px] text-slate-500">${escapeHtml(p['Created Date'] || '')}</span>
             <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" data-action="toggle-share" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-semibold border border-slate-700">${isShared ? 'Make Exec-Only' : 'Share w/ Members'}</button>
               <button type="button" data-action="copy-discord" class="px-2.5 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/35 text-indigo-300 text-xs font-semibold border border-indigo-400/40">📋 Discord Ping</button>
               <button type="button" data-action="toggle-poll" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-semibold border border-slate-700">${isClosed ? 'Reopen' : 'Close'}</button>
               <button type="button" data-action="edit" class="px-2.5 py-1 rounded-lg bg-slate-800 text-lime-300 text-xs font-semibold border border-slate-700">Edit</button>
@@ -7678,27 +7526,89 @@ function checkEventOutreachReminders() {
             </div>
           </div>
         `;
+
+        card.querySelectorAll('[data-yn-vote]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (isClosed) return;
+            const side = btn.dataset.ynVote;
+            let yeas = parseNames(p['Yea']).filter((n) => n.toLowerCase() !== execVoter.toLowerCase());
+            let nays = parseNames(p['Nay']).filter((n) => n.toLowerCase() !== execVoter.toLowerCase());
+            const wasYea = parseNames(p['Yea']).some((n) => n.toLowerCase() === execVoter.toLowerCase());
+            const wasNay = parseNames(p['Nay']).some((n) => n.toLowerCase() === execVoter.toLowerCase());
+            if (side === 'Yea' && !wasYea) yeas.push(execVoter);
+            if (side === 'Nay' && !wasNay) nays.push(execVoter);
+            p['Yea'] = yeas.join(', ');
+            p['Nay'] = nays.join(', ');
+            saveState();
+            postSheetAction({ action: 'upsertRow', sheetName: 'Polls', rowIndex: p._row || null, rowObj: p }).then((res) => { if (res && res.row) { p._row = res.row; saveState(); } });
+            renderPolls();
+          });
+        });
+
+        card.querySelectorAll('[data-mc-choice]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (isClosed) return;
+            const choice = btn.dataset.mcChoice;
+            const optData = parsePollOptionsData(p);
+            if (optData.votes[execVoter] === choice) delete optData.votes[execVoter];
+            else optData.votes[execVoter] = choice;
+            p['Options'] = JSON.stringify(optData);
+            saveState();
+            postSheetAction({ action: 'upsertRow', sheetName: 'Polls', rowIndex: p._row || null, rowObj: p }).then((res) => { if (res && res.row) { p._row = res.row; saveState(); } });
+            renderPolls();
+          });
+        });
+
+        const customForm = card.querySelector('[data-custom-opt-form]');
+        if (customForm) {
+          customForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (isClosed) return;
+            const inp = customForm.querySelector('input');
+            const newChoice = (inp.value || '').trim();
+            if (!newChoice) return;
+            const optData = parsePollOptionsData(p);
+            if (!optData.choices.some((c) => c.toLowerCase() === newChoice.toLowerCase())) {
+              optData.choices.push(newChoice);
+            }
+            const exact = optData.choices.find((c) => c.toLowerCase() === newChoice.toLowerCase()) || newChoice;
+            optData.votes[execVoter] = exact;
+            p['Options'] = JSON.stringify(optData);
+            saveState();
+            postSheetAction({ action: 'upsertRow', sheetName: 'Polls', rowIndex: p._row || null, rowObj: p }).then((res) => { if (res && res.row) { p._row = res.row; saveState(); } });
+            renderPolls();
+            showToast(`Added "${exact}" and recorded your vote!`);
+          });
+        }
+
+        card.querySelector('[data-action="toggle-share"]').addEventListener('click', () => {
+          p['Share with Members'] = isShared ? 'No' : 'Yes';
+          saveState();
+          postSheetAction({ action: 'upsertRow', sheetName: 'Polls', rowIndex: p._row || null, rowObj: p }).then((res) => { if (res && res.row) { p._row = res.row; saveState(); } });
+          renderPolls();
+          showToast(isShared ? 'Poll set to Executives Only.' : 'Poll shared to Member App!');
+        });
         card.querySelector('[data-action="copy-discord"]').addEventListener('click', () => {
-          const msg = `🗳️ **New Executive Vote:** ${p['Question'] || ''} — Open the MAGB Member App → **Executive Votes** to tap Yes or No!`;
+          const msg = isShared
+            ? `🗳️ **New Crew Poll:** ${p['Question'] || ''} — Open the **MAGB Member App → Polls** to cast your vote!`
+            : `🗳️ **New Executive Poll:** ${p['Question'] || ''} — Open the **MAGB Executive Portal → Polls** to cast your vote!`;
           navigator.clipboard?.writeText(msg);
           showToast('Copied Discord announcement to clipboard!');
         });
         card.querySelector('[data-action="toggle-poll"]').addEventListener('click', () => {
           p['Status'] = isClosed ? 'Open' : 'Closed';
           saveState();
-          postSheetAction({ action: 'upsertRow', sheetName: 'Polls', rowIndex: p._row || null, rowObj: p });
+          postSheetAction({ action: 'upsertRow', sheetName: 'Polls', rowIndex: p._row || null, rowObj: p }).then((res) => { if (res && res.row) { p._row = res.row; saveState(); } });
           renderPolls();
-          showToast(`Vote marked ${p['Status']}.`);
+          showToast(`Poll marked ${p['Status']}.`);
         });
-        card.querySelector('[data-action="edit"]').addEventListener('click', () => openRecordModal('polls', idx));
-        card.querySelector('[data-action="delete"]').addEventListener('click', () => requestDelete('polls', idx, p['Question'] || 'Vote'));
+        card.querySelector('[data-action="edit"]').addEventListener('click', () => openPollModal(idx));
+        card.querySelector('[data-action="delete"]').addEventListener('click', () => requestDelete('polls', idx, p['Question'] || 'Poll'));
         listEl.appendChild(card);
       });
     }
 
-    document.getElementById('btn-add-poll')?.addEventListener('click', () => {
-      openRecordModal('polls', -1, { 'Status': 'Open', 'Created Date': TODAY_ISO });
-    });
+    document.getElementById('btn-add-poll')?.addEventListener('click', () => openPollModal(-1));
     document.getElementById('polls-status-filter')?.addEventListener('change', renderPolls);
 
 
