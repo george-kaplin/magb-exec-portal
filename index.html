@@ -44,6 +44,12 @@
       font-size: 15px !important;
       border-width: 2px !important;
     }
+    select.text-xs, input.text-xs {
+      font-size: 0.75rem !important;
+      line-height: 1rem !important;
+      padding-top: 0.45rem !important;
+      padding-bottom: 0.45rem !important;
+    }
     .hazard-bar {
       height: 8px;
       background: repeating-linear-gradient(
@@ -902,20 +908,26 @@
       <button type="button" data-inv-sub="auctions" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Auctions</button>
       <button type="button" data-inv-sub="vendors" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Vendors &amp; Reorder</button>
     </div>
+    <div id="subnav-events" class="mt-2 flex flex-wrap items-center gap-1.5 bg-slate-900 border border-slate-800 p-2">
+      <button type="button" data-evt-sub="official" class="px-3 py-1.5 text-xs font-bold bg-lime-400 text-slate-950">Events Overview</button>
+      <button type="button" data-evt-sub="rsvps" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">RSVPs</button>
+      <button type="button" data-evt-sub="gear" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Sets Checklist</button>
+      <button type="button" data-evt-sub="comms" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Coordinators &amp; Comms</button>
+      <button type="button" data-evt-sub="feedback" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Feedback</button>
+      <button type="button" data-evt-sub="intake" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Intake &amp; Wish List <span id="intake-count-badge" class="ml-1 px-1.5 py-0.5 text-[10px] bg-slate-800 text-sky-300 border border-slate-700">0</span></button>
+    </div>
+    <div id="subnav-members" class="hidden mt-2 flex flex-wrap items-center gap-2 bg-slate-900 border border-slate-800 p-2">
+      <button type="button" data-mem-sub="all" class="px-3 py-1.5 text-xs font-bold bg-lime-400 text-slate-950">All Members</button>
+      <button type="button" data-mem-sub="executives" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Executives</button>
+      <button type="button" data-mem-sub="crew" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Members</button>
+      <button type="button" data-mem-sub="family" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Family</button>
+      <button type="button" data-mem-sub="friends" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Friends</button>
+      <button type="button" data-mem-sub="onboarding" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-sky-300">Applicants / Rookies <span id="onboarding-count-badge" class="ml-1 px-1.5 py-0.5 text-[10px] bg-slate-800 text-sky-300 border border-slate-700">0</span></button>
+    </div>
     <div id="subnav-setsprojects" class="hidden mt-2 flex flex-wrap items-center gap-2 bg-slate-900 border border-slate-800 p-2">
       <button type="button" data-sp-sub="props" class="px-3 py-1.5 text-xs font-bold bg-lime-400 text-slate-950">Set &amp; Props</button>
       <button type="button" data-sp-sub="projects" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Projects</button>
       <button type="button" data-sp-sub="budget" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Budget &amp; Priority</button>
-    </div>
-    <div id="needs-attention-bar" class="mt-2 flex flex-wrap items-center gap-2 bg-slate-950/90 border border-slate-800 px-3 py-2 text-[11px]">
-      <span class="font-bold uppercase tracking-wider text-slate-400 mr-1">Action Queue:</span>
-      <button type="button" id="qa-outreach-btn" class="hidden px-2 py-0.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/50 font-bold">🔔 Outreach Due: <strong id="qa-outreach-cnt">0</strong></button>
-      <button id="qa-intake" type="button" class="px-2 py-0.5 bg-slate-900 hover:bg-slate-800 text-sky-300 border border-sky-500/40">Intake: <strong id="qa-intake-cnt">0</strong></button>
-      <button id="qa-onboarding" type="button" class="px-2 py-0.5 bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-500/40">Rookies: <strong id="qa-onboarding-cnt">0</strong></button>
-      <button id="qa-lowstock" type="button" class="px-2 py-0.5 bg-slate-900 hover:bg-slate-800 text-pink-300 border border-pink-500/40">Low Stock: <strong id="qa-lowstock-cnt">0</strong></button>
-      <button id="qa-dues" type="button" class="px-2 py-0.5 bg-slate-900 hover:bg-slate-800 text-lime-300 border border-lime-500/40">Unmatched Dues: <strong id="qa-dues-cnt">0</strong></button>
-    
-      
     </div>
     <div id="subnav-finance" class="hidden mt-2 flex flex-wrap items-center gap-2 bg-slate-900 border border-slate-800 p-2">
       <button type="button" data-fin-sub="summary" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Summary</button>
@@ -934,16 +946,17 @@
         <option value="ALL">All Years</option>
       </select>
     </div>
+    <div id="subnav-docs" class="hidden mt-2 flex flex-wrap items-center gap-2 bg-slate-900 border border-slate-800 p-2"></div>
+    <div id="needs-attention-bar" class="mt-2 flex flex-wrap items-center gap-2 bg-slate-950/90 border border-slate-800 px-3 py-2 text-[11px]">
+      <span class="font-bold uppercase tracking-wider text-slate-400 mr-1">Action Queue:</span>
+      <button type="button" id="qa-outreach-btn" class="hidden px-2 py-0.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/50 font-bold">🔔 Outreach Due: <strong id="qa-outreach-cnt">0</strong></button>
+      <button id="qa-intake" type="button" class="px-2 py-0.5 bg-slate-900 hover:bg-slate-800 text-sky-300 border border-sky-500/40">Intake: <strong id="qa-intake-cnt">0</strong></button>
+      <button id="qa-onboarding" type="button" class="px-2 py-0.5 bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-500/40">Rookies: <strong id="qa-onboarding-cnt">0</strong></button>
+      <button id="qa-lowstock" type="button" class="px-2 py-0.5 bg-slate-900 hover:bg-slate-800 text-pink-300 border border-pink-500/40">Low Stock: <strong id="qa-lowstock-cnt">0</strong></button>
+      <button id="qa-dues" type="button" class="px-2 py-0.5 bg-slate-900 hover:bg-slate-800 text-lime-300 border border-lime-500/40">Unmatched Dues: <strong id="qa-dues-cnt">0</strong></button>
+    </div>
 
     <main id="panel-events" class="mt-5 space-y-4">
-      <div class="flex flex-wrap items-center gap-1.5 bg-slate-900 border border-slate-800 p-2">
-        <button type="button" data-evt-sub="official" class="px-3 py-1.5 text-xs font-bold bg-lime-400 text-slate-950">Events Overview</button>
-        <button type="button" data-evt-sub="rsvps" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">RSVPs</button>
-        <button type="button" data-evt-sub="gear" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Sets Checklist</button>
-        <button type="button" data-evt-sub="comms" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Coordinators &amp; Comms</button>
-        <button type="button" data-evt-sub="feedback" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Feedback</button>
-        <button type="button" data-evt-sub="intake" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Intake &amp; Wish List <span id="intake-count-badge" class="ml-1 px-1.5 py-0.5 text-[10px] bg-slate-800 text-sky-300 border border-slate-700">0</span></button>
-      </div>
       <div id="subpanel-evt-official" class="space-y-4">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div class="flex items-center gap-3">
@@ -980,6 +993,7 @@
           <button type="button" data-intake-filter="wishlist" class="px-3 py-1 text-xs font-semibold text-slate-200 hover:text-lime-300">Wish List</button>
           <button type="button" data-intake-filter="due" class="px-3 py-1 text-xs font-semibold text-amber-300 hover:text-amber-200">🔔 Outreach Due</button>
           <button type="button" data-intake-filter="requests" class="px-3 py-1 text-xs font-semibold text-slate-200 hover:text-lime-300">Active Requests</button>
+          <button type="button" data-intake-filter="archived" class="px-3 py-1 text-xs font-semibold text-slate-400 hover:text-lime-300">Promoted / Archive</button>
         </div>
         <div id="intake-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch"></div>
       </div>
@@ -1000,8 +1014,17 @@
         </div>
         <div class="flex flex-wrap items-center gap-2 shrink-0 w-full lg:w-auto">
           <input id="merch-search" type="search" placeholder="Search merch or storage..." class="flex-1 min-w-[150px] sm:w-52 bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" />
+          <button id="btn-merch-report" type="button" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-lime-300 border border-slate-700 font-bold text-xs shrink-0">📊 Merch Report</button>
           <button id="btn-open-etsy-import" type="button" class="px-3 py-2 rounded-lg bg-orange-400 hover:bg-orange-300 text-slate-950 font-bold text-xs shrink-0">📥 Import Etsy CSV</button>
           <button id="btn-add-merch" type="button" class="px-3.5 py-2 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs shrink-0">+ Add Merch</button>
+        </div>
+      </div>
+      <div id="merch-report-bar" class="hidden bg-slate-900 border border-lime-400/40 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="text-xs text-slate-200"><strong class="text-lime-300">Merchandise &amp; Inventory Valuation Report</strong> <span class="text-slate-400">— Export full stock, SKUs, storage locations, cost &amp; retail totals.</span></div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-merch-csv" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 text-xs font-semibold">⬇ Download CSV</button>
+          <button id="btn-merch-pdf" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 text-xs font-semibold">🖨️ Print / Save PDF</button>
+          <button id="btn-merch-email" type="button" class="px-3 py-1.5 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 text-xs font-bold">✉️ Email Report</button>
         </div>
       </div>
       <div id="merch-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch"></div>
@@ -1162,6 +1185,32 @@
             <span id="fin-channel-total" class="text-xs font-bold text-lime-300"></span>
           </div>
           <div id="fin-income-channels" class="space-y-2"></div>
+        </div>
+        <div id="fin-reports-card" class="bg-slate-900 border border-lime-400/30 rounded-xl p-4 space-y-3">
+          <div>
+            <h3 class="text-sm font-bold text-white">Reports &amp; Year-End Exports</h3>
+            <p class="text-[11px] text-slate-400">Generate CSV, printable PDF, or emailed summaries (filtered by the selected Finance Year) without sharing backend Drive folders.</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="bg-slate-950/70 border border-slate-800 rounded-lg p-3 space-y-2">
+              <p class="text-xs font-bold text-amber-300">Expenses &amp; Receipts Packet</p>
+              <p class="text-[11px] text-slate-400">Itemized expenses with vendor, category, amount, and receipt links. Emailing can bundle all year receipt files into a read-only folder for Josh.</p>
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                <button id="btn-exp-csv" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 text-xs font-semibold">⬇ CSV</button>
+                <button id="btn-exp-pdf" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 text-xs font-semibold">🖨️ Print / PDF</button>
+                <button id="btn-exp-email" type="button" class="px-2.5 py-1.5 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 text-xs font-bold">✉️ Email + Receipt Folder</button>
+              </div>
+            </div>
+            <div class="bg-slate-950/70 border border-slate-800 rounded-lg p-3 space-y-2">
+              <p class="text-xs font-bold text-lime-300">Year-End 501(c)(3) Financial Summary</p>
+              <p class="text-[11px] text-slate-400">Income by channel, operating expenses, charity disbursements, membership dues, and ending cash snapshot.</p>
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                <button id="btn-yearend-csv" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 text-xs font-semibold">⬇ CSV</button>
+                <button id="btn-yearend-pdf" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 text-xs font-semibold">🖨️ Print / PDF</button>
+                <button id="btn-yearend-email" type="button" class="px-2.5 py-1.5 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 text-xs font-bold">✉️ Email Summary</button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
       <div id="finance-rockland-card" class="hidden bg-slate-900 border border-slate-800 p-4 space-y-3">
@@ -1379,14 +1428,6 @@
 
     <!-- TAB 5: MEMBERS (All 20 Columns — Add, Edit, Delete) -->
     <section id="panel-members" class="hidden mt-5 space-y-4">
-      <div class="flex flex-wrap items-center gap-2 bg-slate-900 border border-slate-800 p-2">
-        <button type="button" data-mem-sub="all" class="px-3 py-1.5 text-xs font-bold bg-lime-400 text-slate-950">All Members</button>
-        <button type="button" data-mem-sub="executives" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Executives</button>
-        <button type="button" data-mem-sub="crew" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Members</button>
-        <button type="button" data-mem-sub="family" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Family</button>
-        <button type="button" data-mem-sub="friends" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Friends</button>
-        <button type="button" data-mem-sub="onboarding" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-sky-300">Applicants / Rookies <span id="onboarding-count-badge" class="ml-1 px-1.5 py-0.5 text-[10px] bg-slate-800 text-sky-300 border border-slate-700">0</span></button>
-      </div>
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
           <h2 class="text-base font-bold text-white">Full Member Directory</h2>
@@ -1437,7 +1478,7 @@
     <section id="panel-polls" class="hidden mt-5 space-y-4">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
-          <h2 class="text-base font-bold text-white">Crew Votes (Yea / Nay)</h2>
+          <h2 class="text-base font-bold text-white">Executive Votes (Yes / No)</h2>
           <p class="text-xs text-slate-400">Post quick persistent Yes/No questions for members—track responses against the active roster and copy a Discord ping in one click.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -2513,7 +2554,7 @@ function checkEventOutreachReminders() {
       if (!Array.isArray(base.invoices)) base.invoices = [];
       if (!base.headers.invoices) base.headers.invoices = ['Invoice ID', 'Invoice Date', 'Due Date', 'Linked Event', 'Client / Bill To', 'Client Email', 'Client Phone', 'Summary / Line Items', 'Amount', 'Status', 'Doc URL', 'Notes'];
       if (base.headers.members && !base.headers.members.includes('Dues Paid')) base.headers.members.push('Dues Paid');
-      if (!base.headers.intake) base.headers.intake = ['Intake ID', 'Event Name', 'Proposed Date', 'Payment Date', 'Organizer / Contact', 'Contact Email', 'Contact Phone', 'Location / Venue', 'Event Type', 'Estimated Fee / Donation', 'Lead Coordinator', 'Stage', 'Approval Checklist', 'Notes', 'Target Event ID'];
+      if (!base.headers.intake) base.headers.intake = ['Intake ID', 'Event Name', 'Event Date Start', 'Event Date End', 'Organizer / Contact', 'Contact Email', 'Contact Phone', 'Location / Venue', 'Event Type', 'Estimated Fee / Donation', 'Lead Coordinator', 'Stage', 'Approval Checklist', 'Notes', 'Target Event ID'];
       if (base.headers.members && !base.headers.members.includes('Onboarding')) base.headers.members.push('Onboarding');
       ['Expected Cost', 'Allocated Budget', 'Funding Decision'].forEach((c) => {
         if (base.headers.projects && !base.headers.projects.includes(c)) base.headers.projects.push(c);
@@ -2720,6 +2761,11 @@ function checkEventOutreachReminders() {
       return '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
+    function parseMoney(v) {
+      const n = parseFloat(String(v == null ? '' : v).replace(/[^0-9.-]/g, ''));
+      return Number.isFinite(n) ? n : 0;
+    }
+
     function isRosterMember(name) {
       const target = String(name || '').trim().toLowerCase();
       return state.members.some((m) => (m['Full Name'] || '').trim().toLowerCase() === target);
@@ -2818,7 +2864,14 @@ function checkEventOutreachReminders() {
       } catch (err) {
         const lbl = document.getElementById('sync-status-label');
         if (lbl) lbl.textContent = navigator.onLine ? 'Sync Error' : 'Offline';
-        if (notify) showToast('Sync failed: ' + (err && err.message ? err.message : 'Check connection or sign in again.'), true);
+        const msg = 'Sync failed: ' + (err && err.message ? err.message : 'Check connection or sign in again.');
+        const gate = document.getElementById('exec-login-gate');
+        const errEl = document.getElementById('exec-login-error');
+        if (gate && !gate.classList.contains('hidden') && errEl) {
+          errEl.textContent = msg + ' (If using GitHub Pages, make sure Apps Script is deployed with Who has access: Anyone.)';
+          errEl.classList.remove('hidden');
+        }
+        if (notify) showToast(msg, true);
       }
     }
 
@@ -3015,9 +3068,12 @@ function checkEventOutreachReminders() {
       ['events', 'merch', 'vendors', 'props', 'raffles', 'expenses', 'treasury', 'members', 'docs', 'polls', 'approvals', 'projects'].forEach((name) => {
         document.getElementById('panel-' + name).classList.add('hidden');
       });
-      document.getElementById('subnav-inventory').classList.toggle('hidden', tab !== 'inventory');
-      document.getElementById('subnav-setsprojects').classList.toggle('hidden', tab !== 'setsprojects');
-      document.getElementById('subnav-finance').classList.toggle('hidden', tab !== 'finance');
+      document.getElementById('subnav-events')?.classList.toggle('hidden', tab !== 'events');
+      document.getElementById('subnav-members')?.classList.toggle('hidden', tab !== 'members');
+      document.getElementById('subnav-inventory')?.classList.toggle('hidden', tab !== 'inventory');
+      document.getElementById('subnav-setsprojects')?.classList.toggle('hidden', tab !== 'setsprojects');
+      document.getElementById('subnav-finance')?.classList.toggle('hidden', tab !== 'finance');
+      document.getElementById('subnav-docs')?.classList.toggle('hidden', tab !== 'docs');
       if (tab === 'events') showPanelGlitch(document.getElementById('panel-events'));
       else if (tab === 'members') showPanelGlitch(document.getElementById('panel-members'));
       else if (tab === 'docs') showPanelGlitch(document.getElementById('panel-docs'));
@@ -3464,6 +3520,10 @@ function checkEventOutreachReminders() {
       const q = (document.getElementById('intake-search')?.value || '').trim().toLowerCase();
       const items = (state.intake || []).filter((r) => {
         const st = String(r['Stage'] || '').trim().toLowerCase();
+        const evDt = normIsoDate(r['Event Date End'] || r['Event Date Start'] || r['Proposed Date'] || r['Start Date'] || '');
+        const isPastClosed = (st === 'promoted' || st === 'declined') && (!evDt || evDt < TODAY_ISO);
+        if (intakeFilter === 'all' && isPastClosed) return false;
+        if (intakeFilter === 'archived' && st !== 'promoted' && st !== 'declined') return false;
         if (intakeFilter === 'wishlist' && st !== 'wish list') return false;
         if (intakeFilter === 'due' && !getWishListReminderInfo(r).isDue) return false;
         if (intakeFilter === 'requests' && (st === 'wish list' || st === 'promoted' || st === 'declined')) return false;
@@ -3496,14 +3556,14 @@ function checkEventOutreachReminders() {
               ${(() => { const rem = getWishListReminderInfo(r); if (!rem.hasReminder) return ''; return rem.isDue ? `<span class="px-2 py-0.5 text-[11px] font-bold bg-amber-500/25 text-amber-200 border border-amber-400">🔔 Outreach Due (${escapeHtml(rem.leadStr)})</span>` : `<span class="px-2 py-0.5 text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">Remind: ${escapeHtml(rem.dueDateIso)}</span>`; })()}
               <button type="button" data-action="pipeline" class="px-2 py-0.5 text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/40">Comms: ${prog.done}/${prog.total}</button>
             </div>
-            <p class="text-xs text-slate-300">${escapeHtml(r['Proposed Date', 'Payment Date'] ? formatDate(r['Proposed Date', 'Payment Date']) : 'Date TBD')} • ${escapeHtml(r['Location / Venue'] || 'Location TBD')}</p>
+            ${(() => { const sD = r['Event Date Start'] || r['Proposed Date'] || r['Start Date'] || ''; const eD = r['Event Date End'] || r['End Date'] || ''; const dStr = sD ? (eD && eD !== sD ? `${formatDate(sD)} – ${formatDate(eD)}` : formatDate(sD)) : 'Date TBD'; return `<p class="text-xs text-slate-300">${escapeHtml(dStr)} • ${escapeHtml(r['Location / Venue'] || 'Location TBD')}</p>`; })()}
             <p class="text-xs text-slate-400">Contact: <strong class="text-slate-200">${escapeHtml(r['Organizer / Contact'] || 'TBD')}</strong>${r['Contact Email'] ? ' • ' + escapeHtml(r['Contact Email']) : ''}${r['Contact Phone'] ? ' • ' + escapeHtml(r['Contact Phone']) : ''}</p>
             <p class="text-xs text-slate-400">Type: ${escapeHtml(r['Event Type'] || 'TBD')} • Est. Fee: <strong class="text-lime-300">${fmtMoney(r['Estimated Fee / Donation'] || 0)}</strong> • Lead: ${escapeHtml(r['Lead Coordinator'] || 'Unassigned')}</p>
             ${r['Notes'] ? `<p class="text-xs text-slate-500">${escapeHtml(r['Notes'])}</p>` : ''}
           </div>
           <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-800/80">
             ${stage.toLowerCase() === 'wish list' ? `<button type="button" data-action="start-outreach" class="px-2.5 py-1.5 rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 text-xs font-bold">Start Outreach</button>` : ''}
-            ${!isPromoted ? `<button type="button" data-action="promote" class="px-2.5 py-1.5 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 text-xs font-bold">Promote to Official Event</button>` : `<span class="text-xs text-lime-300 font-semibold self-center">✓ Promoted${r['Target Event ID'] ? ' (' + escapeHtml(r['Target Event ID']) + ')' : ''}</span>`}
+            ${!isPromoted ? `<button type="button" data-action="promote" class="px-2.5 py-1.5 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 text-xs font-bold">Promote to Official Event</button>` : `<span class="text-xs text-lime-300 font-semibold self-center">✓ Promoted${r['Target Event ID'] ? ' (' + escapeHtml(r['Target Event ID']) + ')' : ''}</span><button type="button" data-action="unpromote" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-xs font-semibold border border-amber-400/40">Demote to Request</button>`}
             <button type="button" data-action="edit" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-lime-300 text-xs font-semibold border border-slate-700">Edit</button>
             <button type="button" data-action="delete" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-red-950 text-red-400 text-xs font-medium border border-slate-700">Delete</button>
           </div>
@@ -3521,6 +3581,15 @@ function checkEventOutreachReminders() {
         });
         const promBtn = card.querySelector('[data-action="promote"]');
         if (promBtn) promBtn.addEventListener('click', () => promoteIntakeToEvent(idx));
+        const unpromBtn = card.querySelector('[data-action="unpromote"]');
+        if (unpromBtn) unpromBtn.addEventListener('click', () => {
+          r['Stage'] = 'New Request';
+          r['Target Event ID'] = '';
+          saveState();
+          postSheetAction({ action: 'upsertRow', sheetName: 'Event Intake', rowIndex: r._row || null, rowObj: r }).then((res) => { if (res && res.row) { r._row = res.row; saveState(); } });
+          renderIntake();
+          showToast(`Demoted "${r['Event Name'] || 'Request'}" back to New Request.`);
+        });
         card.querySelector('[data-action="edit"]').addEventListener('click', () => openRecordModal('intake', idx));
         card.querySelector('[data-action="delete"]').addEventListener('click', () => requestDelete('intake', idx, r['Event Name'] || 'Event Request'));
         container.appendChild(card);
@@ -3534,10 +3603,10 @@ function checkEventOutreachReminders() {
       const newEvt = {
         'Event ID': evtId,
         'Event Name': r['Event Name'] || 'New Event',
-        'Start Date': r['Proposed Date'] || '',
-        'End Date': r['Proposed Date'] || '',
+        'Start Date': r['Event Date Start'] || r['Proposed Date'] || '',
+        'End Date': r['Event Date End'] || r['End Date'] || r['Event Date Start'] || r['Proposed Date'] || '',
         'Status': 'Booked',
-        'Year': ((r['Proposed Date'] || '').slice(0, 4) || CURRENT_YEAR),
+        'Year': (((r['Event Date Start'] || r['Proposed Date'] || '').slice(0, 4)) || CURRENT_YEAR),
         'Appearance Fee': r['Estimated Fee / Donation'] || '0',
         'Lead Coordinator': r['Lead Coordinator'] || '',
         'Event Type': r['Event Type'] || '',
@@ -3553,8 +3622,8 @@ function checkEventOutreachReminders() {
       r['Stage'] = 'Promoted';
       r['Target Event ID'] = evtId;
       saveState();
-      postSheetAction({ action: 'upsertRow', sheetName: 'Events', rowIndex: null, rowObj: newEvt });
-      postSheetAction({ action: 'upsertRow', sheetName: 'Event Intake', rowIndex: r._row || null, rowObj: r });
+      postSheetAction({ action: 'upsertRow', sheetName: 'Events', rowIndex: null, rowObj: newEvt }).then((res) => { if (res && res.row) { newEvt._row = res.row; saveState(); } });
+      postSheetAction({ action: 'upsertRow', sheetName: 'Event Intake', rowIndex: r._row || null, rowObj: r }).then((res) => { if (res && res.row) { r._row = res.row; saveState(); } });
       playProtonPowerUp();
       showToast(`Promoted "${newEvt['Event Name']}" to Official Events (${evtId})!`);
       switchEventSubTab('official');
@@ -3895,11 +3964,13 @@ function checkEventOutreachReminders() {
               <div class="flex flex-wrap items-center gap-2 text-xs text-slate-300">
                 <span>Lead: <strong class="text-white">${escapeHtml(evt['Lead Coordinator'] || 'TBD')}</strong></span>
                 <span>•</span>
-                <span>Attending: <strong class="text-pink-300">${going.length}</strong></span>
+                <button type="button" data-goto-sub="rsvps" class="hover:underline text-left">Attending: <strong class="text-pink-300">${going.length}</strong></button>
                 <span>•</span>
-                <span>Props: <strong class="text-sky-300">${chkPacked}/${chkItems.length}</strong></span>
+                <button type="button" data-goto-sub="gear" class="hover:underline text-left">Props: <strong class="text-sky-300">${chkPacked}/${chkItems.length}</strong></button>
                 <span>•</span>
-                <span>Comms: <strong class="text-lime-300">${cp.done}/${cp.total}</strong></span>
+                <button type="button" data-goto-sub="comms" class="hover:underline text-left">Comms: <strong class="text-lime-300">${cp.done}/${cp.total}</strong></button>
+                <span>•</span>
+                <button type="button" data-goto-sub="feedback" class="hover:underline text-left">Feedback: <strong class="text-amber-300">${fbList.length}</strong></button>
               </div>
               <p class="text-xs text-slate-400 flex flex-wrap items-center gap-1.5"><span>Cash: <strong class="text-lime-300">${cashVal}</strong></span> • <span>Online / Zeffy: <strong class="text-sky-400">${zeffyVal}</strong></span> • <span>Est. Fee: <strong class="text-white">${fmtMoney(appFee)}</strong></span>${(appFee > 0 || feePaid) ? (feePaid ? '<span class="px-1.5 py-0.5 text-[10px] font-bold bg-emerald-400/15 text-emerald-300 border border-emerald-400/40 rounded">✓ Paid</span>' : '<span class="px-1.5 py-0.5 text-[10px] font-bold bg-amber-400/15 text-amber-300 border border-amber-400/40 rounded">Unpaid</span>') : ''}</p>
               ${(evt['Additional Information'] || '').trim() ? `
@@ -3919,6 +3990,9 @@ function checkEventOutreachReminders() {
 
         card.innerHTML = baseHeader + bodyHtml;
 
+        card.querySelectorAll('[data-goto-sub]').forEach((btn) => {
+          btn.addEventListener('click', () => { play8BitBeep(660, 0.05); switchEventSubTab(btn.dataset.gotoSub); });
+        });
         const infoBtn = card.querySelector('[data-action="toggle-info"]');
         if (infoBtn) {
           infoBtn.addEventListener('click', () => {
@@ -4907,15 +4981,44 @@ function checkEventOutreachReminders() {
       });
     }
 
+    let docsSubTab = 'ALL';
+    function renderDocsSubnav() {
+      const bar = document.getElementById('subnav-docs');
+      if (!bar) return;
+      const cats = [];
+      (state.docs || []).forEach((d) => {
+        const c = String(d['Category'] || d.category || 'General').trim() || 'General';
+        if (!cats.includes(c)) cats.push(c);
+      });
+      if (docsSubTab !== 'ALL' && !cats.includes(docsSubTab)) docsSubTab = 'ALL';
+      const mkBtn = (val, label) => {
+        const active = docsSubTab === val;
+        const cls = active
+          ? 'px-3 py-1.5 text-xs font-bold bg-lime-400 text-slate-950'
+          : 'px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300';
+        return `<button type="button" data-docs-sub="${escapeHtml(val)}" class="${cls}">${escapeHtml(label)}</button>`;
+      };
+      bar.innerHTML = mkBtn('ALL', 'All Docs') + cats.map((c) => mkBtn(c, c)).join('');
+      bar.querySelectorAll('[data-docs-sub]').forEach((b) => {
+        b.addEventListener('click', () => {
+          docsSubTab = b.dataset.docsSub;
+          renderDocs();
+        });
+      });
+    }
+
     function renderDocs() {
+      renderDocsSubnav();
       const q = (document.getElementById('docs-search').value || '').trim().toLowerCase();
-      const items = (state.docs || []).filter((d) =>
-        !q ||
-        (d['Title'] || d.title || '').toLowerCase().includes(q) ||
-        (d['Category'] || d.category || '').toLowerCase().includes(q) ||
-        (d['Audience'] || d.audience || '').toLowerCase().includes(q) ||
-        (d['Notes'] || d.notes || '').toLowerCase().includes(q)
-      );
+      const items = (state.docs || []).filter((d) => {
+        const cat = String(d['Category'] || d.category || 'General').trim() || 'General';
+        if (docsSubTab !== 'ALL' && cat !== docsSubTab) return false;
+        return !q ||
+          (d['Title'] || d.title || '').toLowerCase().includes(q) ||
+          cat.toLowerCase().includes(q) ||
+          (d['Audience'] || d.audience || '').toLowerCase().includes(q) ||
+          (d['Notes'] || d.notes || '').toLowerCase().includes(q);
+      });
 
       const container = document.getElementById('docs-list');
       container.innerHTML = '';
@@ -5753,7 +5856,7 @@ function checkEventOutreachReminders() {
       vendors: 'Vendors'
     };
 
-    const DATE_FIELDS = new Set(['Start Date', 'End Date', 'Expense Date', 'Date', 'Donation Date', 'Due Date', 'Proposed Date', 'Payment Date']);
+    const DATE_FIELDS = new Set(['Start Date', 'End Date', 'Event Date Start', 'Event Date End', 'Expense Date', 'Date', 'Donation Date', 'Due Date', 'Proposed Date', 'Payment Date']);
 
     function getDropdownConfig(bucket, colName) {
       const dd = state.dropdowns || {};
@@ -5794,17 +5897,6 @@ function checkEventOutreachReminders() {
       }
       if (colName === 'Vendor / Store') {
         return { key: 'merchVendors', options: merchVendorNames };
-      }
-      if (bucket === 'polls') {
-        if (!obj['Poll ID']) {
-          const maxP = (state.polls || []).reduce((mx, r) => {
-            const m = String(r['Poll ID'] || '').match(/(\d+)/);
-            return m ? Math.max(mx, parseInt(m[1], 10)) : mx;
-          }, 0);
-          obj['Poll ID'] = 'POLL-' + String(maxP + 1).padStart(3, '0');
-        }
-        if (!obj['Status']) obj['Status'] = 'Open';
-        if (!obj['Created Date']) obj['Created Date'] = TODAY_ISO;
       }
       if (bucket === 'donations') {
         if (colName === 'Donation Method') {
@@ -6004,8 +6096,8 @@ function checkEventOutreachReminders() {
       const existing = hasIdx ? state[bucket][index] : prefillObj;
       modalCtx = { bucket, index: hasIdx ? index : -1, rowNum: hasIdx && existing ? existing._row : null };
 
-      const labels = { events: 'Event', intake: 'Event Request', dues: 'Dues Payment', donations: 'Donation', polls: 'Crew Vote', inventory: 'Merch Item', raffles: 'Raffle Item', expenses: 'Expense', members: 'Member', docs: 'Document', deposits: 'Bank Deposit', disbursements: 'Charity Disbursement', charities: 'Charity', projects: 'Project', props: 'Booth Exhibit / Prop' };
-      document.getElementById('record-modal-title').textContent = existing ? `Edit ${labels[bucket]}` : `Add ${labels[bucket]}`;
+      const labels = { events: 'Event', intake: 'Event Request', dues: 'Dues Payment', donations: 'Donation', polls: 'Executive Vote', inventory: 'Merch Item', raffles: 'Raffle Item', expenses: 'Expense', members: 'Member', docs: 'Document', deposits: 'Bank Deposit', disbursements: 'Charity Disbursement', charities: 'Charity', projects: 'Project', props: 'Booth Exhibit / Prop' };
+      document.getElementById('record-modal-title').textContent = hasIdx ? `Edit ${labels[bucket]}` : `Add ${labels[bucket]}`;
       document.getElementById('record-modal-subtitle').textContent = `Showing all ${headers.length} columns from ${SHEET_MAP[bucket]}.`;
 
       const fieldsDiv = document.getElementById('record-fields');
@@ -6066,14 +6158,27 @@ function checkEventOutreachReminders() {
         fieldsDiv.appendChild(sec);
         catGridMap[k] = { sec, grid: sec.lastElementChild, cfg };
       });
-      headers.forEach((h) => {
+      let modalHeaders = [...headers];
+      if (bucket === 'events') {
+        const prefOrder = ['Event Name', 'Start Date', 'End Date', 'Status', 'Year', 'Event Type', 'Venue', 'Street Address', 'City', 'State'];
+        const prefSet = new Set(prefOrder);
+        modalHeaders = [...prefOrder.filter((x) => modalHeaders.includes(x)), ...modalHeaders.filter((x) => !prefSet.has(x))];
+      } else if (bucket === 'intake') {
+        const cleaned = modalHeaders.filter((x) => x !== 'Payment Date' && x !== 'Proposed Date' && x !== 'Event Date Start' && x !== 'Event Date End');
+        const nameIdx = cleaned.indexOf('Event Name');
+        cleaned.splice(nameIdx >= 0 ? nameIdx + 1 : 0, 0, 'Event Date Start', 'Event Date End');
+        modalHeaders = cleaned;
+      }
+      modalHeaders.forEach((h) => {
         if (bucket === 'members' && ['Member ID', 'Active RSVPs', 'Onboarding'].includes(h)) return;
-        if (bucket === 'intake' && ['Intake ID', 'Approval Checklist', 'Target Event ID'].includes(h)) return;
+        if (bucket === 'intake' && ['Intake ID', 'Approval Checklist', 'Target Event ID', 'Payment Date'].includes(h)) return;
         if (bucket === 'events' && ['Event ID', 'Cashbox', 'Starting Cash', 'Cash Collected', 'Total Cash', 'Digital Donations', 'Zeffy Donations', 'Checklist', 'Location'].includes(h)) return;
         const isLockedFin = bucket === 'events' && currentRole !== 'treasurer' && ['Total Cash', 'Digital Donations', 'Appearance Fee', 'Appearance Paid?'].includes(h);
         const baseLabel = (bucket === 'events' && h === 'Appearance Fee') ? 'Est. Appearance Fee ($)' : ((bucket === 'donations' && h === 'Donation Method') ? 'Donation Type / Method' : h);
         const labelText = isLockedFin ? `${baseLabel} (Treasurer Only)` : baseLabel;
         let val = existing ? (existing[h] || '') : '';
+        if (bucket === 'intake' && h === 'Event Date Start' && !val && existing) val = existing['Proposed Date'] || existing['Start Date'] || '';
+        if (bucket === 'intake' && h === 'Event Date End' && !val && existing) val = existing['End Date'] || '';
         if (h === 'SONY Approved' || (bucket === 'docs' && h === 'Share with Members')) {
           const low = String(val).trim().toLowerCase();
           if (low === 'true' || low === 'yes') val = 'Yes';
@@ -6275,10 +6380,10 @@ function checkEventOutreachReminders() {
             <label class="block text-[11px] font-medium text-slate-400 mb-1">Document File or URL (Upload/replace file in Drive or paste link)</label>
             <div class="bg-slate-950 border border-slate-700 p-3 space-y-2">
               <div class="flex flex-wrap items-center gap-2">
-                <label class="px-3 py-1.5 bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs cursor-pointer inline-flex items-center gap-1.5">
-                  <span>Upload / Replace Document</span>
-                  <input type="file" accept=".pdf,.doc,.docx,.txt,.md,image/*,application/pdf" data-doc-file class="hidden" />
-                </label>
+                <button type="button" data-doc-trigger class="px-3.5 py-2 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs cursor-pointer inline-flex items-center gap-1.5 border border-lime-300 shadow">
+                  <span>Click to Upload Document / PDF</span>
+                </button>
+                <input type="file" accept=".pdf,.doc,.docx,.txt,.md,image/*,application/pdf" data-doc-file class="hidden" />
                 <span data-doc-file-label class="text-xs text-sky-300 hidden"></span>
               </div>
               <input type="text" data-col="URL" value="${escapeHtml(val)}" placeholder="https://docs.google.com/..." class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" />
@@ -6286,6 +6391,8 @@ function checkEventOutreachReminders() {
           `;
           const urlInp = wrap.querySelector('input[data-col="URL"]');
           const docFileInp = wrap.querySelector('[data-doc-file]');
+          const docTriggerBtn = wrap.querySelector('[data-doc-trigger]');
+          if (docTriggerBtn && docFileInp) docTriggerBtn.addEventListener('click', () => docFileInp.click());
           const docLbl = wrap.querySelector('[data-doc-file-label]');
           urlInp.dataset.oldDocUrl = val;
           docFileInp.addEventListener('change', async (e) => {
@@ -6511,7 +6618,36 @@ function checkEventOutreachReminders() {
         }
         if (!obj['Status']) obj['Status'] = 'Active';
       }
+      if (bucket === 'polls') {
+        if (!obj['Poll ID']) {
+          const maxP = (state.polls || []).reduce((mx, r) => {
+            const m = String(r['Poll ID'] || '').match(/(\d+)/);
+            return m ? Math.max(mx, parseInt(m[1], 10)) : mx;
+          }, 0);
+          obj['Poll ID'] = 'POLL-' + String(maxP + 1).padStart(3, '0');
+        }
+        if (!obj['Status']) obj['Status'] = 'Open';
+        if (!obj['Created Date']) obj['Created Date'] = TODAY_ISO;
+      }
+      if (bucket === 'intake') {
+        if (!obj['Intake ID']) {
+          const maxI = (state.intake || []).reduce((mx, r) => {
+            const m = String(r['Intake ID'] || '').match(/(\d+)/);
+            return m ? Math.max(mx, parseInt(m[1], 10)) : mx;
+          }, 0);
+          obj['Intake ID'] = 'INT-' + String(maxI + 1).padStart(3, '0');
+        }
+        if (obj['Event Date Start']) obj['Proposed Date'] = obj['Event Date Start'];
+        if (!obj['Stage']) obj['Stage'] = 'New Request';
+      }
       if (bucket === 'events') {
+        if (!obj['Event ID']) {
+          const maxE = (state.events || []).reduce((mx, r) => {
+            const m = String(r['Event ID'] || '').match(/(\d+)/);
+            return m ? Math.max(mx, parseInt(m[1], 10)) : mx;
+          }, 0);
+          obj['Event ID'] = 'EVT-' + String(maxE + 1).padStart(3, '0');
+        }
         const composedLoc = [obj['Street Address'], obj['City'], obj['State']].filter(Boolean).join(', ');
         if (composedLoc) obj['Location'] = composedLoc;
         if (obj['Start Date'] && obj['Start Date'].length >= 4) {
@@ -6526,7 +6662,9 @@ function checkEventOutreachReminders() {
       refreshDatalists();
       const urlEl = document.querySelector('#record-fields [data-col="URL"]');
       const extraDocMeta = (bucket === 'docs' && urlEl && urlEl.dataset.docFileName) ? { docFileName: urlEl.dataset.docFileName, oldDocUrl: urlEl.dataset.oldDocUrl || '' } : {};
-      postSheetAction({ action: 'upsertRow', sheetName: SHEET_MAP[bucket], rowIndex: rowNum, rowObj: obj, ...extraDocMeta });
+      postSheetAction({ action: 'upsertRow', sheetName: SHEET_MAP[bucket], rowIndex: rowNum, rowObj: obj, ...extraDocMeta }).then((res) => {
+        if (res && res.row) { obj._row = res.row; saveState(); }
+      });
       document.getElementById('record-modal').classList.add('hidden');
       showToast(`Saved to ${SHEET_MAP[bucket]}!`);
       render();
@@ -7485,7 +7623,7 @@ function checkEventOutreachReminders() {
         : allPolls;
       listEl.innerHTML = '';
       if (!rows.length) {
-        listEl.innerHTML = '<div class="md:col-span-2 bg-slate-900 border border-slate-800 rounded-xl p-5 text-xs text-slate-400">No votes found for this filter. Click <strong>+ New Vote</strong> to post a Yea / Nay question for the crew.</div>';
+        listEl.innerHTML = '<div class="md:col-span-2 bg-slate-900 border border-slate-800 rounded-xl p-5 text-xs text-slate-400">No votes found for this filter. Click <strong>+ New Vote</strong> to post a Yes / No question for the crew.</div>';
         return;
       }
       const activeNames = (state.members || [])
@@ -7516,17 +7654,17 @@ function checkEventOutreachReminders() {
             ${p['Notes'] ? `<p class="text-xs text-slate-400">${escapeHtml(p['Notes'])}</p>` : ''}
             <div class="space-y-1">
               <div class="flex items-center justify-between text-xs font-bold">
-                <span class="text-lime-300">👍 Yea: ${yeas.length}</span>
+                <span class="text-lime-300">👍 Yes: ${yeas.length}</span>
                 <span class="text-slate-400 font-normal">${total} voted • ${pending.length} pending</span>
-                <span class="text-red-300">👎 Nay: ${nays.length}</span>
+                <span class="text-red-300">👎 No: ${nays.length}</span>
               </div>
               <div class="w-full h-2 bg-red-950/60 rounded-full overflow-hidden border border-slate-800">
                 <div class="h-full bg-lime-400" style="width:${yeaPct}%"></div>
               </div>
             </div>
             <div class="space-y-1.5 text-[11px]">
-              ${yeas.length ? `<div class="flex flex-wrap gap-1"><span class="text-lime-300 font-semibold mr-1">Yea:</span>${yeas.map((n) => `<span class="px-1.5 py-0.5 bg-lime-400/15 text-lime-200 border border-lime-400/30 rounded">${escapeHtml(n)}</span>`).join('')}</div>` : ''}
-              ${nays.length ? `<div class="flex flex-wrap gap-1"><span class="text-red-300 font-semibold mr-1">Nay:</span>${nays.map((n) => `<span class="px-1.5 py-0.5 bg-red-500/15 text-red-200 border border-red-500/30 rounded">${escapeHtml(n)}</span>`).join('')}</div>` : ''}
+              ${yeas.length ? `<div class="flex flex-wrap gap-1"><span class="text-lime-300 font-semibold mr-1">Yes:</span>${yeas.map((n) => `<span class="px-1.5 py-0.5 bg-lime-400/15 text-lime-200 border border-lime-400/30 rounded">${escapeHtml(n)}</span>`).join('')}</div>` : ''}
+              ${nays.length ? `<div class="flex flex-wrap gap-1"><span class="text-red-300 font-semibold mr-1">No:</span>${nays.map((n) => `<span class="px-1.5 py-0.5 bg-red-500/15 text-red-200 border border-red-500/30 rounded">${escapeHtml(n)}</span>`).join('')}</div>` : ''}
               ${(!isClosed && pending.length) ? `<details class="text-slate-400 pt-1"><summary class="cursor-pointer hover:text-amber-300 font-semibold">Not Yet Voted (${pending.length})</summary><div class="flex flex-wrap gap-1 mt-1.5">${pending.map((n) => `<span class="px-1.5 py-0.5 bg-slate-950 text-slate-400 border border-slate-800 rounded">${escapeHtml(n)}</span>`).join('')}</div></details>` : ''}
             </div>
           </div>
@@ -7541,7 +7679,7 @@ function checkEventOutreachReminders() {
           </div>
         `;
         card.querySelector('[data-action="copy-discord"]').addEventListener('click', () => {
-          const msg = `🗳️ **New Crew Vote:** ${p['Question'] || ''} — Open the MAGB Member App → **Crew Votes** to tap Yea or Nay!`;
+          const msg = `🗳️ **New Executive Vote:** ${p['Question'] || ''} — Open the MAGB Member App → **Executive Votes** to tap Yes or No!`;
           navigator.clipboard?.writeText(msg);
           showToast('Copied Discord announcement to clipboard!');
         });
@@ -7769,6 +7907,216 @@ function checkEventOutreachReminders() {
     document.getElementById('approvals-status-filter')?.addEventListener('change', renderApprovals);
     document.getElementById('btn-refresh-approvals')?.addEventListener('click', () => syncFromSheet(true));
 
+
+    // === BUILT-IN REPORTS & EMAIL EXPORTS ===
+    function csvEscapeCell(v) {
+      const s = String(v == null ? '' : v);
+      return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    }
+    function downloadCsvFile(filename, headers, rows) {
+      const lines = [headers.map(csvEscapeCell).join(',')];
+      rows.forEach((r) => lines.push(r.map(csvEscapeCell).join(',')));
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('Downloaded ' + filename);
+    }
+    function buildReportTableHtml(title, subtitle, kpis, headers, rows) {
+      const kpiHtml = (kpis || []).map((k) =>
+        `<div style="display:inline-block;margin:0 12px 10px 0;padding:8px 12px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc;"><div style="font-size:11px;color:#64748b;text-transform:uppercase;">${escapeHtml(k.label)}</div><div style="font-size:16px;font-weight:700;color:#0f172a;">${escapeHtml(k.value)}</div></div>`
+      ).join('');
+      const thHtml = headers.map((h) => `<th style="text-align:left;padding:6px 8px;border-bottom:2px solid #334155;font-size:12px;background:#f1f5f9;">${escapeHtml(h)}</th>`).join('');
+      const trHtml = rows.map((r) => `<tr>${r.map((c) => {
+        const s = String(c == null ? '' : c);
+        const cell = /^https?:\/\//i.test(s) ? `<a href="${escapeHtml(s)}" target="_blank">View File</a>` : escapeHtml(s);
+        return `<td style="padding:6px 8px;border-bottom:1px solid #e2e8f0;font-size:12px;vertical-align:top;">${cell}</td>`;
+      }).join('')}</tr>`).join('');
+      return `
+        <div style="font-family:system-ui,-apple-system,sans-serif;color:#0f172a;max-width:960px;margin:0 auto;">
+          <h2 style="margin:0 0 4px;">${escapeHtml(title)}</h2>
+          <p style="margin:0 0 14px;font-size:12px;color:#475569;">${escapeHtml(subtitle)} • Generated ${escapeHtml(TODAY_ISO)}</p>
+          <div style="margin-bottom:12px;">${kpiHtml}</div>
+          <table style="width:100%;border-collapse:collapse;"><thead><tr>${thHtml}</tr></thead><tbody>${trHtml}</tbody></table>
+        </div>`;
+    }
+    function openPrintableReport(title, subtitle, kpis, headers, rows) {
+      const win = window.open('', '_blank');
+      if (!win) { showToast('Allow pop-ups to print/save PDF.', true); return; }
+      const body = buildReportTableHtml(title, subtitle, kpis, headers, rows);
+      win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title></head><body style="padding:24px;">${body}<script>window.onload=function(){window.print();};<\/script></body></html>`);
+      win.document.close();
+    }
+    async function emailReportViaBackend({ reportType, year, title, subtitle, kpis, headers, rows, bundleReceipts = false, receiptUrls = [], defaultTo = '' }) {
+      if (!syncUrl) { showToast('Sync URL not configured.', true); return; }
+      const to = prompt('Send report to email address:', defaultTo || 'josh@maghostbusters.com');
+      if (!to || !to.trim()) return;
+      const htmlBody = buildReportTableHtml(title, subtitle, kpis, headers, rows);
+      const textBody = [title, subtitle, '', ...(kpis || []).map((k) => `${k.label}: ${k.value}`), '', headers.join(' | '), ...rows.map((r) => r.join(' | '))].join('\n');
+      showToast(bundleReceipts ? 'Bundling receipts & sending email...' : 'Sending report email...');
+      try {
+        const res = await fetch(syncUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            idToken: execIdToken || '',
+            action: 'emailReport',
+            reportType,
+            year,
+            to: to.trim(),
+            subject: title + ' (' + year + ')',
+            textBody,
+            htmlBody,
+            bundleReceipts,
+            receiptUrls
+          })
+        });
+        const j = await res.json();
+        if (!j || !j.ok) throw new Error(j && j.error ? j.error : 'Email failed');
+        showToast('Report emailed to ' + to.trim() + (j.folderUrl ? ' (with bundled receipts folder!)' : '!'));
+      } catch (err) {
+        showToast('Could not send report: ' + (err && err.message ? err.message : 'Error'), true);
+      }
+    }
+
+    function getMerchReportData() {
+      const items = state.inventory || [];
+      let totalUnits = 0, totalCost = 0, totalRetail = 0, lowCount = 0;
+      const headers = ['SKU', 'Item Name', 'Category', 'Storage Location', 'Qty', 'Unit Cost', 'Retail Price', 'Stock Value (Cost)', 'Retail Value', 'Status'];
+      const rows = items.map((m) => {
+        const qty = parseFloat(m['Quantity in Stock']) || 0;
+        const cost = parseMoney(m['Unit Cost']);
+        const ret = parseMoney(m['Retail Price']);
+        totalUnits += qty;
+        totalCost += qty * cost;
+        totalRetail += qty * ret;
+        if (qty <= 5) lowCount++;
+        return [m['Item SKU'] || '', m['Item Name'] || '', m['Category'] || '', m['Storage Location'] || '', String(qty), fmtMoney(cost), fmtMoney(ret), fmtMoney(qty * cost), fmtMoney(qty * ret), m['Stock Status'] || (qty <= 5 ? 'Low Stock' : 'In Stock')];
+      });
+      return {
+        title: 'MAGB Merchandise & Inventory Valuation Report',
+        subtitle: `${items.length} catalog items across all storage locations`,
+        year: CURRENT_YEAR,
+        kpis: [
+          { label: 'Catalog SKUs', value: String(items.length) },
+          { label: 'Total Units', value: String(totalUnits) },
+          { label: 'Inventory Cost Value', value: fmtMoney(totalCost) },
+          { label: 'Retail Value', value: fmtMoney(totalRetail) },
+          { label: 'Low Stock (<=5)', value: String(lowCount) }
+        ],
+        headers,
+        rows
+      };
+    }
+
+    function getExpensesReportData() {
+      const fy = getFinanceYear();
+      const rowsData = (state.expenses || []).filter((e) => matchesFinanceYear(e['Expense Date']));
+      const total = rowsData.reduce((s, e) => s + parseMoney(e['Amount']), 0);
+      const receiptUrls = rowsData.map((e) => e['Photo'] || '').filter((u) => /^https?:\/\//i.test(String(u || '').trim()));
+      const headers = ['ID', 'Date', 'Category', 'Vendor / Payee', 'Purpose', 'Payment Method', 'Amount', 'Receipt Link'];
+      const rows = rowsData.map((e) => [
+        e['Expense ID'] || '', e['Expense Date'] || '', e['Category'] || '', e['Vendor / Payee'] || '',
+        e['Purpose / Event Description'] || '', e['Payment Method'] || '', fmtMoney(parseMoney(e['Amount'])), e['Photo'] || ''
+      ]);
+      return {
+        title: `MAGB Expenses & Receipts Report — ${fy}`,
+        subtitle: `${rowsData.length} expense entries (${receiptUrls.length} attached receipts)`,
+        year: fy,
+        kpis: [
+          { label: 'Finance Year', value: String(fy) },
+          { label: 'Total Expenses', value: fmtMoney(total) },
+          { label: 'Expense Count', value: String(rowsData.length) },
+          { label: 'Attached Receipts', value: String(receiptUrls.length) }
+        ],
+        headers,
+        rows,
+        receiptUrls
+      };
+    }
+
+    function getYearEndReportData() {
+      const fy = getFinanceYear();
+      const yrDeposits = (state.deposits || []).filter((d) => matchesFinanceYear(d['Date']));
+      const yrDonations = (state.donations || []).filter((d) => matchesFinanceYear(d['Donation Date']));
+      const yrDisbursements = (state.disbursements || []).filter((d) => matchesFinanceYear(d['Date']));
+      const yrExpenses = (state.expenses || []).filter((e) => matchesFinanceYear(e['Expense Date']));
+      const duesRows = (state.dues || []).filter((d) => matchesFinanceYear(d['Payment Date'], d['Dues Year']));
+      const depSum = yrDeposits.reduce((s, d) => s + parseMoney(d['Amount']), 0);
+      const donSum = yrDonations.reduce((s, d) => s + parseMoney(d['Amount']), 0);
+      const disbSum = yrDisbursements.reduce((s, d) => s + parseMoney(d['Amount']), 0);
+      const expSum = yrExpenses.reduce((s, e) => s + parseMoney(e['Amount']), 0);
+      const duesSum = duesRows.reduce((s, d) => s + parseMoney(d['Amount']), 0);
+      const headers = ['Section', 'Item / Category', 'Count', 'Total Amount'];
+      const rows = [
+        ['Income', 'Bank Deposits', String(yrDeposits.length), fmtMoney(depSum)],
+        ['Income', 'Direct Donations Logged', String(yrDonations.length), fmtMoney(donSum)],
+        ['Income', 'Membership Dues Logged', String(duesRows.length), fmtMoney(duesSum)],
+        ['Outflow', 'Operating Expenses', String(yrExpenses.length), fmtMoney(expSum)],
+        ['Outflow', 'Charity Disbursements', String(yrDisbursements.length), fmtMoney(disbSum)]
+      ];
+      return {
+        title: `MAGB Year-End 501(c)(3) Financial Summary — ${fy}`,
+        subtitle: `Consolidated income, expenses, dues, and charity disbursements`,
+        year: fy,
+        kpis: [
+          { label: 'Bank Deposits', value: fmtMoney(depSum) },
+          { label: 'Direct Donations', value: fmtMoney(donSum) },
+          { label: 'Operating Expenses', value: fmtMoney(expSum) },
+          { label: 'Charity Disbursed', value: fmtMoney(disbSum) },
+          { label: 'Dues Collected', value: fmtMoney(duesSum) }
+        ],
+        headers,
+        rows
+      };
+    }
+
+    document.getElementById('btn-merch-report')?.addEventListener('click', () => {
+      document.getElementById('merch-report-bar')?.classList.toggle('hidden');
+    });
+    document.getElementById('btn-merch-csv')?.addEventListener('click', () => {
+      const r = getMerchReportData();
+      downloadCsvFile(`MAGB_Merch_Inventory_${TODAY_ISO}.csv`, r.headers, r.rows);
+    });
+    document.getElementById('btn-merch-pdf')?.addEventListener('click', () => {
+      const r = getMerchReportData();
+      openPrintableReport(r.title, r.subtitle, r.kpis, r.headers, r.rows);
+    });
+    document.getElementById('btn-merch-email')?.addEventListener('click', () => {
+      const r = getMerchReportData();
+      emailReportViaBackend({ reportType: 'merch', ...r, defaultTo: 'david@maghostbusters.com' });
+    });
+
+    document.getElementById('btn-exp-csv')?.addEventListener('click', () => {
+      const r = getExpensesReportData();
+      downloadCsvFile(`MAGB_Expenses_${r.year}_${TODAY_ISO}.csv`, r.headers, r.rows);
+    });
+    document.getElementById('btn-exp-pdf')?.addEventListener('click', () => {
+      const r = getExpensesReportData();
+      openPrintableReport(r.title, r.subtitle, r.kpis, r.headers, r.rows);
+    });
+    document.getElementById('btn-exp-email')?.addEventListener('click', () => {
+      const r = getExpensesReportData();
+      emailReportViaBackend({ reportType: 'expenses', ...r, bundleReceipts: true, defaultTo: 'josh@maghostbusters.com' });
+    });
+
+    document.getElementById('btn-yearend-csv')?.addEventListener('click', () => {
+      const r = getYearEndReportData();
+      downloadCsvFile(`MAGB_YearEnd_Summary_${r.year}_${TODAY_ISO}.csv`, r.headers, r.rows);
+    });
+    document.getElementById('btn-yearend-pdf')?.addEventListener('click', () => {
+      const r = getYearEndReportData();
+      openPrintableReport(r.title, r.subtitle, r.kpis, r.headers, r.rows);
+    });
+    document.getElementById('btn-yearend-email')?.addEventListener('click', () => {
+      const r = getYearEndReportData();
+      emailReportViaBackend({ reportType: 'yearEnd', ...r, defaultTo: 'josh@maghostbusters.com' });
+    });
   </script>
 </body>
 </html>
