@@ -707,6 +707,36 @@
       padding-bottom: 0.5rem !important;
     }
 
+
+    /* Cross-skin readable dropdowns (<select> & <option>) */
+    select {
+      color-scheme: dark;
+      background-color: #0f172a;
+    }
+    select option, select optgroup {
+      background-color: #0f172a !important;
+      color: #f1f5f9 !important;
+    }
+    body.nostromo-mode select {
+      color-scheme: dark;
+      background-color: #030705 !important;
+      color: #d6ffe2 !important;
+    }
+    body.nostromo-mode select option,
+    body.nostromo-mode select optgroup {
+      background-color: #030705 !important;
+      color: #d6ffe2 !important;
+    }
+    body.synthwave-mode select {
+      color-scheme: dark;
+      background-color: #140832 !important;
+      color: #fde047 !important;
+    }
+    body.synthwave-mode select option,
+    body.synthwave-mode select optgroup {
+      background-color: #140832 !important;
+      color: #f8fafc !important;
+    }
   </style>
 </head>
 <body class="text-slate-100 min-h-screen flex flex-col overflow-x-hidden">
