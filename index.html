@@ -7189,6 +7189,17 @@ function checkEventOutreachReminders() {
       renderEvents();
     });
 
+    // --- Google Cloud OAuth Sign-In Gate (GitHub Pages) & Role Permissions ---
+    const DEFAULT_OAUTH_CLIENT_ID = '255247102438-n55cva4lpf0stisui8nts23dun6h5jj6.apps.googleusercontent.com';
+    const OAUTH_CID_KEY = 'magb_exec_oauth_client_id_v1';
+    const OAUTH_TOK_KEY = 'magb_exec_id_token_v1';
+    let execOAuthClientId = (() => {
+      try { return localStorage.getItem(OAUTH_CID_KEY) || DEFAULT_OAUTH_CLIENT_ID; } catch (e) { return DEFAULT_OAUTH_CLIENT_ID; }
+    })();
+    let execIdToken = (() => {
+      try { return sessionStorage.getItem(OAUTH_TOK_KEY) || ''; } catch (e) { return ''; }
+    })();
+
     applyRolePermissions();
     refreshDatalists();
     populateYearSelect();
@@ -7468,17 +7479,6 @@ function checkEventOutreachReminders() {
     });
     document.getElementById('polls-status-filter')?.addEventListener('change', renderPolls);
 
-
-    // --- Google Cloud OAuth Sign-In Gate (GitHub Pages) & Role Permissions ---
-    const DEFAULT_OAUTH_CLIENT_ID = '255247102438-n55cva4lpf0stisui8nts23dun6h5jj6.apps.googleusercontent.com';
-    const OAUTH_CID_KEY = 'magb_exec_oauth_client_id_v1';
-    const OAUTH_TOK_KEY = 'magb_exec_id_token_v1';
-    let execOAuthClientId = (() => {
-      try { return localStorage.getItem(OAUTH_CID_KEY) || DEFAULT_OAUTH_CLIENT_ID; } catch (e) { return DEFAULT_OAUTH_CLIENT_ID; }
-    })();
-    let execIdToken = (() => {
-      try { return sessionStorage.getItem(OAUTH_TOK_KEY) || ''; } catch (e) { return ''; }
-    })();
 
     function applyExecRolePermissions() {
       const isTreas = currentRole === 'treasurer';
