@@ -2431,7 +2431,7 @@ function checkEventOutreachReminders() {
     const PROJ_SEED = {"projects":[],"priorities":["I had a dream...","I'm working here!","It's on the list","TOP PRIORITY","Yay, Complete!"],"statuses":["Completed","In progress","Not started","On hold","Ongoing","Researching"],"helpOpts":["No, Thank you","Yes, Help!"]};
     const PROJ_HEADERS = ["Priority", "Task", "Description", "Status", "Location", "Owner", "Volunteers", "Help Wanted", "Help Details", "Due Date", "Projected Launch", "Notes", "Support Files", "Expected Cost", "Allocated Budget", "Funding Decision"];
     const TREASURY_SEED = {"headers":{"deposits":["Deposit ID","Date","Event Name","Bank","Year","Amount","Notes"],"disbursements":["Disbursement ID","Date","Charity Recipient","Associated Event","Disbursement Method","Amount","Notes","Check Number"],"charities":["Charity Name","Legal Status","Primary Contact","Contact Email","Website","Location","Default Disbursement Method","Notes","SONY Approved"]},"deposits":[],"disbursements":[],"charities":[]};
-    const DEFAULT_DROPDOWNS = {"eventStatuses": ["Booked", "Tentative", "Completed", "Cancelled", "In Progress", "Postponed"], "eventTypes": ["Comic Con & Expo", "Parade & Festival", "Haunt & Appearance", "Brewery Event", "Private Appearance", "Photoshoot", "Community Event", "Fundraiser"], "years": ["2025", "2026", "2027"], "donationMethods": ["Cash", "Zeffy", "Appearance Fee", "Benevity / Corporate Match", "Website Donation", "Fundraiser", "Etsy Merch / Payout", "PayPal / Zelle", "Physical Check"], "donationDesignations": ["General Fund", "Charity / Disbursement", "Equipment & Props", "Event Appearance"], "yesNo": ["Yes", "No"], "itemCategories": ["Pins & Badges", "Stickers & Prints", "Patches", "Collectibles", "Raffles & Tickets", "Raw Ingredients", "Interactive Samples", "Chemical Agents", "Packaging", "Kits", "Props & Set Pieces", "Plush & Toys", "Prop Replicas", "Apparel", "Art Prints", "Charity Swag", "Displays & Signage", "Additives", "Art & Prints", "Booth & Logistics", "Booth Graphics", "Interactive Booth Display", "Prop Maintenance & Supplies", "Props", "Signage", "Stage Backdrops", "Supplies", "Tickets"], "inventoryTypes": ["Merchandise", "Slime Lab"], "ticketTiers": ["Standard ($5)", "Wingspan ($25)"], "raffleStatuses": ["Out of Stock", "Ready"], "expenseCategories": ["Booth & Logistics", "Booth Graphics", "Prop Maintenance & Supplies", "Supplies"], "paymentMethods": ["Cash", "Rockland Trust Debit Card", "Rockland Trust Check", "Zombie Leader Link", "Reimbursement", "ACH / Bank Transfer", "Credit Card", "None"], "memberStatuses": ["Active", "Applicant", "Rookie", "Trial Period", "Inactive", "Disgraced"], "memberships": ["Executive", "Member", "Family", "Friends"], "operationalRoles": ["CTO", "Member", "Event Coordinator", "Executive", "Family Member", "Friend of MAGB", "President / Treasurer / Prop Master"], "states": ["CT", "MA", "ME", "NH", "RI", "VT"], "docCategories": ["Agenda & Operations", "Financial", "Executive Responsibilities", "Procedural Documents", "Other"], "intakeStages": ["Wish List", "New Request", "Gathering Details", "Availability Check", "Contract / Invoice", "Ready to Book", "Promoted", "Declined"], "fundingDecisions": ["Approved / Pursue", "Under Review", "On Hold / Back Burner", "Funded / Complete"]};
+    const DEFAULT_DROPDOWNS = {"eventStatuses": ["Booked", "Tentative", "Completed", "Cancelled", "In Progress", "Postponed"], "eventTypes": ["Comic Con & Expo", "Parade & Festival", "Haunt & Appearance", "Brewery Event", "Private Appearance", "Photoshoot", "Community Event", "Fundraiser"], "years": ["2025", "2026", "2027"], "donationMethods": ["Cash", "Zeffy", "Appearance Fee", "Benevity / Corporate Match", "Website Donation", "Fundraiser", "Etsy Merch / Payout", "PayPal / Zelle", "Physical Check"], "donationDesignations": ["General Fund", "Charity / Disbursement", "Equipment & Props", "Event Appearance"], "yesNo": ["Yes", "No"], "itemCategories": ["Pins & Badges", "Stickers & Prints", "Patches", "Collectibles", "Raffles & Tickets", "Raw Ingredients", "Interactive Samples", "Chemical Agents", "Packaging", "Kits", "Props & Set Pieces", "Plush & Toys", "Prop Replicas", "Apparel", "Art Prints", "Charity Swag", "Displays & Signage", "Additives", "Art & Prints", "Booth & Logistics", "Booth Graphics", "Interactive Booth Display", "Prop Maintenance & Supplies", "Props", "Signage", "Stage Backdrops", "Supplies", "Tickets"], "inventoryTypes": ["Merchandise", "Slime Lab"], "ticketTiers": ["Standard ($5)", "Wingspan ($25)"], "raffleStatuses": ["Out of Stock", "Ready"], "expenseCategories": ["Booth & Logistics", "Booth Graphics", "Prop Maintenance & Supplies", "Supplies"], "paymentMethods": ["Cash", "Rockland Trust Debit Card", "Rockland Trust Check", "Reimbursement", "ACH / Bank Transfer", "Credit Card", "None"], "memberStatuses": ["Active", "Applicant", "Rookie", "Trial Period", "Inactive", "Disgraced"], "memberships": ["Executive", "Member", "Family", "Friends"], "operationalRoles": ["CTO", "Member", "Event Coordinator", "Executive", "Family Member", "Friend of MAGB", "President / Treasurer / Prop Master"], "states": ["CT", "MA", "ME", "NH", "RI", "VT"], "docCategories": ["Agenda & Operations", "Financial", "Executive Responsibilities", "Procedural Documents", "Other"], "intakeStages": ["Wish List", "New Request", "Gathering Details", "Availability Check", "Contract / Invoice", "Ready to Book", "Promoted", "Declined"], "fundingDecisions": ["Approved / Pursue", "Under Review", "On Hold / Back Burner", "Funded / Complete"]};
     const INITIAL_DATA = {"headers":{"events":["Event ID","Event Name","Start Date","Status","Year","Cashbox","Starting Cash","Cash Collected","Total Cash","Digital Donations","Appearance Fee","Lead Coordinator","Co-Coordinator","Event Type","Charity","Location","Notes","Appearance Paid?","End Date","Venue","Event Contact Name","Checklist","Street Address","City","State","Event Contact Phone","Event Contact Email","Additional Information","Event Group"],"inventory":["Item SKU","Item Name","Category","Inventory Type","Quantity in Stock","Unit Cost","Retail Price","Storage Location","Status & Notes","Inventory Value","Stock Status","Photo","Vendor / Store","Reorder URL"],"raffles":["Item Name","Category","Donor","Estimated Value","Ticket Tier","Quantity","Storage Location","Target Show","Status","Notes","Raffle ID","Photo"],"expenses":["Expense ID","Expense Date","Category","Vendor / Payee","Purpose / Event Description","Amount","Payment Method","Receipt & Reference","Photo"],"members":["Member ID","Full Name","Operational Role","Status","Membership","Email Address","Phone Number","Street Address","Town / City","State","Zip Code","Equipment & Pack","Patch Achievement","Year Joined","Notes & Specialization","Discord Name","Active RSVPs","Patch Name","Relationship","Sponsoring Member","Onboarding","Dues Paid"]},"events":[],"inventory":[],"raffles":[],"expenses":[],"members":[],"locations":["Central HQ / Prop Storage","Jeff Etsy Store","Josh House","Brie House","Bluestreak's House","Jeff's House"],"rsvps":{}};
 
     const INITIAL_FEEDBACK = [
@@ -2502,7 +2502,7 @@ function checkEventOutreachReminders() {
       ['Street Address', 'City', 'State', 'Event Contact Phone', 'Event Contact Email', 'Checklist', 'Additional Information', 'Event Group'].forEach((c) => {
         if (!base.headers.events.includes(c)) base.headers.events.push(c);
       });
-      ['inventory', 'raffles', 'props', 'expenses'].forEach((b) => {
+      ['inventory', 'raffles', 'baskets', 'auctions', 'props', 'expenses', 'disbursements', 'deposits', 'donations'].forEach((b) => {
         if (base.headers[b] && !base.headers[b].includes('Photo')) base.headers[b].push('Photo');
       });
       if (!Array.isArray(base.intake)) base.intake = [];
@@ -2857,6 +2857,8 @@ function checkEventOutreachReminders() {
         const sn = body.sheetName || '';
         if (sn === 'Expenses') body.photoFolder = 'Receipts';
         else if (sn === 'Charity Disbursements') body.photoFolder = 'Charity Receipts';
+        else if (sn === 'Bank Deposits' || sn === 'Donations') body.photoFolder = 'Receipts';
+        else if (sn === 'Raffle Packages') body.photoFolder = 'Raffles';
         else if (sn === 'Set Inventory') body.photoFolder = 'Set & Props';
         else if (sn === 'Raffle Items') body.photoFolder = 'Raffles';
         else if (sn === 'Auctions') body.photoFolder = 'Auctions';
@@ -4154,14 +4156,14 @@ function checkEventOutreachReminders() {
             <button type="button" data-action="split" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-semibold border border-slate-700">Split Storage</button>
             <button type="button" data-action="edit" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-lime-300 text-xs font-semibold border border-slate-700">Edit</button>
             <button type="button" data-action="delete" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-red-950 text-red-400 text-xs font-medium border border-slate-700">Delete</button>
-            <label class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-semibold border border-slate-700 cursor-pointer inline-flex items-center gap-1" title="Auto-resize & upload photo to Workspace Drive">
-              <span>${photoItem['Photo'] ? 'Change Photo' : '+ Upload Photo'}</span>
-              <input type="file" accept="image/*" data-quick-photo class="hidden" />
-            </label>
+            <button type="button" data-quick-photo-btn class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-semibold border border-slate-700 cursor-pointer inline-flex items-center gap-1" title="Auto-resize & upload photo to Workspace Drive">${photoItem['Photo'] ? 'Change Photo' : '+ Upload Photo'}</button>
+            <input type="file" accept="image/*" data-quick-photo class="hidden" />
           </div>
         `;
         const vp = card.querySelector('[data-action="view-photo"]'); if (vp) vp.addEventListener('click', () => openPhotoModal(primary['Item Name'], getFullSrc(photoItem['Photo'])));
         const qp = card.querySelector('[data-quick-photo]');
+        const qpBtn = card.querySelector('[data-quick-photo-btn]');
+        if (qpBtn && qp) qpBtn.addEventListener('click', () => qp.click());
         if (qp) {
           qp.addEventListener('change', async (e) => {
             const f = e.target.files && e.target.files[0];
@@ -5814,14 +5816,18 @@ function checkEventOutreachReminders() {
           return { key: 'donationDesignations', options: baseDes };
         }
       }
+      const cleanPayMethods = (dd.paymentMethods || []).filter((m) => String(m || '').trim().toLowerCase() !== 'zombie leader link');
       if (bucket === 'disbursements') {
-        if (colName === 'Disbursement Method') return { key: 'paymentMethods', options: dd.paymentMethods || [] };
+        if (colName === 'Disbursement Method') {
+          const disbMethods = Array.from(new Set([...cleanPayMethods, 'Zombie Leader Link']));
+          return { key: 'disbursementMethods', options: disbMethods };
+        }
       }
       if (bucket === 'deposits') {
         if (colName === 'Channel') {
           return { key: 'depositChannels', options: dd.depositChannels || ['Zeffy / Website', 'Corporate Matching', 'Cash / Check Deposit', 'Fundraiser', 'Etsy', 'PayPal', 'Zelle', 'Appearance / EFT', 'Merchant Return', 'Other'] };
         }
-        if (colName === 'Payment Method') return { key: 'paymentMethods', options: dd.paymentMethods || [] };
+        if (colName === 'Payment Method') return { key: 'paymentMethods', options: cleanPayMethods };
         if (colName === 'Year') return { key: 'years', options: (dd.years || ['2025', CURRENT_YEAR, NEXT_YEAR]) };
       }
       if (bucket === 'events') {
@@ -5843,7 +5849,7 @@ function checkEventOutreachReminders() {
       }
       if (bucket === 'expenses') {
         if (colName === 'Category') return { key: 'expenseCategories', options: dd.expenseCategories };
-        if (colName === 'Payment Method') return { key: 'paymentMethods', options: dd.paymentMethods };
+        if (colName === 'Payment Method') return { key: 'paymentMethods', options: cleanPayMethods };
         if (colName === 'Vendor / Payee') return { key: 'expenseVendors', options: vendorNames };
         if (colName === 'Linked Event / Project') {
           const projTags = (state.projects || []).map((pr) => String(pr['Task'] || '').trim()).filter(Boolean).map((t) => `Project: ${t}`);
@@ -6197,11 +6203,11 @@ function checkEventOutreachReminders() {
             <input type="hidden" data-col="Photo" value="${escapeHtml(val)}" />
             <div class="bg-slate-950 border border-slate-700 p-3 space-y-2">
               <div class="flex flex-wrap items-center gap-2">
-                <label class="px-3 py-1.5 bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs cursor-pointer inline-flex items-center gap-1.5">
+                <button type="button" data-photo-trigger class="px-3.5 py-2 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs cursor-pointer inline-flex items-center gap-1.5 border border-lime-300 shadow">
                   <span>Upload Photo / PDF</span>
-                  <input type="file" accept="image/*,application/pdf,.pdf" data-photo-file class="hidden" />
-                </label>
-                <button type="button" data-photo-clear class="${val ? '' : 'hidden '}px-2.5 py-1.5 bg-slate-800 text-red-400 border border-slate-700 text-xs font-semibold">Remove</button>
+                </button>
+                <input type="file" accept="image/*,application/pdf,.pdf" data-photo-file class="hidden" />
+                <button type="button" data-photo-clear class="${val ? '' : 'hidden '}px-2.5 py-2 rounded-lg bg-slate-800 text-red-400 border border-slate-700 text-xs font-semibold">Remove</button>
               </div>
               <img data-photo-preview src="${(!isPdf && val) ? escapeHtml(getThumbSrc(val)) : ''}" alt="Preview" class="${(!isPdf && val) ? '' : 'hidden '}w-24 h-24 object-cover border border-slate-700" />
               <div data-pdf-preview class="${isPdf ? '' : 'hidden '}text-xs text-sky-300 font-semibold">PDF attached — ready to view/save</div>
@@ -6210,6 +6216,8 @@ function checkEventOutreachReminders() {
           `;
           const hiddenInp = wrap.querySelector('input[data-col="Photo"]');
           const fileInp = wrap.querySelector('[data-photo-file]');
+          const triggerBtn = wrap.querySelector('[data-photo-trigger]');
+          if (triggerBtn && fileInp) triggerBtn.addEventListener('click', () => fileInp.click());
           const urlInp = wrap.querySelector('[data-photo-url]');
           const prevImg = wrap.querySelector('[data-photo-preview]');
           const prevPdf = wrap.querySelector('[data-pdf-preview]');
