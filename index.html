@@ -866,7 +866,10 @@
           </svg>
 
         </div>
-                <button id="btn-open-settings" type="button" title="App Settings" aria-label="App Settings" class="inline-flex items-center gap-1.5 p-2.5 bg-slate-900 border border-slate-700 text-slate-200 hover:text-lime-300 whitespace-nowrap" class="p-2 text-slate-200 hover:text-lime-300 bg-slate-900 border border-slate-700 inline-flex items-center justify-center shrink-0"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btn-exec-signout-header" type="button" title="Sign Out of Executive Portal" class="hidden inline-flex items-center gap-1.5 px-2.5 py-2 bg-slate-900 hover:bg-red-950 border border-slate-700 text-amber-300 text-xs font-bold whitespace-nowrap cursor-pointer">Sign Out</button>
+          <button id="btn-open-settings" type="button" title="App Settings" aria-label="App Settings" class="inline-flex items-center justify-center p-2.5 bg-slate-900 border border-slate-700 text-slate-200 hover:text-lime-300 shrink-0"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
+        </div>
       </div>
 
       <!-- Executive Navigation Tabs (Events 1st, Members 2nd, Clean Grid on Mobile/Tablet) -->
@@ -2871,16 +2874,19 @@ function checkEventOutreachReminders() {
           await syncFromSheet(false);
           return res;
         } else {
+          window.__lastLocalWriteAt = Date.now();
+          if (window.__pendingPostSyncTimer) clearTimeout(window.__pendingPostSyncTimer);
           await fetch(syncUrl, {
             method: 'POST',
             mode: 'no-cors',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify(execIdToken ? Object.assign({}, body, { idToken: execIdToken }) : body)
           });
-          setTimeout(() => syncFromSheet(false), 3000);
-          if (body && (body.action === 'generateInvoiceDoc' || body.action === 'generateContractDoc')) {
-            setTimeout(() => syncFromSheet(false), 6500);
-          }
+          window.__lastLocalWriteAt = Date.now();
+          const syncDelay = (body && (body.action === 'generateInvoiceDoc' || body.action === 'generateContractDoc')) ? 6500 : 4500;
+          window.__pendingPostSyncTimer = setTimeout(() => {
+            if (Date.now() - (window.__lastLocalWriteAt || 0) >= 4000) syncFromSheet(false);
+          }, syncDelay);
         }
       } catch (e) {
         if (lbl) lbl.textContent = 'Sync Error';
@@ -4144,23 +4150,62 @@ function checkEventOutreachReminders() {
               ${splitHtml}
             </div>
           </div>
-          ${isSplit ? '' : `<div class="flex flex-wrap gap-2 shrink-0">
+          <div class="flex flex-wrap gap-2 shrink-0">
             <button type="button" data-action="split" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-semibold border border-slate-700">Split Storage</button>
             <button type="button" data-action="edit" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-lime-300 text-xs font-semibold border border-slate-700">Edit</button>
             <button type="button" data-action="delete" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-red-950 text-red-400 text-xs font-medium border border-slate-700">Delete</button>
-          </div>`}
+            <label class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-semibold border border-slate-700 cursor-pointer inline-flex items-center gap-1" title="Auto-resize & upload photo to Workspace Drive">
+              <span>${photoItem['Photo'] ? 'Change Photo' : '+ Upload Photo'}</span>
+              <input type="file" accept="image/*" data-quick-photo class="hidden" />
+            </label>
+          </div>
         `;
         const vp = card.querySelector('[data-action="view-photo"]'); if (vp) vp.addEventListener('click', () => openPhotoModal(primary['Item Name'], getFullSrc(photoItem['Photo'])));
-        const adjustRowQty = async (targetRow, delta) => {
+        const qp = card.querySelector('[data-quick-photo]');
+        if (qp) {
+          qp.addEventListener('change', async (e) => {
+            const f = e.target.files && e.target.files[0];
+            if (!f) return;
+            try {
+              showToast('Resizing & uploading photo to Workspace Drive...');
+              const dataUrl = await compressImageFile(f, 1200);
+              photoItem['Photo'] = dataUrl;
+              saveState();
+              const sy = window.scrollY;
+              renderMerch();
+              window.scrollTo(0, sy);
+              await postSheetAction({ action: 'upsertRow', sheetName: 'Inventory', rowIndex: photoItem._row || null, rowObj: photoItem });
+              showToast(`Photo uploaded for ${primary['Item Name'] || 'Merch'}!`);
+            } catch (err) {
+              showToast('Could not upload photo.', true);
+            }
+          });
+        }
+        window.__merchQtyTimers = window.__merchQtyTimers || {};
+        const adjustRowQty = (targetRow, delta) => {
+          if (!targetRow) return;
+          const sy = window.scrollY;
           const curQ = parseInt(targetRow['Quantity in Stock'] || '0', 10) || 0;
           const nextQ = Math.max(0, curQ + delta);
           targetRow['Quantity in Stock'] = String(nextQ);
           targetRow['Stock Status'] = nextQ <= 5 ? 'Low Stock - Reorder' : 'In Stock';
+          window.__lastLocalWriteAt = Date.now();
+          if (window.__pendingPostSyncTimer) clearTimeout(window.__pendingPostSyncTimer);
           saveState();
           renderMerch();
+          window.scrollTo(0, sy);
+          requestAnimationFrame(() => window.scrollTo(0, sy));
           showToast(`${targetRow['Item Name'] || 'Merch'} (${targetRow['Storage Location'] || 'Unassigned'}): Qty ${nextQ}`);
-          await postSheetAction({ action: 'upsertRow', sheetName: 'Inventory', rowIndex: targetRow._row || null, rowObj: targetRow });
+          const rowKey = String(targetRow._row || `${targetRow['Item Name']}|${targetRow['Storage Location']}`);
+          if (window.__merchQtyTimers[rowKey]) clearTimeout(window.__merchQtyTimers[rowKey]);
+          window.__merchQtyTimers[rowKey] = setTimeout(() => {
+            delete window.__merchQtyTimers[rowKey];
+            postSheetAction({ action: 'upsertRow', sheetName: 'Inventory', rowIndex: targetRow._row || null, rowObj: targetRow });
+          }, 700);
         };
+        card.querySelector('[data-action="split"]').addEventListener('click', () => openSplitModal('inventory', primaryIdx));
+        card.querySelector('[data-action="edit"]').addEventListener('click', () => openRecordModal('inventory', primaryIdx));
+        card.querySelector('[data-action="delete"]').addEventListener('click', () => requestDelete('inventory', primaryIdx, primary['Item Name'] || 'Merch item'));
         if (isSplit) {
           card.querySelectorAll('[data-loc-dec]').forEach((b) => b.addEventListener('click', () => adjustRowQty(state.inventory[parseInt(b.dataset.locDec, 10)], -1)));
           card.querySelectorAll('[data-loc-inc]').forEach((b) => b.addEventListener('click', () => adjustRowQty(state.inventory[parseInt(b.dataset.locInc, 10)], 1)));
@@ -4170,9 +4215,6 @@ function checkEventOutreachReminders() {
         } else {
           card.querySelector('[data-action="qty-dec"]').addEventListener('click', () => adjustRowQty(rows[0], -1));
           card.querySelector('[data-action="qty-inc"]').addEventListener('click', () => adjustRowQty(rows[0], 1));
-          card.querySelector('[data-action="split"]').addEventListener('click', () => openSplitModal('inventory', primaryIdx));
-          card.querySelector('[data-action="edit"]').addEventListener('click', () => openRecordModal('inventory', primaryIdx));
-          card.querySelector('[data-action="delete"]').addEventListener('click', () => requestDelete('inventory', primaryIdx, primary['Item Name'] || 'Merch item'));
         }
         container.appendChild(card);
       });
@@ -5717,9 +5759,12 @@ function checkEventOutreachReminders() {
       const charityNames = Array.from(new Set((state.charities || []).map((c) => String(c['Charity Name'] || '').trim()).filter(Boolean))).sort();
       const activeMemberNames = Array.from(new Set((state.members || []).filter((m) => String(m['Status'] || '').toLowerCase() === 'active').map((m) => String(m['Full Name'] || '').trim()).filter(Boolean))).sort();
       const allMemberNames = Array.from(new Set((state.members || []).map((m) => String(m['Full Name'] || '').trim()).filter(Boolean))).sort();
+      const merchVendorNames = Array.from(new Set(
+        (state.vendors || []).map((v) => String(v['Vendor / Store Name'] || '').trim()).filter(Boolean)
+      )).sort();
       const vendorNames = Array.from(new Set([
-        ...(state.vendors || []).map((v) => String(v['Vendor / Store Name'] || '').trim()).filter(Boolean),
-        ...(state.expenses || []).map((e) => String(e['Vendor / Payee'] || '').trim()).filter(Boolean)
+        ...merchVendorNames,
+        ...(state.expenses || []).map((e) => String(e['Vendor / Payee'] || '').trim()).filter((n) => n && !/^check\s*#?\d+/i.test(n))
       ])).sort();
 
       if (colName === 'Storage Location') return { key: '__locations__', options: state.locations };
@@ -5746,7 +5791,7 @@ function checkEventOutreachReminders() {
         return { key: null, options: charityNames };
       }
       if (colName === 'Vendor / Store') {
-        return { key: 'expenseVendors', options: vendorNames };
+        return { key: 'merchVendors', options: merchVendorNames };
       }
       if (bucket === 'polls') {
         if (!obj['Poll ID']) {
@@ -6148,7 +6193,7 @@ function checkEventOutreachReminders() {
           wrap.className = 'sm:col-span-2';
           const isPdf = isPdfUrl(val);
           wrap.innerHTML = `
-            <label class="block text-[11px] font-medium text-slate-400 mb-1">Photo or PDF Receipt (High-res uploaded to Drive; thumbnails shown on cards)</label>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Photo or PDF Receipt (Auto-resized &amp; saved to Workspace Drive folder)</label>
             <input type="hidden" data-col="Photo" value="${escapeHtml(val)}" />
             <div class="bg-slate-950 border border-slate-700 p-3 space-y-2">
               <div class="flex flex-wrap items-center gap-2">
@@ -6181,7 +6226,7 @@ function checkEventOutreachReminders() {
                 prevPdf.textContent = `PDF attached: ${f.name} — will upload to Drive on Save!`;
                 prevPdf.classList.remove('hidden');
               } else {
-                const dataUrl = await compressImageFile(f, 2048);
+                const dataUrl = await compressImageFile(f, 1200);
                 hiddenInp.value = dataUrl;
                 prevImg.src = dataUrl;
                 prevImg.classList.remove('hidden');
@@ -7240,6 +7285,7 @@ function checkEventOutreachReminders() {
         syncFromSheet(false);
       }
       setInterval(() => {
+        if (Date.now() - (window.__lastLocalWriteAt || 0) < 8000) return;
         if (navigator.onLine && (isAppsScriptHost() || (execIdToken && !isExecTokenExpired(execIdToken)))) {
           syncFromSheet(false);
         }
@@ -7538,6 +7584,7 @@ function checkEventOutreachReminders() {
       document.getElementById('exec-login-gate')?.classList.add('hidden');
       if (!isAppsScriptHost() && execIdToken) {
         document.getElementById('btn-exec-signout')?.classList.remove('hidden');
+        document.getElementById('btn-exec-signout-header')?.classList.remove('hidden');
       }
     }
 
@@ -7605,7 +7652,7 @@ function checkEventOutreachReminders() {
     window.addEventListener('offline', updateOfflineBanner);
     updateOfflineBanner();
 
-    document.getElementById('btn-exec-signout')?.addEventListener('click', () => {
+    function doExecSignOut() {
       execIdToken = '';
       currentRole = 'exec';
       serverRole = null;
@@ -7620,9 +7667,13 @@ function checkEventOutreachReminders() {
       if (typeof google !== 'undefined' && google.accounts && google.accounts.id) {
         google.accounts.id.disableAutoSelect();
       }
+      document.getElementById('btn-exec-signout')?.classList.add('hidden');
+      document.getElementById('btn-exec-signout-header')?.classList.add('hidden');
       document.getElementById('settings-modal')?.classList.add('hidden');
       showExecLoginGate('');
-    });
+    }
+    document.getElementById('btn-exec-signout')?.addEventListener('click', doExecSignOut);
+    document.getElementById('btn-exec-signout-header')?.addEventListener('click', doExecSignOut);
 
     if (!isAppsScriptHost() && (!execIdToken || isExecTokenExpired(execIdToken))) {
       if (execIdToken && isExecTokenExpired(execIdToken)) {
