@@ -1573,7 +1573,7 @@
 
   <!-- 5. Classic Arcade Footer -->
   <footer class="max-w-5xl w-full mx-auto px-4 pt-4 pb-2 flex flex-col sm:flex-row items-center justify-center gap-2 text-center text-[11px] pixel-font text-slate-400">
-    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.0.1</span></span>
+    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.1.0</span></span>
     <button id="btn-manual-refresh" type="button" title="Refresh from Google Sheet" class="hidden inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium bg-slate-900 border border-slate-700 text-lime-300 hover:text-white whitespace-nowrap"><span id="exec-auth-badge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mr-1.5"></span><span id="sync-status-label">Synced</span><span>↻</span></button>
   </footer>
   <!-- Bottom Ghostbusters Caution Stripe -->
@@ -1603,8 +1603,8 @@
   </div>
 
   <!-- Delete Confirmation Modal -->
-  <div id="delete-confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
-    <div class="bg-slate-900 border border-red-500/40 rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl">
+  <div id="delete-confirm-modal" class="hidden fixed inset-0 z-[90] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+    <div id="delete-modal-card" class="bg-slate-900 border border-red-500/40 rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl">
       <div>
         <h3 id="delete-modal-title" class="text-lg font-bold text-white">Confirm Delete</h3>
         <p id="delete-modal-desc" class="text-xs text-slate-300 mt-1.5 leading-relaxed"></p>
@@ -2081,7 +2081,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v1.0.1';
+    const APP_VERSION = 'v1.1.0';
     const CURRENT_YEAR = String(new Date().getFullYear());
     document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
@@ -2506,6 +2506,7 @@
         populateYearSelect();
         render();
         markSyncedNow();
+        if (typeof startExecUsageTracking === 'function') startExecUsageTracking();
         if (notify) showToast('Synced live data from Google Sheet!');
       } catch (err) {
         if (_retry < 1 && navigator.onLine) {
@@ -2733,6 +2734,7 @@
     function switchTab(tab) {
       if (currentTab !== tab) playPkeChirp();
       currentTab = tab;
+      if (typeof usageVisitedTabs !== 'undefined') usageVisitedTabs.add(tab);
       document.querySelectorAll('.nav-tab').forEach((b) => {
         const active = b.dataset.tab === tab;
         b.className = active
@@ -3276,12 +3278,20 @@
         if (promBtn) promBtn.addEventListener('click', () => promoteIntakeToEvent(idx));
         const unpromBtn = card.querySelector('[data-action="unpromote"]');
         if (unpromBtn) unpromBtn.addEventListener('click', () => {
-          r['Stage'] = 'New Request';
-          r['Target Event ID'] = '';
-          saveState();
-          postSheetAction({ action: 'upsertRow', sheetName: 'Event Intake', rowIndex: r._row || null, rowObj: r }).then((res) => { if (res && res.row) { r._row = res.row; saveState(); } });
-          renderIntake();
-          showToast(`Demoted "${r['Event Name'] || 'Request'}" back to New Request.`);
+          requestConfirm({
+            title: 'Demote to New Request?',
+            message: `Move "${r['Event Name'] || 'this request'}" back to New Request and clear its promoted event link?`,
+            confirmLabel: 'Yes, Demote',
+            tone: 'warning',
+            onConfirm: () => {
+              r['Stage'] = 'New Request';
+              r['Target Event ID'] = '';
+              saveState();
+              postSheetAction({ action: 'upsertRow', sheetName: 'Event Intake', rowIndex: r._row || null, rowObj: r }).then((res) => { if (res && res.row) { r._row = res.row; saveState(); } });
+              renderIntake();
+              showToast(`Demoted "${r['Event Name'] || 'Request'}" back to New Request.`);
+            }
+          });
         });
         card.querySelector('[data-action="edit"]').addEventListener('click', () => openRecordModal('intake', idx));
         card.querySelector('[data-action="delete"]').addEventListener('click', () => requestDelete('intake', idx, r['Event Name'] || 'Event Request'));
@@ -4482,22 +4492,30 @@
         const moveBtn = card.querySelector('[data-action="move-charity"]');
         if (moveBtn) {
           moveBtn.addEventListener('click', () => {
-            const disb = {
-              'Disbursement ID': 'DSB-' + Date.now().toString().slice(-4),
-              'Date': exp['Expense Date'] || '',
-              'Charity Name': exp['Vendor / Payee'] || 'Charity',
-              'Amount': exp['Amount'] || '0',
-              'Payment Method': exp['Payment Method'] || 'Rockland Trust Debit Card',
-              'Notes': 'Moved from Expenses: ' + (exp['Purpose / Event Description'] || '')
-            };
-            state.disbursements.unshift(disb);
-            postSheetAction({ action: 'upsertRow', sheetName: 'Charity Disbursements', rowIndex: null, rowObj: disb });
-            if (exp._row) postSheetAction({ action: 'deleteRow', sheetName: 'Expenses', rowIndex: exp._row });
-            state.expenses.splice(idx, 1);
-            saveState();
-            renderExpenses();
-            renderTreasury();
-            showToast(`Moved ${disb['Charity Name']} (${fmtMoney(disb['Amount'])}) to Charity Disbursements!`);
+            requestConfirm({
+              title: 'Move to Charity Disbursements?',
+              message: `Move "${exp['Vendor / Payee'] || 'Charity'}" (${fmtMoney(exp['Amount'])}) out of Expenses and into Charity Disbursements?`,
+              confirmLabel: 'Yes, Move',
+              tone: 'warning',
+              onConfirm: () => {
+                const disb = {
+                  'Disbursement ID': 'DSB-' + Date.now().toString().slice(-4),
+                  'Date': exp['Expense Date'] || '',
+                  'Charity Name': exp['Vendor / Payee'] || 'Charity',
+                  'Amount': exp['Amount'] || '0',
+                  'Payment Method': exp['Payment Method'] || 'Rockland Trust Debit Card',
+                  'Notes': 'Moved from Expenses: ' + (exp['Purpose / Event Description'] || '')
+                };
+                state.disbursements.unshift(disb);
+                postSheetAction({ action: 'upsertRow', sheetName: 'Charity Disbursements', rowIndex: null, rowObj: disb });
+                if (exp._row) postSheetAction({ action: 'deleteRow', sheetName: 'Expenses', rowIndex: exp._row });
+                state.expenses.splice(idx, 1);
+                saveState();
+                renderExpenses();
+                renderTreasury();
+                showToast(`Moved ${disb['Charity Name']} (${fmtMoney(disb['Amount'])}) to Charity Disbursements!`);
+              }
+            });
           });
         }
         card.querySelector('[data-action="edit"]').addEventListener('click', () => openRecordModal('expenses', idx));
@@ -6092,13 +6110,21 @@
             }
           });
           clearBtn.addEventListener('click', () => {
-            hiddenInp.value = '';
-            urlInp.value = '';
-            fileInp.value = '';
-            prevImg.src = '';
-            prevImg.classList.add('hidden');
-            prevPdf.classList.add('hidden');
-            clearBtn.classList.add('hidden');
+            requestConfirm({
+              title: 'Remove Attached File?',
+              message: 'Remove the attached photo or receipt from this record? (Click Save afterward to update the sheet.)',
+              confirmLabel: 'Yes, Remove',
+              tone: 'danger',
+              onConfirm: () => {
+                hiddenInp.value = '';
+                urlInp.value = '';
+                fileInp.value = '';
+                prevImg.src = '';
+                prevImg.classList.add('hidden');
+                prevPdf.classList.add('hidden');
+                clearBtn.classList.add('hidden');
+              }
+            });
           });
         } else if (bucket === 'docs' && h === 'URL') {
           wrap.className = 'sm:col-span-2';
@@ -6241,23 +6267,52 @@
       document.getElementById('record-modal').classList.remove('hidden');
     }
 
+    let pendingConfirmAction = null;
+    function requestConfirm({ title = 'Confirm Action', message = 'Are you sure?', confirmLabel = 'Confirm', tone = 'danger', onConfirm = null } = {}) {
+      pendingConfirmAction = onConfirm;
+      const modal = document.getElementById('delete-confirm-modal');
+      const card = document.getElementById('delete-modal-card');
+      const titleEl = document.getElementById('delete-modal-title');
+      const descEl = document.getElementById('delete-modal-desc');
+      const confirmBtn = document.getElementById('btn-confirm-delete');
+      if (titleEl) titleEl.textContent = title;
+      if (descEl) descEl.textContent = message;
+      if (confirmBtn) {
+        confirmBtn.textContent = confirmLabel;
+        confirmBtn.className = tone === 'warning'
+          ? 'px-4 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs'
+          : 'px-4 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white font-bold text-xs';
+      }
+      if (card) {
+        card.className = tone === 'warning'
+          ? 'bg-slate-900 border border-amber-400/50 rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl'
+          : 'bg-slate-900 border border-red-500/40 rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl';
+      }
+      if (modal) modal.classList.remove('hidden');
+    }
+
     function requestDelete(bucket, index, label) {
-      pendingDelete = { bucket, index, label };
-      document.getElementById('delete-modal-desc').textContent = `Are you sure you want to permanently delete "${label}" from ${SHEET_MAP[bucket]}?`;
-      document.getElementById('delete-confirm-modal').classList.remove('hidden');
+      requestConfirm({
+        title: 'Confirm Delete',
+        message: `Are you sure you want to permanently delete "${label}" from ${SHEET_MAP[bucket]}?`,
+        confirmLabel: 'Yes, Delete',
+        tone: 'danger',
+        onConfirm: () => deleteRecord(bucket, index)
+      });
     }
 
     document.getElementById('btn-cancel-delete').addEventListener('click', () => {
       pendingDelete = null;
+      pendingConfirmAction = null;
       document.getElementById('delete-confirm-modal').classList.add('hidden');
     });
 
     document.getElementById('btn-confirm-delete').addEventListener('click', () => {
-      if (!pendingDelete) return;
-      const { bucket, index } = pendingDelete;
+      const fn = pendingConfirmAction;
       pendingDelete = null;
+      pendingConfirmAction = null;
       document.getElementById('delete-confirm-modal').classList.add('hidden');
-      deleteRecord(bucket, index);
+      if (typeof fn === 'function') fn();
     });
 
     function deleteRecord(bucket, index) {
@@ -7579,7 +7634,7 @@
             <div class="flex flex-wrap items-center gap-1.5">
               <button type="button" data-action="toggle-share" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-semibold border border-slate-700">${isShared ? 'Make Exec-Only' : 'Share w/ Members'}</button>
               <button type="button" data-action="copy-discord" class="px-2.5 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/35 text-indigo-300 text-xs font-semibold border border-indigo-400/40">📋 Discord Ping</button>
-              <button type="button" data-action="toggle-poll" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-semibold border border-slate-700">${isClosed ? 'Reopen' : 'Close'}</button>
+              <button type="button" data-action="toggle-poll" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-semibold border border-slate-700">${isClosed ? 'Reopen Poll' : 'End Poll'}</button>
               <button type="button" data-action="edit" class="px-2.5 py-1 rounded-lg bg-slate-800 text-lime-300 text-xs font-semibold border border-slate-700">Edit</button>
               <button type="button" data-action="delete" class="px-2.5 py-1 rounded-lg bg-slate-800 text-red-400 text-xs font-semibold border border-slate-700">Delete</button>
             </div>
@@ -7655,11 +7710,24 @@
           showToast('Copied Discord announcement to clipboard!');
         });
         card.querySelector('[data-action="toggle-poll"]').addEventListener('click', () => {
-          p['Status'] = isClosed ? 'Open' : 'Closed';
-          saveState();
-          postSheetAction({ action: 'upsertRow', sheetName: 'Polls', rowIndex: p._row || null, rowObj: p }).then((res) => { if (res && res.row) { p._row = res.row; saveState(); } });
-          renderPolls();
-          showToast(`Poll marked ${p['Status']}.`);
+          const applyToggle = () => {
+            p['Status'] = isClosed ? 'Open' : 'Closed';
+            saveState();
+            postSheetAction({ action: 'upsertRow', sheetName: 'Polls', rowIndex: p._row || null, rowObj: p }).then((res) => { if (res && res.row) { p._row = res.row; saveState(); } });
+            renderPolls();
+            showToast(isClosed ? 'Poll reopened for voting.' : 'Poll ended and locked.');
+          };
+          if (!isClosed) {
+            requestConfirm({
+              title: 'End Poll?',
+              message: `Are you sure you want to end "${p['Question'] || 'this poll'}"? Voting will be locked until reopened.`,
+              confirmLabel: 'Yes, End Poll',
+              tone: 'warning',
+              onConfirm: applyToggle
+            });
+          } else {
+            applyToggle();
+          }
         });
         card.querySelector('[data-action="edit"]').addEventListener('click', () => openPollModal(idx));
         card.querySelector('[data-action="delete"]').addEventListener('click', () => requestDelete('polls', idx, p['Question'] || 'Poll'));
@@ -7866,23 +7934,36 @@
       }).join('');
 
       listEl.querySelectorAll('.btn-review-approval').forEach((btn) => {
-        btn.addEventListener('click', async () => {
+        btn.addEventListener('click', () => {
           const subId = btn.dataset.approvalId;
           const decision = btn.dataset.approvalDecision;
-          btn.disabled = true;
-          btn.textContent = decision === 'approve' ? 'Applying...' : 'Rejecting...';
-          try {
-            const res = await postSheetAction({ action: 'reviewPending', submissionId: subId, decision });
-            if (res && res.ok === false) {
-              showToast(res.message || 'Could not process submission.', true);
+          const runDecision = async () => {
+            btn.disabled = true;
+            btn.textContent = decision === 'approve' ? 'Applying...' : 'Rejecting...';
+            try {
+              const res = await postSheetAction({ action: 'reviewPending', submissionId: subId, decision });
+              if (res && res.ok === false) {
+                showToast(res.message || 'Could not process submission.', true);
+                btn.disabled = false;
+              } else {
+                showToast(decision === 'approve' ? 'Approved and applied to live sheet!' : 'Submission rejected.');
+                setTimeout(() => syncFromSheet(false), 600);
+              }
+            } catch (err) {
+              showToast('Failed to process submission.', true);
               btn.disabled = false;
-            } else {
-              showToast(decision === 'approve' ? 'Approved and applied to live sheet!' : 'Submission rejected.');
-              setTimeout(() => syncFromSheet(false), 600);
             }
-          } catch (err) {
-            showToast('Failed to process submission.', true);
-            btn.disabled = false;
+          };
+          if (decision === 'reject') {
+            requestConfirm({
+              title: 'Reject Submission?',
+              message: 'Are you sure you want to reject and discard this member submission?',
+              confirmLabel: 'Yes, Reject',
+              tone: 'danger',
+              onConfirm: runDecision
+            });
+          } else {
+            runDecision();
           }
         });
       });
@@ -8101,6 +8182,60 @@
       const r = getYearEndReportData();
       emailReportViaBackend({ reportType: 'yearEnd', ...r, defaultTo: 'josh@maghostbusters.com' });
     });
+
+    // === SILENT USAGE TELEMETRY (No UI — logs to Usage Log tab for weekly email digest) ===
+    const execUsageSessionId = 'exec-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+    const usageVisitedTabs = new Set(['events']);
+    let execUsageStartedAt = 0;
+    let execUsageActiveSec = 0;
+    let execUsageLastTick = 0;
+    let execUsageTimer = null;
+
+    function sendExecUsagePing(useBeacon = false) {
+      if (!navigator.onLine) return;
+      if (!isAppsScriptHost() && (!syncUrl || !execIdToken || isExecTokenExpired(execIdToken))) return;
+      if (execUsageLastTick && document.visibilityState === 'visible') {
+        execUsageActiveSec += Math.min(300, Math.max(0, Math.round((Date.now() - execUsageLastTick) / 1000)));
+      }
+      execUsageLastTick = Date.now();
+      const payloadObj = {
+        action: 'logUsage',
+        sessionId: execUsageSessionId,
+        durationSec: execUsageActiveSec,
+        tabs: Array.from(usageVisitedTabs).join(', '),
+        version: APP_VERSION,
+        idToken: execIdToken || ''
+      };
+      try {
+        if (isAppsScriptHost()) {
+          google.script.run.handleExecMutation(payloadObj);
+        } else if (useBeacon && navigator.sendBeacon) {
+          navigator.sendBeacon(syncUrl, new Blob([JSON.stringify(payloadObj)], { type: 'text/plain;charset=utf-8' }));
+        } else {
+          fetch(syncUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payloadObj),
+            keepalive: true
+          }).catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    function startExecUsageTracking() {
+      if (execUsageStartedAt) return;
+      execUsageStartedAt = Date.now();
+      execUsageLastTick = Date.now();
+      sendExecUsagePing(false);
+      execUsageTimer = setInterval(() => {
+        if (document.visibilityState === 'visible') sendExecUsagePing(false);
+      }, 180000);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') sendExecUsagePing(true);
+        else execUsageLastTick = Date.now();
+      });
+      window.addEventListener('pagehide', () => sendExecUsagePing(true));
+    }
   </script>
 </body>
 </html>
