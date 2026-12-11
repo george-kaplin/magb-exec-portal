@@ -15,6 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Cinzel:wght@900&family=IBM+Plex+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
   <style>
+    html { overflow-y: scroll; scrollbar-gutter: stable; }
     * { border-radius: 0 !important; }
     body {
       font-family: 'Inter', system-ui, sans-serif;
@@ -113,14 +114,10 @@
       letter-spacing: 0.04em !important;
       text-transform: uppercase;
       font-size: 13px !important;
+      font-weight: 700 !important;
       padding: 8px 8px !important;
     }
-    .nav-tab.bg-lime-400::before {
-      content: "►";
-      margin-right: 5px;
-      font-size: 11px;
-      line-height: 1;
-    }
+    /* Active tab cursor removed to prevent horizontal nav-tab width shift */
     /* Two-Tone 8-Bit Window Bevels */
     article, .bg-slate-900 {
       box-shadow: inset 2px 2px 0px rgba(255, 255, 255, 0.08), inset -2px -2px 0px rgba(0, 0, 0, 0.55), 4px 4px 0px #000000 !important;
@@ -430,7 +427,10 @@
     }
     body.nostromo-mode .bg-lime-400 span.bg-slate-800,
     body.nostromo-mode .bg-lime-400 #intake-count-badge,
-    body.nostromo-mode .bg-lime-400 #onboarding-count-badge {
+    body.nostromo-mode .bg-lime-400 #outreach-count-badge,
+    body.nostromo-mode .bg-lime-400 #onboarding-count-badge,
+    body.nostromo-mode .bg-lime-400 #lowstock-count-badge,
+    body.nostromo-mode .bg-lime-400 #dues-count-badge {
       background-color: #040806 !important;
       color: #38ff7a !important;
       border-color: #38ff7a !important;
@@ -683,7 +683,7 @@
       background: linear-gradient(180deg, #7e22ce 0%, #2563eb 100%) !important;
       color: #fef08a !important;
       border: 1.5px solid #facc15 !important;
-      font-weight: 900 !important;
+      font-weight: 700 !important;
       box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.55),
         0 0 18px rgba(250, 204, 21, 0.5),
@@ -763,6 +763,7 @@
         <p class="text-xs text-slate-300 leading-relaxed">Sign in with your <code class="text-lime-300">@maghostbusters.com</code> Google account to continue. Financial tabs are restricted to authorized treasurers.</p>
       </div>
       <div id="exec-login-error" class="hidden bg-red-950/60 border border-red-500/50 text-red-200 text-xs rounded-lg p-3"></div>
+      <div id="exec-login-status" class="hidden bg-lime-400/10 border border-lime-400/40 text-lime-300 text-xs font-semibold rounded-lg p-3 animate-pulse"></div>
       <div id="g_id_signin_wrap" class="flex flex-col items-center justify-center gap-3 min-h-[48px]"></div>
       <div id="oauth-setup-box" class="hidden bg-slate-950 border border-amber-500/40 rounded-xl p-3.5 text-left space-y-2">
         <p class="text-xs font-bold text-amber-300">First-Time Google OAuth Setup</p>
@@ -880,11 +881,11 @@
 
       <!-- Executive Navigation Tabs (Events 1st, Members 2nd, Clean Grid on Mobile/Tablet) -->
       <nav class="grid grid-cols-2 sm:grid-cols-3 xl:flex xl:items-center xl:justify-start gap-2 xl:gap-1 bg-slate-900 p-2 border-2 border-red-500/40" aria-label="Executive Sections">
-        <button type="button" data-tab="events" class="nav-tab w-full xl:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap bg-lime-400 text-slate-950"><svg class="w-3.5 h-3.5 inline-block mr-1.5 shrink-0" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="1" width="6" height="2" fill="currentColor"/><rect x="3" y="3" width="10" height="2" fill="currentColor"/><rect x="2" y="5" width="12" height="6" fill="currentColor"/><rect x="4" y="6" width="2" height="2" fill="#090d16"/><rect x="10" y="6" width="2" height="2" fill="#090d16"/><rect x="2" y="11" width="3" height="3" fill="currentColor"/><rect x="6" y="11" width="4" height="3" fill="currentColor"/><rect x="11" y="11" width="3" height="3" fill="currentColor"/></svg>Events &amp; RSVP</button>
-        <button type="button" data-tab="members" class="nav-tab w-full xl:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300"><svg class="w-3.5 h-3.5 inline-block mr-1.5 shrink-0" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="2" width="6" height="5" fill="currentColor"/><rect x="6" y="4" width="4" height="2" fill="#090d16"/><rect x="3" y="8" width="10" height="6" fill="currentColor"/><rect x="6" y="9" width="4" height="2" fill="#090d16"/></svg>Members</button>
-        <button type="button" data-tab="inventory" class="nav-tab w-full xl:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300"><svg class="w-3.5 h-3.5 inline-block mr-1.5 shrink-0" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="4" y="2" width="8" height="2" fill="currentColor"/><rect x="1" y="4" width="14" height="4" fill="currentColor"/><rect x="4" y="8" width="8" height="6" fill="currentColor"/><rect x="6" y="4" width="4" height="2" fill="#090d16"/></svg>Inventory</button>
+        <button type="button" data-tab="events" class="nav-tab w-full xl:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap bg-lime-400 text-slate-950"><svg class="w-3.5 h-3.5 inline-block mr-1.5 shrink-0" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="1" width="6" height="2" fill="currentColor"/><rect x="3" y="3" width="10" height="2" fill="currentColor"/><rect x="2" y="5" width="12" height="6" fill="currentColor"/><rect x="4" y="6" width="2" height="2" fill="#090d16"/><rect x="10" y="6" width="2" height="2" fill="#090d16"/><rect x="2" y="11" width="3" height="3" fill="currentColor"/><rect x="6" y="11" width="4" height="3" fill="currentColor"/><rect x="11" y="11" width="3" height="3" fill="currentColor"/></svg>Events &amp; RSVP <span id="nav-events-badge" class="hidden ml-1.5 px-1.5 py-0.5 text-[10px] bg-sky-400 text-slate-950 font-bold rounded">0</span></button>
+        <button type="button" data-tab="members" class="nav-tab w-full xl:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300"><svg class="w-3.5 h-3.5 inline-block mr-1.5 shrink-0" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="2" width="6" height="5" fill="currentColor"/><rect x="6" y="4" width="4" height="2" fill="#090d16"/><rect x="3" y="8" width="10" height="6" fill="currentColor"/><rect x="6" y="9" width="4" height="2" fill="#090d16"/></svg>Members <span id="nav-members-badge" class="hidden ml-1.5 px-1.5 py-0.5 text-[10px] bg-amber-400 text-slate-950 font-bold rounded">0</span></button>
+        <button type="button" data-tab="inventory" class="nav-tab w-full xl:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300"><svg class="w-3.5 h-3.5 inline-block mr-1.5 shrink-0" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="4" y="2" width="8" height="2" fill="currentColor"/><rect x="1" y="4" width="14" height="4" fill="currentColor"/><rect x="4" y="8" width="8" height="6" fill="currentColor"/><rect x="6" y="4" width="4" height="2" fill="#090d16"/></svg>Inventory <span id="nav-inventory-badge" class="hidden ml-1.5 px-1.5 py-0.5 text-[10px] bg-pink-400 text-slate-950 font-bold rounded">0</span></button>
         <button type="button" data-tab="setsprojects" class="nav-tab w-full xl:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300"><svg class="w-3.5 h-3.5 inline-block mr-1.5 shrink-0" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="6" width="12" height="7" fill="currentColor"/><rect x="5" y="3" width="6" height="3" fill="currentColor"/><rect x="6" y="4" width="4" height="2" fill="#090d16"/><rect x="4" y="8" width="8" height="3" fill="#090d16"/><rect x="6" y="9" width="4" height="1" fill="currentColor"/></svg>Sets &amp; Projects</button>
-        <button type="button" data-tab="finance" class="nav-tab w-full xl:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300"><svg class="w-3.5 h-3.5 inline-block mr-1.5 shrink-0" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="3" width="12" height="10" fill="currentColor"/><rect x="4" y="5" width="8" height="6" fill="#090d16"/><rect x="7" y="6" width="2" height="4" fill="currentColor"/><rect x="6" y="7" width="4" height="2" fill="currentColor"/></svg>Finance</button>
+        <button type="button" data-tab="finance" class="nav-tab w-full xl:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300"><svg class="w-3.5 h-3.5 inline-block mr-1.5 shrink-0" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="3" width="12" height="10" fill="currentColor"/><rect x="4" y="5" width="8" height="6" fill="#090d16"/><rect x="7" y="6" width="2" height="4" fill="currentColor"/><rect x="6" y="7" width="4" height="2" fill="currentColor"/></svg>Finance <span id="nav-finance-badge" class="hidden ml-1.5 px-1.5 py-0.5 text-[10px] bg-lime-400 text-slate-950 font-bold rounded">0</span></button>
         <button type="button" data-tab="docs" class="nav-tab w-full xl:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300"><svg class="w-3.5 h-3.5 inline-block mr-1.5 shrink-0" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="1" width="8" height="14" fill="currentColor"/><rect x="11" y="3" width="2" height="12" fill="currentColor"/><rect x="5" y="4" width="6" height="2" fill="#090d16"/><rect x="5" y="8" width="6" height="2" fill="#090d16"/><rect x="5" y="11" width="4" height="2" fill="#090d16"/></svg>Docs</button>
         <button type="button" data-tab="polls" class="nav-tab w-full xl:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300">🗳️ Polls <span id="nav-polls-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] bg-lime-400 text-slate-950 font-bold rounded">0</span></button>
         <button type="button" data-tab="approvals" class="nav-tab w-full xl:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-amber-300">🛡️ Approvals <span id="nav-approvals-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] bg-amber-400 text-slate-950 font-bold rounded">0</span></button>
@@ -895,12 +896,12 @@
     <datalist id="storage-locations-list"></datalist>
 
     <!-- Toast Notification -->
-    <div id="toast" class="hidden mt-4 px-4 py-3 rounded-xl text-sm font-medium border" role="status" aria-live="polite"></div>
+    <div id="toast" class="hidden fixed bottom-5 right-5 z-[100] max-w-sm px-4 py-3 rounded-xl text-sm font-medium border shadow-2xl backdrop-blur-md pointer-events-none" role="status" aria-live="polite"></div>
 
     <!-- TAB 1: EVENTS & RSVP (All 21 Non-Checklist Columns) -->
     <!-- Group Sub-Nav Bars -->
     <div id="subnav-inventory" class="hidden mt-2 flex flex-wrap items-center gap-2 bg-slate-900 border border-slate-800 p-2">
-      <button type="button" data-inv-sub="merchandise" class="px-3 py-1.5 text-xs font-bold bg-lime-400 text-slate-950">Merch</button>
+      <button type="button" data-inv-sub="merchandise" class="px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950">Merch <span id="lowstock-count-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] bg-slate-800 text-pink-300 border border-pink-500/40" title="Low stock items">0</span></button>
       <button type="button" data-inv-sub="patches" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Patches</button>
       <button type="button" data-inv-sub="slimelab" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Slime Lab</button>
       <button type="button" data-inv-sub="raffle-items" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Raffle Items</button>
@@ -908,32 +909,32 @@
       <button type="button" data-inv-sub="auctions" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Auctions</button>
       <button type="button" data-inv-sub="vendors" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Vendors &amp; Reorder</button>
     </div>
-    <div id="subnav-events" class="mt-2 flex flex-wrap items-center gap-1.5 bg-slate-900 border border-slate-800 p-2">
-      <button type="button" data-evt-sub="official" class="px-3 py-1.5 text-xs font-bold bg-lime-400 text-slate-950">Events Overview</button>
+    <div id="subnav-events" class="mt-2 flex flex-wrap items-center gap-2 bg-slate-900 border border-slate-800 p-2">
+      <button type="button" data-evt-sub="official" class="px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950">Events Overview</button>
       <button type="button" data-evt-sub="rsvps" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">RSVPs</button>
       <button type="button" data-evt-sub="gear" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Sets Checklist</button>
       <button type="button" data-evt-sub="comms" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Coordinators &amp; Comms</button>
       <button type="button" data-evt-sub="feedback" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Feedback</button>
-      <button type="button" data-evt-sub="intake" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Intake &amp; Wish List <span id="intake-count-badge" class="ml-1 px-1.5 py-0.5 text-[10px] bg-slate-800 text-sky-300 border border-slate-700">0</span></button>
+      <button type="button" data-evt-sub="intake" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Intake &amp; Wish List <span id="intake-count-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] bg-slate-800 text-sky-300 border border-slate-700">0</span><span id="outreach-count-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] bg-amber-500/20 text-amber-200 border border-amber-400/50 font-bold" title="Wish List Outreach Due">🔔 0</span></button>
     </div>
     <div id="subnav-members" class="hidden mt-2 flex flex-wrap items-center gap-2 bg-slate-900 border border-slate-800 p-2">
-      <button type="button" data-mem-sub="all" class="px-3 py-1.5 text-xs font-bold bg-lime-400 text-slate-950">All Members</button>
+      <button type="button" data-mem-sub="all" class="px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950">All Members</button>
       <button type="button" data-mem-sub="executives" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Executives</button>
       <button type="button" data-mem-sub="crew" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Members</button>
       <button type="button" data-mem-sub="family" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Family</button>
       <button type="button" data-mem-sub="friends" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Friends</button>
-      <button type="button" data-mem-sub="onboarding" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-sky-300">Applicants / Rookies <span id="onboarding-count-badge" class="ml-1 px-1.5 py-0.5 text-[10px] bg-slate-800 text-sky-300 border border-slate-700">0</span></button>
+      <button type="button" data-mem-sub="onboarding" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-sky-300">Applicants / Rookies <span id="onboarding-count-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] bg-slate-800 text-amber-300 border border-amber-500/40">0</span></button>
     </div>
     <div id="subnav-setsprojects" class="hidden mt-2 flex flex-wrap items-center gap-2 bg-slate-900 border border-slate-800 p-2">
-      <button type="button" data-sp-sub="props" class="px-3 py-1.5 text-xs font-bold bg-lime-400 text-slate-950">Set &amp; Props</button>
+      <button type="button" data-sp-sub="props" class="px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950">Set &amp; Props</button>
       <button type="button" data-sp-sub="projects" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Projects</button>
       <button type="button" data-sp-sub="budget" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Budget &amp; Priority</button>
     </div>
     <div id="subnav-finance" class="hidden mt-2 flex flex-wrap items-center gap-2 bg-slate-900 border border-slate-800 p-2">
       <button type="button" data-fin-sub="summary" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Summary</button>
-      <button type="button" data-fin-sub="expenses" class="px-3 py-1.5 text-xs font-bold bg-lime-400 text-slate-950">Expenses</button>
+      <button type="button" data-fin-sub="expenses" class="px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950">Expenses</button>
       <button type="button" data-fin-sub="invoices" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Invoices</button>
-      <button type="button" data-fin-sub="dues" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Membership Dues</button>
+      <button type="button" data-fin-sub="dues" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Membership Dues <span id="dues-count-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] bg-slate-800 text-lime-300 border border-lime-500/40" title="Unmatched dues">0</span></button>
       <button type="button" data-fin-sub="deposits" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Bank Deposits</button>
       <button type="button" data-fin-sub="donations" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Donations</button>
       <button type="button" data-fin-sub="disbursements" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Charity Disbursements</button>
@@ -947,22 +948,14 @@
       </select>
     </div>
     <div id="subnav-docs" class="hidden mt-2 flex flex-wrap items-center gap-2 bg-slate-900 border border-slate-800 p-2"></div>
-    <div id="needs-attention-bar" class="mt-2 flex flex-wrap items-center gap-2 bg-slate-950/90 border border-slate-800 px-3 py-2 text-[11px]">
-      <span class="font-bold uppercase tracking-wider text-slate-400 mr-1">Action Queue:</span>
-      <button type="button" id="qa-outreach-btn" class="hidden px-2 py-0.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/50 font-bold">🔔 Outreach Due: <strong id="qa-outreach-cnt">0</strong></button>
-      <button id="qa-intake" type="button" class="px-2 py-0.5 bg-slate-900 hover:bg-slate-800 text-sky-300 border border-sky-500/40">Intake: <strong id="qa-intake-cnt">0</strong></button>
-      <button id="qa-onboarding" type="button" class="px-2 py-0.5 bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-500/40">Rookies: <strong id="qa-onboarding-cnt">0</strong></button>
-      <button id="qa-lowstock" type="button" class="px-2 py-0.5 bg-slate-900 hover:bg-slate-800 text-pink-300 border border-pink-500/40">Low Stock: <strong id="qa-lowstock-cnt">0</strong></button>
-      <button id="qa-dues" type="button" class="px-2 py-0.5 bg-slate-900 hover:bg-slate-800 text-lime-300 border border-lime-500/40">Unmatched Dues: <strong id="qa-dues-cnt">0</strong></button>
-    </div>
 
-    <main id="panel-events" class="mt-5 space-y-4">
+    <main id="panel-events" class="mt-4 space-y-4">
       <div id="subpanel-evt-official" class="space-y-4">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div class="flex items-center gap-3">
           <div class="inline-flex rounded-lg bg-slate-900 p-1 border border-slate-800 shrink-0">
             <button id="filter-upcoming" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-slate-800 text-white">Upcoming</button>
-            <button id="filter-all" type="button" class="px-3 py-1.5 text-xs font-medium rounded-md text-slate-400 hover:text-white">All Events</button>
+            <button id="filter-all" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-md text-slate-400 hover:text-white">All Events</button>
           </div>
           <select id="event-year-select" aria-label="Filter by year" class="bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-lime-300 focus:outline-none focus:border-lime-400"></select>
           <select id="event-sort-select" aria-label="Sort events" class="bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-lime-300 focus:outline-none focus:border-lime-400"><option value="date-desc" selected>Sort: Date (Newest First)</option><option value="date-asc">Sort: Date (Oldest First)</option><option value="name-asc">Sort: Name (A–Z)</option><option value="name-desc">Sort: Name (Z–A)</option></select>
@@ -1000,9 +993,9 @@
     </main>
 
     <!-- TAB 2: MERCH (Add, Edit, Delete, Split Storage) -->
-    <section id="panel-merch" class="hidden mt-5 space-y-4">
+    <section id="panel-merch" class="hidden mt-4 space-y-4">
       <div class="hidden flex flex-wrap items-center gap-2 bg-slate-900 border border-slate-800 p-2">
-        <button type="button" data-merch-sub="all" class="px-3 py-1.5 text-xs font-bold bg-lime-400 text-slate-950">All Merch</button>
+        <button type="button" data-merch-sub="all" class="px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950">All Merch</button>
         <button type="button" data-merch-sub="merchandise" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Merchandise</button>
         <button type="button" data-merch-sub="patches" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Patches</button>
         <button type="button" data-merch-sub="slimelab" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Slime Lab</button>
@@ -1031,7 +1024,7 @@
     </section>
 
     <!-- TAB 2V: VENDORS & SUPPLIERS -->
-    <section id="panel-vendors" class="hidden mt-5 space-y-4">
+    <section id="panel-vendors" class="hidden mt-4 space-y-4">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
           <h2 class="text-base font-bold text-white">Vendors &amp; Reorder Directory</h2>
@@ -1046,7 +1039,7 @@
     </section>
 
     <!-- TAB 2B: SET PIECES & PROPS (Set Inventory — Location & Condition Tracking) -->
-    <section id="panel-props" class="hidden mt-5 space-y-4">
+    <section id="panel-props" class="hidden mt-4 space-y-4">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
           <div class="flex flex-wrap items-center gap-2"><h2 class="text-base font-bold text-white">Set Pieces &amp; Props</h2><button id="props-repair-alert" type="button" class="hidden px-2 py-0.5 text-[11px] font-bold bg-red-500/20 text-red-300 border border-red-500/50"></button></div>
@@ -1069,9 +1062,9 @@
     </section>
 
     <!-- TAB 3: RAFFLES (Separate Area, Same Controls + Split Storage) -->
-    <section id="panel-raffles" class="hidden mt-5 space-y-4">
+    <section id="panel-raffles" class="hidden mt-4 space-y-4">
       <div class="hidden flex flex-wrap items-center gap-2 bg-slate-900 border border-slate-800 p-2">
-        <button type="button" data-raffle-sub="items" class="px-3 py-1.5 text-xs font-bold bg-lime-400 text-slate-950">Raffle Items</button>
+        <button type="button" data-raffle-sub="items" class="px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950">Raffle Items</button>
         <button type="button" data-raffle-sub="baskets" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Raffle Baskets</button>
         <button type="button" data-raffle-sub="auctions" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Auctions</button>
       </div>
@@ -1120,7 +1113,7 @@
     </section>
 
     <!-- TAB 4: EXPENSES (View, Create, Edit) -->
-    <section id="panel-expenses" class="hidden mt-5 space-y-4">
+    <section id="panel-expenses" class="hidden mt-4 space-y-4">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
           <h2 class="text-base font-bold text-white">Operating Expenses</h2>
@@ -1142,7 +1135,7 @@
     </section>
 
     <!-- TAB 4B: TREASURY (Bank Deposits, Charity Disbursements, Charities — Treasurer Only) -->
-    <section id="panel-treasury" class="hidden mt-5 space-y-6">
+    <section id="panel-treasury" class="hidden mt-4 space-y-4">
       <div id="subpanel-fin-summary" class="hidden space-y-4">
         <div>
           <h2 class="text-base font-bold text-white">Finance Summary</h2>
@@ -1253,7 +1246,7 @@
 
       <div class="flex flex-wrap items-center justify-end gap-2">
         <div class="hidden flex-wrap items-center gap-2">
-          <button type="button" data-tr-sub="deposits" class="px-3 py-1.5 text-xs font-bold bg-lime-400 text-slate-950">Bank Deposits</button>
+          <button type="button" data-tr-sub="deposits" class="px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950">Bank Deposits</button>
           <button type="button" data-tr-sub="donations" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Donations</button>
           <button type="button" data-tr-sub="disbursements" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Charity Disbursements</button>
           <button type="button" data-tr-sub="charities" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Charities</button>
@@ -1427,7 +1420,7 @@
     </section>
 
     <!-- TAB 5: MEMBERS (All 20 Columns — Add, Edit, Delete) -->
-    <section id="panel-members" class="hidden mt-5 space-y-4">
+    <section id="panel-members" class="hidden mt-4 space-y-4">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
           <h2 class="text-base font-bold text-white">Full Member Directory</h2>
@@ -1439,11 +1432,11 @@
             <option value="2027">Year: 2027</option>
           </select>
           <select id="member-sort" aria-label="Sort members" class="bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-lime-300 font-semibold focus:outline-none focus:border-lime-400">
-            <option value="last-asc" selected>Sort: Last Name (A–Z)</option>
+            <option value="role-asc" selected>Sort: Role &amp; Tier (Execs First)</option>
+            <option value="last-asc">Last Name (A–Z)</option>
             <option value="last-desc">Last Name (Z–A)</option>
             <option value="first-asc">First Name (A–Z)</option>
             <option value="rsvps-desc">Most Active RSVPs</option>
-            <option value="role-asc">Role / Tier</option>
             <option value="year-asc">Year Joined (Oldest)</option>
             <option value="year-desc">Year Joined (Newest)</option>
           </select>
@@ -1460,7 +1453,7 @@
       <div id="members-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch"></div>
     </section>
     <!-- TAB 6: DOCS REPOSITORY -->
-    <section id="panel-docs" class="hidden mt-5 space-y-4">
+    <section id="panel-docs" class="hidden mt-4 space-y-4">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
           <h2 class="text-base font-bold text-white">Docs</h2>
@@ -1475,7 +1468,7 @@
     </section>
 
     <!-- TAB 7: EXECUTIVE POLLS (Yes/No & Multiple Choice) -->
-    <section id="panel-polls" class="hidden mt-5 space-y-4">
+    <section id="panel-polls" class="hidden mt-4 space-y-4">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
           <h2 class="text-base font-bold text-white">Executive Polls</h2>
@@ -1492,7 +1485,7 @@
       <div id="polls-list" class="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch"></div>
     </section>
     <!-- TAB: MEMBER UPDATE APPROVALS -->
-    <section id="panel-approvals" class="hidden mt-5 space-y-4">
+    <section id="panel-approvals" class="hidden mt-4 space-y-4">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
           <h2 class="text-base font-bold text-white">Member Update Approvals</h2>
@@ -1509,7 +1502,7 @@
       <div id="approvals-list" class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch"></div>
     </section>
     <!-- TAB 7: PROJECTS TRACKER (View, Add, Edit, Delete, Offer Help) -->
-    <section id="panel-projects" class="hidden mt-5 space-y-4">
+    <section id="panel-projects" class="hidden mt-4 space-y-4">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
           <h2 class="text-base font-bold text-white">MAGB Project Tracker</h2>
@@ -1580,7 +1573,7 @@
 
   <!-- 5. Classic Arcade Footer -->
   <footer class="max-w-5xl w-full mx-auto px-4 pt-4 pb-2 flex flex-col sm:flex-row items-center justify-center gap-2 text-center text-[11px] pixel-font text-slate-400">
-    <span>1984–2026 MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3)</span>
+    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.0.1</span></span>
     <button id="btn-manual-refresh" type="button" title="Refresh from Google Sheet" class="hidden inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium bg-slate-900 border border-slate-700 text-lime-300 hover:text-white whitespace-nowrap"><span id="exec-auth-badge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mr-1.5"></span><span id="sync-status-label">Synced</span><span>↻</span></button>
   </footer>
   <!-- Bottom Ghostbusters Caution Stripe -->
@@ -2088,7 +2081,9 @@
   </div>
 
   <script>
+    const APP_VERSION = 'v1.0.1';
     const CURRENT_YEAR = String(new Date().getFullYear());
+    document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
       const d = new Date();
@@ -2372,8 +2367,8 @@
         el.textContent = msg;
       }
       el.className = isError
-        ? 'mt-4 px-4 py-3 rounded-xl text-sm font-medium border bg-red-950/60 border-red-500/50 text-red-200'
-        : 'mt-4 px-4 py-3 rounded-xl text-sm font-medium border bg-lime-950/60 border-lime-400/50 text-lime-200';
+        ? 'fixed bottom-5 right-5 z-[100] max-w-sm px-4 py-3 rounded-xl text-sm font-medium border shadow-2xl backdrop-blur-md pointer-events-none bg-red-950/95 border-red-500/70 text-red-100'
+        : 'fixed bottom-5 right-5 z-[100] max-w-sm px-4 py-3 rounded-xl text-sm font-medium border shadow-2xl backdrop-blur-md pointer-events-none bg-slate-900/95 border-lime-400/70 text-lime-200';
       clearTimeout(el._t);
       el._t = setTimeout(() => el.classList.add('hidden'), 3500);
     }
@@ -2424,7 +2419,7 @@
       return typeof google !== 'undefined' && google.script && google.script.run;
     }
 
-    async function syncFromSheet(notify = false) {
+    async function syncFromSheet(notify = false, _retry = 0) {
       if (!isAppsScriptHost() && !syncUrl) return;
       if (!navigator.onLine) {
         updateOfflineBanner();
@@ -2447,10 +2442,21 @@
                 .withFailureHandler(reject)
                 .getExecData(!!notify);
             })
-          : fetch(syncUrl + (syncUrl.includes('?') ? '&' : '?') + 'mode=json' + (notify ? '&forceRefresh=1' : '') + (execIdToken ? '&idToken=' + encodeURIComponent(execIdToken) : '')).then((res) => {
-              if (!res.ok) throw new Error('HTTP ' + res.status);
-              return res.json();
-            }));
+          : (() => {
+              const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+              const timer = ctrl ? setTimeout(() => ctrl.abort(), 15000) : null;
+              return fetch(
+                syncUrl + (syncUrl.includes('?') ? '&' : '?') + 'mode=json' + (notify ? '&forceRefresh=1' : '') + (execIdToken ? '&idToken=' + encodeURIComponent(execIdToken) : ''),
+                ctrl ? { signal: ctrl.signal } : undefined
+              ).then((res) => {
+                if (timer) clearTimeout(timer);
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return res.json();
+              }).catch((err) => {
+                if (timer) clearTimeout(timer);
+                throw err;
+              });
+            })());
         if (!p || p.error === 'UNAUTHORIZED') {
           const errMsg = 'Unauthorized account: ' + (p && p.email ? p.email : 'please sign in with an authorized @maghostbusters.com account.');
           showToast(errMsg, true);
@@ -2502,14 +2508,25 @@
         markSyncedNow();
         if (notify) showToast('Synced live data from Google Sheet!');
       } catch (err) {
+        if (_retry < 1 && navigator.onLine) {
+          const stEl = document.getElementById('exec-login-status');
+          if (stEl && !stEl.classList.contains('hidden')) stEl.textContent = 'Waking up database — retrying...';
+          return syncFromSheet(notify, _retry + 1);
+        }
         const lbl = document.getElementById('sync-status-label');
         if (lbl) lbl.textContent = navigator.onLine ? 'Sync Error' : 'Offline';
-        const msg = 'Sync failed: ' + (err && err.message ? err.message : 'Check connection or sign in again.');
+        const isAbort = err && (err.name === 'AbortError' || /abort/i.test(String(err.message || '')));
+        const msg = isAbort ? 'Database took too long to respond — please click Sign In again.' : ('Sync failed: ' + (err && err.message ? err.message : 'Check connection or sign in again.'));
         const gate = document.getElementById('exec-login-gate');
         const errEl = document.getElementById('exec-login-error');
+        const stEl = document.getElementById('exec-login-status');
+        const wrap = document.getElementById('g_id_signin_wrap');
+        if (stEl) stEl.classList.add('hidden');
+        if (wrap) wrap.classList.remove('hidden');
         if (gate && !gate.classList.contains('hidden') && errEl) {
-          errEl.textContent = msg + ' (If using GitHub Pages, make sure Apps Script is deployed with Who has access: Anyone.)';
+          errEl.textContent = msg;
           errEl.classList.remove('hidden');
+          renderGoogleSignInButton();
         }
         if (notify) showToast(msg, true);
       }
@@ -2655,7 +2672,7 @@
       invSubTab = sub;
       document.querySelectorAll('[data-inv-sub]').forEach((b) => {
         const active = b.dataset.invSub === sub;
-        b.className = active ? 'px-3 py-1.5 text-xs font-bold bg-lime-400 text-slate-950' : 'px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300';
+        b.className = active ? 'px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950' : 'px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300';
       });
       const isVendors = sub === 'vendors';
       const isMerchGroup = ['merchandise', 'patches', 'slimelab'].includes(sub);
@@ -2679,7 +2696,7 @@
       spSubTab = sub;
       document.querySelectorAll('[data-sp-sub]').forEach((b) => {
         const active = b.dataset.spSub === sub;
-        b.className = active ? 'px-3 py-1.5 text-xs font-bold bg-lime-400 text-slate-950' : 'px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300';
+        b.className = active ? 'px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950' : 'px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300';
       });
       document.getElementById('panel-props').classList.toggle('hidden', sub !== 'props');
       document.getElementById('panel-projects').classList.toggle('hidden', sub === 'props');
@@ -2699,7 +2716,7 @@
     document.querySelectorAll('[data-exp-filter]').forEach((b) => b.addEventListener('click', () => setExpenseFilter(b.dataset.expFilter)));
     document.querySelectorAll('[data-fin-sub]').forEach((b) => {
         const active = b.dataset.finSub === sub;
-        b.className = active ? 'px-3 py-1.5 text-xs font-bold bg-lime-400 text-slate-950' : 'px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300';
+        b.className = active ? 'px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950' : 'px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300';
       });
       const isExp = sub === 'expenses';
       document.getElementById('panel-expenses').classList.toggle('hidden', !isExp);
@@ -2765,7 +2782,7 @@
       evtSubTab = sub;
       document.querySelectorAll('[data-evt-sub]').forEach((b) => {
         const active = b.dataset.evtSub === sub;
-        b.className = active ? 'px-3 py-1.5 text-xs font-bold bg-lime-400 text-slate-950' : 'px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300';
+        b.className = active ? 'px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950' : 'px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300';
       });
       document.getElementById('subpanel-evt-official').classList.toggle('hidden', sub === 'intake');
       document.getElementById('subpanel-evt-intake').classList.toggle('hidden', sub !== 'intake');
@@ -2790,7 +2807,7 @@
       intakeFilter = b.dataset.intakeFilter;
       document.querySelectorAll('[data-intake-filter]').forEach((x) => {
         const act = x.dataset.intakeFilter === intakeFilter;
-        x.className = act ? 'px-3 py-1 text-xs font-bold bg-lime-400 text-slate-950' : 'px-3 py-1 text-xs font-semibold text-slate-200 hover:text-lime-300';
+        x.className = act ? 'px-3 py-1 text-xs font-semibold bg-lime-400 text-slate-950' : 'px-3 py-1 text-xs font-semibold text-slate-200 hover:text-lime-300';
       });
       renderIntake();
     }));
@@ -3154,22 +3171,36 @@
     }
     function updatePipelineBadges() {
       const pendingIntake = (state.intake || []).filter((r) => !['promoted', 'declined'].includes(String(r['Stage'] || '').trim().toLowerCase())).length;
-      const intakeBadge = document.getElementById('intake-count-badge');
-      if (intakeBadge) intakeBadge.textContent = pendingIntake;
+      const outreachDueCount = (state.intake || []).filter((r) => getWishListReminderInfo(r).isDue).length;
       const onboardingCount = (state.members || []).filter((m) => ['applicant', 'rookie', 'trial period'].includes(String(m['Status'] || '').trim().toLowerCase())).length;
-      const obBadge = document.getElementById('onboarding-count-badge');
-      if (obBadge) obBadge.textContent = onboardingCount;
       const lowStockCount = (state.inventory || []).filter((i) => (parseInt(i['Quantity in Stock'] || '0', 10) || 0) <= 10).length;
       const unmatchedDuesCount = (state.dues || []).filter((d) => String(d['Match Status'] || '').toLowerCase() === 'unmatched').length;
-      if (document.getElementById('qa-intake-cnt')) document.getElementById('qa-intake-cnt').textContent = pendingIntake;
-      if (document.getElementById('qa-onboarding-cnt')) document.getElementById('qa-onboarding-cnt').textContent = onboardingCount;
-      if (document.getElementById('qa-lowstock-cnt')) document.getElementById('qa-lowstock-cnt').textContent = lowStockCount;
-      if (document.getElementById('qa-dues-cnt')) document.getElementById('qa-dues-cnt').textContent = unmatchedDuesCount;
-      const outreachDueCount = (state.intake || []).filter((r) => getWishListReminderInfo(r).isDue).length;
-      const outBtn = document.getElementById('qa-outreach-btn');
-      const outCnt = document.getElementById('qa-outreach-cnt');
-      if (outCnt) outCnt.textContent = outreachDueCount;
-      if (outBtn) outBtn.classList.toggle('hidden', outreachDueCount === 0);
+
+      // Sub-nav badges
+      const intakeBadge = document.getElementById('intake-count-badge');
+      if (intakeBadge) { intakeBadge.textContent = pendingIntake; intakeBadge.classList.toggle('hidden', pendingIntake === 0); }
+      const outBadge = document.getElementById('outreach-count-badge');
+      if (outBadge) { outBadge.textContent = '🔔 ' + outreachDueCount; outBadge.classList.toggle('hidden', outreachDueCount === 0); }
+      const obBadge = document.getElementById('onboarding-count-badge');
+      if (obBadge) { obBadge.textContent = onboardingCount; obBadge.classList.toggle('hidden', onboardingCount === 0); }
+      const lowBadge = document.getElementById('lowstock-count-badge');
+      if (lowBadge) { lowBadge.textContent = lowStockCount; lowBadge.classList.toggle('hidden', lowStockCount === 0); }
+      const duesBadge = document.getElementById('dues-count-badge');
+      if (duesBadge) { duesBadge.textContent = unmatchedDuesCount; duesBadge.classList.toggle('hidden', unmatchedDuesCount === 0); }
+
+      // Main nav badges (subtle alert pills)
+      const navEv = document.getElementById('nav-events-badge');
+      if (navEv) {
+        const evAlert = outreachDueCount > 0 ? outreachDueCount : pendingIntake;
+        navEv.textContent = outreachDueCount > 0 ? '🔔 ' + outreachDueCount : String(pendingIntake);
+        navEv.className = 'ml-1.5 px-1.5 py-0.5 text-[10px] font-bold rounded ' + (outreachDueCount > 0 ? 'bg-amber-400 text-slate-950' : 'bg-sky-400 text-slate-950') + (evAlert === 0 ? ' hidden' : '');
+      }
+      const navMem = document.getElementById('nav-members-badge');
+      if (navMem) { navMem.textContent = String(onboardingCount); navMem.classList.toggle('hidden', onboardingCount === 0); }
+      const navInv = document.getElementById('nav-inventory-badge');
+      if (navInv) { navInv.textContent = String(lowStockCount); navInv.classList.toggle('hidden', lowStockCount === 0); }
+      const navFin = document.getElementById('nav-finance-badge');
+      if (navFin) { navFin.textContent = String(unmatchedDuesCount); navFin.classList.toggle('hidden', unmatchedDuesCount === 0 || currentRole !== 'treasurer'); }
     }
 
     function renderIntake() {
@@ -4043,7 +4074,7 @@
       merchSubTab = sub;
       document.querySelectorAll('[data-merch-sub]').forEach((b) => {
         const active = b.dataset.merchSub === sub;
-        b.className = active ? 'px-3 py-1.5 text-xs font-bold bg-lime-400 text-slate-950' : 'px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300';
+        b.className = active ? 'px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950' : 'px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300';
       });
       renderMerch();
     }
@@ -4053,7 +4084,7 @@
       trSubTab = sub;
       document.querySelectorAll('[data-tr-sub]').forEach((b) => {
         const active = b.dataset.trSub === sub;
-        b.className = active ? 'px-3 py-1.5 text-xs font-bold bg-lime-400 text-slate-950' : 'px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300';
+        b.className = active ? 'px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950' : 'px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300';
       });
       document.getElementById('subpanel-fin-summary')?.classList.toggle('hidden', sub !== 'summary');
       document.getElementById('finance-rockland-card')?.classList.toggle('hidden', sub !== 'deposits');
@@ -4073,7 +4104,7 @@
       memSubTab = sub;
       document.querySelectorAll('[data-mem-sub]').forEach((b) => {
         const active = b.dataset.memSub === sub;
-        b.className = active ? 'px-3 py-1.5 text-xs font-bold bg-lime-400 text-slate-950' : 'px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300';
+        b.className = active ? 'px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950' : 'px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300';
       });
       renderMembers();
     }
@@ -4083,7 +4114,7 @@
       raffleSubTab = sub;
       document.querySelectorAll('[data-raffle-sub]').forEach((b) => {
         const active = b.dataset.raffleSub === sub;
-        b.className = active ? 'px-3 py-1.5 text-xs font-bold bg-lime-400 text-slate-950' : 'px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300';
+        b.className = active ? 'px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950' : 'px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300';
       });
       document.getElementById('subpanel-raffle-items').classList.toggle('hidden', sub !== 'items');
       document.getElementById('subpanel-raffle-baskets').classList.toggle('hidden', sub !== 'baskets');
@@ -4581,10 +4612,33 @@
         (m['Town / City'] || '').toLowerCase().includes(q) ||
         (m['Email Address'] || '').toLowerCase().includes(q)
       );
-      const sortBy = document.getElementById('member-sort')?.value || 'last-asc';
+      const sortBy = document.getElementById('member-sort')?.value || 'role-asc';
       const lastWord = (n) => {
         const parts = String(n || '').trim().split(/\s+/);
         return (parts[parts.length - 1] || '').toLowerCase();
+      };
+      const memberTierRank = (m) => {
+        const memship = String(m['Membership'] || '').trim().toLowerCase();
+        const opRole = String(m['Operational Role'] || '').trim().toLowerCase();
+        const status = String(m['Status'] || '').trim().toLowerCase();
+        const inactive = /inactive|retired|alumni|suspended|former/.test(status);
+        let rank = 6;
+        if (memship === 'executive' || /\b(president|vice president|treasurer|secretary|cto|executive|director|founder|board|officer)\b/.test(opRole)) {
+          rank = 1;
+        } else if (/coordinator|lead|captain/.test(opRole)) {
+          rank = 2;
+        } else if (['applicant', 'rookie', 'trial period'].includes(status) || /rookie|applicant|trial|provisional/.test(memship)) {
+          rank = 4;
+        } else if (memship === 'member' || opRole === 'member' || opRole === 'crew' || memship === 'active') {
+          rank = 3;
+        } else if (memship === 'family' || opRole.includes('family')) {
+          rank = 5;
+        } else if (memship === 'friends' || memship === 'friend' || opRole.includes('friend')) {
+          rank = 6;
+        } else {
+          rank = 7;
+        }
+        return inactive ? rank + 10 : rank;
       };
       items.sort((a, b) => {
         const na = (a['Full Name'] || '').trim();
@@ -4593,7 +4647,12 @@
         if (sortBy === 'last-desc') return lastWord(nb).localeCompare(lastWord(na)) || nb.localeCompare(na);
         if (sortBy === 'first-asc') return na.localeCompare(nb);
         if (sortBy === 'rsvps-desc') return (parseInt(b['Active RSVPs'] || '0', 10) || 0) - (parseInt(a['Active RSVPs'] || '0', 10) || 0) || lastWord(na).localeCompare(lastWord(nb));
-        if (sortBy === 'role-asc') return (a['Operational Role'] || a['Membership'] || '').localeCompare(b['Operational Role'] || b['Membership'] || '') || lastWord(na).localeCompare(lastWord(nb));
+        if (sortBy === 'role-asc') {
+          const ra = memberTierRank(a);
+          const rb = memberTierRank(b);
+          if (ra !== rb) return ra - rb;
+          return (a['Operational Role'] || a['Membership'] || '').localeCompare(b['Operational Role'] || b['Membership'] || '') || lastWord(na).localeCompare(lastWord(nb)) || na.localeCompare(nb);
+        }
         if (sortBy === 'year-asc') return (parseInt(a['Year Joined'] || '9999', 10) || 9999) - (parseInt(b['Year Joined'] || '9999', 10) || 9999) || lastWord(na).localeCompare(lastWord(nb));
         if (sortBy === 'year-desc') return (parseInt(b['Year Joined'] || '0', 10) || 0) - (parseInt(a['Year Joined'] || '0', 10) || 0) || lastWord(na).localeCompare(lastWord(nb));
         return 0;
@@ -4656,7 +4715,7 @@
       const mkBtn = (val, label) => {
         const active = docsSubTab === val;
         const cls = active
-          ? 'px-3 py-1.5 text-xs font-bold bg-lime-400 text-slate-950'
+          ? 'px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950'
           : 'px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300';
         return `<button type="button" data-docs-sub="${escapeHtml(val)}" class="${cls}">${escapeHtml(label)}</button>`;
       };
@@ -6385,13 +6444,13 @@
     document.getElementById('filter-upcoming').addEventListener('click', () => {
       eventFilter = 'upcoming';
       document.getElementById('filter-upcoming').className = 'px-3 py-1.5 text-xs font-semibold rounded-md bg-slate-800 text-white';
-      document.getElementById('filter-all').className = 'px-3 py-1.5 text-xs font-medium rounded-md text-slate-400 hover:text-white';
+      document.getElementById('filter-all').className = 'px-3 py-1.5 text-xs font-semibold rounded-md text-slate-400 hover:text-white';
       renderEvents();
     });
     document.getElementById('filter-all').addEventListener('click', () => {
       eventFilter = 'all';
       document.getElementById('filter-all').className = 'px-3 py-1.5 text-xs font-semibold rounded-md bg-slate-800 text-white';
-      document.getElementById('filter-upcoming').className = 'px-3 py-1.5 text-xs font-medium rounded-md text-slate-400 hover:text-white';
+      document.getElementById('filter-upcoming').className = 'px-3 py-1.5 text-xs font-semibold rounded-md text-slate-400 hover:text-white';
       renderEvents();
     });
 
@@ -7615,7 +7674,6 @@
     function applyExecRolePermissions() {
       const isTreas = currentRole === 'treasurer';
       document.querySelector('[data-tab="finance"]')?.classList.toggle('hidden', !isTreas);
-      document.getElementById('qa-dues')?.classList.toggle('hidden', !isTreas);
       if (!isTreas && currentTab === 'finance') switchTab('events');
     }
 
@@ -7638,6 +7696,8 @@
 
     function hideExecLoginGate() {
       document.getElementById('exec-login-gate')?.classList.add('hidden');
+      document.getElementById('exec-login-status')?.classList.add('hidden');
+      document.getElementById('g_id_signin_wrap')?.classList.remove('hidden');
       if (!isAppsScriptHost() && execIdToken) {
         document.getElementById('btn-exec-signout')?.classList.remove('hidden');
         document.getElementById('btn-exec-signout-header')?.classList.remove('hidden');
@@ -7664,7 +7724,21 @@
             execIdToken = resp.credential;
             try { sessionStorage.setItem(OAUTH_TOK_KEY, execIdToken); } catch (e) {}
             document.getElementById('exec-login-error')?.classList.add('hidden');
-            syncFromSheet(true);
+            let greetEmail = '';
+            try {
+              const parts = String(execIdToken).split('.');
+              if (parts.length >= 2) {
+                const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
+                if (payload && payload.email) greetEmail = payload.email;
+              }
+            } catch (e) {}
+            const stEl = document.getElementById('exec-login-status');
+            if (stEl) {
+              stEl.textContent = greetEmail ? `Signed in as ${greetEmail} — loading dashboard...` : 'Signed in — loading dashboard...';
+              stEl.classList.remove('hidden');
+            }
+            document.getElementById('g_id_signin_wrap')?.classList.add('hidden');
+            syncFromSheet(false);
           }
         }
       });
