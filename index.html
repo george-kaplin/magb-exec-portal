@@ -77,7 +77,7 @@
     }
     .slimer-sprite {
       position: absolute;
-      top: 14px;
+      top: 19px;
       height: 68px;
       width: auto;
       z-index: 2;
@@ -85,10 +85,10 @@
       animation: slimerMove 12s linear infinite, slimerFlip 12s steps(1, end) infinite, slimerDance 1.1s ease-in-out infinite;
     }
     @keyframes slimerDance {
-      0%, 100% { top: 13px; }
-      25%      { top: 19px; }
-      50%      { top: 10px; }
-      75%      { top: 18px; }
+      0%, 100% { top: 18px; }
+      25%      { top: 24px; }
+      50%      { top: 15px; }
+      75%      { top: 23px; }
     }
     @keyframes slimerMove {
       0%   { left: 16px; }
@@ -879,9 +879,9 @@
 
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <button id="btn-exec-signout-header" type="button" title="Sign Out of Executive Portal" class="hidden inline-flex items-center gap-1.5 px-2.5 py-2 bg-slate-900 hover:bg-red-950 border border-slate-700 text-amber-300 text-xs font-bold whitespace-nowrap cursor-pointer">Sign Out</button>
-          <button id="btn-open-alerts" type="button" title="Alerts &amp; Announcements" aria-label="Alerts" class="relative inline-flex items-center justify-center p-2.5 shrink-0 bg-slate-900 border border-slate-700 text-slate-200 hover:text-amber-300 whitespace-nowrap"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg><span id="alerts-unread-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 bg-red-500 text-white text-[10px] font-bold leading-[18px] text-center">0</span></button>
-          <button id="btn-open-settings" type="button" title="App Settings" aria-label="App Settings" class="inline-flex items-center justify-center p-2.5 bg-slate-900 border border-slate-700 text-slate-200 hover:text-lime-300 shrink-0"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
+          <button id="btn-exec-signout-header" type="button" title="Sign Out of Executive Portal" class="hidden inline-flex items-center justify-center gap-1.5 h-9 px-2.5 bg-slate-900 hover:bg-red-950 border border-slate-700 text-amber-300 text-xs font-bold whitespace-nowrap cursor-pointer">Sign Out</button>
+          <button id="btn-open-alerts" type="button" title="Alerts &amp; Announcements" aria-label="Alerts" class="relative inline-flex items-center justify-center w-9 h-9 shrink-0 bg-slate-900 border border-slate-700 text-slate-200 hover:text-amber-300 whitespace-nowrap"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg><span id="alerts-unread-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 bg-red-500 text-white text-[10px] font-bold leading-[18px] text-center">0</span></button>
+          <button id="btn-open-settings" type="button" title="App Settings" aria-label="App Settings" class="inline-flex items-center justify-center w-9 h-9 bg-slate-900 border border-slate-700 text-slate-200 hover:text-lime-300 shrink-0"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
         </div>
       </div>
 
@@ -1119,10 +1119,14 @@
     <section id="panel-expenses" class="hidden mt-4 space-y-4">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
-          <h2 class="text-base font-bold text-white">Operating Expenses</h2>
-          <p class="text-xs text-slate-400">View, log, and edit operating expenses (no bank or charity disbursements).</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-base font-bold text-white">Operating Expenses</h2>
+            <span class="px-2 py-0.5 text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 rounded">🟢 Auto-Synced (Rockland Debits)</span>
+            <span class="px-2 py-0.5 text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40 rounded">🟡 Manual (Reimbursements &amp; Receipts)</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-0.5">Bank debits auto-import from Rockland e-Alerts; use <strong>+ Log Expense</strong> only for member reimbursements or cash receipts.</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2 shrink-0"><button id="btn-open-csv-import-exp" type="button" class="px-3 py-2 rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-xs">📥 Import CSV</button><button id="btn-add-expense" type="button" class="px-3.5 py-2 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs self-start sm:self-auto">+ Log Expense</button></div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0"><button id="btn-add-expense" type="button" class="px-3.5 py-2 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs self-start sm:self-auto">+ Log Expense / Receipt</button></div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <button type="button" data-exp-filter="all" class="px-3 py-1.5 text-xs font-bold bg-lime-400 text-slate-950 rounded-lg">All Expenses</button>
@@ -1140,9 +1144,14 @@
     <!-- TAB 4B: TREASURY (Bank Deposits, Charity Disbursements, Charities — Treasurer Only) -->
     <section id="panel-treasury" class="hidden mt-4 space-y-4">
       <div id="subpanel-fin-summary" class="hidden space-y-4">
-        <div>
-          <h2 class="text-base font-bold text-white">Finance Summary</h2>
-          <p class="text-xs text-slate-400">Overview of operating expenses, bank deposits, direct donations, and charity disbursements.</p>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-white">Finance Summary</h2>
+            <p class="text-xs text-slate-400">Operations visibility across Rockland Bank cash, Zeffy donations, dues, and charity payouts.</p>
+          </div>
+        </div>
+        <div class="bg-sky-950/35 border border-sky-500/40 rounded-lg px-3 py-2 text-[11px] text-sky-100">
+          <strong>Bank Cash vs. Show Breakdown:</strong> <strong>Rockland Trust</strong> tracks actual cash in the bank (including lump-sum Zeffy payouts). <strong>Zeffy + Cash Box</strong> track itemized event &amp; dues attribution—keep them separate so dollars aren’t counted twice.
         </div>
       <div class="grid grid-cols-2 gap-3">
         <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
@@ -1212,18 +1221,20 @@
       <div id="finance-rockland-card" class="hidden bg-slate-900 border border-slate-800 p-4 space-y-3">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2">
           <div>
-            <p class="text-xs font-bold text-white">Rockland Trust Bank &amp; Available Project Funds</p>
-            <p class="text-[11px] text-slate-400">Google Wallet does not auto-sync live Rockland Trust balances to Sheets — enter your confirmed bank balance below to track spendable cash after allocated project budgets.</p>
+            <div class="flex flex-wrap items-center gap-2">
+              <p class="text-xs font-bold text-white">Rockland Trust Bank (**6440) &amp; Automated Email Sync</p>
+              <span id="finance-sync-status-pill" class="px-2 py-0.5 text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700 rounded">⚪ Checking Auto-Sync...</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-0.5">Bank balance, deposits, and debits auto-sync hourly from Rockland e-Alerts; Zeffy donations &amp; dues auto-sync hourly from Zeffy emails—no CSV uploads needed.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
             <div class="relative flex items-center">
               <span class="absolute left-2.5 text-xs font-bold text-lime-300 pointer-events-none">$</span>
-              <input id="verified-bank-input" type="number" step="0.01" min="0" placeholder="Verified Bank $" class="w-36 bg-slate-950 border border-slate-700 pl-6 pr-2 py-1.5 text-xs text-white focus:outline-none focus:border-lime-400" />
+              <input id="verified-bank-input" type="number" step="0.01" min="0" placeholder="Balance override $" class="w-36 bg-slate-950 border border-slate-700 pl-6 pr-2 py-1.5 text-xs text-white focus:outline-none focus:border-lime-400" />
             </div>
-            <button id="btn-save-bank-bal" type="button" class="px-3 py-1.5 bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs">Update Balance</button>
-            <button id="btn-open-csv-import" type="button" class="px-3 py-1.5 bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-xs">📥 Import Bank CSV</button>
-            <button id="btn-scan-rockland-emails" type="button" class="px-3 py-1.5 bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-xs">📧 Scan Rockland Emails</button>
-            <button id="btn-install-rockland-trigger" type="button" title="Enable hourly Gmail alert auto-sync in Apps Script" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-lime-300 font-bold text-xs">⚡ Auto-Sync Trigger</button>
+            <button id="btn-save-bank-bal" type="button" class="px-3 py-1.5 bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs">Update</button>
+            <button id="btn-scan-rockland-emails" type="button" class="px-3 py-1.5 bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-xs">🔄 Sync Rockland &amp; Zeffy</button>
+            <button id="btn-install-rockland-trigger" type="button" title="Enable hourly Gmail alert auto-sync in Apps Script" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-lime-300 font-bold text-xs">⚡ Enable Hourly Auto-Sync</button>
           </div>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-slate-800">
@@ -1265,10 +1276,13 @@
       <div id="subpanel-tr-dues" class="hidden space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-base font-bold text-white">Membership Dues (Zeffy &amp; Direct)</h2>
-            <p class="text-xs text-slate-400">Track annual $100 member dues, link unmatched Zeffy payments, and see outstanding members.</p>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-base font-bold text-white">Membership Dues (Zeffy &amp; Direct)</h2>
+              <span class="px-2 py-0.5 text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 rounded">🟢 Auto-Synced via Zeffy Email</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">Zeffy membership emails automatically mark members paid for the year. Use <strong>+ Log Cash / Venmo Dues</strong> or the <strong>Members</strong> tab only for offline payments.</p>
           </div>
-          <button id="btn-add-dues" type="button" class="px-3 py-1.5 bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs">+ Log Dues Payment</button>
+          <button id="btn-add-dues" type="button" class="px-3 py-1.5 bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs">+ Log Cash / Venmo Dues</button>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div class="bg-slate-900 border border-slate-800 p-3">
@@ -1329,16 +1343,23 @@
       </div>
 
       <div id="subpanel-tr-deposits" class="space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <h2 class="text-base font-bold text-white">Bank Deposits</h2>
-          <button id="btn-add-deposit" type="button" class="px-3 py-1.5 bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs">+ Add Deposit</button>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-base font-bold text-white">Bank Deposits</h2>
+            <span class="px-2 py-0.5 text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 rounded">🟢 Auto-Synced via Rockland Email</span>
+          </div>
+          <button id="btn-add-deposit" type="button" class="px-3 py-1.5 bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs">+ Add Manual Deposit</button>
         </div>
         <div id="deposits-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch"></div>
       </div>
 
       <div id="subpanel-tr-donations" class="hidden space-y-3">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2">
-          <h2 class="text-base font-bold text-white">Direct Donations</h2>
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-base font-bold text-white">Direct Donations</h2>
+            <span class="px-2 py-0.5 text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 rounded">🟢 Auto-Synced (Zeffy)</span>
+            <span class="px-2 py-0.5 text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40 rounded">🟡 Manual (Cash Box / Check)</span>
+          </div>
           <div class="flex flex-wrap items-center gap-2">
             <select id="donations-type-filter" aria-label="Filter donations by type" class="bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-sky-300">
               <option value="ALL">All Types</option>
@@ -1576,7 +1597,7 @@
 
   <!-- 5. Classic Arcade Footer -->
   <footer class="max-w-5xl w-full mx-auto px-4 pt-4 pb-2 flex flex-col sm:flex-row items-center justify-center gap-2 text-center text-[11px] pixel-font text-slate-400">
-    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.4.1</span></span>
+    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.5.0</span></span>
     <button id="btn-manual-refresh" type="button" title="Refresh from Google Sheet" class="hidden inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium bg-slate-900 border border-slate-700 text-lime-300 hover:text-white whitespace-nowrap"><span id="exec-auth-badge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mr-1.5"></span><span id="sync-status-label">Synced</span><span>↻</span></button>
   </footer>
   <!-- Bottom Ghostbusters Caution Stripe -->
@@ -1999,7 +2020,7 @@
 
         <details open class="bg-slate-950 border border-slate-800 rounded-xl p-3">
           <summary class="font-bold text-lime-300 cursor-pointer">1. Events, RSVPs &amp; Editable Comms Checklist</summary>
-          <p class="mt-2 text-slate-300">Use the 3 Events sub-tabs—<strong>Events Overview</strong>, <strong>Intake &amp; Wish List</strong>, and <strong>Feedback</strong>. Each Overview card shows event details, coordinators, and finance totals up front, with collapsible drawers (closed by default) for <strong>Event Info &amp; Parking Notes</strong>, <strong>RSVPs</strong>, and <strong>Sets Checklist</strong>, plus a <strong>Communications</strong> button.</p>
+          <p class="mt-2 text-slate-300">Use the 3 Events sub-tabs—<strong>Events Overview</strong>, <strong>Intake &amp; Wish List</strong>, and <strong>Feedback</strong>. Each Overview card shows event details, coordinators, and finance totals up front, with collapsible drawers (closed by default) for <strong>Event Info &amp; Parking Notes</strong>, <strong>Communications</strong>, <strong>RSVPs</strong>, and <strong>Sets Checklist</strong>.</p>
           <details class="group mt-2.5 pt-2 border-t border-slate-800/80">
             <summary class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300 hover:text-sky-200 cursor-pointer select-none list-none"><span class="group-open:hidden">▸ Learn more — how Events &amp; Comms work</span><span class="hidden group-open:inline">▾ Hide details</span></summary>
             <ul class="mt-2 space-y-1.5 text-[11px] text-slate-400 list-disc pl-4">
@@ -2062,26 +2083,27 @@
         </details>
 
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-          <summary class="font-bold text-lime-300 cursor-pointer">6. Finance — Rockland Trust CSV Import &amp; Automated Email Alerts</summary>
-          <p class="mt-2 text-slate-300">Click <strong>📥 Import Bank CSV</strong> to upload a Rockland Trust statement (credits route to Deposits, debits to Expenses, duplicates skipped), or use <strong>📧 Scan Rockland Emails</strong> / <strong>⚡ Auto-Sync Trigger</strong> for automated e-Alert syncing.</p>
+          <summary class="font-bold text-lime-300 cursor-pointer">6. Finance — Automated Rockland &amp; Zeffy Email Sync</summary>
+          <p class="mt-2 text-slate-300">No CSV uploads required. Enable <strong>⚡ Enable Hourly Auto-Sync</strong> once to automatically parse both <strong>Rockland Trust e-Alerts</strong> (balance, deposits, debits) and <strong>Zeffy confirmation emails</strong> (donations &amp; dues) every hour.</p>
           <details class="group mt-2.5 pt-2 border-t border-slate-800/80">
-            <summary class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300 hover:text-sky-200 cursor-pointer select-none list-none"><span class="group-open:hidden">▸ Learn more — how Bank Sync works</span><span class="hidden group-open:inline">▾ Hide details</span></summary>
+            <summary class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300 hover:text-sky-200 cursor-pointer select-none list-none"><span class="group-open:hidden">▸ Learn more — Auto-Synced vs. Manual</span><span class="hidden group-open:inline">▾ Hide details</span></summary>
             <ul class="mt-2 space-y-1.5 text-[11px] text-slate-400 list-disc pl-4">
-              <li><strong>CSV &amp; Paste Support:</strong> Supports both downloaded <em>.csv</em> files and copy-pasted text from the Rockland Trust transactions page, automatically updating your Verified Bank Balance if detected.</li>
-              <li><strong>Hourly Background Sync:</strong> Clicking <strong>⚡ Auto-Sync Trigger</strong> once installs an hourly Apps Script trigger that parses new Rockland Trust e-Alerts sent to <em>david@maghostbusters.com</em>.</li>
+              <li><strong>🟢 Auto-Synced:</strong> Rockland Bank balance/deposits/debits and Zeffy online donations/dues update automatically from Gmail and display a live sync pill.</li>
+              <li><strong>🟡 Manual Only:</strong> Cash box counts after shows, member reimbursements/receipts, and rare Cash/Venmo dues payments.</li>
+              <li><strong>Separate Views:</strong> Rockland tracks actual cash in the bank; Zeffy + Cash Box track show-by-show attribution.</li>
             </ul>
           </details>
         </details>
 
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
           <summary class="font-bold text-lime-300 cursor-pointer">7. Finance — Invoices, Contracts, Membership Dues &amp; Charities</summary>
-          <p class="mt-2 text-slate-300">Generate Google Doc <strong>Invoices &amp; Contracts</strong> directly to Drive, email them as PDFs when ready, and track annual <strong>$100 Membership Dues</strong> with automatic Zeffy matching.</p>
+          <p class="mt-2 text-slate-300">Generate Google Doc <strong>Invoices &amp; Contracts</strong> directly to Drive, email them as PDFs when ready, and let Zeffy emails automatically mark annual <strong>$100 Membership Dues</strong> paid.</p>
           <details class="group mt-2.5 pt-2 border-t border-slate-800/80">
             <summary class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300 hover:text-sky-200 cursor-pointer select-none list-none"><span class="group-open:hidden">▸ Learn more — how Docs &amp; Dues work</span><span class="hidden group-open:inline">▾ Hide details</span></summary>
             <ul class="mt-2 space-y-1.5 text-[11px] text-slate-400 list-disc pl-4">
               <li><strong>Generate vs. Send:</strong> Clicking <strong>Generate Doc</strong> creates the Google Doc in Drive without emailing the client. Review it first, then click <strong>Email PDF</strong>.</li>
               <li><strong>Mark Paid Automation:</strong> Clicking <strong>Mark Paid</strong> on an invoice automatically logs an <em>Appearance Fee</em> donation and marks the linked event Paid.</li>
-              <li><strong>Zeffy Dues Matching:</strong> Unmatched Zeffy payments surface at the top of Dues for 1-click linking; <em>Friends &amp; Family</em> members are automatically exempt.</li>
+              <li><strong>Zeffy Dues Matching:</strong> Zeffy dues emails auto-check the member on the roster; any unrecognized email/name surfaces at the top of Dues for 1-click linking.</li>
             </ul>
           </details>
         </details>
@@ -2254,7 +2276,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v1.4.1';
+    const APP_VERSION = 'v1.5.0';
     const CURRENT_YEAR = String(new Date().getFullYear());
     document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
@@ -4138,11 +4160,16 @@
           `;
         } else {
           const hasInfo = Boolean((evt['Additional Information'] || '').trim() || evt['Event Contact Name'] || evt['Event Contact Email'] || evt['Event Contact Phone']);
+          const linkedComms = getEventCommsRecord(evt);
+          const rawComms = linkedComms ? linkedComms['Approval Checklist'] : (evt['Comms Checklist'] || '');
+          const commsItems = parsePipelineSteps(rawComms, getPipelineDefaults('event'));
+          const coordName = String(evt['Lead Coordinator'] || '').trim() || 'None';
+          const coCoordName = String(evt['Co-Coordinator'] || '').trim() || 'None';
           bodyHtml = `
             <div class="pt-2.5 border-t border-slate-800/80 space-y-2.5">
               <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-300">
-                <span>Lead: <strong class="text-white">${escapeHtml(evt['Lead Coordinator'] || 'TBD')}</strong></span>
-                ${evt['Co-Coordinator'] ? `<span>Co: <strong class="text-slate-200">${escapeHtml(evt['Co-Coordinator'])}</strong></span>` : ''}
+                <span>Coordinator: <strong class="text-white">${escapeHtml(coordName)}</strong></span>
+                <span>Co-Coordinator: <strong class="text-slate-200">${escapeHtml(coCoordName)}</strong></span>
               </div>
               <p class="text-xs text-slate-400 flex flex-wrap items-center gap-1.5"><span>Cash: <strong class="text-lime-300">${cashVal}</strong></span> • <span>Online / Zeffy: <strong class="text-sky-400">${zeffyVal}</strong></span> • <span>Est. Fee: <strong class="text-white">${fmtMoney(appFee)}</strong></span>${(appFee > 0 || feePaid) ? (feePaid ? '<span class="px-1.5 py-0.5 text-[10px] font-bold bg-emerald-400/15 text-emerald-300 border border-emerald-400/40 rounded">✓ Paid</span>' : '<span class="px-1.5 py-0.5 text-[10px] font-bold bg-amber-400/15 text-amber-300 border border-amber-400/40 rounded">Unpaid</span>') : ''}</p>
               <div class="flex flex-wrap items-center gap-2 text-xs text-slate-300">
@@ -4150,7 +4177,7 @@
                 <span>•</span>
                 <button type="button" data-open-section="sets" class="hover:underline text-left">Props: <strong class="text-sky-300">${chkPacked}/${chkItems.length}</strong></button>
                 <span>•</span>
-                <button type="button" data-action="comms-evt" class="hover:underline text-left">Comms: <strong class="text-lime-300">${cp.done}/${cp.total}</strong></button>
+                <button type="button" data-open-section="comms" class="hover:underline text-left">Comms: <strong data-comms-count class="text-lime-300">${cp.done}/${cp.total}</strong></button>
                 <span>•</span>
                 <button type="button" data-goto-sub="feedback" class="hover:underline text-left">Feedback: <strong class="text-amber-300">${fbList.length}</strong></button>
               </div>
@@ -4164,6 +4191,21 @@
                     ${(evt['Additional Information'] || '').trim() ? `<p class="whitespace-pre-line leading-relaxed">${escapeHtml(evt['Additional Information'])}</p>` : ''}
                   </div>
                 </details>` : ''}
+
+                <details data-sec="comms" class="bg-slate-950/70 border border-slate-800 rounded-lg px-3 py-2">
+                  <summary data-comms-summary class="text-xs font-semibold text-lime-300 cursor-pointer select-none">Communications (${cp.done}/${cp.total} complete)</summary>
+                  <div class="mt-2 pt-2 border-t border-slate-800/80 space-y-2">
+                    <div class="space-y-1.5">
+                      ${commsItems.length ? commsItems.map((it, i) => `
+                        <label class="flex items-start gap-2.5 p-2 bg-slate-900/80 border border-slate-800 rounded-lg cursor-pointer hover:border-slate-600">
+                          <input type="checkbox" data-comms-chk="${i}" ${it.done ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-lime-400 shrink-0" />
+                          <span class="text-xs break-words ${it.done ? 'text-lime-300 line-through' : 'text-slate-200'}">${i + 1}. ${escapeHtml(it.label)}</span>
+                        </label>
+                      `).join('') : '<p class="text-xs text-slate-500 italic">No communication steps yet.</p>'}
+                    </div>
+                    <button type="button" data-action="comms-evt" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-semibold border border-sky-500/40">✏️ Edit Procedure</button>
+                  </div>
+                </details>
 
                 <details data-sec="rsvps" class="bg-slate-950/70 border border-slate-800 rounded-lg px-3 py-2">
                   <summary class="text-xs font-semibold text-pink-300 cursor-pointer select-none">RSVPs (${going.length} attending)</summary>
@@ -4207,7 +4249,6 @@
                 <button type="button" data-action="edit-evt" class="px-3 py-1 bg-lime-400 hover:bg-lime-300 text-slate-950 text-xs font-bold">Edit</button>
                 <button type="button" data-action="copy-evt" class="px-3 py-1 bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-semibold border border-slate-700">Copy</button>
                 <button type="button" data-action="delete-evt" class="px-3 py-1 bg-slate-800 hover:bg-red-950 text-red-400 text-xs font-medium border border-slate-700">Delete</button>
-                <button type="button" data-action="comms-evt" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-semibold border border-sky-500/40">Communications</button>
                 ${evt['Contract URL'] ? `<a href="${escapeHtml(evt['Contract URL'])}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 bg-lime-400/15 hover:bg-lime-400/25 text-lime-300 text-xs font-semibold border border-lime-400/30">Open Contract</a>` : `<button type="button" data-action="contract-evt" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-emerald-300 text-xs font-semibold border border-slate-700">+ Contract</button>`}
                 <button type="button" data-action="invoice-evt" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-pink-300 text-xs font-semibold border border-slate-700">+ Invoice</button>
                 <button type="button" data-action="wishlist-evt" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-sky-200 text-xs font-semibold border border-slate-700">+1 Yr Wish List</button>
@@ -4229,6 +4270,55 @@
         });
         card.querySelectorAll('[data-action="comms-evt"]').forEach((commsBtn) => {
           commsBtn.addEventListener('click', () => openPipelineModal('event', state.events.indexOf(evt)));
+        });
+        card.querySelectorAll('[data-comms-chk]').forEach((chkEl) => {
+          chkEl.addEventListener('change', (e) => {
+            const stepIdx = Number(e.target.dataset.commsChk);
+            let linked = getEventCommsRecord(evt);
+            const raw = linked ? linked['Approval Checklist'] : (evt['Comms Checklist'] || '');
+            const items = parsePipelineSteps(raw, getPipelineDefaults('event'));
+            if (!items[stepIdx]) return;
+            items[stepIdx].done = e.target.checked;
+            const encoded = formatPipelineSteps(items);
+            if (!linked) {
+              linked = {
+                'Intake ID': 'INT-' + String((state.intake || []).length + 1).padStart(3, '0'),
+                'Event Name': evt['Event Name'] || '',
+                'Proposed Date': evt['Start Date'] || '',
+                'Organizer / Contact': evt['Event Contact Name'] || '',
+                'Contact Email': evt['Event Contact Email'] || '',
+                'Contact Phone': evt['Event Contact Phone'] || '',
+                'Location / Venue': evt['Venue'] || evt['Location'] || '',
+                'Event Type': evt['Event Type'] || '',
+                'Estimated Fee / Donation': evt['Appearance Fee'] || '0',
+                'Lead Coordinator': evt['Lead Coordinator'] || '',
+                'Stage': 'Promoted',
+                'Approval Checklist': encoded,
+                'Notes': evt['Notes'] || '',
+                'Target Event ID': evt['Event ID'] || ''
+              };
+              state.intake.unshift(linked);
+            } else {
+              linked['Approval Checklist'] = encoded;
+            }
+            evt['Comms Checklist'] = encoded;
+            saveState();
+            postSheetAction({ action: 'upsertRow', sheetName: 'Event Intake', rowIndex: linked._row || null, rowObj: linked });
+            const lblSpan = e.target.nextElementSibling;
+            if (lblSpan) {
+              lblSpan.classList.toggle('text-lime-300', e.target.checked);
+              lblSpan.classList.toggle('line-through', e.target.checked);
+              lblSpan.classList.toggle('text-slate-200', !e.target.checked);
+            }
+            const doneCnt = items.filter((x) => x.done).length;
+            const totCnt = items.length;
+            const cntEl = card.querySelector('[data-comms-count]');
+            if (cntEl) cntEl.textContent = `${doneCnt}/${totCnt}`;
+            const sumEl = card.querySelector('[data-comms-summary]');
+            if (sumEl) sumEl.textContent = `Communications (${doneCnt}/${totCnt} complete)`;
+            updatePipelineBadges();
+            renderIntake();
+          });
         });
         const ctBtn = card.querySelector('[data-action="contract-evt"]');
         if (ctBtn) ctBtn.addEventListener('click', () => openContractModal(state.events.indexOf(evt)));
@@ -5451,6 +5541,24 @@
       const netEl = document.getElementById('stat-bank-netflow');
       if (allocEl) allocEl.textContent = fmtMoney(projAllocatedTotal);
       if (netEl) netEl.textContent = fmtMoney(netFlow);
+      const syncMeta = state.financeSyncMeta || {};
+      const syncPill = document.getElementById('finance-sync-status-pill');
+      const trigBtn = document.getElementById('btn-install-rockland-trigger');
+      if (syncPill) {
+        const parts = [];
+        if (syncMeta.rocklandLastSync) parts.push(`Rockland: ${syncMeta.rocklandLastSync}`);
+        if (syncMeta.zeffyLastSync) parts.push(`Zeffy: ${syncMeta.zeffyLastSync}`);
+        if (syncMeta.triggerActive) {
+          syncPill.className = 'px-2 py-0.5 text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 rounded';
+          syncPill.textContent = '🟢 Hourly Auto-Sync Active' + (parts.length ? ' • ' + parts.join(' | ') : '');
+        } else {
+          syncPill.className = 'px-2 py-0.5 text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40 rounded';
+          syncPill.textContent = '⚪ Hourly Auto-Sync Not Enabled' + (parts.length ? ' • Last: ' + parts.join(' | ') : '');
+        }
+      }
+      if (trigBtn) {
+        trigBtn.textContent = syncMeta.triggerActive ? '✓ Hourly Auto-Sync Active' : '⚡ Enable Hourly Auto-Sync';
+      }
       if (savedBank && !isNaN(parseFloat(savedBank.balance))) {
         const bal = parseFloat(savedBank.balance);
         if (verEl) verEl.textContent = fmtMoney(bal);
@@ -7208,8 +7316,8 @@
       renderCsvPreview();
     });
 
-    document.getElementById('btn-open-csv-import').addEventListener('click', openCsvImportModal);
-    document.getElementById('btn-open-csv-import-exp').addEventListener('click', openCsvImportModal);
+    document.getElementById('btn-open-csv-import')?.addEventListener('click', openCsvImportModal);
+    document.getElementById('btn-open-csv-import-exp')?.addEventListener('click', openCsvImportModal);
     document.getElementById('btn-close-csv-import').addEventListener('click', () => document.getElementById('csv-import-modal').classList.add('hidden'));
     document.getElementById('btn-cancel-csv-import').addEventListener('click', () => document.getElementById('csv-import-modal').classList.add('hidden'));
     document.getElementById('csv-file-input').addEventListener('change', async (e) => {
@@ -7355,18 +7463,24 @@
 
     document.getElementById('btn-scan-rockland-emails')?.addEventListener('click', async () => {
         if (!syncUrl) { showToast('Connect Apps Script Sync first.', true); return; }
-        showToast('Scanning Rockland Trust email alerts...');
-        const res = await postSheetAction({ action: 'syncRocklandAlerts', daysBack: 30 });
+        showToast('Scanning Rockland Trust & Zeffy emails...');
+        const res = await postSheetAction({ action: 'syncFinanceAlerts', daysBack: 30 });
         if (res && typeof res.addedDeposits === 'number') {
-          showToast(`Email scan complete: +${res.addedDeposits} deposits, +${res.addedExpenses} expenses (${res.skipped} skipped).`);
+          showToast(`Sync complete: +${res.addedDeposits} deposits, +${res.addedExpenses} expenses, +${res.addedDonations || 0} Zeffy donations, +${res.addedDues || 0} Zeffy dues (${res.skipped || 0} skipped).`);
+          loadSheetData();
         } else {
-          showToast('Rockland email scan triggered — refreshing sheet...');
+          showToast('Finance email sync triggered — refreshing sheet...');
         }
       });
       document.getElementById('btn-install-rockland-trigger')?.addEventListener('click', async () => {
         if (!syncUrl) { showToast('Connect Apps Script Sync first.', true); return; }
-        const res = await postSheetAction({ action: 'installRocklandTrigger' });
-        showToast((res && res.message) ? res.message : 'Hourly Rockland Trust email auto-sync trigger requested!');
+        const res = await postSheetAction({ action: 'installFinanceTrigger' });
+        if (res && res.ok) {
+          if (!state.financeSyncMeta) state.financeSyncMeta = {};
+          state.financeSyncMeta.triggerActive = true;
+          renderTreasury();
+        }
+        showToast((res && res.message) ? res.message : 'Hourly Rockland & Zeffy email auto-sync trigger enabled!');
       });
       document.getElementById('btn-add-recurring-exp')?.addEventListener('click', () => {
         openRecordModal('expenses', -1, { 'Linked Event / Project': 'Recurring / Annual', 'Expense Date': TODAY_ISO });
