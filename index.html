@@ -2,10 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MAGB Exec" />
   <meta name="theme-color" content="#090d16" />
+  <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/1fH560Jes7eGGgUB8eCXS6twuFWHdc7M8=w512" />
   <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/1fH560Jes7eGGgUB8eCXS6twuFWHdc7M8=w512" />
   <title>Massachusetts Ghostbusters — Executive Portal</title>
@@ -24,6 +27,8 @@
       background-color: #090d16;
       background-image: radial-gradient(rgba(163, 230, 53, 0.06) 1px, transparent 1px);
       background-size: 16px 16px;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
     }
     h1, h2, h3, h4, .pixel-font, .nav-tab, button[type="submit"], button[data-action], #btn-open-sync, #btn-open-settings, #filter-upcoming, #filter-all, #btn-add-event, #btn-add-merch, #btn-add-raffle, #btn-add-expense, #btn-add-member, #btn-add-doc {
       font-family: 'Chakra Petch', sans-serif;
@@ -760,7 +765,7 @@
       <div class="flex flex-col items-center gap-2">
         <img src="https://lh3.googleusercontent.com/d/1fH560Jes7eGGgUB8eCXS6twuFWHdc7M8=w512" alt="Massachusetts Ghostbusters" class="h-20 w-auto drop-shadow" />
         <h2 class="text-lg font-bold text-white tracking-wide">MAGB Executive Portal</h2>
-        <p class="text-xs text-slate-300 leading-relaxed">Sign in with your <code class="text-lime-300">@maghostbusters.com</code> Google account to continue. Financial tabs are restricted to authorized treasurers.</p>
+        <p class="text-xs text-slate-300 leading-relaxed">Sign in with your <code class="text-lime-300">@maghostbusters.com</code> Google account to continue.</p>
       </div>
       <div id="exec-login-error" class="hidden bg-red-950/60 border border-red-500/50 text-red-200 text-xs rounded-lg p-3"></div>
       <div id="exec-login-status" class="hidden bg-lime-400/10 border border-lime-400/40 text-lime-300 text-xs font-semibold rounded-lg p-3 animate-pulse"></div>
@@ -875,6 +880,7 @@
         </div>
         <div class="flex items-center gap-2 shrink-0">
           <button id="btn-exec-signout-header" type="button" title="Sign Out of Executive Portal" class="hidden inline-flex items-center gap-1.5 px-2.5 py-2 bg-slate-900 hover:bg-red-950 border border-slate-700 text-amber-300 text-xs font-bold whitespace-nowrap cursor-pointer">Sign Out</button>
+          <button id="btn-open-alerts" type="button" title="Alerts &amp; Announcements" aria-label="Alerts" class="relative inline-flex items-center justify-center p-2.5 shrink-0 bg-slate-900 border border-slate-700 text-slate-200 hover:text-amber-300 whitespace-nowrap"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg><span id="alerts-unread-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 bg-red-500 text-white text-[10px] font-bold leading-[18px] text-center">0</span></button>
           <button id="btn-open-settings" type="button" title="App Settings" aria-label="App Settings" class="inline-flex items-center justify-center p-2.5 bg-slate-900 border border-slate-700 text-slate-200 hover:text-lime-300 shrink-0"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
         </div>
       </div>
@@ -952,14 +958,14 @@
     <main id="panel-events" class="mt-4 space-y-4">
       <div id="subpanel-evt-official" class="space-y-4">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <div class="inline-flex rounded-lg bg-slate-900 p-1 border border-slate-800 shrink-0">
-            <button id="filter-upcoming" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-slate-800 text-white">Upcoming</button>
-            <button id="filter-all" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-md text-slate-400 hover:text-white">All Events</button>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex flex-wrap rounded-lg bg-slate-900 p-1 border border-slate-800 max-w-full">
+            <button id="filter-upcoming" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-slate-800 text-white whitespace-nowrap">Upcoming</button>
+            <button id="filter-all" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-md text-slate-400 hover:text-white whitespace-nowrap">All Events</button>
           </div>
-          <select id="event-year-select" aria-label="Filter by year" class="bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-lime-300 focus:outline-none focus:border-lime-400"></select>
-          <select id="event-sort-select" aria-label="Sort events" class="bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-lime-300 focus:outline-none focus:border-lime-400"><option value="date-desc" selected>Sort: Date (Newest First)</option><option value="date-asc">Sort: Date (Oldest First)</option><option value="name-asc">Sort: Name (A–Z)</option><option value="name-desc">Sort: Name (Z–A)</option></select>
-          <span id="events-count-label" class="text-xs text-slate-400"></span>
+          <select id="event-year-select" aria-label="Filter by year" class="shrink-0 max-w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-lime-300 focus:outline-none focus:border-lime-400"></select>
+          <select id="event-sort-select" aria-label="Sort events" class="shrink-0 max-w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-lime-300 focus:outline-none focus:border-lime-400"><option value="date-desc" selected>Sort: Date (Newest First)</option><option value="date-asc">Sort: Date (Oldest First)</option><option value="name-asc">Sort: Name (A–Z)</option><option value="name-desc">Sort: Name (Z–A)</option></select>
+          <span id="events-count-label" class="text-xs text-slate-400 whitespace-nowrap"></span>
         </div>
         <div class="flex flex-wrap items-center gap-2 shrink-0 w-full lg:w-auto">
           <input id="event-search" type="search" placeholder="Search events..." class="flex-1 min-w-[150px] sm:w-52 bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" />
@@ -1049,10 +1055,10 @@
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <input id="props-search" type="search" placeholder="Search set pieces, handlers, or events..." class="flex-1 min-w-[200px] bg-slate-900 border border-slate-800 px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" />
-        <select id="props-loc-filter" aria-label="Filter by storage location" class="bg-slate-900 border border-slate-800 px-3 py-1.5 text-xs text-white focus:outline-none focus:border-lime-400">
+        <select id="props-loc-filter" aria-label="Filter by storage location" class="max-w-full bg-slate-900 border border-slate-800 px-3 py-1.5 text-xs text-white focus:outline-none focus:border-lime-400">
           <option value="ALL">All Locations</option>
         </select>
-        <select id="props-cond-filter" aria-label="Filter by condition" class="bg-slate-900 border border-slate-800 px-3 py-1.5 text-xs text-white focus:outline-none focus:border-lime-400">
+        <select id="props-cond-filter" aria-label="Filter by condition" class="max-w-full bg-slate-900 border border-slate-800 px-3 py-1.5 text-xs text-white focus:outline-none focus:border-lime-400">
           <option value="ALL">All Conditions</option>
           <option value="Excellent">Excellent</option>
           <option value="Needs Repair">Needs Repair</option>
@@ -1125,7 +1131,7 @@
         <button type="button" data-exp-filter="all" class="px-3 py-1.5 text-xs font-bold bg-lime-400 text-slate-950 rounded-lg">All Expenses</button>
         <button type="button" data-exp-filter="untagged" class="px-3 py-1.5 text-xs font-semibold bg-slate-900 border border-slate-700 text-slate-200 hover:text-amber-300 rounded-lg">🏷️ Needs Event / Project Tag</button>
         <button type="button" data-exp-filter="recurring" class="px-3 py-1.5 text-xs font-semibold bg-slate-900 border border-slate-700 text-slate-200 hover:text-sky-300 rounded-lg">🔁 Recurring / Annual</button>
-        <select id="exp-sort-select" aria-label="Sort expenses" class="ml-auto bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-lime-300 focus:outline-none focus:border-lime-400">
+        <select id="exp-sort-select" aria-label="Sort expenses" class="sm:ml-auto max-w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-lime-300 focus:outline-none focus:border-lime-400">
           <option value="date-desc">Sort: Date (Newest)</option>
           <option value="amt-desc">Sort: Amount (High–Low)</option>
           <option value="amt-asc">Sort: Amount (Low–High)</option>
@@ -1427,11 +1433,11 @@
           <p class="text-xs text-slate-400">Add, edit, or delete members with all spreadsheet columns (address, Discord, email, phone, gear).</p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <select id="member-year-select" aria-label="Member chevron & dues year" class="bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-lime-300 font-semibold focus:outline-none focus:border-lime-400">
+          <select id="member-year-select" aria-label="Member chevron & dues year" class="shrink-0 max-w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-lime-300 font-semibold focus:outline-none focus:border-lime-400">
             <option value="2026" selected>Year: 2026</option>
             <option value="2027">Year: 2027</option>
           </select>
-          <select id="member-sort" aria-label="Sort members" class="bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-lime-300 font-semibold focus:outline-none focus:border-lime-400">
+          <select id="member-sort" aria-label="Sort members" class="shrink-0 max-w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-lime-300 font-semibold focus:outline-none focus:border-lime-400">
             <option value="role-asc" selected>Sort: Role &amp; Tier (Execs First)</option>
             <option value="last-asc">Last Name (A–Z)</option>
             <option value="last-desc">Last Name (Z–A)</option>
@@ -1573,7 +1579,7 @@
 
   <!-- 5. Classic Arcade Footer -->
   <footer class="max-w-5xl w-full mx-auto px-4 pt-4 pb-2 flex flex-col sm:flex-row items-center justify-center gap-2 text-center text-[11px] pixel-font text-slate-400">
-    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.1.0</span></span>
+    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.4.0</span></span>
     <button id="btn-manual-refresh" type="button" title="Refresh from Google Sheet" class="hidden inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium bg-slate-900 border border-slate-700 text-lime-300 hover:text-white whitespace-nowrap"><span id="exec-auth-badge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mr-1.5"></span><span id="sync-status-label">Synced</span><span>↻</span></button>
   </footer>
   <!-- Bottom Ghostbusters Caution Stripe -->
@@ -1734,17 +1740,30 @@
         <button id="btn-close-pipeline" type="button" class="text-slate-400 hover:text-white text-sm">Close</button>
       </div>
       <div class="p-5 overflow-y-auto space-y-3">
+        <div id="pipeline-edit-banner" class="hidden rounded-lg border border-amber-500/40 bg-amber-950/30 px-3 py-2 text-[11px] text-amber-200">
+          <strong>Editing Procedure:</strong> Reorder, rename, add, or remove steps below, then choose whether to apply your changes to <strong>this item only</strong> or <strong>globally (all + future)</strong>.
+        </div>
         <div id="pipeline-modal-items" class="space-y-2"></div>
-        <div class="pt-3 border-t border-slate-800 flex gap-2">
-          <input id="pipeline-custom-step" type="text" placeholder="Add additional step..." class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white" />
+        <div id="pipeline-add-row" class="hidden pt-3 border-t border-slate-800 flex gap-2">
+          <input id="pipeline-custom-step" type="text" placeholder="Add procedure step..." class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white" />
           <button id="btn-add-pipeline-step" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-lime-300 text-xs font-semibold border border-slate-700">+ Add Step</button>
         </div>
       </div>
-      <div class="px-5 py-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-950/60">
-        <button id="btn-pipeline-activate-member" type="button" class="hidden px-3 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 text-xs font-bold border border-sky-500/40">Mark Active Full Member</button>
+      <div id="pipeline-footer-normal" class="px-5 py-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-950/60">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-pipeline-activate-member" type="button" class="hidden px-3 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 text-xs font-bold border border-sky-500/40">Mark Active Full Member</button>
+          <button id="btn-enter-pipeline-edit" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-semibold border border-sky-500/40">✏️ Edit Procedure</button>
+        </div>
         <div class="flex gap-2 ml-auto">
           <button id="btn-cancel-pipeline" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-medium">Cancel</button>
           <button id="btn-save-pipeline" type="button" class="px-4 py-1.5 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs">Save Checklist</button>
+        </div>
+      </div>
+      <div id="pipeline-footer-edit" class="hidden px-5 py-3 border-t border-amber-500/30 flex flex-wrap items-center justify-between gap-2 bg-slate-950/80">
+        <button id="btn-cancel-pipeline-edit" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-medium">Cancel Edits</button>
+        <div class="flex flex-wrap gap-2 ml-auto">
+          <button id="btn-apply-pipeline-local" type="button" class="px-3 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 text-xs font-bold border border-sky-400/50">Apply to This Event Only</button>
+          <button id="btn-apply-pipeline-global" type="button" class="px-3.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold">Apply Globally (All + Future)</button>
         </div>
       </div>
     </div>
@@ -1971,56 +1990,213 @@
       <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-2">
         <div>
           <h3 class="text-base font-bold text-white">MAGB Executive Portal — Quick Manual</h3>
-          <p class="text-xs text-slate-400">Tap any section below for simple step-by-step instructions.</p>
+          <p class="text-xs text-slate-400">Tap any section for quick steps, then expand <strong>Learn more</strong> for full details.</p>
         </div>
         <button id="btn-close-guide" type="button" class="text-slate-400 hover:text-white text-sm px-2 py-1">✕</button>
       </div>
       <div class="p-5 overflow-y-auto space-y-2.5 text-xs text-slate-200 leading-relaxed">
-        <div class="bg-sky-950/40 border border-sky-500/40 rounded-xl p-3 text-xs text-sky-100">
-          <p class="font-bold text-sky-300 mb-1">📱 Save as a Phone App / Home Screen Shortcut</p>
-          <p><strong>iPhone (Safari):</strong> Tap <strong>Share</strong> (square with ↑ arrow) → <strong>Add to Home Screen</strong> → <strong>Add</strong>. &nbsp;|&nbsp; <strong>Android (Chrome):</strong> Tap <strong>⋮</strong> (top right) → <strong>Add to Home screen</strong> (or <strong>Install app</strong>) → <strong>Add</strong>.</p>
+        <div class="bg-sky-950/40 border border-sky-500/40 rounded-xl p-3 text-xs text-sky-100 space-y-1">
+          <p class="font-bold text-sky-300">📱 Install as a Borderless Phone App (Offline-Ready)</p>
+          <p><strong>1.</strong> Open the web link in your phone’s browser while online and <strong>sign in once</strong> to cache the app and your latest data.<br/><strong>2. iPhone (Safari):</strong> Tap <strong>Share</strong> (square with ↑) → <strong>Add to Home Screen</strong> → <strong>Add</strong>.<br/><strong>3. Android (Chrome):</strong> Tap <strong>⋮</strong> (top right) → <strong>Install app</strong> (or <strong>Add to Home screen</strong>) → <strong>Install</strong>.</p>
         </div>
+
         <details open class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-          <summary class="font-bold text-lime-300 cursor-pointer">1. Events &amp; RSVP (Sub-Nav Views &amp; Overview Quick Links)</summary>
-          <p class="mt-2 text-slate-300">Each sub-nav shows one focused view per card: <strong>Events Overview</strong> (auto-hides past events under <em>Upcoming</em>; switch to <em>All Events</em> to view past shows), <strong>RSVPs</strong>, <strong>Sets Checklist</strong>, <strong>Coordinators &amp; Comms</strong> (+ Contract, + Invoice, +1 Yr Wish List), and <strong>Feedback</strong>. On any Overview card, tap <strong>Attending</strong>, <strong>Props</strong>, <strong>Comms</strong>, or <strong>Feedback</strong> to jump straight to that sub-nav. <strong>Start Date</strong> and <strong>End Date</strong> sit side by side in the Event modal, and cards display read-only rollups for <strong>Cash</strong>, <strong>Online / Zeffy</strong>, and <strong>Est. Appearance Fee</strong> pulled from Finance → Donations.</p>
+          <summary class="font-bold text-lime-300 cursor-pointer">1. Events, RSVPs &amp; Editable Comms Checklist</summary>
+          <p class="mt-2 text-slate-300">Switch between <strong>Events Overview</strong>, <strong>RSVPs</strong>, <strong>Sets Checklist</strong>, <strong>Coordinators &amp; Comms</strong>, and <strong>Feedback</strong>. Tap any Overview card metric (<strong>Attending</strong>, <strong>Props</strong>, <strong>Comms</strong>, <strong>Feedback</strong>) to jump straight there, or open <strong>Comms Checklist</strong> to check off steps and customize the procedure.</p>
+          <details class="group mt-2.5 pt-2 border-t border-slate-800/80">
+            <summary class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300 hover:text-sky-200 cursor-pointer select-none list-none"><span class="group-open:hidden">▸ Learn more — how Events &amp; Comms work</span><span class="hidden group-open:inline">▾ Hide details</span></summary>
+            <ul class="mt-2 space-y-1.5 text-[11px] text-slate-400 list-disc pl-4">
+              <li><strong>Upcoming vs. All Events:</strong> <em>Upcoming</em> auto-hides past shows; toggle <em>All Events</em> or use the Year dropdown to inspect prior years or next year’s bookings.</li>
+              <li><strong>Event Rollups:</strong> Cards display read-only totals for <em>Cash</em>, <em>Online / Zeffy</em>, and <em>Est. Appearance Fee</em> calculated live from <strong>Finance → Donations</strong>.</li>
+              <li><strong>Editable Comms Procedure:</strong> Normal view shows clean checkboxes only. Click <strong>✏️ Edit Procedure</strong> at the bottom of the checklist modal to add, rename inline, reorder (<strong>▲ / ▼</strong>), or remove steps.</li>
+              <li><strong>Local vs. Global Save:</strong> When done editing, choose <strong>Apply to This Event Only</strong> for a one-off adjustment, or <strong>Apply Globally (All + Future)</strong> to update the master template in the <em>Settings</em> tab and sync existing events without wiping completed checkmarks.</li>
+            </ul>
+          </details>
         </details>
+
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
           <summary class="font-bold text-lime-300 cursor-pointer">2. Event Intake, Wish List &amp; Outreach Reminders</summary>
-          <p class="mt-2 text-slate-300">Click <strong>+ Wish List Idea</strong> or <strong>+ New Request</strong> (with <strong>Event Date Start</strong> &amp; <strong>Event Date End</strong>). <strong>All Pipeline</strong> automatically hides past <em>Promoted</em> and <em>Declined</em> shows—use the <strong>Promoted / Archive</strong> filter pill to view past items or click <strong>Demote to Request</strong> on any promoted card to move it back. When a Wish List reminder arrives, a <strong>🔔 Outreach Due</strong> alert appears in the Action Queue; click <strong>Start Outreach</strong> to open its Comms checklist or <strong>Promote to Official Event</strong> once booked.</p>
+          <p class="mt-2 text-slate-300">Click <strong>+ Wish List Idea</strong> or <strong>+ New Request</strong> to track leads before they are official. Use the <strong>Intake &amp; Wish List</strong> sub-nav badge to see items needing outreach, and promote booked leads to Official Events in one click.</p>
+          <details class="group mt-2.5 pt-2 border-t border-slate-800/80">
+            <summary class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300 hover:text-sky-200 cursor-pointer select-none list-none"><span class="group-open:hidden">▸ Learn more — how Intake &amp; Rollover work</span><span class="hidden group-open:inline">▾ Hide details</span></summary>
+            <ul class="mt-2 space-y-1.5 text-[11px] text-slate-400 list-disc pl-4">
+              <li><strong>Clean Pipeline View:</strong> <em>All Pipeline</em> hides past <em>Promoted</em> and <em>Declined</em> items automatically; click the <strong>Promoted / Archive</strong> filter pill to review history.</li>
+              <li><strong>+1 Yr Wish List &amp; Outreach:</strong> Roll over a recurring annual event from <em>Coordinators &amp; Comms</em> into next year’s Wish List with an automatic outreach reminder.</li>
+              <li><strong>Demote Safety Check:</strong> Clicking <strong>Demote to Request</strong> on a promoted item asks for confirmation before moving it back to Intake.</li>
+            </ul>
+          </details>
         </details>
+
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
           <summary class="font-bold text-lime-300 cursor-pointer">3. Finance — Summary, Reports &amp; Verified Bank Balance</summary>
-          <p class="mt-2 text-slate-300"><strong>Summary &amp; Reports (Treasurer-Only):</strong> Rolls up Total Expenses, Bank Deposits, Direct Donations, Charity Disbursed, and <strong>Income by Channel</strong> filtered by the top-right <strong>Year</strong> selector. Use the <strong>Reports &amp; Year-End Exports</strong> card to export CSV, Print/PDF, or Email the <strong>Expenses &amp; Receipts Packet</strong> (automatically bundles that year's receipt files into a read-only Drive folder) and the <strong>Year-End 501(c)(3) Financial Summary</strong>.<br/><strong>Rockland Trust Bank &amp; Available Funds:</strong> Enter your confirmed checking balance in <strong>Finance → Bank Deposits</strong> and click <strong>Update Balance</strong> to save it to <em>Settings</em> and calculate <strong>Unallocated Available</strong> cash.</p>
+          <p class="mt-2 text-slate-300"><strong>Treasurer-Only:</strong> View Total Expenses, Bank Deposits, Direct Donations, Charity Disbursed, and <strong>Income by Channel</strong> filtered by Year. Update your confirmed checking balance in <strong>Finance → Bank Deposits</strong> to calculate <strong>Unallocated Available</strong> cash.</p>
+          <details class="group mt-2.5 pt-2 border-t border-slate-800/80">
+            <summary class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300 hover:text-sky-200 cursor-pointer select-none list-none"><span class="group-open:hidden">▸ Learn more — how Reports &amp; Bank Balance work</span><span class="hidden group-open:inline">▾ Hide details</span></summary>
+            <ul class="mt-2 space-y-1.5 text-[11px] text-slate-400 list-disc pl-4">
+              <li><strong>Year-End Exports:</strong> Use <strong>Reports &amp; Year-End Exports</strong> to export CSV, Print/PDF, or Email the <strong>Expenses &amp; Receipts Packet</strong> (bundles that year’s receipt files into a read-only Drive folder) and the <strong>Year-End 501(c)(3) Financial Summary</strong>.</li>
+              <li><strong>Verified Bank Balance:</strong> Clicking <strong>Update Balance</strong> saves your Rockland Trust balance and timestamp to the <em>Settings</em> tab so every Treasurer sees the same live figure.</li>
+            </ul>
+          </details>
         </details>
+
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
           <summary class="font-bold text-lime-300 cursor-pointer">4. Finance — Donations, Event Rollups &amp; Donation Types</summary>
-          <p class="mt-2 text-slate-300">All inbound money is categorized in <strong>Finance → Donations</strong> rather than edited inside Event cards. When adding a donation, choose an <strong>Associated Event</strong> from the pulldown and pick a <strong>Donation Type</strong> (<em>Cash</em>, <em>Zeffy</em>, <em>Appearance Fee</em>, <em>Benevity / Corporate Match</em>, <em>Website Donation</em>, <em>Fundraiser</em>, <em>Etsy Merch / Payout</em>, <em>PayPal / Zelle</em>, <em>Physical Check</em>, or <strong>+ Add new...</strong>). Logging an <em>Appearance Fee</em> donation linked to an event automatically marks that event <strong>✓ Paid</strong>. On <strong>Bank Deposits</strong>, click <strong>→ Donation</strong> on any deposit to promote it directly into Donations.</p>
+          <p class="mt-2 text-slate-300">Log and categorize all inbound money in <strong>Finance → Donations</strong>. Link each entry to an <strong>Associated Event</strong> and <strong>Donation Type</strong>, or click <strong>→ Donation</strong> on any Bank Deposit to promote it directly.</p>
+          <details class="group mt-2.5 pt-2 border-t border-slate-800/80">
+            <summary class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300 hover:text-sky-200 cursor-pointer select-none list-none"><span class="group-open:hidden">▸ Learn more — how Donation Rollups work</span><span class="hidden group-open:inline">▾ Hide details</span></summary>
+            <ul class="mt-2 space-y-1.5 text-[11px] text-slate-400 list-disc pl-4">
+              <li><strong>Automatic Event Totals:</strong> Linking a donation to an event automatically updates its <em>Cash</em>, <em>Online / Zeffy</em>, or <em>Est. Appearance Fee</em> rollup on the Events card.</li>
+              <li><strong>Auto Paid Status:</strong> Logging an <em>Appearance Fee</em> donation linked to an event automatically marks that event <strong>✓ Paid</strong>.</li>
+              <li><strong>Custom Types:</strong> Choose from built-in channels (Cash, Zeffy, Benevity, Etsy, PayPal/Zelle, Check) or select <strong>+ Add new...</strong> to add a custom channel.</li>
+            </ul>
+          </details>
         </details>
+
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
           <summary class="font-bold text-lime-300 cursor-pointer">5. Finance — Expenses, Tagging &amp; Recurring / Budgets</summary>
-          <p class="mt-2 text-slate-300">In <strong>Finance → Expenses</strong>, use the filter pills (<strong>All</strong>, <strong>🏷️ Needs Event / Project Tag</strong>, <strong>🔁 Recurring / Annual</strong>) and the <strong>Sort</strong> dropdown (Date or Amount) to audit spending. Use the inline <strong>Tag Event / Project</strong> dropdown on any card to link it to an Event or Project, or click <strong>→ Move to Charity Disbursements</strong> if a charity payout was imported as an expense.<br/><strong>Recurring &amp; Budgets:</strong> Groups annual renewals (Squarespace, domains, MA state/NCourt filings) by vendor with YTD totals, and compares every Project's <strong>Allocated Budget</strong> against actual tagged expenses.</p>
+          <p class="mt-2 text-slate-300">Audit spending in <strong>Finance → Expenses</strong> using the <strong>Needs Event / Project Tag</strong> and <strong>Recurring / Annual</strong> pills, tag expenses inline, or click <strong>→ Move to Charity Disbursements</strong> if a charity payout was imported as an expense.</p>
+          <details class="group mt-2.5 pt-2 border-t border-slate-800/80">
+            <summary class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300 hover:text-sky-200 cursor-pointer select-none list-none"><span class="group-open:hidden">▸ Learn more — how Tagging &amp; Budgets work</span><span class="hidden group-open:inline">▾ Hide details</span></summary>
+            <ul class="mt-2 space-y-1.5 text-[11px] text-slate-400 list-disc pl-4">
+              <li><strong>Recurring &amp; Budgets:</strong> Groups annual renewals (Squarespace, domains, MA state/NCourt filings) by vendor with YTD totals and compares each Project’s <em>Allocated Budget</em> against tagged expenses.</li>
+              <li><strong>Reclassification Safety:</strong> Moving an expense to Charity Disbursements prompts for confirmation before removing the expense row and creating the disbursement entry.</li>
+            </ul>
+          </details>
         </details>
+
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
           <summary class="font-bold text-lime-300 cursor-pointer">6. Finance — Rockland Trust CSV Import &amp; Automated Email Alerts</summary>
-          <p class="mt-2 text-slate-300"><strong>Bulk CSV:</strong> Download a <strong>.csv</strong> statement from Rockland Trust online banking and click <strong>📥 Import Bank CSV</strong>. The importer routes credits to <strong>Bank Deposits</strong>, debits to <strong>Expenses</strong>, classifies channels, skips duplicates, and updates your Verified Bank Balance.<br/><strong>Automated Email Alerts:</strong> Turn on Rockland Trust e-Alerts to <em>david@maghostbusters.com</em>. Click <strong>📧 Scan Rockland Emails</strong> anytime to parse recent alert emails into Deposits/Expenses, or click <strong>⚡ Auto-Sync Trigger</strong> once to install an hourly background Apps Script check.</p>
+          <p class="mt-2 text-slate-300">Click <strong>📥 Import Bank CSV</strong> to upload a Rockland Trust statement (credits route to Deposits, debits to Expenses, duplicates skipped), or use <strong>📧 Scan Rockland Emails</strong> / <strong>⚡ Auto-Sync Trigger</strong> for automated e-Alert syncing.</p>
+          <details class="group mt-2.5 pt-2 border-t border-slate-800/80">
+            <summary class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300 hover:text-sky-200 cursor-pointer select-none list-none"><span class="group-open:hidden">▸ Learn more — how Bank Sync works</span><span class="hidden group-open:inline">▾ Hide details</span></summary>
+            <ul class="mt-2 space-y-1.5 text-[11px] text-slate-400 list-disc pl-4">
+              <li><strong>CSV &amp; Paste Support:</strong> Supports both downloaded <em>.csv</em> files and copy-pasted text from the Rockland Trust transactions page, automatically updating your Verified Bank Balance if detected.</li>
+              <li><strong>Hourly Background Sync:</strong> Clicking <strong>⚡ Auto-Sync Trigger</strong> once installs an hourly Apps Script trigger that parses new Rockland Trust e-Alerts sent to <em>david@maghostbusters.com</em>.</li>
+            </ul>
+          </details>
         </details>
+
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
           <summary class="font-bold text-lime-300 cursor-pointer">7. Finance — Invoices, Contracts, Membership Dues &amp; Charities</summary>
-          <p class="mt-2 text-slate-300"><strong>Invoices &amp; Contracts:</strong> Clicking <strong>Generate Doc</strong> fills your Google Doc template and saves it to Drive—it does <strong>not</strong> auto-email. Click <strong>Email PDF</strong> when ready, and click <strong>Mark Paid</strong> on an invoice to auto-log an <em>Appearance Fee</em> donation and mark the linked event Paid.<br/><strong>Membership Dues:</strong> Tracks annual <strong>$100</strong> dues and auto-matches Zeffy payments by email/name. Unmatched payments appear at the top for 1-click linking; <strong>Friends &amp; Family</strong> are automatically exempt.</p>
+          <p class="mt-2 text-slate-300">Generate Google Doc <strong>Invoices &amp; Contracts</strong> directly to Drive, email them as PDFs when ready, and track annual <strong>$100 Membership Dues</strong> with automatic Zeffy matching.</p>
+          <details class="group mt-2.5 pt-2 border-t border-slate-800/80">
+            <summary class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300 hover:text-sky-200 cursor-pointer select-none list-none"><span class="group-open:hidden">▸ Learn more — how Docs &amp; Dues work</span><span class="hidden group-open:inline">▾ Hide details</span></summary>
+            <ul class="mt-2 space-y-1.5 text-[11px] text-slate-400 list-disc pl-4">
+              <li><strong>Generate vs. Send:</strong> Clicking <strong>Generate Doc</strong> creates the Google Doc in Drive without emailing the client. Review it first, then click <strong>Email PDF</strong>.</li>
+              <li><strong>Mark Paid Automation:</strong> Clicking <strong>Mark Paid</strong> on an invoice automatically logs an <em>Appearance Fee</em> donation and marks the linked event Paid.</li>
+              <li><strong>Zeffy Dues Matching:</strong> Unmatched Zeffy payments surface at the top of Dues for 1-click linking; <em>Friends &amp; Family</em> members are automatically exempt.</li>
+            </ul>
+          </details>
         </details>
+
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
           <summary class="font-bold text-lime-300 cursor-pointer">8. Members, Onboarding, Patches &amp; Chevrons</summary>
-          <p class="mt-2 text-slate-300">New applicants appear under <strong>Applicants / Rookies</strong> with a 9-step Onboarding checklist. Inside each member's <strong>Edit</strong> modal you'll find <strong>Member Patch (One-Time)</strong>, <strong>Give Back Patch (One-Time)</strong>, <strong>YYYY Charity Chevron</strong>, and <strong>Dues Paid</strong> (hidden for Friends &amp; Family). The year selector automatically rolls forward on Jan 1.</p>
+          <p class="mt-2 text-slate-300">Manage the roster (sorted <strong>Role &amp; Tier — Execs First</strong> by default), track <strong>Applicants / Rookies</strong> with the customizable Onboarding checklist, and record <strong>Member Patches</strong>, <strong>Give Back Patches</strong>, <strong>Charity Chevrons</strong>, and <strong>Dues Paid</strong>.</p>
+          <details class="group mt-2.5 pt-2 border-t border-slate-800/80">
+            <summary class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300 hover:text-sky-200 cursor-pointer select-none list-none"><span class="group-open:hidden">▸ Learn more — how Member Onboarding &amp; Awards work</span><span class="hidden group-open:inline">▾ Hide details</span></summary>
+            <ul class="mt-2 space-y-1.5 text-[11px] text-slate-400 list-disc pl-4">
+              <li><strong>Editable Onboarding Steps:</strong> Just like Event Comms, click <strong>✏️ Edit Procedure</strong> inside any member’s Onboarding modal to add, rename, reorder, or delete steps and save for <em>This Member Only</em> or <em>Globally (All + Future)</em>.</li>
+              <li><strong>Annual Rollover:</strong> Charity Chevrons and Dues Paid track by the active year selector, which rolls forward automatically on January 1.</li>
+            </ul>
+          </details>
         </details>
+
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
           <summary class="font-bold text-lime-300 cursor-pointer">9. Inventory, Merch Report, Split Storage &amp; Sets/Projects</summary>
-          <p class="mt-2 text-slate-300">Items split across locations combine into one card with per-location <strong>-1 / +1 / Edit</strong> controls. Click <strong>📊 Merch Report</strong> in the Merch header (available to all Executives &amp; Treasurers) to export CSV, Print/PDF, or Email a live inventory &amp; valuation report. Track Give Back Patches under <strong>Inventory → Patches</strong>, supplier MOQs under <strong>Vendors &amp; Reorder</strong>, and project priority under <strong>Sets &amp; Projects → Budget &amp; Priority</strong>.</p>
+          <p class="mt-2 text-slate-300">Adjust split-location stock with <strong>-1 / +1 / Edit</strong>, run <strong>📊 Merch Report</strong> for valuation exports, import <strong>Jeff’s Etsy Orders CSV</strong> to deduct sold merch, and manage <strong>Sets &amp; Projects</strong> budgets.</p>
+          <details class="group mt-2.5 pt-2 border-t border-slate-800/80">
+            <summary class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300 hover:text-sky-200 cursor-pointer select-none list-none"><span class="group-open:hidden">▸ Learn more — how Inventory &amp; Etsy Sync work</span><span class="hidden group-open:inline">▾ Hide details</span></summary>
+            <ul class="mt-2 space-y-1.5 text-[11px] text-slate-400 list-disc pl-4">
+              <li><strong>Combined Location Cards:</strong> Items stored in multiple locations appear on one card with separate per-location stock buttons so totals stay accurate.</li>
+              <li><strong>Merch Report:</strong> Available to all Executives &amp; Treasurers to export CSV, Print/PDF, or Email live inventory counts and retail/cost valuation.</li>
+              <li><strong>Patches &amp; Vendors:</strong> Track Give Back Patches under <em>Inventory → Patches</em> and supplier MOQs/reorder links under <em>Vendors &amp; Reorder</em>.</li>
+            </ul>
+          </details>
         </details>
+
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-          <summary class="font-bold text-lime-300 cursor-pointer">10. Polls, Docs, Themes &amp; App Settings</summary>
-          <p class="mt-2 text-slate-300"><strong>Executive Polls:</strong> Click <strong>+ New Poll</strong> to create a <em>Yes / No</em> vote or a <em>Multiple Choice</em> poll (with optional write-in answers). Vote directly on any card in one click, and toggle <strong>Share w/ Members</strong> to open a poll to everyone in the Member App.<br/><strong>Docs &amp; Settings:</strong> In <strong>Docs</strong>, click <strong>Edit</strong> to replace a file in place or toggle <strong>Share to Members</strong>. In <strong>Settings</strong>, switch between <em>Default</em>, <em>Nostromo</em>, and <em>Synthwave</em> themes, toggle <em>Sound/Glitch Effects</em>, or switch languages (your skin &amp; audio preferences stay saved when signing out).</p>
+          <summary class="font-bold text-lime-300 cursor-pointer">10. Polls, Approvals, Confirmations, Usage Reports &amp; Settings</summary>
+          <p class="mt-2 text-slate-300">Tap the top-right <strong>🔔 Bell</strong> to post or manage crew-wide <strong>Alerts</strong>, create <strong>Polls</strong> (with confirmation pop-ups on <strong>End Poll</strong> and all delete/reject actions), review Member App <strong>Approvals</strong>, share <strong>Docs</strong>, and customize themes in <strong>Settings</strong>.</p>
+          <details class="group mt-2.5 pt-2 border-t border-slate-800/80">
+            <summary class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300 hover:text-sky-200 cursor-pointer select-none list-none"><span class="group-open:hidden">▸ Learn more — how Polls, Safety &amp; Usage Tracking work</span><span class="hidden group-open:inline">▾ Hide details</span></summary>
+            <ul class="mt-2 space-y-1.5 text-[11px] text-slate-400 list-disc pl-4">
+              <li><strong>Safety Confirmations:</strong> Destructive or state-changing actions—including <em>End Poll</em>, <em>Delete</em>, <em>Approvals Reject</em>, <em>Move to Charity</em>, <em>Demote to Request</em>, and <em>Clear Photo</em>—always open a confirmation pop-up first.</li>
+              <li><strong>Silent Usage Tracking &amp; Weekly Email:</strong> Both the Executive Portal and Member App silently log session activity to the <em>Usage Log</em> tab and email a weekly usage digest every Monday at 8:00 AM to <em>david@maghostbusters.com</em>.</li>
+              <li><strong>Themes &amp; Preferences:</strong> Switch between <em>Default</em>, <em>Nostromo</em>, and <em>Synthwave</em>, toggle Sound/Glitch effects, or change language; display preferences stay saved on your device across sign-outs.</li>
+            </ul>
+          </details>
         </details>
-      </div>      </div>
+
+        <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+          <summary class="font-bold text-lime-300 cursor-pointer">11. Offline Mode &amp; Borderless Phone Install (PWA)</summary>
+          <p class="mt-2 text-slate-300">Open the web link in Safari (iPhone) or Chrome (Android) while online, sign in once, and then install it to your Home Screen for borderless full-screen mode with the MAGB patch icon. Your latest synced data stays cached on your device so you can browse and queue edits offline at convention halls.</p>
+          <details class="group mt-2.5 pt-2 border-t border-slate-800/80">
+            <summary class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300 hover:text-sky-200 cursor-pointer select-none list-none"><span class="group-open:hidden">▸ Learn more — how Offline Sync &amp; Security work</span><span class="hidden group-open:inline">▾ Hide details</span></summary>
+            <ul class="mt-2 space-y-1.5 text-[11px] text-slate-400 list-disc pl-4">
+              <li><strong>Offline Browsing:</strong> A Service Worker caches the app shell, and your last synced Sheet snapshot is saved locally in <em>IndexedDB</em> while signed in.</li>
+              <li><strong>Pending Sync Queue:</strong> Check-ins and edits made without signal are queued locally (shown in the top amber banner) and automatically push to Google Sheets when reconnected.</li>
+              <li><strong>Sign-Out Wipe:</strong> Clicking <em>Sign Out</em> immediately clears all cached data and pending items from the device.</li>
+            </ul>
+          </details>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alerts & Announcements Modal -->
+  <div id="alerts-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="alerts-modal-title">
+    <div class="w-full max-w-xl bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-2">
+        <div>
+          <h3 id="alerts-modal-title" class="text-base font-bold text-white">🔔 Alerts &amp; Announcements</h3>
+          <p class="text-xs text-slate-400">Broadcast urgent notices to Crew or Executives without extra nav tabs.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-toggle-alert-form" type="button" class="px-3 py-1.5 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs">+ Post Alert</button>
+          <button id="btn-close-alerts" type="button" class="text-slate-400 hover:text-white text-sm px-2 py-1">✕</button>
+        </div>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4">
+        <form id="alert-compose-form" class="hidden bg-slate-950 border border-lime-400/40 rounded-xl p-3.5 space-y-3">
+          <input type="hidden" id="alert-edit-id" value="" />
+          <div class="flex items-center justify-between gap-2">
+            <span id="alert-form-heading" class="text-xs font-bold text-lime-300">New Alert</span>
+            <button id="btn-cancel-alert-form" type="button" class="text-[11px] text-slate-400 hover:text-white">Cancel</button>
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-300 mb-1">Title</label>
+            <input id="alert-title-input" type="text" required placeholder="e.g., Venue Parking Update for Saturday" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-300 mb-1">Message</label>
+            <textarea id="alert-msg-input" rows="3" required placeholder="Short, clear alert details..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white"></textarea>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[11px] text-slate-300 mb-1">Priority</label>
+              <select id="alert-priority-input" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white">
+                <option value="Normal">Normal</option>
+                <option value="Urgent">Urgent (Top Banner)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-300 mb-1">Audience</label>
+              <select id="alert-audience-input" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white">
+                <option value="All Crew">All Crew &amp; Execs</option>
+                <option value="Execs Only">Executives Only</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-300 mb-1">Expires (Optional)</label>
+              <input id="alert-expires-input" type="date" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="submit" class="px-4 py-2 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs">Save &amp; Publish Alert</button>
+          </div>
+        </form>
+        <div id="alerts-list-wrap" class="space-y-2.5"></div>
+      </div>
     </div>
   </div>
 
@@ -2081,7 +2257,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v1.1.0';
+    const APP_VERSION = 'v1.4.0';
     const CURRENT_YEAR = String(new Date().getFullYear());
     document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
@@ -2195,6 +2371,52 @@
         if (base.headers.projects && !base.headers.projects.includes(c)) base.headers.projects.push(c);
       });
       return base;
+    }
+
+
+    // === OFFLINE SNAPSHOT & QUEUE STORAGE (IndexedDB) ===
+    const MAGB_IDB_NAME = 'magb_offline_db_v1';
+    function magbIdbOp(mode, fn) {
+      return new Promise((resolve) => {
+        if (typeof indexedDB === 'undefined') { resolve(null); return; }
+        try {
+          const req = indexedDB.open(MAGB_IDB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+          };
+          req.onsuccess = () => {
+            try {
+              const db = req.result;
+              const tx = db.transaction('kv', mode);
+              const store = tx.objectStore('kv');
+              fn(store, resolve, tx);
+            } catch (e) { resolve(null); }
+          };
+          req.onerror = () => resolve(null);
+        } catch (e) { resolve(null); }
+      });
+    }
+    function magbIdbGet(key) {
+      return magbIdbOp('readonly', (store, resolve) => {
+        const r = store.get(key);
+        r.onsuccess = () => resolve(r.result ?? null);
+        r.onerror = () => resolve(null);
+      });
+    }
+    function magbIdbSet(key, val) {
+      return magbIdbOp('readwrite', (store, resolve, tx) => {
+        store.put(val, key);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+      });
+    }
+    function magbIdbDel(key) {
+      return magbIdbOp('readwrite', (store, resolve, tx) => {
+        store.delete(key);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+      });
     }
 
     function saveState() {
@@ -2472,6 +2694,7 @@
         if (p.verifiedBank && typeof p.verifiedBank.balance === 'number' && !isNaN(p.verifiedBank.balance)) {
           state.verifiedBank = p.verifiedBank;
         }
+        if (p.pipelineTemplates) state.pipelineTemplates = p.pipelineTemplates;
         serverRole = (p.role === 'treasurer') ? 'treasurer' : 'exec';
         currentRole = serverRole;
         applyExecRolePermissions();
@@ -2491,6 +2714,8 @@
         if (Array.isArray(p.disbursements)) state.disbursements = p.disbursements;
         if (Array.isArray(p.charities)) state.charities = p.charities.filter((c) => (c['Charity Name'] || '').trim() !== '');
         if (Array.isArray(p.polls)) state.polls = p.polls;
+      if (Array.isArray(p.alerts)) state.alerts = p.alerts;
+        if (Array.isArray(p.alerts)) state.alerts = p.alerts;
         if (Array.isArray(p.pendingUpdates)) state.pendingUpdates = p.pendingUpdates;
         if (Array.isArray(p.members)) state.members = p.members;
         if (Array.isArray(p.feedback)) state.feedback = p.feedback;
@@ -2501,6 +2726,40 @@
           if (sheetLocs.length) state.locations = Array.from(new Set(sheetLocs));
         }
         saveState();
+        try {
+          magbIdbSet('exec_snapshot_v1', {
+            ts: Date.now(),
+            data: {
+              verifiedBank: p.verifiedBank || null,
+              pipelineTemplates: p.pipelineTemplates || null,
+              role: p.role || 'exec',
+              userEmail: p.userEmail || '',
+              events: state.events,
+              intake: state.intake,
+              vendors: state.vendors,
+              dues: state.dues,
+              invoices: state.invoices,
+              inventory: state.inventory,
+              raffles: state.raffles,
+              props: state.props,
+              projects: state.projects,
+              docs: state.docs,
+              expenses: state.expenses,
+              deposits: state.deposits,
+              donations: state.donations,
+              disbursements: state.disbursements,
+              charities: state.charities,
+              polls: state.polls,
+              alerts: state.alerts || [],
+              pendingUpdates: state.pendingUpdates,
+              members: state.members,
+              feedback: state.feedback,
+              baskets: state.baskets,
+              auctions: state.auctions,
+              storageLocations: p.storageLocations || []
+            }
+          });
+        } catch (e) {}
         applyExecRolePermissions();
         refreshDatalists();
         populateYearSelect();
@@ -2546,11 +2805,61 @@
     }, { passive: true });
     topBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
+    const EXEC_LIVE_ONLY_ACTIONS = new Set(['generateDoc', 'emailDoc', 'scanRocklandEmails', 'setupRocklandTrigger', 'testWeeklyUsageReportNow']);
+    let execQueueFlushing = false;
+    async function queueExecOfflineAction(body) {
+      const q = (await magbIdbGet('exec_queue_v1')) || [];
+      q.push({ ts: Date.now(), body });
+      await magbIdbSet('exec_queue_v1', q);
+      updateOfflineBanner();
+      showToast('Saved offline — will sync automatically when reconnected.');
+    }
+    async function flushExecOfflineQueue() {
+      if (execQueueFlushing || !navigator.onLine || !syncUrl) return;
+      if (!isAppsScriptHost() && (!execIdToken || isExecTokenExpired(execIdToken))) return;
+      const q = (await magbIdbGet('exec_queue_v1')) || [];
+      if (!q.length) return;
+      execQueueFlushing = true;
+      let sent = 0;
+      const remaining = [];
+      for (let i = 0; i < q.length; i++) {
+        try {
+          const itemBody = q[i].body;
+          if (isAppsScriptHost()) {
+            await new Promise((resolve, reject) => {
+              google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).postExecAction(itemBody);
+            });
+          } else {
+            await fetch(syncUrl, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify(Object.assign({}, itemBody, { idToken: execIdToken }))
+            });
+          }
+          sent++;
+        } catch (e) {
+          remaining.push(...q.slice(i));
+          break;
+        }
+      }
+      await magbIdbSet('exec_queue_v1', remaining);
+      execQueueFlushing = false;
+      updateOfflineBanner();
+      if (sent > 0) {
+        showToast(`Synced ${sent} offline change${sent === 1 ? '' : 's'} to Google Sheet!`);
+        syncFromSheet(false);
+      }
+    }
+
     async function postSheetAction(body) {
       if (!syncUrl) return;
       if (!navigator.onLine) {
-        updateOfflineBanner();
-        showToast('You are offline — reconnect to save changes to Google Sheet.', true);
+        if (body && EXEC_LIVE_ONLY_ACTIONS.has(body.action)) {
+          showToast('Requires internet connection — reconnect to run this action.', true);
+          return;
+        }
+        await queueExecOfflineAction(body);
         return;
       }
       if (!isAppsScriptHost() && (!execIdToken || isExecTokenExpired(execIdToken))) {
@@ -3127,25 +3436,29 @@
       'Official membership patch distributed at 2nd event'
     ];
 
+    function getPipelineDefaults(kind) {
+      const tpl = state.pipelineTemplates || {};
+      if (kind === 'member') {
+        return (Array.isArray(tpl.member) && tpl.member.length) ? tpl.member : MEMBER_ONBOARDING_STEPS;
+      }
+      return (Array.isArray(tpl.event) && tpl.event.length) ? tpl.event : EVENT_APPROVAL_STEPS;
+    }
+
     function parsePipelineSteps(rawStr, defaults) {
       const s = String(rawStr || '').trim();
-      const map = new Map();
-      const extras = [];
+      const parsed = [];
       if (s && s !== 'NONE') {
         s.split('|').forEach((part) => {
           const bits = part.split(':');
           if (bits.length >= 2) {
             const done = bits.pop() === '1';
             const label = bits.join(':').trim();
-            if (label) {
-              map.set(label, done);
-              if (!defaults.includes(label)) extras.push({ label, done });
-            }
+            if (label) parsed.push({ label, done });
           }
         });
       }
-      const list = defaults.map((label) => ({ label, done: map.get(label) || false }));
-      return [...list, ...extras];
+      if (parsed.length) return parsed;
+      return (defaults || []).map((label) => ({ label, done: false }));
     }
     function formatPipelineSteps(items) {
       return (items || []).map((it) => `${it.label.replace(/[|:]/g, ' ')}:${it.done ? '1' : '0'}`).join('|');
@@ -3240,7 +3553,7 @@
         const stage = r['Stage'] || 'New Request';
         const isPromoted = stage.toLowerCase() === 'promoted';
         const isDeclined = stage.toLowerCase() === 'declined';
-        const prog = countPipelineDone(r['Approval Checklist'], EVENT_APPROVAL_STEPS);
+        const prog = countPipelineDone(r['Approval Checklist'], getPipelineDefaults('intake'));
         const card = document.createElement('div');
         card.className = 'bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col justify-between h-full gap-3';
         card.innerHTML = `
@@ -3341,7 +3654,7 @@
     function openPipelineModal(kind, idx) {
       const rec = kind === 'intake' ? state.intake[idx] : (kind === 'event' ? state.events[idx] : state.members[idx]);
       if (!rec) return;
-      const defaults = (kind === 'intake' || kind === 'event') ? EVENT_APPROVAL_STEPS : MEMBER_ONBOARDING_STEPS;
+      const defaults = getPipelineDefaults(kind);
       let raw = '';
       if (kind === 'intake') raw = rec['Approval Checklist'];
       else if (kind === 'event') {
@@ -3360,39 +3673,136 @@
       } else {
         actBtn.classList.add('hidden');
       }
+      pipelineEditMode = false;
+      pipelineEditSnapshot = null;
+      pipelineRenames = {};
+      pipelineDeleted = [];
+      editingPipelineStepIdx = -1;
       document.getElementById('pipeline-custom-step').value = '';
+      syncPipelineModeUI();
       renderPipelineModalItems();
       document.getElementById('pipeline-modal').classList.remove('hidden');
     }
+
+    let pipelineEditMode = false;
+    let pipelineEditSnapshot = null;
+    let pipelineRenames = {};
+    let pipelineDeleted = [];
+    let editingPipelineStepIdx = -1;
+
+    function syncPipelineModeUI() {
+      const isEdit = !!pipelineEditMode;
+      const isMember = pipelineCtx && pipelineCtx.kind === 'member';
+      document.getElementById('pipeline-edit-banner')?.classList.toggle('hidden', !isEdit);
+      document.getElementById('pipeline-add-row')?.classList.toggle('hidden', !isEdit);
+      document.getElementById('pipeline-footer-normal')?.classList.toggle('hidden', isEdit);
+      document.getElementById('pipeline-footer-edit')?.classList.toggle('hidden', !isEdit);
+      const localBtn = document.getElementById('btn-apply-pipeline-local');
+      if (localBtn) localBtn.textContent = isMember ? 'Apply to This Member Only' : 'Apply to This Event Only';
+    }
+
     function renderPipelineModalItems() {
       const box = document.getElementById('pipeline-modal-items');
       box.innerHTML = '';
-      (pipelineCtx?.items || []).forEach((it, i) => {
-        const row = document.createElement('label');
-        row.className = 'flex items-start gap-2.5 p-2.5 bg-slate-950 border border-slate-800 rounded-lg cursor-pointer hover:border-slate-600';
-        row.innerHTML = `
-          <input type="checkbox" ${it.done ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-lime-400 shrink-0" />
-          <span class="text-xs ${it.done ? 'text-lime-300 line-through' : 'text-slate-200'}">${i + 1}. ${escapeHtml(it.label)}</span>
-        `;
-        row.querySelector('input').addEventListener('change', (e) => {
-          it.done = e.target.checked;
-          renderPipelineModalItems();
-        });
+      const list = pipelineCtx?.items || [];
+      if (!list.length) {
+        box.innerHTML = '<p class="text-xs text-slate-400 italic py-2">No steps yet.</p>';
+        return;
+      }
+      list.forEach((it, i) => {
+        if (!pipelineEditMode) {
+          const row = document.createElement('label');
+          row.className = 'flex items-start gap-2.5 p-2.5 bg-slate-950 border border-slate-800 rounded-lg cursor-pointer hover:border-slate-600';
+          row.innerHTML = `
+            <input type="checkbox" ${it.done ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-lime-400 shrink-0" />
+            <span class="text-xs break-words ${it.done ? 'text-lime-300 line-through' : 'text-slate-200'}">${i + 1}. ${escapeHtml(it.label)}</span>
+          `;
+          row.querySelector('input').addEventListener('change', (e) => {
+            it.done = e.target.checked;
+            renderPipelineModalItems();
+          });
+          box.appendChild(row);
+          return;
+        }
+
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 p-2.5 bg-slate-950 border border-amber-500/30 rounded-lg';
+        if (editingPipelineStepIdx === i) {
+          row.innerHTML = `
+            <div class="flex-1 flex items-center gap-2 min-w-0">
+              <span class="text-xs text-slate-500 font-semibold shrink-0">${i + 1}.</span>
+              <input type="text" data-step-edit-input class="flex-1 min-w-0 bg-slate-900 border border-lime-400/60 rounded px-2.5 py-1 text-xs text-white focus:outline-none" value="${escapeHtml(it.label)}" />
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-step-save class="px-2 py-1 rounded bg-lime-400 hover:bg-lime-300 text-slate-950 text-[11px] font-bold">Save</button>
+              <button type="button" data-step-cancel class="px-2 py-1 rounded bg-slate-800 text-slate-300 text-[11px]">Cancel</button>
+            </div>
+          `;
+          const inp = row.querySelector('[data-step-edit-input]');
+          const commit = () => {
+            const v = inp.value.replace(/[|:]/g, ' ').trim();
+            if (v && v !== it.label) {
+              const origKey = Object.keys(pipelineRenames).find((k) => pipelineRenames[k] === it.label) || it.label;
+              pipelineRenames[origKey] = v;
+              it.label = v;
+            }
+            editingPipelineStepIdx = -1;
+            renderPipelineModalItems();
+          };
+          row.querySelector('[data-step-save]').addEventListener('click', commit);
+          row.querySelector('[data-step-cancel]').addEventListener('click', () => { editingPipelineStepIdx = -1; renderPipelineModalItems(); });
+          inp.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter') { ev.preventDefault(); commit(); }
+            if (ev.key === 'Escape') { editingPipelineStepIdx = -1; renderPipelineModalItems(); }
+          });
+          setTimeout(() => inp.focus(), 0);
+        } else {
+          row.innerHTML = `
+            <div class="flex items-start gap-2 flex-1 min-w-0">
+              <span class="text-xs text-amber-300 font-semibold shrink-0">${i + 1}.</span>
+              <span class="text-xs break-words text-slate-200">${escapeHtml(it.label)}</span>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-step-up title="Move Up" ${i === 0 ? 'disabled' : ''} class="px-1.5 py-1 rounded bg-slate-900 border border-slate-700 text-[11px] ${i === 0 ? 'text-slate-600 opacity-40 cursor-not-allowed' : 'text-slate-300 hover:text-lime-300'}">▲</button>
+              <button type="button" data-step-down title="Move Down" ${i === list.length - 1 ? 'disabled' : ''} class="px-1.5 py-1 rounded bg-slate-900 border border-slate-700 text-[11px] ${i === list.length - 1 ? 'text-slate-600 opacity-40 cursor-not-allowed' : 'text-slate-300 hover:text-lime-300'}">▼</button>
+              <button type="button" data-step-edit title="Edit Step" class="px-1.5 py-1 rounded bg-slate-900 border border-slate-700 text-[11px] text-sky-300 hover:text-sky-200">✏️</button>
+              <button type="button" data-step-del title="Remove Step" class="px-1.5 py-1 rounded bg-slate-900 border border-slate-700 text-[11px] text-red-400 hover:text-red-300">✕</button>
+            </div>
+          `;
+          row.querySelector('[data-step-up]').addEventListener('click', () => {
+            if (i === 0) return;
+            [list[i - 1], list[i]] = [list[i], list[i - 1]];
+            renderPipelineModalItems();
+          });
+          row.querySelector('[data-step-down]').addEventListener('click', () => {
+            if (i >= list.length - 1) return;
+            [list[i], list[i + 1]] = [list[i + 1], list[i]];
+            renderPipelineModalItems();
+          });
+          row.querySelector('[data-step-edit]').addEventListener('click', () => {
+            editingPipelineStepIdx = i;
+            renderPipelineModalItems();
+          });
+          row.querySelector('[data-step-del]').addEventListener('click', () => {
+            requestConfirm({
+              title: 'Remove Procedure Step?',
+              message: `Remove "${it.label}" from the procedure?`,
+              confirmLabel: 'Yes, Remove',
+              tone: 'danger',
+              onConfirm: () => {
+                pipelineDeleted.push(it.label);
+                list.splice(i, 1);
+                if (editingPipelineStepIdx === i) editingPipelineStepIdx = -1;
+                renderPipelineModalItems();
+              }
+            });
+          });
+        }
         box.appendChild(row);
       });
     }
-    document.getElementById('btn-add-pipeline-step').addEventListener('click', () => {
-      if (!pipelineCtx) return;
-      const inp = document.getElementById('pipeline-custom-step');
-      const txt = inp.value.trim();
-      if (!txt) return;
-      pipelineCtx.items.push({ label: txt, done: false });
-      inp.value = '';
-      renderPipelineModalItems();
-    });
-    document.getElementById('btn-close-pipeline').addEventListener('click', () => document.getElementById('pipeline-modal').classList.add('hidden'));
-    document.getElementById('btn-cancel-pipeline').addEventListener('click', () => document.getElementById('pipeline-modal').classList.add('hidden'));
-    document.getElementById('btn-save-pipeline').addEventListener('click', () => {
+
+    function saveCurrentPipelineRecord() {
       if (!pipelineCtx) return;
       const { kind, idx, items } = pipelineCtx;
       const encoded = formatPipelineSteps(items);
@@ -3438,6 +3848,123 @@
         postSheetAction({ action: 'upsertRow', sheetName: 'Members', rowIndex: rec._row || null, rowObj: rec });
         renderMembers();
       }
+    }
+
+    document.getElementById('btn-enter-pipeline-edit')?.addEventListener('click', () => {
+      if (!pipelineCtx) return;
+      pipelineEditSnapshot = (pipelineCtx.items || []).map((x) => ({ label: x.label, done: x.done }));
+      pipelineRenames = {};
+      pipelineDeleted = [];
+      editingPipelineStepIdx = -1;
+      pipelineEditMode = true;
+      syncPipelineModeUI();
+      renderPipelineModalItems();
+    });
+
+    document.getElementById('btn-cancel-pipeline-edit')?.addEventListener('click', () => {
+      if (pipelineCtx && pipelineEditSnapshot) {
+        pipelineCtx.items = pipelineEditSnapshot;
+      }
+      pipelineEditMode = false;
+      pipelineEditSnapshot = null;
+      editingPipelineStepIdx = -1;
+      syncPipelineModeUI();
+      renderPipelineModalItems();
+    });
+
+    document.getElementById('btn-apply-pipeline-local')?.addEventListener('click', () => {
+      if (!pipelineCtx) return;
+      pipelineEditMode = false;
+      pipelineEditSnapshot = null;
+      editingPipelineStepIdx = -1;
+      syncPipelineModeUI();
+      renderPipelineModalItems();
+      saveCurrentPipelineRecord();
+      playProtonPowerUp();
+      showToast('Updated procedure for this item only!');
+    });
+
+    document.getElementById('btn-apply-pipeline-global')?.addEventListener('click', () => {
+      if (!pipelineCtx) return;
+      const tplKind = pipelineCtx.kind === 'member' ? 'member' : 'event';
+      const stepLabels = (pipelineCtx.items || []).map((x) => x.label.replace(/[|:]/g, ' ').trim()).filter(Boolean);
+      if (!stepLabels.length) { showToast('Add at least one step first.', true); return; }
+      const prevDefaults = [...getPipelineDefaults(pipelineCtx.kind)];
+      requestConfirm({
+        title: 'Apply Procedure Globally?',
+        message: `Update the ${tplKind === 'member' ? 'Member Onboarding' : 'Event Comms & Approval'} procedure (${stepLabels.length} steps) across ALL existing and future ${tplKind === 'member' ? 'members' : 'events'}? Existing checkmarks will be preserved.`,
+        confirmLabel: 'Yes, Apply Globally',
+        tone: 'warning',
+        onConfirm: async () => {
+          if (!state.pipelineTemplates) state.pipelineTemplates = { event: null, member: null };
+          state.pipelineTemplates[tplKind] = stepLabels;
+          const rebuildLocal = (rawStr) => {
+            const doneMap = {};
+            const extras = [];
+            String(rawStr || '').split('|').forEach((part) => {
+              const bits = part.split(':');
+              if (bits.length >= 2) {
+                const done = bits.pop() === '1';
+                const lbl = bits.join(':').trim();
+                if (lbl) {
+                  const mapped = pipelineRenames[lbl] || lbl;
+                  if (done) doneMap[mapped] = true;
+                  if (!stepLabels.includes(mapped) && !pipelineDeleted.includes(lbl) && !prevDefaults.includes(lbl)) {
+                    extras.push(`${lbl}:${done ? '1' : '0'}`);
+                  }
+                }
+              }
+            });
+            return [...stepLabels.map((l) => `${l}:${doneMap[l] ? '1' : '0'}`), ...extras].join('|');
+          };
+          if (tplKind === 'member') {
+            (state.members || []).forEach((m) => { m['Onboarding'] = rebuildLocal(m['Onboarding']); });
+          } else {
+            (state.intake || []).forEach((r) => { r['Approval Checklist'] = rebuildLocal(r['Approval Checklist']); });
+            (state.events || []).forEach((ev) => { if (ev['Comms Checklist']) ev['Comms Checklist'] = rebuildLocal(ev['Comms Checklist']); });
+          }
+          saveState();
+          pipelineEditMode = false;
+          pipelineEditSnapshot = null;
+          editingPipelineStepIdx = -1;
+          syncPipelineModeUI();
+          renderPipelineModalItems();
+          render();
+          await postSheetAction({
+            action: 'savePipelineTemplate',
+            kind: tplKind,
+            steps: stepLabels,
+            renames: pipelineRenames,
+            deletedSteps: pipelineDeleted,
+            prevDefaults,
+            applyToAll: true
+          });
+          playProtonPowerUp();
+          showToast(`Updated ${tplKind === 'member' ? 'Member Onboarding' : 'Event Comms'} procedure globally!`);
+        }
+      });
+    });
+
+    document.getElementById('btn-add-pipeline-step').addEventListener('click', () => {
+      if (!pipelineCtx) return;
+      const inp = document.getElementById('pipeline-custom-step');
+      const txt = inp.value.replace(/[|:]/g, ' ').trim();
+      if (!txt) return;
+      pipelineCtx.items.push({ label: txt, done: false });
+      inp.value = '';
+      renderPipelineModalItems();
+    });
+    document.getElementById('pipeline-custom-step').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        document.getElementById('btn-add-pipeline-step').click();
+      }
+    });
+    document.getElementById('btn-close-pipeline').addEventListener('click', () => document.getElementById('pipeline-modal').classList.add('hidden'));
+    document.getElementById('btn-cancel-pipeline').addEventListener('click', () => document.getElementById('pipeline-modal').classList.add('hidden'));
+    document.getElementById('btn-save-pipeline').addEventListener('click', () => {
+      if (!pipelineCtx) return;
+      saveCurrentPipelineRecord();
       playProtonPowerUp();
       document.getElementById('pipeline-modal').classList.add('hidden');
       showToast('Checklist saved!');
@@ -3459,6 +3986,7 @@
       updatePipelineBadges();
       renderPolls();
       renderApprovals();
+      if (typeof updateExecAlertsBadge === 'function') updateExecAlertsBadge();
       if (currentTab === 'events') { if (evtSubTab === 'intake') renderIntake(); else renderEvents(); }
       else if (currentTab === 'members') renderMembers();
       else if (currentTab === 'docs') renderDocs();
@@ -3553,7 +4081,7 @@
 
         const fbList = (state.feedback || []).filter((f) => String(f.event || '').trim().toLowerCase() === title.trim().toLowerCase());
         const linkedComms = getEventCommsRecord(evt);
-        const cp = countPipelineDone(linkedComms ? linkedComms['Approval Checklist'] : (evt['Comms Checklist'] || ''), EVENT_APPROVAL_STEPS);
+        const cp = countPipelineDone(linkedComms ? linkedComms['Approval Checklist'] : (evt['Comms Checklist'] || ''), getPipelineDefaults('event'));
         const evKey = String(title || '').trim().toLowerCase();
         const linkedDons = (state.donations || []).filter((d) => String(d['Associated Event'] || '').trim().toLowerCase() === evKey);
         const donNum = (d) => parseFloat(String(d['Amount'] || 0).replace(/[^0-9.-]/g, '')) || 0;
@@ -4690,7 +5218,7 @@
               <p class="text-sm font-bold text-white">${escapeHtml(m['Full Name'] || 'Unnamed')}</p>
               <span class="px-2 py-0.5 rounded text-[11px] font-semibold ${m['Status'] === 'Active' ? 'bg-lime-400/15 text-lime-300 border border-lime-400/30' : (['Trial Period', 'Applicant', 'Rookie'].includes(m['Status']) ? 'bg-yellow-400/15 text-yellow-300 border border-yellow-400/40' : 'bg-red-500/20 text-red-300 border border-red-500/50')}">Status: ${escapeHtml(m['Status'] || 'Active')}</span>
               <span class="text-xs text-slate-400">${escapeHtml(m['Operational Role'] || m['Membership'] || '')}</span>
-              ${(memSubTab === 'onboarding' || ['applicant', 'rookie', 'trial period'].includes((m['Status'] || '').toLowerCase()) || String(m['Onboarding'] || '').trim()) ? (() => { const ob = countPipelineDone(m['Onboarding'], MEMBER_ONBOARDING_STEPS); return `<button type="button" data-action="onboarding" class="px-2 py-0.5 text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/40">Onboarding: ${ob.done}/${ob.total}</button>`; })() : ''}
+              ${(memSubTab === 'onboarding' || ['applicant', 'rookie', 'trial period'].includes((m['Status'] || '').toLowerCase()) || String(m['Onboarding'] || '').trim()) ? (() => { const ob = countPipelineDone(m['Onboarding'], getPipelineDefaults('member')); return `<button type="button" data-action="onboarding" class="px-2 py-0.5 text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/40">Onboarding: ${ob.done}/${ob.total}</button>`; })() : ''}
             </div>
             <p class="text-xs text-slate-400">
               ${escapeHtml(m['Email Address'] || 'No email')} • ${escapeHtml(m['Phone Number'] || 'No phone')} • Discord: ${escapeHtml(m['Discord Name'] || '—')}
@@ -6498,14 +7026,14 @@
     document.querySelectorAll('.nav-tab').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
     document.getElementById('filter-upcoming').addEventListener('click', () => {
       eventFilter = 'upcoming';
-      document.getElementById('filter-upcoming').className = 'px-3 py-1.5 text-xs font-semibold rounded-md bg-slate-800 text-white';
-      document.getElementById('filter-all').className = 'px-3 py-1.5 text-xs font-semibold rounded-md text-slate-400 hover:text-white';
+      document.getElementById('filter-upcoming').className = 'px-3 py-1.5 text-xs font-semibold rounded-md bg-slate-800 text-white whitespace-nowrap';
+      document.getElementById('filter-all').className = 'px-3 py-1.5 text-xs font-semibold rounded-md text-slate-400 hover:text-white whitespace-nowrap';
       renderEvents();
     });
     document.getElementById('filter-all').addEventListener('click', () => {
       eventFilter = 'all';
-      document.getElementById('filter-all').className = 'px-3 py-1.5 text-xs font-semibold rounded-md bg-slate-800 text-white';
-      document.getElementById('filter-upcoming').className = 'px-3 py-1.5 text-xs font-semibold rounded-md text-slate-400 hover:text-white';
+      document.getElementById('filter-all').className = 'px-3 py-1.5 text-xs font-semibold rounded-md bg-slate-800 text-white whitespace-nowrap';
+      document.getElementById('filter-upcoming').className = 'px-3 py-1.5 text-xs font-semibold rounded-md text-slate-400 hover:text-white whitespace-nowrap';
       renderEvents();
     });
 
@@ -7633,7 +8161,6 @@
             <span class="text-[11px] text-slate-500">${escapeHtml(p['Created Date'] || '')}</span>
             <div class="flex flex-wrap items-center gap-1.5">
               <button type="button" data-action="toggle-share" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-semibold border border-slate-700">${isShared ? 'Make Exec-Only' : 'Share w/ Members'}</button>
-              <button type="button" data-action="copy-discord" class="px-2.5 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/35 text-indigo-300 text-xs font-semibold border border-indigo-400/40">📋 Discord Ping</button>
               <button type="button" data-action="toggle-poll" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-semibold border border-slate-700">${isClosed ? 'Reopen Poll' : 'End Poll'}</button>
               <button type="button" data-action="edit" class="px-2.5 py-1 rounded-lg bg-slate-800 text-lime-300 text-xs font-semibold border border-slate-700">Edit</button>
               <button type="button" data-action="delete" class="px-2.5 py-1 rounded-lg bg-slate-800 text-red-400 text-xs font-semibold border border-slate-700">Delete</button>
@@ -7701,13 +8228,6 @@
           postSheetAction({ action: 'upsertRow', sheetName: 'Polls', rowIndex: p._row || null, rowObj: p }).then((res) => { if (res && res.row) { p._row = res.row; saveState(); } });
           renderPolls();
           showToast(isShared ? 'Poll set to Executives Only.' : 'Poll shared to Member App!');
-        });
-        card.querySelector('[data-action="copy-discord"]').addEventListener('click', () => {
-          const msg = isShared
-            ? `🗳️ **New Crew Poll:** ${p['Question'] || ''} — Open the **MAGB Member App → Polls** to cast your vote!`
-            : `🗳️ **New Executive Poll:** ${p['Question'] || ''} — Open the **MAGB Executive Portal → Polls** to cast your vote!`;
-          navigator.clipboard?.writeText(msg);
-          showToast('Copied Discord announcement to clipboard!');
         });
         card.querySelector('[data-action="toggle-poll"]').addEventListener('click', () => {
           const applyToggle = () => {
@@ -7806,7 +8326,7 @@
               stEl.classList.remove('hidden');
             }
             document.getElementById('g_id_signin_wrap')?.classList.add('hidden');
-            syncFromSheet(false);
+            flushExecOfflineQueue().then(() => syncFromSheet(false));
           }
         }
       });
@@ -7839,16 +8359,79 @@
       return false;
     }
 
-    function updateOfflineBanner() {
+    async function updateOfflineBanner() {
       const b = document.getElementById('offline-banner');
-      if (b) b.classList.toggle('hidden', navigator.onLine);
+      if (!b) return;
+      const q = (await magbIdbGet('exec_queue_v1')) || [];
+      if (!navigator.onLine) {
+        b.textContent = q.length
+          ? `📡 Offline — viewing cached data (${q.length} pending sync).`
+          : '📡 Offline — viewing cached data. Changes will queue until reconnected.';
+        b.classList.remove('hidden');
+      } else if (q.length) {
+        b.textContent = `🔄 Reconnected — ${q.length} offline change${q.length === 1 ? '' : 's'} waiting to sync.`;
+        b.classList.remove('hidden');
+      } else {
+        b.classList.add('hidden');
+      }
     }
-    window.addEventListener('online', () => {
-      updateOfflineBanner();
-      if (isAppsScriptHost() || (execIdToken && !isExecTokenExpired(execIdToken))) syncFromSheet(false);
+    window.addEventListener('online', async () => {
+      await updateOfflineBanner();
+      if (isAppsScriptHost() || (execIdToken && !isExecTokenExpired(execIdToken))) {
+        await flushExecOfflineQueue();
+        syncFromSheet(false);
+      } else {
+        const q = (await magbIdbGet('exec_queue_v1')) || [];
+        if (q.length) showExecLoginGate(`Reconnected — sign in to sync ${q.length} offline change${q.length === 1 ? '' : 's'}.`);
+      }
     });
     window.addEventListener('offline', updateOfflineBanner);
     updateOfflineBanner();
+
+    function applyExecOfflineSnapshot(snap) {
+      if (!snap || !snap.data) return false;
+      const p = snap.data;
+      if (p.verifiedBank && typeof p.verifiedBank.balance === 'number' && !isNaN(p.verifiedBank.balance)) state.verifiedBank = p.verifiedBank;
+      if (p.pipelineTemplates) state.pipelineTemplates = p.pipelineTemplates;
+      serverRole = (p.role === 'treasurer') ? 'treasurer' : 'exec';
+      currentRole = serverRole;
+      if (Array.isArray(p.events)) state.events = p.events;
+      if (Array.isArray(p.intake)) state.intake = p.intake;
+      if (Array.isArray(p.vendors)) state.vendors = p.vendors;
+      if (Array.isArray(p.dues)) state.dues = p.dues;
+      if (Array.isArray(p.invoices)) state.invoices = p.invoices;
+      if (Array.isArray(p.inventory)) state.inventory = p.inventory;
+      if (Array.isArray(p.raffles)) state.raffles = p.raffles;
+      if (Array.isArray(p.props)) state.props = p.props;
+      if (Array.isArray(p.projects)) state.projects = p.projects;
+      if (Array.isArray(p.docs)) state.docs = p.docs;
+      if (Array.isArray(p.expenses)) state.expenses = p.expenses;
+      if (Array.isArray(p.deposits)) state.deposits = p.deposits;
+      if (Array.isArray(p.donations)) state.donations = p.donations;
+      if (Array.isArray(p.disbursements)) state.disbursements = p.disbursements;
+      if (Array.isArray(p.charities)) state.charities = p.charities;
+      if (Array.isArray(p.polls)) state.polls = p.polls;
+      if (Array.isArray(p.pendingUpdates)) state.pendingUpdates = p.pendingUpdates;
+      if (Array.isArray(p.members)) state.members = p.members;
+      if (Array.isArray(p.feedback)) state.feedback = p.feedback;
+      if (Array.isArray(p.baskets)) state.baskets = p.baskets;
+      if (Array.isArray(p.auctions)) state.auctions = p.auctions;
+      if (Array.isArray(p.storageLocations) && p.storageLocations.length) {
+        const sheetLocs = p.storageLocations.map((x) => String(x['Location Name'] || '').trim()).filter(Boolean);
+        if (sheetLocs.length) state.locations = Array.from(new Set(sheetLocs));
+      }
+      const authBadge = document.getElementById('exec-auth-badge');
+      if (authBadge && p.userEmail) {
+        authBadge.textContent = '📡 ' + p.userEmail;
+        authBadge.classList.remove('hidden');
+      }
+      hideExecLoginGate();
+      applyExecRolePermissions();
+      refreshDatalists();
+      populateYearSelect();
+      render();
+      return true;
+    }
 
     function doExecSignOut() {
       execIdToken = '';
@@ -7859,6 +8442,8 @@
         localStorage.removeItem(EXEC_STORAGE_KEY);
         localStorage.removeItem('magb_verified_bank_v1');
       } catch (e) {}
+      magbIdbDel('exec_snapshot_v1');
+      magbIdbDel('exec_queue_v1');
       state = loadState();
       applyExecRolePermissions();
       render();
@@ -7878,8 +8463,183 @@
         execIdToken = '';
         try { sessionStorage.removeItem(OAUTH_TOK_KEY); } catch (e) {}
       }
-      showExecLoginGate('');
+      if (!navigator.onLine) {
+        magbIdbGet('exec_snapshot_v1').then((snap) => {
+          if (!applyExecOfflineSnapshot(snap)) showExecLoginGate('Offline and no cached session found — connect to sign in.');
+        });
+      } else {
+        showExecLoginGate('');
+      }
     }
+
+    if ('serviceWorker' in navigator && !isAppsScriptHost()) {
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+    }
+
+
+    // === ALERTS & ANNOUNCEMENTS CENTER (Bell Badge + Android App Badge) ===
+    const EXEC_READ_ALERTS_KEY = 'magb_exec_read_alerts_v1';
+    function getExecReadAlerts() {
+      try { return new Set(JSON.parse(localStorage.getItem(EXEC_READ_ALERTS_KEY) || '[]')); } catch (e) { return new Set(); }
+    }
+    function setExecReadAlerts(setObj) {
+      try { localStorage.setItem(EXEC_READ_ALERTS_KEY, JSON.stringify(Array.from(setObj).slice(-200))); } catch (e) {}
+    }
+    function isExecAlertActive(a) {
+      const st = String(a['Status'] || 'Active').trim().toLowerCase();
+      if (['archived', 'expired', 'closed', 'inactive'].includes(st)) return false;
+      const exp = String(a['Expires'] || '').trim();
+      const today = new Date().toISOString().slice(0, 10);
+      if (exp && /^\d{4}-\d{2}-\d{2}$/.test(exp) && exp < today) return false;
+      return true;
+    }
+    function updateExecAlertsBadge() {
+      const alerts = Array.isArray(state.alerts) ? state.alerts : [];
+      const readSet = getExecReadAlerts();
+      const active = alerts.filter(isExecAlertActive);
+      const unread = active.filter((a) => !readSet.has(String(a['Alert ID'] || a._row || ''))).length;
+      const badge = document.getElementById('alerts-unread-badge');
+      if (badge) {
+        badge.textContent = unread > 99 ? '99+' : String(unread);
+        badge.classList.toggle('hidden', unread === 0);
+      }
+      if ('setAppBadge' in navigator) {
+        if (unread > 0) navigator.setAppBadge(unread).catch(() => {});
+        else if ('clearAppBadge' in navigator) navigator.clearAppBadge().catch(() => {});
+      }
+    }
+    function renderExecAlertsModal() {
+      const wrap = document.getElementById('alerts-list-wrap');
+      if (!wrap) return;
+      const alerts = (Array.isArray(state.alerts) ? state.alerts : []).slice().sort((a, b) =>
+        String(b['Timestamp'] || '').localeCompare(String(a['Timestamp'] || ''))
+      );
+      if (!alerts.length) {
+        wrap.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">No alerts posted yet. Click <strong>+ Post Alert</strong> to send one.</p>';
+        return;
+      }
+      wrap.innerHTML = '';
+      alerts.forEach((a) => {
+        const active = isExecAlertActive(a);
+        const urgent = String(a['Priority'] || '').trim().toLowerCase() === 'urgent';
+        const aud = String(a['Audience'] || 'All Crew').trim();
+        const card = document.createElement('div');
+        card.className = `p-3.5 rounded-xl border ${!active ? 'bg-slate-950/40 border-slate-800 opacity-60' : urgent ? 'bg-red-950/30 border-red-500/50' : 'bg-slate-950 border-slate-800'} space-y-1.5`;
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${urgent ? '<span class="px-2 py-0.5 text-[10px] font-bold bg-red-500/20 text-red-300 border border-red-500/40">URGENT</span>' : '<span class="px-2 py-0.5 text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40">ALERT</span>'}
+              <span class="px-2 py-0.5 text-[10px] font-semibold bg-slate-800 text-slate-300">${escapeHtml(aud)}</span>
+              ${!active ? '<span class="px-2 py-0.5 text-[10px] font-semibold bg-slate-800 text-slate-400">Expired / Archived</span>' : ''}
+            </div>
+            <span class="text-[11px] text-slate-500">${escapeHtml(String(a['Timestamp'] || '').slice(0, 16))}</span>
+          </div>
+          <h4 class="text-sm font-bold text-white">${escapeHtml(a['Title'] || 'Alert')}</h4>
+          <p class="text-xs text-slate-300 whitespace-pre-wrap">${escapeHtml(a['Message'] || '')}</p>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-slate-400">
+            <span>Posted by ${escapeHtml(a['Posted By'] || 'Exec Board')}${a['Expires'] ? ' • Expires ' + escapeHtml(a['Expires']) : ''}</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-action="edit-alert" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-lime-300 font-semibold">Edit</button>
+              <button type="button" data-action="toggle-alert" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 font-semibold">${active ? 'Archive' : 'Reactivate'}</button>
+              <button type="button" data-action="delete-alert" class="px-2 py-1 rounded bg-red-500/20 hover:bg-red-500/35 text-red-300 font-semibold">Delete</button>
+            </div>
+          </div>
+        `;
+        card.querySelector('[data-action="edit-alert"]').addEventListener('click', () => {
+          document.getElementById('alert-edit-id').value = String(a['Alert ID'] || '');
+          document.getElementById('alert-form-heading').textContent = 'Edit Alert';
+          document.getElementById('alert-title-input').value = a['Title'] || '';
+          document.getElementById('alert-msg-input').value = a['Message'] || '';
+          document.getElementById('alert-priority-input').value = urgent ? 'Urgent' : 'Normal';
+          document.getElementById('alert-audience-input').value = aud.toLowerCase().includes('exec') ? 'Execs Only' : 'All Crew';
+          document.getElementById('alert-expires-input').value = a['Expires'] || '';
+          document.getElementById('alert-compose-form')?.classList.remove('hidden');
+        });
+        card.querySelector('[data-action="toggle-alert"]').addEventListener('click', () => {
+          a['Status'] = active ? 'Archived' : 'Active';
+          postSheetAction({ action: 'upsertRow', sheetName: 'Alerts', rowIndex: a._row || null, rowObj: a }).then((res) => { if (res && res.row) a._row = res.row; });
+          renderExecAlertsModal();
+          updateExecAlertsBadge();
+          showToast(active ? 'Alert archived.' : 'Alert reactivated.');
+        });
+        card.querySelector('[data-action="delete-alert"]').addEventListener('click', () => {
+          requestConfirm('Delete Alert', `Permanently delete "${a['Title'] || 'this alert'}"?`, 'Delete Alert', () => {
+            state.alerts = (state.alerts || []).filter((x) => x !== a);
+            if (a._row) postSheetAction({ action: 'deleteRow', sheetName: 'Alerts', rowIndex: a._row });
+            renderExecAlertsModal();
+            updateExecAlertsBadge();
+            showToast('Alert deleted.');
+          });
+        });
+        wrap.appendChild(card);
+      });
+    }
+    document.getElementById('btn-open-alerts')?.addEventListener('click', () => {
+      const readSet = getExecReadAlerts();
+      (state.alerts || []).filter(isExecAlertActive).forEach((a) => {
+        const k = String(a['Alert ID'] || a._row || '');
+        if (k) readSet.add(k);
+      });
+      setExecReadAlerts(readSet);
+      updateExecAlertsBadge();
+      renderExecAlertsModal();
+      document.getElementById('alerts-modal')?.classList.remove('hidden');
+    });
+    document.getElementById('btn-close-alerts')?.addEventListener('click', () => document.getElementById('alerts-modal')?.classList.add('hidden'));
+    document.getElementById('btn-toggle-alert-form')?.addEventListener('click', () => {
+      const form = document.getElementById('alert-compose-form');
+      if (!form) return;
+      document.getElementById('alert-edit-id').value = '';
+      document.getElementById('alert-form-heading').textContent = 'New Alert';
+      form.reset();
+      form.classList.toggle('hidden');
+    });
+    document.getElementById('btn-cancel-alert-form')?.addEventListener('click', () => {
+      document.getElementById('alert-compose-form')?.classList.add('hidden');
+    });
+    document.getElementById('alert-compose-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const editId = (document.getElementById('alert-edit-id')?.value || '').trim();
+      const title = (document.getElementById('alert-title-input')?.value || '').trim();
+      const msg = (document.getElementById('alert-msg-input')?.value || '').trim();
+      const priority = document.getElementById('alert-priority-input')?.value || 'Normal';
+      const audience = document.getElementById('alert-audience-input')?.value || 'All Crew';
+      const expires = (document.getElementById('alert-expires-input')?.value || '').trim();
+      if (!title || !msg) return;
+      let target = editId ? (state.alerts || []).find((x) => String(x['Alert ID'] || '') === editId) : null;
+      const nowStamp = new Date().toISOString().slice(0, 16).replace('T', ' ');
+      const poster = (document.getElementById('exec-auth-badge')?.textContent || '').replace(/^[^a-zA-Z0-9]+/, '').trim() || 'Exec Board';
+      if (target) {
+        target['Title'] = title;
+        target['Message'] = msg;
+        target['Priority'] = priority;
+        target['Audience'] = audience;
+        target['Expires'] = expires;
+        target['Status'] = 'Active';
+      } else {
+        target = {
+          'Alert ID': 'ALT-' + Date.now().toString(36).toUpperCase().slice(-6),
+          'Timestamp': nowStamp,
+          'Title': title,
+          'Message': msg,
+          'Priority': priority,
+          'Audience': audience,
+          'Expires': expires,
+          'Posted By': poster,
+          'Status': 'Active'
+        };
+        state.alerts = state.alerts || [];
+        state.alerts.unshift(target);
+      }
+      const readSet = getExecReadAlerts();
+      readSet.add(String(target['Alert ID']));
+      setExecReadAlerts(readSet);
+      postSheetAction({ action: 'upsertRow', sheetName: 'Alerts', rowIndex: target._row || null, rowObj: target }).then((res) => { if (res && res.row) target._row = res.row; });
+      document.getElementById('alert-compose-form')?.classList.add('hidden');
+      renderExecAlertsModal();
+      updateExecAlertsBadge();
+      showToast(editId ? 'Alert updated!' : 'Alert published!');
+    });
 
     function renderApprovals() {
       const items = Array.isArray(state.pendingUpdates) ? state.pendingUpdates : [];
