@@ -770,15 +770,7 @@
       <div id="exec-login-error" class="hidden bg-red-950/60 border border-red-500/50 text-red-200 text-xs rounded-lg p-3"></div>
       <div id="exec-login-status" class="hidden bg-lime-400/10 border border-lime-400/40 text-lime-300 text-xs font-semibold rounded-lg p-3 animate-pulse"></div>
       <div id="g_id_signin_wrap" class="flex flex-col items-center justify-center gap-3 min-h-[48px]"></div>
-      <div id="oauth-setup-box" class="hidden bg-slate-950 border border-amber-500/40 rounded-xl p-3.5 text-left space-y-2">
-        <p class="text-xs font-bold text-amber-300">First-Time Google OAuth Setup</p>
-        <p class="text-[11px] text-slate-300">Paste your Google Cloud OAuth 2.0 Web Client ID below (with this site's origin added under <em>Authorized JavaScript origins</em>):</p>
-        <div class="flex gap-2">
-          <input id="oauth-client-id-input" type="text" placeholder="1234567890-abc....apps.googleusercontent.com" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
-          <button id="btn-save-oauth-client" type="button" class="px-3 py-1.5 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs">Save</button>
-        </div>
-      </div>
-      <button id="btn-toggle-oauth-setup" type="button" class="text-[11px] text-slate-400 hover:text-lime-300 underline">Configure Google OAuth Client ID</button>
+
     </div>
   </div>
   <!-- Top Ghostbusters Caution Stripe -->
@@ -907,13 +899,8 @@
     <!-- TAB 1: EVENTS & RSVP (All 21 Non-Checklist Columns) -->
     <!-- Group Sub-Nav Bars -->
     <div id="subnav-inventory" class="hidden mt-2 flex flex-wrap items-center gap-2 bg-slate-900 border border-slate-800 p-2">
-      <button type="button" data-inv-sub="merchandise" class="px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950">Merch <span id="lowstock-count-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] bg-slate-800 text-pink-300 border border-pink-500/40" title="Low stock items">0</span></button>
-      <button type="button" data-inv-sub="patches" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Patches</button>
-      <button type="button" data-inv-sub="slimelab" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Slime Lab</button>
-      <button type="button" data-inv-sub="raffle-items" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Raffle Items</button>
-      <button type="button" data-inv-sub="raffle-baskets" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Raffle Baskets</button>
-      <button type="button" data-inv-sub="auctions" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Auctions</button>
-      <button type="button" data-inv-sub="vendors" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Vendors &amp; Reorder</button>
+      <button type="button" data-inv-sub="merchandise" class="px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950">Stock &amp; Merch <span id="lowstock-count-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] bg-slate-800 text-pink-300 border border-pink-500/40" title="Low stock items">0</span></button>
+      <button type="button" data-inv-sub="raffles" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Raffles &amp; Auctions</button>
     </div>
     <div id="subnav-events" class="mt-2 flex flex-wrap items-center gap-2 bg-slate-900 border border-slate-800 p-2">
       <button type="button" data-evt-sub="official" class="px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950">Events Overview</button>
@@ -931,18 +918,12 @@
     <div id="subnav-setsprojects" class="hidden mt-2 flex flex-wrap items-center gap-2 bg-slate-900 border border-slate-800 p-2">
       <button type="button" data-sp-sub="props" class="px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950">Set &amp; Props</button>
       <button type="button" data-sp-sub="projects" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Projects</button>
-      <button type="button" data-sp-sub="budget" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Budget &amp; Priority</button>
     </div>
     <div id="subnav-finance" class="hidden mt-2 flex flex-wrap items-center gap-2 bg-slate-900 border border-slate-800 p-2">
-      <button type="button" data-fin-sub="summary" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Summary</button>
+      <button type="button" data-fin-sub="summary" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Overview &amp; Bank</button>
+      <button type="button" data-fin-sub="income" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Income <span id="dues-count-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] bg-slate-800 text-lime-300 border border-lime-500/40" title="Unmatched dues">0</span></button>
       <button type="button" data-fin-sub="expenses" class="px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950">Expenses</button>
-      <button type="button" data-fin-sub="invoices" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Invoices</button>
-      <button type="button" data-fin-sub="dues" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Membership Dues <span id="dues-count-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] bg-slate-800 text-lime-300 border border-lime-500/40" title="Unmatched dues">0</span></button>
-      <button type="button" data-fin-sub="deposits" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Bank Deposits</button>
-      <button type="button" data-fin-sub="donations" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Donations</button>
-      <button type="button" data-fin-sub="disbursements" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Charity Disbursements</button>
-      <button type="button" data-fin-sub="charities" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Charities</button>
-      <button type="button" data-fin-sub="budgets" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Recurring &amp; Budgets</button>
+      <button type="button" data-fin-sub="charities" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Charities &amp; Payouts</button>
       <select id="finance-year-select" aria-label="Filter finance by year" class="ml-auto bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-lime-300 focus:outline-none focus:border-lime-400">
         <option value="2025">Year: 2025</option>
         <option value="2026" selected>Year: 2026</option>
@@ -997,11 +978,28 @@
 
     <!-- TAB 2: MERCH (Add, Edit, Delete, Split Storage) -->
     <section id="panel-merch" class="hidden mt-4 space-y-4">
-      <div class="hidden flex flex-wrap items-center gap-2 bg-slate-900 border border-slate-800 p-2">
-        <button type="button" data-merch-sub="all" class="px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950">All Merch</button>
-        <button type="button" data-merch-sub="merchandise" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Merchandise</button>
-        <button type="button" data-merch-sub="patches" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Patches</button>
-        <button type="button" data-merch-sub="slimelab" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Slime Lab</button>
+      <details id="vendors-drawer" class="bg-slate-900 border border-slate-800 rounded-xl p-3">
+        <summary class="cursor-pointer select-none flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-lime-300">
+          <span>📦 Vendors &amp; Reorder Directory</span>
+          <span class="text-[11px] font-normal text-slate-400">Expand for suppliers, MOQs &amp; reorder links</span>
+        </summary>
+        <div class="mt-3 pt-3 border-t border-slate-800 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-xs text-slate-400">Store websites, suppliers, MOQs, and account notes for pins, patches, stickers, slime supplies, and merch.</p>
+            <div class="flex flex-wrap items-center gap-2 shrink-0 w-full sm:w-auto">
+              <input id="vendors-search" type="search" placeholder="Search vendors or items..." class="flex-1 min-w-[150px] sm:w-52 bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" />
+              <button id="btn-add-vendor" type="button" class="px-3 py-1.5 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs shrink-0">+ Add Vendor</button>
+            </div>
+          </div>
+          <div id="vendors-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch"></div>
+        </div>
+      </details>
+      <div class="flex flex-wrap items-center gap-2 bg-slate-900 border border-slate-800 p-2 rounded-lg">
+        <button type="button" data-merch-sub="all" class="px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950 rounded">All</button>
+        <button type="button" data-merch-sub="merchandise" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300 rounded">Merch</button>
+        <button type="button" data-merch-sub="patches" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300 rounded">Patches</button>
+        <button type="button" data-merch-sub="slimelab" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300 rounded">Slime Lab</button>
+        <button type="button" data-merch-sub="lowstock" class="px-3 py-1.5 text-xs font-semibold text-pink-300 hover:text-pink-200 rounded">Low Stock (≤5)</button>
       </div>
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
@@ -1011,7 +1009,7 @@
         <div class="flex flex-wrap items-center gap-2 shrink-0 w-full lg:w-auto">
           <input id="merch-search" type="search" placeholder="Search merch or storage..." class="flex-1 min-w-[150px] sm:w-52 bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" />
           <button id="btn-merch-report" type="button" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-lime-300 border border-slate-700 font-bold text-xs shrink-0">📊 Merch Report</button>
-          <button id="btn-open-etsy-import" type="button" class="px-3 py-2 rounded-lg bg-orange-400 hover:bg-orange-300 text-slate-950 font-bold text-xs shrink-0">📥 Import Etsy CSV</button>
+          <button id="btn-open-etsy-import" type="button" class="px-3 py-2 rounded-lg bg-orange-400 hover:bg-orange-300 text-slate-950 font-bold text-xs shrink-0">📥 Import Etsy / ✨ AI</button>
           <button id="btn-add-merch" type="button" class="px-3.5 py-2 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs shrink-0">+ Add Merch</button>
         </div>
       </div>
@@ -1026,20 +1024,7 @@
       <div id="merch-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch"></div>
     </section>
 
-    <!-- TAB 2V: VENDORS & SUPPLIERS -->
-    <section id="panel-vendors" class="hidden mt-4 space-y-4">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div>
-          <h2 class="text-base font-bold text-white">Vendors &amp; Reorder Directory</h2>
-          <p class="text-xs text-slate-400">Store websites, suppliers, MOQs, and account notes for pins, patches, stickers, slime supplies, and merch.</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2 shrink-0 w-full lg:w-auto">
-          <input id="vendors-search" type="search" placeholder="Search vendors or items..." class="flex-1 min-w-[150px] sm:w-52 bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" />
-          <button id="btn-add-vendor" type="button" class="px-3.5 py-2 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs shrink-0">+ Add Vendor</button>
-        </div>
-      </div>
-      <div id="vendors-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch"></div>
-    </section>
+
 
     <!-- TAB 2B: SET PIECES & PROPS (Set Inventory — Location & Condition Tracking) -->
     <section id="panel-props" class="hidden mt-4 space-y-4">
@@ -1066,7 +1051,7 @@
 
     <!-- TAB 3: RAFFLES (Separate Area, Same Controls + Split Storage) -->
     <section id="panel-raffles" class="hidden mt-4 space-y-4">
-      <div class="hidden flex flex-wrap items-center gap-2 bg-slate-900 border border-slate-800 p-2">
+      <div class="flex flex-wrap items-center gap-2 bg-slate-900 border border-slate-800 p-2 rounded-lg">
         <button type="button" data-raffle-sub="items" class="px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950">Raffle Items</button>
         <button type="button" data-raffle-sub="baskets" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Raffle Baskets</button>
         <button type="button" data-raffle-sub="auctions" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Auctions</button>
@@ -1121,10 +1106,9 @@
         <div>
           <div class="flex flex-wrap items-center gap-2">
             <h2 class="text-base font-bold text-white">Operating Expenses</h2>
-            <span class="px-2 py-0.5 text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 rounded">🟢 Auto-Synced (Rockland Debits)</span>
-            <span class="px-2 py-0.5 text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40 rounded">🟡 Manual (Reimbursements &amp; Receipts)</span>
+            <span class="px-2 py-0.5 text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40 rounded">🟡 Manual + AI Receipt Scan</span>
           </div>
-          <p class="text-xs text-slate-400 mt-0.5">Bank debits auto-import from Rockland e-Alerts; use <strong>+ Log Expense</strong> only for member reimbursements or cash receipts.</p>
+          <p class="text-xs text-slate-400 mt-0.5">Log operating expenses and member reimbursements with <strong>+ Log Expense / Receipt</strong> (use <strong>✨ AI Scan Receipt</strong> to auto-fill from a photo).</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 shrink-0"><button id="btn-add-expense" type="button" class="px-3.5 py-2 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs self-start sm:self-auto">+ Log Expense / Receipt</button></div>
       </div>
@@ -1149,6 +1133,7 @@
             <h2 class="text-base font-bold text-white">Finance Summary</h2>
             <p class="text-xs text-slate-400">Operations visibility across Rockland Bank cash, Zeffy donations, dues, and charity payouts.</p>
           </div>
+          <button id="btn-ai-fin-summary" type="button" class="px-3 py-1.5 rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-xs shrink-0">✨ AI Board Summary</button>
         </div>
         <div class="bg-sky-950/35 border border-sky-500/40 rounded-lg px-3 py-2 text-[11px] text-sky-100">
           <strong>Bank Cash vs. Show Breakdown:</strong> <strong>Rockland Trust</strong> tracks actual cash in the bank (including lump-sum Zeffy payouts). <strong>Zeffy + Cash Box</strong> track itemized event &amp; dues attribution—keep them separate so dollars aren’t counted twice.
@@ -1191,6 +1176,25 @@
           </div>
           <div id="fin-income-channels" class="space-y-2"></div>
         </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-white">Expenses by Category &amp; Project</h3>
+              <p class="text-[11px] text-slate-400">Totals by expense category (Slime Lab, Merch, Show Food &amp; Parking, etc.) and by tagged Project or Show.</p>
+            </div>
+            <span id="fin-exp-breakdown-total" class="text-xs font-bold text-amber-300"></span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">By Category</p>
+              <div id="fin-exp-by-cat" class="space-y-1.5"></div>
+            </div>
+            <div class="space-y-1.5">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">By Project / Show</p>
+              <div id="fin-exp-by-tag" class="space-y-1.5"></div>
+            </div>
+          </div>
+        </div>
         <div id="fin-reports-card" class="bg-slate-900 border border-lime-400/30 rounded-xl p-4 space-y-3">
           <div>
             <h3 class="text-sm font-bold text-white">Reports &amp; Year-End Exports</h3>
@@ -1222,19 +1226,20 @@
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2">
           <div>
             <div class="flex flex-wrap items-center gap-2">
-              <p class="text-xs font-bold text-white">Rockland Trust Bank (**6440) &amp; Automated Email Sync</p>
-              <span id="finance-sync-status-pill" class="px-2 py-0.5 text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700 rounded">⚪ Checking Auto-Sync...</span>
+              <p class="text-xs font-bold text-white">Rockland Trust Bank (**6440) &amp; Zeffy Auto-Sync</p>
+              <span id="finance-sync-status-pill" class="px-2 py-0.5 text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700 rounded">⚪ Checking Zeffy Sync...</span>
             </div>
-            <p class="text-[11px] text-slate-400 mt-0.5">Bank balance, deposits, and debits auto-sync hourly from Rockland e-Alerts; Zeffy donations &amp; dues auto-sync hourly from Zeffy emails—no CSV uploads needed.</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Update your confirmed Rockland Trust balance manually (or upload a monthly statement in chat). <strong>Zeffy donations &amp; dues</strong> auto-sync hourly from Gmail.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
             <div class="relative flex items-center">
               <span class="absolute left-2.5 text-xs font-bold text-lime-300 pointer-events-none">$</span>
-              <input id="verified-bank-input" type="number" step="0.01" min="0" placeholder="Balance override $" class="w-36 bg-slate-950 border border-slate-700 pl-6 pr-2 py-1.5 text-xs text-white focus:outline-none focus:border-lime-400" />
+              <input id="verified-bank-input" type="number" step="0.01" min="0" placeholder="Verified Bank $" class="w-36 bg-slate-950 border border-slate-700 pl-6 pr-2 py-1.5 text-xs text-white focus:outline-none focus:border-lime-400" />
             </div>
-            <button id="btn-save-bank-bal" type="button" class="px-3 py-1.5 bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs">Update</button>
-            <button id="btn-scan-rockland-emails" type="button" class="px-3 py-1.5 bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-xs">🔄 Sync Rockland &amp; Zeffy</button>
-            <button id="btn-install-rockland-trigger" type="button" title="Enable hourly Gmail alert auto-sync in Apps Script" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-lime-300 font-bold text-xs">⚡ Enable Hourly Auto-Sync</button>
+            <button id="btn-save-bank-bal" type="button" class="px-3 py-1.5 bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs">Update Balance</button>
+            <button id="btn-open-ai-statement" type="button" class="px-3 py-1.5 bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-xs">📄 Scan Statement (Rockland / Zeffy)</button>
+            <button id="btn-scan-rockland-emails" type="button" class="px-3 py-1.5 bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-xs">🔄 Sync Zeffy Emails</button>
+            <button id="btn-install-rockland-trigger" type="button" title="Enable hourly Zeffy Gmail auto-sync in Apps Script" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-lime-300 font-bold text-xs">⚡ Enable Hourly Zeffy Sync</button>
           </div>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-slate-800">
@@ -1258,14 +1263,13 @@
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center justify-end gap-2">
-        <div class="hidden flex-wrap items-center gap-2">
-          <button type="button" data-tr-sub="deposits" class="px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950">Bank Deposits</button>
-          <button type="button" data-tr-sub="donations" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Donations</button>
-          <button type="button" data-tr-sub="disbursements" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Charity Disbursements</button>
-          <button type="button" data-tr-sub="charities" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Charities</button>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div id="income-pills-bar" class="hidden flex flex-wrap items-center gap-2 bg-slate-900 border border-slate-800 p-1.5 rounded-lg">
+          <button type="button" data-income-pill="donations" class="px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950 rounded">Donations</button>
+          <button type="button" data-income-pill="dues" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300 rounded">Membership Dues</button>
+          <button type="button" data-income-pill="invoices" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300 rounded">Invoices</button>
         </div>
-        <select id="treasury-sort" aria-label="Sort treasury entries" class="bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-lime-300 font-semibold focus:outline-none focus:border-lime-400">
+        <select id="treasury-sort" aria-label="Sort treasury entries" class="ml-auto bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-lime-300 font-semibold focus:outline-none focus:border-lime-400">
           <option value="date-desc" selected>Date: Newest First</option>
           <option value="date-asc">Date: Oldest First</option>
           <option value="amount-desc">Amount: High to Low</option>
@@ -1303,7 +1307,10 @@
           </div>
         </div>
         <div id="dues-unmatched-box" class="hidden bg-slate-900 border border-pink-500/40 p-4 space-y-2">
-          <p class="text-xs font-bold text-pink-300">Unmatched Zeffy Payments — Link to a Member</p>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-xs font-bold text-pink-300">Unmatched Zeffy Payments — Link to a Member</p>
+            <button id="btn-ai-match-dues" type="button" class="px-2.5 py-1 rounded bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-[11px]">✨ AI Match Members</button>
+          </div>
           <div id="dues-unmatched-list" class="space-y-2"></div>
         </div>
         <div id="dues-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch"></div>
@@ -1346,7 +1353,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-2">
             <h2 class="text-base font-bold text-white">Bank Deposits</h2>
-            <span class="px-2 py-0.5 text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 rounded">🟢 Auto-Synced via Rockland Email</span>
+            <span class="px-2 py-0.5 text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40 rounded">🟡 Manual Entry / Monthly Statement</span>
           </div>
           <button id="btn-add-deposit" type="button" class="px-3 py-1.5 bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs">+ Add Manual Deposit</button>
         </div>
@@ -1380,6 +1387,22 @@
         <div id="donations-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch"></div>
       </div>
 
+      <div id="subpanel-tr-charities" class="hidden space-y-3">
+        <details id="charities-drawer" class="bg-slate-900 border border-slate-800 rounded-xl p-3">
+          <summary class="cursor-pointer select-none flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-lime-300">
+            <span>🎗️ Saved Charities Directory</span>
+            <span class="text-[11px] font-normal text-slate-400">Expand to view, search, or add approved charities</span>
+          </summary>
+          <div class="mt-3 pt-3 border-t border-slate-800 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <input id="charities-search" type="search" placeholder="Search charities..." class="w-48 bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-white" />
+              <button id="btn-add-charity" type="button" class="px-3 py-1.5 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs">+ Add Charity</button>
+            </div>
+            <div id="charities-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch"></div>
+          </div>
+        </details>
+      </div>
+
       <div id="subpanel-tr-disbursements" class="hidden space-y-3">
         <div class="flex items-center justify-between gap-2">
           <h2 class="text-base font-bold text-white">Charity Disbursements</h2>
@@ -1387,61 +1410,7 @@
         </div>
         <div id="disbursements-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch"></div>
       </div>
-
-      <div id="subpanel-tr-charities" class="hidden space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-base font-bold text-white">Charities</h2>
-          <div class="flex flex-wrap items-center gap-2 shrink-0 w-full lg:w-auto">
-            <input id="charities-search" type="search" placeholder="Search charities..." class="w-48 bg-slate-900 border border-slate-800 px-3 py-1.5 text-xs text-white" />
-            <button id="btn-add-charity" type="button" class="px-3 py-1.5 bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs">+ Add Charity</button>
-          </div>
-        </div>
-        <div id="charities-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch"></div>
-      </div>
-
-      <div id="subpanel-tr-budgets" class="hidden space-y-5">
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
-            <p class="text-[10px] uppercase tracking-wider text-slate-400">Recurring Spend</p>
-            <p id="stat-rec-spend" class="mt-1 text-xl font-bold text-sky-300">$0.00</p>
-          </div>
-          <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
-            <p class="text-[10px] uppercase tracking-wider text-slate-400">Recurring Services</p>
-            <p id="stat-rec-count" class="mt-1 text-xl font-bold text-white">0</p>
-          </div>
-          <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
-            <p class="text-[10px] uppercase tracking-wider text-slate-400">Approved Project Budgets</p>
-            <p id="stat-bud-allocated" class="mt-1 text-xl font-bold text-amber-300">$0.00</p>
-          </div>
-          <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
-            <p class="text-[10px] uppercase tracking-wider text-slate-400">Unallocated Bank Cash</p>
-            <p id="stat-bud-unallocated" class="mt-1 text-xl font-bold text-lime-300">—</p>
-          </div>
-        </div>
-
-        <div class="space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="text-base font-bold text-white">Recurring &amp; Annual Renewals</h2>
-              <p class="text-xs text-slate-400">Domains, Squarespace, state filings (MA AG / Sec. of Commonwealth), and annual subscriptions grouped by vendor.</p>
-            </div>
-            <button id="btn-add-recurring-exp" type="button" class="px-3 py-1.5 rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-xs">+ Log Recurring Expense</button>
-          </div>
-          <div id="recurring-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch"></div>
-        </div>
-
-        <div class="space-y-3 pt-2 border-t border-slate-800">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="text-base font-bold text-white">Project Budget Allocations vs. Actual Spend</h2>
-              <p class="text-xs text-slate-400">Compares each project's Allocated Budget against Expenses tagged with <code class="text-lime-300">Project: &lt;Name&gt;</code>.</p>
-            </div>
-            <button id="btn-add-budget-project" type="button" class="px-3 py-1.5 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs">+ New Project Budget</button>
-          </div>
-          <div id="budgets-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch"></div>
-        </div>
-      </div>
-    </section>
+</section>
 
     <!-- TAB 5: MEMBERS (All 20 Columns — Add, Edit, Delete) -->
     <section id="panel-members" class="hidden mt-4 space-y-4">
@@ -1597,7 +1566,7 @@
 
   <!-- 5. Classic Arcade Footer -->
   <footer class="max-w-5xl w-full mx-auto px-4 pt-4 pb-2 flex flex-col sm:flex-row items-center justify-center gap-2 text-center text-[11px] pixel-font text-slate-400">
-    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.5.0</span></span>
+    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.7.5</span></span>
     <button id="btn-manual-refresh" type="button" title="Refresh from Google Sheet" class="hidden inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium bg-slate-900 border border-slate-700 text-lime-300 hover:text-white whitespace-nowrap"><span id="exec-auth-badge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mr-1.5"></span><span id="sync-status-label">Synced</span><span>↻</span></button>
   </footer>
   <!-- Bottom Ghostbusters Caution Stripe -->
@@ -1928,71 +1897,35 @@
     </div>
   </div>
 
-  <!-- Rockland Trust Bank CSV Importer Modal -->
-  <div id="csv-import-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
-    <div class="w-full max-w-2xl bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-2">
-        <div>
-          <h3 class="text-base font-bold text-white">Rockland Trust CSV Statement Importer</h3>
-          <p class="text-xs text-slate-400">Upload a bank CSV export to route credits into Bank Deposits and debits into Expenses (duplicates skipped).</p>
-        </div>
-        <button id="btn-close-csv-import" type="button" class="text-slate-400 hover:text-white text-sm px-2 py-1">✕</button>
-      </div>
-      <div class="p-5 overflow-y-auto space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-950 border border-slate-800 rounded-xl p-3">
-          <label class="px-3.5 py-2 bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-xs rounded-lg cursor-pointer inline-flex items-center gap-1.5">
-            <span>Choose Bank .CSV File</span>
-            <input id="csv-file-input" type="file" accept=".csv,text/csv" class="hidden" />
-          </label>
-          <span id="csv-file-status" class="text-xs text-slate-400">No file loaded yet.</span>
-        </div>
-        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-slate-200">Or Paste Rockland Trust Page Text</span>
-            <button id="btn-parse-pasted-bank" type="button" class="px-3 py-1 bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-[11px] rounded">Parse Pasted Text</button>
-          </div>
-          <textarea id="bank-paste-input" rows="3" placeholder="Copy & paste your Rockland Trust transactions page here (with Current Balance, dates, and amounts)..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-lime-400"></textarea>
-        </div>
-        <div id="csv-summary-bar" class="hidden flex flex-wrap items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs">
-          <span id="csv-summary-text" class="text-slate-200 font-semibold"></span>
-          <label id="csv-update-bal-wrap" class="hidden inline-flex items-center gap-2 text-lime-300 cursor-pointer">
-            <input id="csv-update-bal-chk" type="checkbox" checked class="w-4 h-4 accent-lime-400" />
-            <span id="csv-update-bal-label">Update Verified Balance</span>
-          </label>
-        </div>
-        <div id="csv-preview-list" class="space-y-1.5 max-h-72 overflow-y-auto pr-1"></div>
-      </div>
-      <div class="px-5 py-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
-        <span class="text-[11px] text-slate-400">Supports Date + Description + Amount or Debit/Credit + Balance</span>
-        <div class="flex gap-2">
-          <button id="btn-cancel-csv-import" type="button" class="px-3.5 py-2 rounded-lg bg-slate-800 text-slate-300 text-xs font-semibold">Cancel</button>
-          <button id="btn-run-csv-import" type="button" disabled class="px-4 py-2 rounded-lg bg-lime-400 hover:bg-lime-300 disabled:opacity-40 text-slate-950 font-bold text-xs">Import Selected Rows</button>
-        </div>
-      </div>
-    </div>
-  </div>
 
-  <!-- Etsy Orders CSV Importer Modal -->
+  <!-- Etsy Orders & AI Monthly Report Importer Modal -->
   <div id="etsy-import-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
     <div class="w-full max-w-2xl bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
       <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-2">
         <div>
-          <h3 class="text-base font-bold text-white">Import Jeff's Etsy Orders CSV</h3>
-          <p class="text-xs text-slate-400">Export <em>Shop Manager → Settings → Options → Download Data → Order Items CSV</em> to deduct sold stock from <strong>Jeff Etsy Store</strong>.</p>
+          <h3 class="text-base font-bold text-white">Import Jeff's Etsy Orders &amp; Monthly Reports</h3>
+          <p class="text-xs text-slate-400">Upload an Etsy <strong>CSV</strong>, <strong>monthly PDF report</strong>, or <strong>email screenshot</strong> (or paste text). Automatically checks Order #s for duplicates before deducting <strong>Jeff Etsy Store</strong> stock.</p>
         </div>
         <button id="btn-close-etsy-import" type="button" class="text-slate-400 hover:text-white text-sm px-2 py-1">✕</button>
       </div>
       <div class="p-5 overflow-y-auto space-y-4 text-xs">
         <div class="flex flex-wrap items-center gap-2">
-          <input id="etsy-csv-file" type="file" accept=".csv,text/csv" class="hidden" />
-          <button id="btn-choose-etsy-csv" type="button" class="px-3 py-2 rounded-lg bg-orange-400 hover:bg-orange-300 text-slate-950 font-bold">Choose Etsy CSV File</button>
-          <span class="text-slate-400">or paste CSV rows below:</span>
+          <input id="etsy-csv-file" type="file" accept=".csv,.pdf,.txt,text/csv,application/pdf,image/*" class="hidden" />
+          <button id="btn-choose-etsy-csv" type="button" class="px-3 py-2 rounded-lg bg-orange-400 hover:bg-orange-300 text-slate-950 font-bold">Choose CSV / PDF / Image</button>
+          <span id="etsy-file-label" class="text-slate-400">or paste Etsy CSV / email / report text below:</span>
         </div>
-        <textarea id="etsy-csv-paste" rows="4" placeholder="Paste Etsy Order Items CSV here..." class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-xs text-white font-mono"></textarea>
-        <div class="flex items-center justify-between gap-2">
-          <button id="btn-preview-etsy-csv" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-lime-300 font-bold">Preview Deductions</button>
+        <textarea id="etsy-csv-paste" rows="4" placeholder="Paste Etsy Order Items CSV, monthly report text, or sale email here..." class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-xs text-white font-mono"></textarea>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-preview-etsy-csv" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-lime-300 font-bold">Preview CSV</button>
+            <button id="btn-ai-parse-etsy" type="button" class="px-3 py-1.5 rounded-lg bg-sky-400/15 hover:bg-sky-400/25 border border-sky-400/40 text-sky-300 font-bold">✨ AI Parse Report / File</button>
+          </div>
           <span id="etsy-preview-summary" class="text-slate-300 font-semibold"></span>
         </div>
+        <label class="inline-flex items-center gap-2 text-slate-300 cursor-pointer">
+          <input id="etsy-log-donations-chk" type="checkbox" checked class="w-4 h-4 accent-lime-400" />
+          <span>Also log new Etsy orders (with price) to <strong>Finance → Income → Donations</strong></span>
+        </label>
         <div id="etsy-preview-list" class="space-y-1.5 max-h-60 overflow-y-auto"></div>
         <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
           <button id="btn-cancel-etsy-import" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 font-semibold">Cancel</button>
@@ -2015,7 +1948,7 @@
       <div class="p-5 overflow-y-auto space-y-2.5 text-xs text-slate-200 leading-relaxed">
         <div class="bg-sky-950/40 border border-sky-500/40 rounded-xl p-3 text-xs text-sky-100 space-y-1">
           <p class="font-bold text-sky-300">📱 Install as a Borderless Phone App (Offline-Ready)</p>
-          <p><strong>1.</strong> Open the web link in your phone’s browser while online and <strong>sign in once</strong> to cache the app and your latest data.<br/><strong>2. iPhone (Safari):</strong> Tap <strong>Share</strong> (square with ↑) → <strong>Add to Home Screen</strong> → <strong>Add</strong>.<br/><strong>3. Android (Chrome):</strong> Tap <strong>⋮</strong> (top right) → <strong>Install app</strong> (or <strong>Add to Home screen</strong>) → <strong>Install</strong>.</p>
+          <p><strong>1.</strong> Open the web link in your phone’s browser while online and <strong>sign in once</strong> to cache the app and your latest data.<br/><strong>2. iPhone (Safari only):</strong> Open in <strong>Safari</strong> → tap <strong>Share</strong> (square with ↑) → <strong>Add to Home Screen</strong> → keep <strong>“Open as Web App” toggled ON</strong> → <strong>Add</strong> (turning it off opens in the browser instead of borderless mode).<br/><strong>3. Android (Chrome):</strong> Tap <strong>⋮</strong> (top right) → <strong>Install app</strong> (or <strong>Add to Home screen</strong>) → <strong>Install</strong>.</p>
         </div>
 
         <details open class="bg-slate-950 border border-slate-800 rounded-xl p-3">
@@ -2039,6 +1972,7 @@
             <summary class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300 hover:text-sky-200 cursor-pointer select-none list-none"><span class="group-open:hidden">▸ Learn more — how Intake &amp; Rollover work</span><span class="hidden group-open:inline">▾ Hide details</span></summary>
             <ul class="mt-2 space-y-1.5 text-[11px] text-slate-400 list-disc pl-4">
               <li><strong>Clean Pipeline View:</strong> <em>All Pipeline</em> hides past <em>Promoted</em> and <em>Declined</em> items automatically; click the <strong>Promoted / Archive</strong> filter pill to review history.</li>
+              <li><strong>Google Form Auto-Intake &amp; Crew Email:</strong> Submissions from the embedded Hire Us Google Form email <code>events@maghostbusters.com</code> and land as <em>New Request</em> cards. Promoting an event (or clicking <strong>⋯ More → 📣 Notify Crew</strong>) emails all Active &amp; Rookie members to RSVP.</li>
               <li><strong>+1 Yr Wish List &amp; Outreach:</strong> Roll over a recurring annual event from <em>Coordinators &amp; Comms</em> into next year’s Wish List with an automatic outreach reminder.</li>
               <li><strong>Demote Safety Check:</strong> Clicking <strong>Demote to Request</strong> on a promoted item asks for confirmation before moving it back to Intake.</li>
             </ul>
@@ -2046,8 +1980,8 @@
         </details>
 
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-          <summary class="font-bold text-lime-300 cursor-pointer">3. Finance — Summary, Reports &amp; Verified Bank Balance</summary>
-          <p class="mt-2 text-slate-300"><strong>Treasurer-Only:</strong> View Total Expenses, Bank Deposits, Direct Donations, Charity Disbursed, and <strong>Income by Channel</strong> filtered by Year. Update your confirmed checking balance in <strong>Finance → Bank Deposits</strong> to calculate <strong>Unallocated Available</strong> cash.</p>
+          <summary class="font-bold text-lime-300 cursor-pointer">3. Finance — Overview &amp; Bank, Reports &amp; Verified Balance</summary>
+          <p class="mt-2 text-slate-300"><strong>Treasurer-Only:</strong> In <strong>Finance → Overview &amp; Bank</strong>, view Total Expenses, Bank Deposits, Direct Donations, Charity Disbursed, <strong>Income by Channel</strong>, and your <strong>Verified Bank Balance</strong> alongside Rockland Trust deposits.</p>
           <details class="group mt-2.5 pt-2 border-t border-slate-800/80">
             <summary class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300 hover:text-sky-200 cursor-pointer select-none list-none"><span class="group-open:hidden">▸ Learn more — how Reports &amp; Bank Balance work</span><span class="hidden group-open:inline">▾ Hide details</span></summary>
             <ul class="mt-2 space-y-1.5 text-[11px] text-slate-400 list-disc pl-4">
@@ -2058,8 +1992,8 @@
         </details>
 
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-          <summary class="font-bold text-lime-300 cursor-pointer">4. Finance — Donations, Event Rollups &amp; Donation Types</summary>
-          <p class="mt-2 text-slate-300">Log and categorize all inbound money in <strong>Finance → Donations</strong>. Link each entry to an <strong>Associated Event</strong> and <strong>Donation Type</strong>, or click <strong>→ Donation</strong> on any Bank Deposit to promote it directly.</p>
+          <summary class="font-bold text-lime-300 cursor-pointer">4. Finance — Income (Donations, Dues &amp; Invoices)</summary>
+          <p class="mt-2 text-slate-300">Use <strong>Finance → Income</strong> to switch between <strong>Donations</strong>, <strong>Membership Dues</strong>, and <strong>Invoices</strong>. Link donations to an <strong>Associated Event</strong> or click <strong>→ Donation</strong> on any Bank Deposit to promote it directly.</p>
           <details class="group mt-2.5 pt-2 border-t border-slate-800/80">
             <summary class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300 hover:text-sky-200 cursor-pointer select-none list-none"><span class="group-open:hidden">▸ Learn more — how Donation Rollups work</span><span class="hidden group-open:inline">▾ Hide details</span></summary>
             <ul class="mt-2 space-y-1.5 text-[11px] text-slate-400 list-disc pl-4">
@@ -2071,25 +2005,25 @@
         </details>
 
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-          <summary class="font-bold text-lime-300 cursor-pointer">5. Finance — Expenses, Tagging &amp; Recurring / Budgets</summary>
-          <p class="mt-2 text-slate-300">Audit spending in <strong>Finance → Expenses</strong> using the <strong>Needs Event / Project Tag</strong> and <strong>Recurring / Annual</strong> pills, tag expenses inline, or click <strong>→ Move to Charity Disbursements</strong> if a charity payout was imported as an expense.</p>
+          <summary class="font-bold text-lime-300 cursor-pointer">5. Finance — Expenses, Tagging &amp; Charities</summary>
+          <p class="mt-2 text-slate-300">Audit spending in <strong>Finance → Expenses</strong> using the <strong>Needs Event / Project Tag</strong> and <strong>Recurring / Annual</strong> pills, or manage charity payouts and the <strong>Saved Charities Directory</strong> drawer under <strong>Finance → Charities &amp; Payouts</strong>.</p>
           <details class="group mt-2.5 pt-2 border-t border-slate-800/80">
-            <summary class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300 hover:text-sky-200 cursor-pointer select-none list-none"><span class="group-open:hidden">▸ Learn more — how Tagging &amp; Budgets work</span><span class="hidden group-open:inline">▾ Hide details</span></summary>
+            <summary class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300 hover:text-sky-200 cursor-pointer select-none list-none"><span class="group-open:hidden">▸ Learn more — how Tagging &amp; Charities work</span><span class="hidden group-open:inline">▾ Hide details</span></summary>
             <ul class="mt-2 space-y-1.5 text-[11px] text-slate-400 list-disc pl-4">
-              <li><strong>Recurring &amp; Budgets:</strong> Groups annual renewals (Squarespace, domains, MA state/NCourt filings) by vendor with YTD totals and compares each Project’s <em>Allocated Budget</em> against tagged expenses.</li>
+              <li><strong>AI Receipt Scan:</strong> Click <strong>✨ AI Scan Receipt</strong> in the Expense modal to auto-fill vendor, date, amount, and category from a photo or PDF.</li>
               <li><strong>Reclassification Safety:</strong> Moving an expense to Charity Disbursements prompts for confirmation before removing the expense row and creating the disbursement entry.</li>
             </ul>
           </details>
         </details>
 
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-          <summary class="font-bold text-lime-300 cursor-pointer">6. Finance — Automated Rockland &amp; Zeffy Email Sync</summary>
-          <p class="mt-2 text-slate-300">No CSV uploads required. Enable <strong>⚡ Enable Hourly Auto-Sync</strong> once to automatically parse both <strong>Rockland Trust e-Alerts</strong> (balance, deposits, debits) and <strong>Zeffy confirmation emails</strong> (donations &amp; dues) every hour.</p>
+          <summary class="font-bold text-lime-300 cursor-pointer">6. Finance — Zeffy Email Sync, Bank Balance &amp; AI Receipt Scan</summary>
+          <p class="mt-2 text-slate-300">Enable <strong>⚡ Enable Hourly Zeffy Sync</strong> once to auto-import Zeffy donations and membership dues from Gmail. Update your <strong>Verified Bank Balance</strong> manually or via <strong>📄 Scan Statement (Rockland / Zeffy)</strong>. With your free Gemini key in <em>Settings ⚙️</em>, you also get <strong>✨ AI Scan Receipt</strong>, <strong>✨ Auto-Fill Inquiry</strong>, <strong>✨ Draft Post</strong>, <strong>✨ AI Board Summary</strong>, and <strong>✨ AI Match Members</strong>.</p>
           <details class="group mt-2.5 pt-2 border-t border-slate-800/80">
             <summary class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300 hover:text-sky-200 cursor-pointer select-none list-none"><span class="group-open:hidden">▸ Learn more — Auto-Synced vs. Manual</span><span class="hidden group-open:inline">▾ Hide details</span></summary>
             <ul class="mt-2 space-y-1.5 text-[11px] text-slate-400 list-disc pl-4">
-              <li><strong>🟢 Auto-Synced:</strong> Rockland Bank balance/deposits/debits and Zeffy online donations/dues update automatically from Gmail and display a live sync pill.</li>
-              <li><strong>🟡 Manual Only:</strong> Cash box counts after shows, member reimbursements/receipts, and rare Cash/Venmo dues payments.</li>
+              <li><strong>🟢 Auto-Synced (Zeffy):</strong> Zeffy donations and $100 annual dues emails sync automatically from Gmail and mark matching members paid.</li>
+              <li><strong>🟡 Manual + AI Scan:</strong> Rockland Bank balance/deposits, cash box counts, and expenses/receipts (auto-filled with your free Gemini key in <em>Settings ⚙️</em>).</li>
               <li><strong>Separate Views:</strong> Rockland tracks actual cash in the bank; Zeffy + Cash Box track show-by-show attribution.</li>
             </ul>
           </details>
@@ -2121,14 +2055,14 @@
         </details>
 
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-          <summary class="font-bold text-lime-300 cursor-pointer">9. Inventory, Merch Report, Split Storage &amp; Sets/Projects</summary>
-          <p class="mt-2 text-slate-300">Adjust split-location stock with <strong>-1 / +1 / Edit</strong>, run <strong>📊 Merch Report</strong> for valuation exports, import <strong>Jeff’s Etsy Orders CSV</strong> to deduct sold merch, and manage <strong>Sets &amp; Projects</strong> budgets.</p>
+          <summary class="font-bold text-lime-300 cursor-pointer">9. Inventory (Stock &amp; Merch, Raffles &amp; Auctions) &amp; Sets/Projects</summary>
+          <p class="mt-2 text-slate-300">Filter <strong>Stock &amp; Merch</strong> by <em>All / Merch / Patches / Slime Lab / Low Stock</em>, expand the <strong>Vendors &amp; Reorder</strong> drawer at the top, switch between <strong>Raffle Items / Baskets / Auctions</strong>, and manage <strong>Set &amp; Props</strong> + <strong>Projects</strong>.</p>
           <details class="group mt-2.5 pt-2 border-t border-slate-800/80">
             <summary class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300 hover:text-sky-200 cursor-pointer select-none list-none"><span class="group-open:hidden">▸ Learn more — how Inventory &amp; Etsy Sync work</span><span class="hidden group-open:inline">▾ Hide details</span></summary>
             <ul class="mt-2 space-y-1.5 text-[11px] text-slate-400 list-disc pl-4">
               <li><strong>Combined Location Cards:</strong> Items stored in multiple locations appear on one card with separate per-location stock buttons so totals stay accurate.</li>
-              <li><strong>Merch Report:</strong> Available to all Executives &amp; Treasurers to export CSV, Print/PDF, or Email live inventory counts and retail/cost valuation.</li>
-              <li><strong>Patches &amp; Vendors:</strong> Track Give Back Patches under <em>Inventory → Patches</em> and supplier MOQs/reorder links under <em>Vendors &amp; Reorder</em>.</li>
+              <li><strong>Merch Report &amp; Etsy AI Sync:</strong> Export CSV/PDF/Email live inventory valuations, or upload Etsy CSVs, monthly PDFs, or email screenshots via <strong>✨ AI Parse Report / File</strong> (checks Order #s for duplicates automatically).</li>
+              <li><strong>Vendors Drawer:</strong> Expand <em>📦 Vendors &amp; Reorder Directory</em> at the top of Stock &amp; Merch for supplier MOQs and reorder links.</li>
             </ul>
           </details>
         </details>
@@ -2220,6 +2154,67 @@
   </div>
 
   <!-- Settings Modal -->
+
+  <!-- AI Output Modal (Draft Posts & Board Summaries) -->
+  <div id="ai-output-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-xl w-full p-5 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between gap-3">
+        <h3 id="ai-output-title" class="text-base font-bold text-white">✨ AI Assistant</h3>
+        <button id="btn-close-ai-output" type="button" class="text-slate-400 hover:text-white text-xs px-2.5 py-1 rounded-lg border border-slate-800">Close</button>
+      </div>
+      <div id="ai-draft-mode-bar" class="hidden flex flex-wrap items-center gap-2">
+        <button type="button" data-ai-mode="crew" class="px-3 py-1 rounded-lg text-xs font-bold bg-lime-400 text-slate-950">📣 Discord Crew Call</button>
+        <button type="button" data-ai-mode="recap" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-200 border border-slate-700">🎉 Social Thank-You Recap</button>
+      </div>
+      <textarea id="ai-output-text" rows="10" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-xs text-slate-100 leading-relaxed focus:outline-none focus:border-sky-400" placeholder="Generating..."></textarea>
+      <div class="flex flex-wrap items-center justify-end gap-2">
+        <button id="btn-ai-regenerate" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 text-xs font-semibold">🔄 Regenerate</button>
+        <button id="btn-ai-copy" type="button" class="px-3.5 py-1.5 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 text-xs font-bold">📋 Copy to Clipboard</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Statement Scanner Modal (Rockland & Zeffy) -->
+  <div id="ai-statement-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl">
+      <div class="flex items-center justify-between gap-3 px-5 py-4 border-b border-slate-800">
+        <div>
+          <h3 class="text-base font-bold text-white">📄 AI Statement Scanner (Rockland &amp; Zeffy)</h3>
+          <p class="text-[11px] text-slate-400">Upload a PDF/CSV/screenshot or paste statement text—review extracted rows before importing.</p>
+        </div>
+        <button id="btn-close-ai-stmt" type="button" class="text-slate-400 hover:text-white text-xs px-2.5 py-1 rounded-lg border border-slate-800">Close</button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="text-xs font-semibold text-slate-300">Source:</label>
+          <select id="ai-stmt-source" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+            <option value="rockland">Rockland Trust Bank Statement</option>
+            <option value="zeffy">Zeffy Statement / Export</option>
+          </select>
+          <button id="btn-ai-stmt-upload" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-300 text-xs font-semibold">📎 Upload PDF / CSV / Image</button>
+          <input id="ai-stmt-file" type="file" accept=".pdf,.csv,text/csv,image/*,application/pdf" class="hidden" />
+          <span id="ai-stmt-filename" class="text-[11px] text-slate-400 truncate"></span>
+        </div>
+        <textarea id="ai-stmt-paste" rows="4" placeholder="Or paste statement / CSV text here..." class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400"></textarea>
+        <div class="flex items-center justify-between gap-2">
+          <span id="ai-stmt-bal-note" class="text-xs text-lime-300 font-semibold"></span>
+          <button id="btn-ai-stmt-scan" type="button" class="px-4 py-1.5 rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 text-xs font-bold">✨ Scan Statement</button>
+        </div>
+        <div id="ai-stmt-results" class="hidden space-y-2 pt-2 border-t border-slate-800">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-white">Extracted Transactions</span>
+            <button id="btn-ai-stmt-toggle-all" type="button" class="text-sky-300 hover:underline text-[11px]">Toggle All</button>
+          </div>
+          <div id="ai-stmt-list" class="space-y-1.5 max-h-60 overflow-y-auto"></div>
+        </div>
+      </div>
+      <div class="px-5 py-3 border-t border-slate-800 flex items-center justify-end gap-2">
+        <button id="btn-cancel-ai-stmt" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-semibold">Cancel</button>
+        <button id="btn-ai-stmt-import" type="button" class="hidden px-4 py-1.5 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 text-xs font-bold">✅ Import Selected</button>
+      </div>
+    </div>
+  </div>
+
   <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between gap-3">
@@ -2262,10 +2257,20 @@
             <button id="btn-lang-sumerian" type="button" data-no-sumerian="1" class="px-3 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-slate-800 text-slate-200">Ancient Sumerian</button>
           </div>
         
+        <div id="settings-gemini-box" class="hidden bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 space-y-2">
+          <div>
+            <p class="text-xs font-bold text-white">✨ Free AI Receipt Scanner (Gemini)</p>
+            <p id="gemini-key-status" class="text-[11px] text-slate-400">Paste a free API key from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-sky-300 underline">aistudio.google.com</a> to auto-read receipts.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="gemini-api-key-input" type="password" placeholder="AIza..." class="flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-lime-400" />
+            <button id="btn-save-gemini-key" type="button" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 shrink-0">Save Key</button>
+          </div>
+        </div>
         <div class="bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 flex items-center justify-between gap-3">
           <div>
             <p class="text-xs font-bold text-white">Executive User Guide</p>
-            <p class="text-[11px] text-slate-400">Quick how-to for Events, Invoices, CSV Import &amp; Projects</p>
+            <p class="text-[11px] text-slate-400">Quick how-to for Events, Invoices, Zeffy Sync &amp; AI Receipts</p>
           </div>
           <button id="btn-exec-signout" type="button" class="hidden px-3 py-2 text-xs font-bold rounded-lg bg-slate-800 hover:bg-red-950 border border-slate-700 text-amber-300 cursor-pointer">Sign Out</button>
           <button id="btn-open-sync" type="button" class="px-3 py-2 text-xs font-bold rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-pink-300 cursor-pointer">Sync Setup</button>
@@ -2276,7 +2281,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v1.5.0';
+    const APP_VERSION = 'v1.7.5';
     const CURRENT_YEAR = String(new Date().getFullYear());
     document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
@@ -2301,7 +2306,7 @@
     const PROJ_SEED = {"projects":[],"priorities":["I had a dream...","I'm working here!","It's on the list","TOP PRIORITY","Yay, Complete!"],"statuses":["Completed","In progress","Not started","On hold","Ongoing","Researching"],"helpOpts":["No, Thank you","Yes, Help!"]};
     const PROJ_HEADERS = ["Priority", "Task", "Description", "Status", "Location", "Owner", "Volunteers", "Help Wanted", "Help Details", "Due Date", "Projected Launch", "Notes", "Support Files", "Expected Cost", "Allocated Budget", "Funding Decision"];
     const TREASURY_SEED = {"headers":{"deposits":["Deposit ID","Date","Event Name","Bank","Year","Amount","Notes"],"disbursements":["Disbursement ID","Date","Charity Recipient","Associated Event","Disbursement Method","Amount","Notes","Check Number"],"charities":["Charity Name","Legal Status","Primary Contact","Contact Email","Website","Location","Default Disbursement Method","Notes","SONY Approved"]},"deposits":[],"disbursements":[],"charities":[]};
-    const DEFAULT_DROPDOWNS = {"eventStatuses": ["Booked", "Tentative", "Completed", "Cancelled", "In Progress", "Postponed"], "eventTypes": ["Comic Con & Expo", "Parade & Festival", "Haunt & Appearance", "Brewery Event", "Private Appearance", "Photoshoot", "Community Event", "Fundraiser"], "years": ["2025", "2026", "2027"], "donationMethods": ["Cash", "Zeffy", "Appearance Fee", "Benevity / Corporate Match", "Website Donation", "Fundraiser", "Etsy Merch / Payout", "PayPal / Zelle", "Physical Check"], "donationDesignations": ["General Fund", "Charity / Disbursement", "Equipment & Props", "Event Appearance"], "yesNo": ["Yes", "No"], "itemCategories": ["Pins & Badges", "Stickers & Prints", "Patches", "Collectibles", "Raffles & Tickets", "Raw Ingredients", "Interactive Samples", "Chemical Agents", "Packaging", "Kits", "Props & Set Pieces", "Plush & Toys", "Prop Replicas", "Apparel", "Art Prints", "Charity Swag", "Displays & Signage", "Additives", "Art & Prints", "Booth & Logistics", "Booth Graphics", "Interactive Booth Display", "Prop Maintenance & Supplies", "Props", "Signage", "Stage Backdrops", "Supplies", "Tickets"], "inventoryTypes": ["Merchandise", "Slime Lab"], "ticketTiers": ["Standard ($5)", "Wingspan ($25)"], "raffleStatuses": ["Out of Stock", "Ready"], "expenseCategories": ["Booth & Logistics", "Booth Graphics", "Prop Maintenance & Supplies", "Supplies"], "paymentMethods": ["Cash", "Rockland Trust Debit Card", "Rockland Trust Check", "Reimbursement", "ACH / Bank Transfer", "Credit Card", "None"], "memberStatuses": ["Active", "Applicant", "Rookie", "Trial Period", "Inactive", "Disgraced"], "memberships": ["Executive", "Member", "Family", "Friends"], "operationalRoles": ["CTO", "Member", "Event Coordinator", "Executive", "Family Member", "Friend of MAGB", "President / Treasurer / Prop Master"], "states": ["CT", "MA", "ME", "NH", "RI", "VT"], "docCategories": ["Agenda & Operations", "Financial", "Executive Responsibilities", "Procedural Documents", "Other"], "intakeStages": ["Wish List", "New Request", "Gathering Details", "Availability Check", "Contract / Invoice", "Ready to Book", "Promoted", "Declined"], "fundingDecisions": ["Approved / Pursue", "Under Review", "On Hold / Back Burner", "Funded / Complete"]};
+    const DEFAULT_DROPDOWNS = {"eventStatuses": ["Booked", "Tentative", "Completed", "Cancelled", "In Progress", "Postponed"], "eventTypes": ["Comic Con & Expo", "Parade & Festival", "Haunt & Appearance", "Brewery Event", "Private Appearance", "Photoshoot", "Community Event", "Fundraiser"], "years": ["2025", "2026", "2027"], "donationMethods": ["Cash", "Zeffy", "Appearance Fee", "Benevity / Corporate Match", "Website Donation", "Fundraiser", "Etsy Merch / Payout", "PayPal / Zelle", "Physical Check"], "donationDesignations": ["General Fund", "Charity / Disbursement", "Equipment & Props", "Event Appearance"], "yesNo": ["Yes", "No"], "itemCategories": ["Pins & Badges", "Stickers & Prints", "Patches", "Collectibles", "Raffles & Tickets", "Raw Ingredients", "Interactive Samples", "Chemical Agents", "Packaging", "Kits", "Props & Set Pieces", "Plush & Toys", "Prop Replicas", "Apparel", "Art Prints", "Charity Swag", "Displays & Signage", "Additives", "Art & Prints", "Booth & Logistics", "Booth Graphics", "Interactive Booth Display", "Prop Maintenance & Supplies", "Props", "Signage", "Stage Backdrops", "Supplies", "Tickets"], "inventoryTypes": ["Merchandise", "Slime Lab"], "ticketTiers": ["Standard ($5)", "Wingspan ($25)"], "raffleStatuses": ["Out of Stock", "Ready"], "expenseCategories": ["Slime Lab Materials", "Project / Prop Build", "Show Food & Parking", "Merchandise Purchase", "Booth & Logistics", "Booth Graphics", "Software & Web", "Supplies", "Other"], "paymentMethods": ["Cash", "Rockland Trust Debit Card", "Rockland Trust Check", "Reimbursement", "ACH / Bank Transfer", "Credit Card", "None"], "memberStatuses": ["Active", "Applicant", "Rookie", "Trial Period", "Inactive", "Disgraced"], "memberships": ["Executive", "Member", "Family", "Friends"], "operationalRoles": ["CTO", "Member", "Event Coordinator", "Executive", "Family Member", "Friend of MAGB", "President / Treasurer / Prop Master"], "states": ["CT", "MA", "ME", "NH", "RI", "VT"], "docCategories": ["Agenda & Operations", "Financial", "Executive Responsibilities", "Procedural Documents", "Other"], "intakeStages": ["Wish List", "New Request", "Gathering Details", "Availability Check", "Contract / Invoice", "Ready to Book", "Promoted", "Declined"], "fundingDecisions": ["Approved / Pursue", "Under Review", "On Hold / Back Burner", "Funded / Complete"]};
     const INITIAL_DATA = {"headers":{"events":["Event ID","Event Name","Start Date","Status","Year","Cashbox","Starting Cash","Cash Collected","Total Cash","Digital Donations","Appearance Fee","Lead Coordinator","Co-Coordinator","Event Type","Charity","Location","Notes","Appearance Paid?","End Date","Venue","Event Contact Name","Checklist","Street Address","City","State","Event Contact Phone","Event Contact Email","Additional Information","Event Group"],"inventory":["Item SKU","Item Name","Category","Inventory Type","Quantity in Stock","Unit Cost","Retail Price","Storage Location","Status & Notes","Inventory Value","Stock Status","Photo","Vendor / Store","Reorder URL"],"raffles":["Item Name","Category","Donor","Estimated Value","Ticket Tier","Quantity","Storage Location","Target Show","Status","Notes","Raffle ID","Photo"],"expenses":["Expense ID","Expense Date","Category","Vendor / Payee","Purpose / Event Description","Amount","Payment Method","Receipt & Reference","Photo"],"members":["Member ID","Full Name","Operational Role","Status","Membership","Email Address","Phone Number","Street Address","Town / City","State","Zip Code","Equipment & Pack","Patch Achievement","Year Joined","Notes & Specialization","Discord Name","Active RSVPs","Patch Name","Relationship","Sponsoring Member","Onboarding","Dues Paid"]},"events":[],"inventory":[],"raffles":[],"expenses":[],"members":[],"locations":["Central HQ / Prop Storage","Jeff Etsy Store","Josh House","Brie House","Bluestreak's House","Jeff's House"],"rsvps":{}};
 
     const INITIAL_FEEDBACK = [
@@ -2998,61 +3003,85 @@
     }
 
     function switchInventorySubTab(sub) {
-      invSubTab = sub;
+      const isRaffleGroup = ['raffles', 'raffle-items', 'raffle-baskets', 'auctions'].includes(sub);
+      const normSub = isRaffleGroup ? 'raffles' : 'merchandise';
+      invSubTab = normSub;
       document.querySelectorAll('[data-inv-sub]').forEach((b) => {
-        const active = b.dataset.invSub === sub;
+        const active = b.dataset.invSub === normSub;
         b.className = active ? 'px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950' : 'px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300';
       });
-      const isVendors = sub === 'vendors';
-      const isMerchGroup = ['merchandise', 'patches', 'slimelab'].includes(sub);
-      document.getElementById('panel-vendors').classList.toggle('hidden', !isVendors);
-      document.getElementById('panel-merch').classList.toggle('hidden', !isMerchGroup);
-      document.getElementById('panel-raffles').classList.toggle('hidden', isMerchGroup || isVendors);
-      if (isVendors) {
+      document.getElementById('panel-merch').classList.toggle('hidden', isRaffleGroup);
+      document.getElementById('panel-raffles').classList.toggle('hidden', !isRaffleGroup);
+      if (!isRaffleGroup) {
         renderVendors();
-      } else if (isMerchGroup) {
-        switchMerchSubTab(sub);
+        if (['patches', 'slimelab'].includes(sub)) switchMerchSubTab(sub);
+        else if (merchLowOnly) switchMerchSubTab('lowstock');
+        else switchMerchSubTab(merchSubTab || 'all');
       } else {
         const rMap = { 'raffle-items': 'items', 'raffle-baskets': 'baskets', 'auctions': 'auctions' };
-        switchRaffleSubTab(rMap[sub] || 'items');
-        if (sub === 'raffle-baskets') renderBaskets();
-        else if (sub === 'auctions') renderAuctions();
-        else renderRaffles();
+        switchRaffleSubTab(rMap[sub] || raffleSubTab || 'items');
       }
     }
 
     function switchSetsProjectsSubTab(sub) {
-      spSubTab = sub;
+      spSubTab = sub === 'props' ? 'props' : 'projects';
       document.querySelectorAll('[data-sp-sub]').forEach((b) => {
-        const active = b.dataset.spSub === sub;
+        const active = b.dataset.spSub === spSubTab;
         b.className = active ? 'px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950' : 'px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300';
       });
-      document.getElementById('panel-props').classList.toggle('hidden', sub !== 'props');
-      document.getElementById('panel-projects').classList.toggle('hidden', sub === 'props');
+      document.getElementById('panel-props').classList.toggle('hidden', spSubTab !== 'props');
+      document.getElementById('panel-projects').classList.toggle('hidden', spSubTab === 'props');
       const fullV = document.getElementById('projects-full-view');
       const budV = document.getElementById('projects-budget-view');
-      if (fullV) fullV.classList.toggle('hidden', sub === 'budget');
-      if (budV) budV.classList.toggle('hidden', sub !== 'budget');
-      if (sub === 'props') renderProps();
-      else { renderProjects(); renderProjectBudgetList(); }
+      if (fullV) fullV.classList.remove('hidden');
+      if (budV) budV.classList.add('hidden');
+      if (spSubTab === 'props') renderProps();
+      else renderProjects();
+    }
+
+    let incomeSubPill = 'donations';
+    function switchIncomePill(pill) {
+      incomeSubPill = ['donations', 'dues', 'invoices'].includes(pill) ? pill : 'donations';
+      document.querySelectorAll('[data-income-pill]').forEach((b) => {
+        const active = b.dataset.incomePill === incomeSubPill;
+        b.className = active ? 'px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950 rounded' : 'px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300 rounded';
+      });
+      if (finSubTab === 'income') {
+        switchTreasurySubTab(incomeSubPill);
+        renderTreasury();
+      }
     }
 
     function switchFinanceSubTab(sub) {
+      if (['donations', 'dues', 'invoices'].includes(sub)) {
+        incomeSubPill = sub;
+        sub = 'income';
+      } else if (sub === 'deposits') {
+        sub = 'summary';
+      } else if (sub === 'disbursements') {
+        sub = 'charities';
+      } else if (sub === 'budgets') {
+        sub = 'expenses';
+      }
       finSubTab = sub;
-          document.getElementById('exp-sort-select')?.addEventListener('change', () => renderExpenses());
-    document.getElementById('donations-type-filter')?.addEventListener('change', () => { if (listPagerState.donations) listPagerState.donations.page = 1; renderTreasury(); });
-    document.getElementById('donations-search')?.addEventListener('input', () => { if (listPagerState.donations) listPagerState.donations.page = 1; renderTreasury(); });
-    document.querySelectorAll('[data-exp-filter]').forEach((b) => b.addEventListener('click', () => setExpenseFilter(b.dataset.expFilter)));
-    document.querySelectorAll('[data-fin-sub]').forEach((b) => {
+      document.getElementById('exp-sort-select')?.addEventListener('change', () => renderExpenses());
+      document.getElementById('donations-type-filter')?.addEventListener('change', () => { if (listPagerState.donations) listPagerState.donations.page = 1; renderTreasury(); });
+      document.getElementById('donations-search')?.addEventListener('input', () => { if (listPagerState.donations) listPagerState.donations.page = 1; renderTreasury(); });
+      document.querySelectorAll('[data-exp-filter]').forEach((b) => b.addEventListener('click', () => setExpenseFilter(b.dataset.expFilter)));
+      document.querySelectorAll('[data-fin-sub]').forEach((b) => {
         const active = b.dataset.finSub === sub;
         b.className = active ? 'px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950' : 'px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300';
       });
       const isExp = sub === 'expenses';
       document.getElementById('panel-expenses').classList.toggle('hidden', !isExp);
       document.getElementById('panel-treasury').classList.toggle('hidden', isExp);
+      const incomeBar = document.getElementById('income-pills-bar');
+      if (incomeBar) incomeBar.classList.toggle('hidden', sub !== 'income');
       if (sub === 'summary') renderExpenses();
       if (isExp) {
         renderExpenses();
+      } else if (sub === 'income') {
+        switchIncomePill(incomeSubPill);
       } else {
         switchTreasurySubTab(sub);
         renderTreasury();
@@ -3069,7 +3098,7 @@
           ? 'nav-tab w-full xl:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap bg-lime-400 text-slate-950'
           : 'nav-tab w-full xl:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300';
       });
-      ['events', 'merch', 'vendors', 'props', 'raffles', 'expenses', 'treasury', 'members', 'docs', 'polls', 'approvals', 'projects'].forEach((name) => {
+      ['events', 'merch', 'props', 'raffles', 'expenses', 'treasury', 'members', 'docs', 'polls', 'approvals', 'projects'].forEach((name) => {
         document.getElementById('panel-' + name).classList.add('hidden');
       });
       document.getElementById('subnav-events')?.classList.toggle('hidden', tab !== 'events');
@@ -3662,6 +3691,42 @@
       playProtonPowerUp();
       showToast(`Promoted "${newEvt['Event Name']}" to Official Events (${evtId})!`);
       switchEventSubTab('official');
+      requestConfirm({
+        title: 'Email Crew to RSVP?',
+        message: `Send an email notification to all Active & Rookie members about "${newEvt['Event Name']}"?`,
+        confirmLabel: '📣 Email Crew Now',
+        cancelLabel: 'Skip for Now',
+        tone: 'info',
+        onConfirm: () => notifyCrewForEvent(newEvt, true)
+      });
+    }
+
+    async function notifyCrewForEvent(evt, skipConfirm) {
+      if (!evt) return;
+      const runSend = async () => {
+        if (!syncUrl) { showToast('Connect Apps Script Sync first.', true); return; }
+        showToast('Emailing Active & Rookie members...');
+        const loc = [evt['Venue'], evt['Street Address'], evt['City'], evt['State']].filter(Boolean).join(', ') || evt['Location'] || 'TBD';
+        const res = await postSheetAction({
+          action: 'notifyCrewEvent',
+          eventName: evt['Event Name'] || '',
+          startDate: evt['Start Date'] || '',
+          endDate: evt['End Date'] || '',
+          location: loc,
+          eventType: evt['Event Type'] || '',
+          notes: evt['Notes'] || ''
+        });
+        if (res && res.ok) showToast(res.message || `Emailed ${res.count || ''} member(s)!`);
+        else showToast((res && res.message) || 'Could not send crew email.', true);
+      };
+      if (skipConfirm) { runSend(); return; }
+      requestConfirm({
+        title: 'Notify Crew by Email?',
+        message: `Send a BCC RSVP notification for "${evt['Event Name'] || 'this event'}" to all Active & Rookie members?`,
+        confirmLabel: '📣 Send Crew Email',
+        tone: 'info',
+        onConfirm: runSend
+      });
     }
 
     function getEventCommsRecord(evt) {
@@ -4011,10 +4076,14 @@
       else if (currentTab === 'docs') renderDocs();
       else if (currentTab === 'polls') renderPolls();
       else if (currentTab === 'inventory') {
-        if (['merchandise', 'patches', 'slimelab'].includes(invSubTab)) renderMerch();
-        else if (invSubTab === 'raffle-baskets') renderBaskets();
-        else if (invSubTab === 'auctions') renderAuctions();
-        else renderRaffles();
+        if (invSubTab === 'raffles') {
+          if (raffleSubTab === 'baskets') renderBaskets();
+          else if (raffleSubTab === 'auctions') renderAuctions();
+          else renderRaffles();
+        } else {
+          renderVendors();
+          renderMerch();
+        }
       } else if (currentTab === 'setsprojects') {
         if (spSubTab === 'props') renderProps();
         else renderProjects();
@@ -4065,6 +4134,13 @@
 
       const container = document.getElementById('events-list');
       container.innerHTML = '';
+      if (evtSubTab === 'feedback') {
+        const subHdr = document.createElement('div');
+        subHdr.className = 'flex flex-wrap items-center justify-between gap-2 bg-slate-900 border border-slate-800 px-4 py-2.5';
+        subHdr.innerHTML = '<span class="text-xs text-slate-300">Member comments &amp; executive feedback grouped by event (closed by default).</span><button id="btn-ai-fb-summary" type="button" class="px-3 py-1 rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-xs shrink-0">✨ AI Feedback Summary</button>';
+        container.appendChild(subHdr);
+        subHdr.querySelector('#btn-ai-fb-summary')?.addEventListener('click', openAiFeedbackSummaryModal);
+      }
 
       const getGroupName = (evt) => {
         const g = String(evt['Event Group'] || '').trim();
@@ -4247,11 +4323,18 @@
 
               <div class="flex flex-wrap items-center gap-1.5 pt-1">
                 <button type="button" data-action="edit-evt" class="px-3 py-1 bg-lime-400 hover:bg-lime-300 text-slate-950 text-xs font-bold">Edit</button>
-                <button type="button" data-action="copy-evt" class="px-3 py-1 bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-semibold border border-slate-700">Copy</button>
-                <button type="button" data-action="delete-evt" class="px-3 py-1 bg-slate-800 hover:bg-red-950 text-red-400 text-xs font-medium border border-slate-700">Delete</button>
+                <button type="button" data-action="ai-draft-evt" class="px-2.5 py-1 bg-sky-400/15 hover:bg-sky-400/25 text-sky-300 text-xs font-semibold border border-sky-400/40">✨ Draft Post</button>
                 ${evt['Contract URL'] ? `<a href="${escapeHtml(evt['Contract URL'])}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 bg-lime-400/15 hover:bg-lime-400/25 text-lime-300 text-xs font-semibold border border-lime-400/30">Open Contract</a>` : `<button type="button" data-action="contract-evt" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-emerald-300 text-xs font-semibold border border-slate-700">+ Contract</button>`}
                 <button type="button" data-action="invoice-evt" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-pink-300 text-xs font-semibold border border-slate-700">+ Invoice</button>
-                <button type="button" data-action="wishlist-evt" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-sky-200 text-xs font-semibold border border-slate-700">+1 Yr Wish List</button>
+                <details class="relative inline-block">
+                  <summary class="list-none cursor-pointer px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 select-none">⋯ More</summary>
+                  <div class="mt-1 flex flex-wrap gap-1.5 bg-slate-950 border border-slate-700 rounded-lg p-1.5 shadow-lg">
+                    <button type="button" data-action="notify-crew-evt" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-lime-300 text-xs font-semibold border border-slate-700">📣 Notify Crew</button>
+                    <button type="button" data-action="copy-evt" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-semibold border border-slate-700">Copy</button>
+                    <button type="button" data-action="wishlist-evt" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-sky-200 text-xs font-semibold border border-slate-700">+1 Yr Wish List</button>
+                    <button type="button" data-action="delete-evt" class="px-2.5 py-1 bg-slate-800 hover:bg-red-950 text-red-400 text-xs font-medium border border-slate-700">Delete</button>
+                  </div>
+                </details>
               </div>
             </div>
           `;
@@ -4324,6 +4407,8 @@
         if (ctBtn) ctBtn.addEventListener('click', () => openContractModal(state.events.indexOf(evt)));
         const invBtn = card.querySelector('[data-action="invoice-evt"]');
         if (invBtn) invBtn.addEventListener('click', () => openInvoiceFromEvent(state.events.indexOf(evt)));
+        const ncBtn = card.querySelector('[data-action="notify-crew-evt"]');
+        if (ncBtn) ncBtn.addEventListener('click', () => notifyCrewForEvent(evt));
         const wlBtn = card.querySelector('[data-action="wishlist-evt"]');
         if (wlBtn) wlBtn.addEventListener('click', () => rollEventToWishList(state.events.indexOf(evt)));
         const cpBtn = card.querySelector('[data-action="copy-evt"]');
@@ -4332,6 +4417,8 @@
         if (chkBtn) chkBtn.addEventListener('click', () => openChecklistModal(state.events.indexOf(evt)));
         const edBtn = card.querySelector('[data-action="edit-evt"]');
         if (edBtn) edBtn.addEventListener('click', () => openRecordModal('events', state.events.indexOf(evt)));
+        const draftBtn = card.querySelector('[data-action="ai-draft-evt"]');
+        if (draftBtn) draftBtn.addEventListener('click', () => openAiEventDraftModal(evt));
         const delBtn = card.querySelector('[data-action="delete-evt"]');
         if (delBtn) delBtn.addEventListener('click', () => requestDelete('events', state.events.indexOf(evt), title));
 
@@ -4696,31 +4783,32 @@
     let merchSubTab = 'all';
     function switchMerchSubTab(sub) {
       merchSubTab = sub;
+      if (sub === 'lowstock') merchLowOnly = true;
+      else merchLowOnly = false;
       document.querySelectorAll('[data-merch-sub]').forEach((b) => {
         const active = b.dataset.merchSub === sub;
-        b.className = active ? 'px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950' : 'px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300';
+        if (b.dataset.merchSub === 'lowstock') {
+          b.className = active ? 'px-3 py-1.5 text-xs font-semibold bg-pink-500 text-slate-950 rounded' : 'px-3 py-1.5 text-xs font-semibold text-pink-300 hover:text-pink-200 rounded';
+        } else {
+          b.className = active ? 'px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950 rounded' : 'px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300 rounded';
+        }
       });
       renderMerch();
     }
 
-    let trSubTab = 'deposits';
+    let trSubTab = 'summary';
     function switchTreasurySubTab(sub) {
       trSubTab = sub;
-      document.querySelectorAll('[data-tr-sub]').forEach((b) => {
-        const active = b.dataset.trSub === sub;
-        b.className = active ? 'px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950' : 'px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300';
-      });
       document.getElementById('subpanel-fin-summary')?.classList.toggle('hidden', sub !== 'summary');
-      document.getElementById('finance-rockland-card')?.classList.toggle('hidden', sub !== 'deposits');
+      document.getElementById('finance-rockland-card')?.classList.toggle('hidden', sub !== 'summary');
+      document.getElementById('subpanel-tr-deposits').classList.toggle('hidden', sub !== 'summary');
       document.getElementById('subpanel-tr-dues').classList.toggle('hidden', sub !== 'dues');
       document.getElementById('subpanel-tr-invoices').classList.toggle('hidden', sub !== 'invoices');
-      document.getElementById('subpanel-tr-deposits').classList.toggle('hidden', sub !== 'deposits');
       document.getElementById('subpanel-tr-donations').classList.toggle('hidden', sub !== 'donations');
-      document.getElementById('subpanel-tr-disbursements').classList.toggle('hidden', sub !== 'disbursements');
+      document.getElementById('subpanel-tr-disbursements').classList.toggle('hidden', sub !== 'charities');
       document.getElementById('subpanel-tr-charities').classList.toggle('hidden', sub !== 'charities');
-      document.getElementById('subpanel-tr-budgets')?.classList.toggle('hidden', sub !== 'budgets');
       const sortEl = document.getElementById('treasury-sort');
-      if (sortEl) sortEl.classList.toggle('hidden', sub === 'charities' || sub === 'budgets' || sub === 'summary');
+      if (sortEl) sortEl.classList.toggle('hidden', sub === 'charities');
     }
 
     let memSubTab = 'all';
@@ -4738,11 +4826,14 @@
       raffleSubTab = sub;
       document.querySelectorAll('[data-raffle-sub]').forEach((b) => {
         const active = b.dataset.raffleSub === sub;
-        b.className = active ? 'px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950' : 'px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300';
+        b.className = active ? 'px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950 rounded' : 'px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300 rounded';
       });
       document.getElementById('subpanel-raffle-items').classList.toggle('hidden', sub !== 'items');
       document.getElementById('subpanel-raffle-baskets').classList.toggle('hidden', sub !== 'baskets');
       document.getElementById('subpanel-raffle-auctions').classList.toggle('hidden', sub !== 'auctions');
+      if (sub === 'baskets') renderBaskets();
+      else if (sub === 'auctions') renderAuctions();
+      else renderRaffles();
     }
 
     function parseBasketItems(raw) {
@@ -5042,12 +5133,10 @@
         expRows = yearRows.filter((e) => isRecurringExpense(e));
       }
 
-      const tagOptions = [
-        ...(state.events || []).map((ev) => `Event: ${ev['Event Name'] || ''}`).filter((x) => x.length > 7),
-        ...(state.projects || []).map((pr) => `Project: ${pr['Task'] || ''}`).filter((x) => x.length > 9),
-        'General Operating',
-        'Recurring / Annual'
-      ];
+      const evTagOpts = (state.events || []).map((ev) => `Event: ${ev['Event Name'] || ''}`).filter((x) => x.length > 7);
+      const prTagOpts = (state.projects || []).map((pr) => `Project: ${pr['Task'] || ''}`).filter((x) => x.length > 9);
+      const opTagOpts = ['General Operating', 'Recurring / Annual'];
+      const tagOptions = [...evTagOpts, ...prTagOpts, ...opTagOpts];
 
       const container = document.getElementById('expenses-list');
       container.innerHTML = '';
@@ -5083,7 +5172,9 @@
                 <select data-exp-tag class="bg-slate-950 border ${curTag ? 'border-lime-400/40 text-lime-300' : 'border-amber-400/40 text-amber-300'} rounded px-2 py-1 text-[11px] font-semibold max-w-full">
                   <option value="">🏷️ Tag Event / Project...</option>
                   ${curTag && !tagOptions.includes(curTag) ? `<option value="${escapeHtml(curTag)}" selected>${escapeHtml(curTag)}</option>` : ''}
-                  ${tagOptions.map((opt) => `<option value="${escapeHtml(opt)}" ${opt === curTag ? 'selected' : ''}>${escapeHtml(opt)}</option>`).join('')}
+                  <optgroup label="Operating">${opTagOpts.map((opt) => `<option value="${escapeHtml(opt)}" ${opt === curTag ? 'selected' : ''}>${escapeHtml(opt)}</option>`).join('')}</optgroup>
+                  <optgroup label="Shows / Events">${evTagOpts.map((opt) => `<option value="${escapeHtml(opt)}" ${opt === curTag ? 'selected' : ''}>${escapeHtml(opt)}</option>`).join('')}</optgroup>
+                  <optgroup label="Projects">${prTagOpts.map((opt) => `<option value="${escapeHtml(opt)}" ${opt === curTag ? 'selected' : ''}>${escapeHtml(opt)}</option>`).join('')}</optgroup>
                 </select>
                 ${isChar ? '<button type="button" data-action="move-charity" class="px-2 py-1 rounded bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-300 text-[11px] font-bold border border-emerald-400/40">→ Move to Charity Disbursements</button>' : ''}
               </div>
@@ -5478,6 +5569,38 @@
       document.getElementById('stat-tr-disbursed').textContent = fmtMoney(disbTotal);
       document.getElementById('stat-tr-charities').textContent = validCharities.length;
 
+      const expCatEl = document.getElementById('fin-exp-by-cat');
+      const expTagEl = document.getElementById('fin-exp-by-tag');
+      const expBkTotEl = document.getElementById('fin-exp-breakdown-total');
+      if (expCatEl && expTagEl) {
+        const yrExps = (state.expenses || []).filter((e) => matchesFinanceYear(e['Expense Date']));
+        const catMap = new Map();
+        const tagMap = new Map();
+        let expGrand = 0;
+        yrExps.forEach((e) => {
+          const amt = parseFloat(String(e['Amount'] || 0).replace(/[^0-9.-]/g, '')) || 0;
+          expGrand += amt;
+          const cat = String(e['Category'] || '').trim() || 'Uncategorized';
+          catMap.set(cat, (catMap.get(cat) || 0) + amt);
+          const tag = String(e['Linked Event / Project'] || '').trim() || 'Untagged';
+          tagMap.set(tag, (tagMap.get(tag) || 0) + amt);
+        });
+        if (expBkTotEl) expBkTotEl.textContent = fmtMoney(expGrand);
+        const renderBars = (mapObj, targetEl, barCls) => {
+          const entries = Array.from(mapObj.entries()).sort((a, b) => b[1] - a[1]);
+          if (!entries.length) {
+            targetEl.innerHTML = '<p class="text-xs text-slate-500">No expenses logged for this year.</p>';
+            return;
+          }
+          targetEl.innerHTML = entries.map(([label, val]) => {
+            const pct = expGrand > 0 ? Math.min(100, Math.round((val / expGrand) * 100)) : 0;
+            return `<div class="space-y-0.5"><div class="flex items-center justify-between text-xs gap-2"><span class="text-slate-200 truncate">${escapeHtml(label)}</span><span class="font-bold text-amber-300 shrink-0">${fmtMoney(val)} <span class="text-slate-500 font-normal">(${pct}%)</span></span></div><div class="h-1.5 bg-slate-950 rounded overflow-hidden"><div class="h-full ${barCls}" style="width:${pct}%"></div></div></div>`;
+          }).join('');
+        };
+        renderBars(catMap, expCatEl, 'bg-amber-400');
+        renderBars(tagMap, expTagEl, 'bg-sky-400');
+      }
+
       const chContainer = document.getElementById('fin-income-channels');
       const chTotEl = document.getElementById('fin-channel-total');
       if (chContainer) {
@@ -5545,19 +5668,17 @@
       const syncPill = document.getElementById('finance-sync-status-pill');
       const trigBtn = document.getElementById('btn-install-rockland-trigger');
       if (syncPill) {
-        const parts = [];
-        if (syncMeta.rocklandLastSync) parts.push(`Rockland: ${syncMeta.rocklandLastSync}`);
-        if (syncMeta.zeffyLastSync) parts.push(`Zeffy: ${syncMeta.zeffyLastSync}`);
+        const lastTxt = syncMeta.zeffyLastSync ? `Last: ${syncMeta.zeffyLastSync}` : '';
         if (syncMeta.triggerActive) {
           syncPill.className = 'px-2 py-0.5 text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 rounded';
-          syncPill.textContent = '🟢 Hourly Auto-Sync Active' + (parts.length ? ' • ' + parts.join(' | ') : '');
+          syncPill.textContent = '🟢 Zeffy Hourly Sync Active' + (lastTxt ? ' • ' + lastTxt : '');
         } else {
           syncPill.className = 'px-2 py-0.5 text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40 rounded';
-          syncPill.textContent = '⚪ Hourly Auto-Sync Not Enabled' + (parts.length ? ' • Last: ' + parts.join(' | ') : '');
+          syncPill.textContent = '⚪ Zeffy Hourly Sync Not Enabled' + (lastTxt ? ' • ' + lastTxt : '');
         }
       }
       if (trigBtn) {
-        trigBtn.textContent = syncMeta.triggerActive ? '✓ Hourly Auto-Sync Active' : '⚡ Enable Hourly Auto-Sync';
+        trigBtn.textContent = syncMeta.triggerActive ? '✓ Hourly Zeffy Sync Active' : '⚡ Enable Hourly Zeffy Sync';
       }
       if (savedBank && !isNaN(parseFloat(savedBank.balance))) {
         const bal = parseFloat(savedBank.balance);
@@ -6316,7 +6437,7 @@
         if (colName === 'Status') return { key: 'raffleStatuses', options: dd.raffleStatuses };
       }
       if (bucket === 'expenses') {
-        if (colName === 'Category') return { key: 'expenseCategories', options: dd.expenseCategories };
+        if (colName === 'Category') return { key: 'expenseCategories', options: Array.from(new Set([...(DEFAULT_DROPDOWNS.expenseCategories || []), ...(dd.expenseCategories || [])])) };
         if (colName === 'Payment Method') return { key: 'paymentMethods', options: cleanPayMethods };
         if (colName === 'Vendor / Payee') return { key: 'expenseVendors', options: vendorNames };
         if (colName === 'Linked Event / Project') {
@@ -6478,6 +6599,57 @@
 
       const fieldsDiv = document.getElementById('record-fields');
       fieldsDiv.innerHTML = '';
+      if (bucket === 'intake') {
+        const aiBox = document.createElement('div');
+        aiBox.className = 'rounded-xl border border-sky-500/40 bg-sky-950/25 p-3 space-y-2';
+        aiBox.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-sky-300">✨ Paste Inquiry Email or Social DM</span>
+            <button type="button" id="btn-ai-parse-inquiry" class="px-3 py-1 rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 text-xs font-bold">✨ Auto-Fill Form</button>
+          </div>
+          <textarea id="ai-inquiry-paste" rows="3" placeholder="Paste the organizer's email or message here to auto-fill event details..." class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400"></textarea>
+        `;
+        fieldsDiv.appendChild(aiBox);
+        aiBox.querySelector('#btn-ai-parse-inquiry').addEventListener('click', async () => {
+          const txt = aiBox.querySelector('#ai-inquiry-paste').value.trim();
+          if (!txt) { showToast('Paste an inquiry email or DM first.', true); return; }
+          if (!syncUrl) { showToast('Connect Apps Script Sync first.', true); return; }
+          const btn = aiBox.querySelector('#btn-ai-parse-inquiry');
+          const orig = btn.textContent;
+          btn.disabled = true; btn.textContent = '⏳ Parsing...';
+          const res = await postSheetAction({ action: 'aiParseInquiry', text: txt });
+          btn.disabled = false; btn.textContent = orig;
+          if (!res || !res.ok || !res.fields) {
+            showToast((res && res.message) ? res.message : 'Could not parse inquiry.', true);
+            return;
+          }
+          const f = res.fields;
+          const setF = (col, v) => {
+            if (!v) return;
+            const el = fieldsDiv.querySelector(`[data-col="${col}"]`);
+            if (!el) return;
+            if (el.tagName === 'SELECT') {
+              const m = Array.from(el.options).find((o) => o.value.toLowerCase() === String(v).toLowerCase());
+              if (m) el.value = m.value;
+            } else el.value = v;
+          };
+          setF('Event Name', f.eventName);
+          setF('Event Date Start', f.startDate);
+          setF('Event Date End', f.endDate || f.startDate);
+          setF('Venue', f.venue);
+          setF('Street Address', f.streetAddress);
+          setF('City', f.city);
+          setF('State', f.state);
+          setF('Event Type', f.eventType);
+          setF('Estimated Fee / Donation', f.estFee);
+          setF('Organizer / Contact', f.contactName);
+          setF('Contact Email', f.contactEmail);
+          setF('Contact Phone', f.contactPhone);
+          setF('Notes', f.notes);
+          playProtonPowerUp();
+          showToast('Form auto-filled from inquiry!');
+        });
+      }
 
       const CAT_DEFS = {
         core: {
@@ -6545,10 +6717,12 @@
         cleaned.splice(nameIdx >= 0 ? nameIdx + 1 : 0, 0, 'Event Date Start', 'Event Date End');
         modalHeaders = cleaned;
       }
+      const AUTO_ID_COLS = new Set(['Expense ID', 'Deposit ID', 'Donation ID', 'Dues ID', 'Invoice ID', 'Disbursement ID', 'Charity ID', 'Project ID', 'Doc ID', 'Poll ID', 'Prop ID', 'Raffle ID', 'Auction ID', 'Event ID', 'Intake ID', 'Member ID', 'Feedback ID', 'Alert ID']);
       modalHeaders.forEach((h) => {
-        if (bucket === 'members' && ['Member ID', 'Active RSVPs', 'Onboarding'].includes(h)) return;
-        if (bucket === 'intake' && ['Intake ID', 'Approval Checklist', 'Target Event ID', 'Payment Date'].includes(h)) return;
-        if (bucket === 'events' && ['Event ID', 'Cashbox', 'Starting Cash', 'Cash Collected', 'Total Cash', 'Digital Donations', 'Zeffy Donations', 'Checklist', 'Location'].includes(h)) return;
+        if (AUTO_ID_COLS.has(h)) return;
+        if (bucket === 'members' && ['Active RSVPs', 'Onboarding'].includes(h)) return;
+        if (bucket === 'intake' && ['Approval Checklist', 'Target Event ID', 'Payment Date'].includes(h)) return;
+        if (bucket === 'events' && ['Cashbox', 'Starting Cash', 'Cash Collected', 'Total Cash', 'Digital Donations', 'Zeffy Donations', 'Checklist', 'Location'].includes(h)) return;
         const isLockedFin = bucket === 'events' && currentRole !== 'treasurer' && ['Total Cash', 'Digital Donations', 'Appearance Fee', 'Appearance Paid?'].includes(h);
         const baseLabel = (bucket === 'events' && h === 'Appearance Fee') ? 'Est. Appearance Fee ($)' : ((bucket === 'donations' && h === 'Donation Method') ? 'Donation Type / Method' : h);
         const labelText = isLockedFin ? `${baseLabel} (Treasurer Only)` : baseLabel;
@@ -6568,6 +6742,52 @@
             <label class="block text-[11px] font-medium text-slate-400 mb-1">${escapeHtml(labelText)}</label>
             <input type="date" data-col="${escapeHtml(h)}" value="${escapeHtml((() => { const s = String(val || '').trim(); if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10); const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); return m ? `${m[3]}-${m[1].padStart(2,'0')}-${m[2].padStart(2,'0')}` : ''; })())}" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-lime-400" />
           `;
+        } else if (bucket === 'expenses' && h === 'Linked Event / Project') {
+          wrap.className = 'sm:col-span-2';
+          const evList = Array.from(new Set((state.events || []).map((e) => String(e['Event Name'] || '').trim()).filter(Boolean)));
+          const prList = Array.from(new Set((state.projects || []).map((pr) => String(pr['Task'] || '').trim()).filter(Boolean)));
+          const curStr = String(val || '').trim();
+          let initKind = curStr === 'Recurring / Annual' ? 'recurring' : curStr.startsWith('Event:') ? 'event' : curStr.startsWith('Project:') ? 'project' : 'general';
+          const initShow = curStr.startsWith('Event:') ? curStr.slice(6).trim() : '';
+          const initProj = curStr.startsWith('Project:') ? curStr.slice(8).trim() : '';
+          wrap.innerHTML = `
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Link Expense To (Optional Show or Project)</label>
+            <input type="hidden" data-col="Linked Event / Project" value="${escapeHtml(curStr || 'General Operating')}" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <select data-link-kind class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-lime-400">
+                <option value="general" ${initKind === 'general' ? 'selected' : ''}>General Operating (No Show/Project)</option>
+                <option value="event" ${initKind === 'event' ? 'selected' : ''}>Specific Show / Event</option>
+                <option value="project" ${initKind === 'project' ? 'selected' : ''}>Specific Project</option>
+                <option value="recurring" ${initKind === 'recurring' ? 'selected' : ''}>Recurring / Annual</option>
+              </select>
+              <select data-link-show class="${initKind === 'event' ? '' : 'hidden '}w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-lime-400">
+                <option value="">-- Select Show / Event --</option>
+                ${initShow && !evList.includes(initShow) ? `<option value="${escapeHtml(initShow)}" selected>${escapeHtml(initShow)}</option>` : ''}
+                ${evList.map((n) => `<option value="${escapeHtml(n)}" ${n === initShow ? 'selected' : ''}>${escapeHtml(n)}</option>`).join('')}
+              </select>
+              <select data-link-project class="${initKind === 'project' ? '' : 'hidden '}w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-lime-400">
+                <option value="">-- Select Project --</option>
+                ${initProj && !prList.includes(initProj) ? `<option value="${escapeHtml(initProj)}" selected>${escapeHtml(initProj)}</option>` : ''}
+                ${prList.map((t) => `<option value="${escapeHtml(t)}" ${t === initProj ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('')}
+              </select>
+            </div>
+          `;
+          const hiddenLink = wrap.querySelector('input[data-col="Linked Event / Project"]');
+          const kindSel = wrap.querySelector('[data-link-kind]');
+          const showSel = wrap.querySelector('[data-link-show]');
+          const projSel = wrap.querySelector('[data-link-project]');
+          const syncLinkVal = () => {
+            const k = kindSel.value;
+            showSel.classList.toggle('hidden', k !== 'event');
+            projSel.classList.toggle('hidden', k !== 'project');
+            if (k === 'event') hiddenLink.value = showSel.value ? `Event: ${showSel.value}` : '';
+            else if (k === 'project') hiddenLink.value = projSel.value ? `Project: ${projSel.value}` : '';
+            else if (k === 'recurring') hiddenLink.value = 'Recurring / Annual';
+            else hiddenLink.value = 'General Operating';
+          };
+          kindSel.addEventListener('change', syncLinkVal);
+          showSel.addEventListener('change', syncLinkVal);
+          projSel.addEventListener('change', syncLinkVal);
         } else if (ddCfg) {
           const opts = Array.from(new Set([...(ddCfg.options || []), ...(val ? [val] : [])]));
           const optsHtml = '<option value="">— Select —</option>' +
@@ -6687,6 +6907,7 @@
                 <button type="button" data-photo-trigger class="px-3.5 py-2 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs cursor-pointer inline-flex items-center gap-1.5 border border-lime-300 shadow">
                   <span>Upload Photo / PDF</span>
                 </button>
+                ${bucket === 'expenses' ? `<button type="button" data-ai-scan-receipt class="${val.startsWith('data:') ? '' : 'hidden '}px-3 py-2 rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-xs cursor-pointer inline-flex items-center gap-1.5 border border-sky-300 shadow">✨ AI Scan Receipt</button>` : ''}
                 <input type="file" accept="image/*,application/pdf,.pdf" data-photo-file class="hidden" />
                 <button type="button" data-photo-clear class="${val ? '' : 'hidden '}px-2.5 py-2 rounded-lg bg-slate-800 text-red-400 border border-slate-700 text-xs font-semibold">Remove</button>
               </div>
@@ -6722,8 +6943,10 @@
                 prevPdf.classList.add('hidden');
               }
               clearBtn.classList.remove('hidden');
+              const aiBtn = wrap.querySelector('[data-ai-scan-receipt]');
+              if (aiBtn) aiBtn.classList.remove('hidden');
               urlInp.value = '';
-              showToast(`${isFilePdf ? 'PDF' : 'High-res photo'} attached — will upload to Google Drive when you save!`);
+              showToast(`${isFilePdf ? 'PDF' : 'High-res photo'} attached — click ✨ AI Scan Receipt or Save!`);
             } catch (err) {
               showToast('Could not read that file.', true);
             }
@@ -6755,9 +6978,47 @@
                 prevImg.classList.add('hidden');
                 prevPdf.classList.add('hidden');
                 clearBtn.classList.add('hidden');
+                const aiBtn = wrap.querySelector('[data-ai-scan-receipt]');
+                if (aiBtn) aiBtn.classList.add('hidden');
               }
             });
           });
+          const aiScanBtn = wrap.querySelector('[data-ai-scan-receipt]');
+          if (aiScanBtn) {
+            aiScanBtn.addEventListener('click', async () => {
+              const dataUrl = hiddenInp.value || '';
+              if (!dataUrl.startsWith('data:')) { showToast('Upload a receipt photo or PDF first.', true); return; }
+              if (!syncUrl) { showToast('Connect Apps Script Sync first.', true); return; }
+              const origTxt = aiScanBtn.textContent;
+              aiScanBtn.disabled = true;
+              aiScanBtn.textContent = '⏳ Scanning...';
+              const res = await postSheetAction({ action: 'scanReceiptWithGemini', dataUrl });
+              aiScanBtn.disabled = false;
+              aiScanBtn.textContent = origTxt;
+              if (!res || !res.ok) {
+                showToast((res && res.message) ? res.message : 'Could not scan receipt.', true);
+                return;
+              }
+              const setField = (col, v) => {
+                if (!v) return;
+                const el = document.querySelector(`#record-fields [data-col="${col}"]`);
+                if (!el) return;
+                if (el.tagName === 'SELECT') {
+                  const match = Array.from(el.options).find((o) => o.value.toLowerCase() === v.toLowerCase());
+                  if (match) el.value = match.value;
+                } else {
+                  el.value = v;
+                }
+              };
+              setField('Vendor / Payee', res.vendor);
+              setField('Expense Date', res.date);
+              setField('Amount', res.total);
+              setField('Category', res.category);
+              setField('Purpose / Event Description', res.description);
+              playProtonPowerUp();
+              showToast(`AI extracted: ${res.vendor || 'Receipt'} ($${res.total || '?'})`);
+            });
+          }
         } else if (bucket === 'docs' && h === 'URL') {
           wrap.className = 'sm:col-span-2';
           wrap.innerHTML = `
@@ -7162,7 +7423,7 @@
     document.getElementById('auction-search').addEventListener('input', renderAuctions);
     document.querySelectorAll('[data-raffle-sub]').forEach((b) => b.addEventListener('click', () => switchRaffleSubTab(b.dataset.raffleSub)));
     document.querySelectorAll('[data-merch-sub]').forEach((b) => b.addEventListener('click', () => switchMerchSubTab(b.dataset.merchSub)));
-    document.querySelectorAll('[data-tr-sub]').forEach((b) => b.addEventListener('click', () => switchTreasurySubTab(b.dataset.trSub)));
+    document.querySelectorAll('[data-income-pill]').forEach((b) => b.addEventListener('click', () => switchIncomePill(b.dataset.incomePill)));
     document.querySelectorAll('[data-mem-sub]').forEach((b) => b.addEventListener('click', () => switchMemberSubTab(b.dataset.memSub)));
     document.querySelectorAll('[data-inv-sub]').forEach((b) => b.addEventListener('click', () => switchInventorySubTab(b.dataset.invSub)));
     document.querySelectorAll('[data-sp-sub]').forEach((b) => b.addEventListener('click', () => switchSetsProjectsSubTab(b.dataset.spSub)));
@@ -7181,295 +7442,17 @@
       else renderTreasury();
     });
     document.getElementById('member-year-select')?.addEventListener('change', () => renderMembers());
-        let csvParsedRows = [];
-    let csvLatestBalance = null;
-    function parseCsvText(text) {
-      const rows = [];
-      let row = [], cur = '', inQ = false;
-      for (let i = 0; i < text.length; i++) {
-        const ch = text[i], nx = text[i + 1];
-        if (inQ) {
-          if (ch === '"' && nx === '"') { cur += '"'; i++; }
-          else if (ch === '"') inQ = false;
-          else cur += ch;
-        } else {
-          if (ch === '"') inQ = true;
-          else if (ch === ',') { row.push(cur.trim()); cur = ''; }
-          else if (ch === '\n' || ch === '\r') {
-            if (ch === '\r' && nx === '\n') i++;
-            row.push(cur.trim());
-            if (row.some((c) => c !== '')) rows.push(row);
-            row = []; cur = '';
-          } else cur += ch;
-        }
-      }
-      if (cur !== '' || row.length) {
-        row.push(cur.trim());
-        if (row.some((c) => c !== '')) rows.push(row);
-      }
-      return rows;
-    }
-    function normCsvDate(raw) {
-      const s = String(raw || '').trim();
-      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
-      const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
-      if (m) {
-        const yr = m[3].length === 2 ? '20' + m[3] : m[3];
-        return `${yr}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`;
-      }
-      return s;
-    }
-    function parseCsvNum(raw) {
-      let s = String(raw || '').trim();
-      if (!s) return NaN;
-      const negParen = /^\(.*\)$/.test(s);
-      s = s.replace(/[$,()\s]/g, '');
-      const n = parseFloat(s);
-      if (isNaN(n)) return NaN;
-      return negParen ? -Math.abs(n) : n;
-    }
-    function openCsvImportModal() {
-      csvParsedRows = [];
-      csvLatestBalance = null;
-      document.getElementById('csv-file-input').value = '';
-      document.getElementById('csv-file-status').textContent = 'Select a Rockland Trust .csv export.';
-      document.getElementById('csv-summary-bar').classList.add('hidden');
-      document.getElementById('csv-preview-list').innerHTML = '';
-      document.getElementById('btn-run-csv-import').disabled = true;
-      document.getElementById('csv-import-modal').classList.remove('hidden');
-    }
-    function renderCsvPreview() {
-      const listEl = document.getElementById('csv-preview-list');
-      listEl.innerHTML = '';
-      let depCnt = 0, depSum = 0, expCnt = 0, expSum = 0;
-      csvParsedRows.forEach((r) => {
-        if (r.selected) {
-          if (r.kind === 'deposit') { depCnt++; depSum += r.absAmt; }
-          else { expCnt++; expSum += r.absAmt; }
-        }
-        const rowEl = document.createElement('label');
-        rowEl.className = `flex items-center justify-between gap-2 p-2 bg-slate-950 border ${r.isDup ? 'border-slate-800 opacity-60' : 'border-slate-700'} rounded-lg cursor-pointer text-xs`;
-        rowEl.innerHTML = `
-          <div class="flex items-center gap-2 min-w-0 flex-1">
-            <input type="checkbox" ${r.selected ? 'checked' : ''} class="w-4 h-4 accent-lime-400 shrink-0" />
-            <span class="text-slate-400 shrink-0">${escapeHtml(r.date)}</span>
-            <span class="px-1.5 py-0.5 text-[10px] font-bold shrink-0 ${r.kind === 'deposit' ? 'bg-lime-400/15 text-lime-300 border border-lime-400/30' : 'bg-amber-500/15 text-amber-300 border border-amber-500/40'}">${r.kind === 'deposit' ? 'DEPOSIT' : 'EXPENSE'}</span>
-            <span class="text-white truncate">${escapeHtml(r.desc)}</span>
-            ${r.isDup ? '<span class="px-1.5 py-0.5 text-[10px] bg-slate-800 text-slate-400 shrink-0">Already Imported</span>' : ''}
-          </div>
-          <span class="font-bold shrink-0 ${r.kind === 'deposit' ? 'text-lime-300' : 'text-amber-300'}">${r.kind === 'deposit' ? '+' : '-'}${fmtMoney(r.absAmt)}</span>
-        `;
-        rowEl.querySelector('input').addEventListener('change', (e) => { r.selected = e.target.checked; renderCsvPreview(); });
-        listEl.appendChild(rowEl);
-      });
-      document.getElementById('csv-summary-text').textContent = `Selected: ${depCnt} Deposits (${fmtMoney(depSum)}) • ${expCnt} Expenses (${fmtMoney(expSum)})`;
-      document.getElementById('btn-run-csv-import').disabled = (depCnt + expCnt) === 0 && !csvLatestBalance;
-    }
-    
-    function parseRocklandPastedText(rawText) {
-      const balMatch = rawText.match(/Current Balance[^\$]*\$([0-9,]+\.\d{2})/i);
-      if (balMatch) csvLatestBalance = parseFloat(balMatch[1].replace(/,/g, ''));
-      const lines = rawText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-      const parsed = [];
-      const existingDepKeys = new Set((state.deposits || []).map((d) => `${d['Date']}|${parseFloat(String(d['Amount'] || 0).replace(/[^0-9.-]/g, '')).toFixed(2)}`));
-      const existingExpKeys = new Set((state.expenses || []).map((e) => `${e['Expense Date']}|${parseFloat(String(e['Amount'] || 0).replace(/[^0-9.-]/g, '')).toFixed(2)}`));
-      const existingDisbKeys = new Set((state.disbursements || []).map((d) => `${d['Date']}|${parseFloat(String(d['Amount'] || 0).replace(/[^0-9.-]/g, '')).toFixed(2)}`));
-      const charityNames = (state.charities || []).map((c) => String(c['Charity Name'] || '').trim().toLowerCase()).filter(Boolean);
-      const isCharityDesc = (desc) => {
-        const low = String(desc || '').toLowerCase();
-        return ['project purple', 'lustgarten', 'sweet peas', 'n-lorem'].some((k) => low.includes(k)) || charityNames.some((cn) => cn.length >= 4 && low.includes(cn));
-      };
-      const monthMap = { jan:'01', feb:'02', mar:'03', apr:'04', may:'05', jun:'06', jul:'07', aug:'08', sep:'09', oct:'10', nov:'11', dec:'12' };
-      for (let i = 0; i < lines.length; i++) {
-        const ln = lines[i];
-        let dt = '';
-        if (/^Pending$/i.test(ln)) {
-          dt = new Date().toISOString().slice(0, 10);
-        } else {
-          const dm = ln.match(/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{1,2})\s+(\d{4})$/i);
-          if (dm) dt = `${dm[3]}-${monthMap[dm[1].toLowerCase()]}-${String(dm[2]).padStart(2, '0')}`;
-        }
-        if (!dt || i + 2 >= lines.length) continue;
-        const desc = lines[i + 1];
-        const amtLine = lines[i + 2];
-        if (!/Amount:/i.test(amtLine)) continue;
-        const negM = amtLine.match(/\(\$([0-9,]+\.\d{2})\)/);
-        const posM = amtLine.match(/\$([0-9,]+\.\d{2})/);
-        if (!negM && !posM) continue;
-        const absAmt = parseFloat((negM ? negM[1] : posM[1]).replace(/,/g, ''));
-        const kind = negM ? 'expense' : 'deposit';
-        const key = `${dt}|${absAmt.toFixed(2)}`;
-        const isDisb = kind === 'expense' && isCharityDesc(desc);
-        const isDup = kind === 'deposit' ? existingDepKeys.has(key) : (existingExpKeys.has(key) || existingDisbKeys.has(key));
-        parsed.push({ date: dt, desc, absAmt, kind, isDup, selected: !isDup });
-        i += 2;
-      }
-      return parsed;
-    }
-    document.getElementById('btn-parse-pasted-bank')?.addEventListener('click', () => {
-      const txt = document.getElementById('bank-paste-input')?.value || '';
-      if (!txt.trim()) { showToast('Paste Rockland Trust text first'); return; }
-      csvLatestBalance = null;
-      csvParsedRows = parseRocklandPastedText(txt);
-      const stEl = document.getElementById('csv-file-status');
-      if (stEl) stEl.textContent = `Parsed ${csvParsedRows.length} pasted transactions` + (csvLatestBalance ? ` • Balance: ${fmtMoney(csvLatestBalance)}` : '');
-      renderCsvPreview();
-    });
 
-    document.getElementById('btn-open-csv-import')?.addEventListener('click', openCsvImportModal);
-    document.getElementById('btn-open-csv-import-exp')?.addEventListener('click', openCsvImportModal);
-    document.getElementById('btn-close-csv-import').addEventListener('click', () => document.getElementById('csv-import-modal').classList.add('hidden'));
-    document.getElementById('btn-cancel-csv-import').addEventListener('click', () => document.getElementById('csv-import-modal').classList.add('hidden'));
-    document.getElementById('csv-file-input').addEventListener('change', async (e) => {
-      const f = e.target.files && e.target.files[0];
-      if (!f) return;
-      const text = await f.text();
-      const matrix = parseCsvText(text);
-      if (matrix.length < 2) { showToast('CSV appears empty.', true); return; }
-      const hdr = matrix[0].map((h) => h.toLowerCase());
-      const iDate = hdr.findIndex((h) => h.includes('date'));
-      const iDesc = hdr.findIndex((h) => h.includes('desc') || h.includes('memo') || h.includes('payee') || h.includes('name'));
-      const iAmt = hdr.findIndex((h) => h === 'amount' || h.includes('amount'));
-      const iDebit = hdr.findIndex((h) => h.includes('debit') || h.includes('withdraw'));
-      const iCredit = hdr.findIndex((h) => h.includes('credit') || h.includes('deposit'));
-      const iBal = hdr.findIndex((h) => h.includes('balance'));
-      if (iDate < 0 || (iAmt < 0 && iDebit < 0 && iCredit < 0)) {
-        showToast('Could not detect Date and Amount/Debit/Credit columns in that CSV.', true);
-        return;
-      }
-      csvParsedRows = [];
-      csvLatestBalance = null;
-      matrix.slice(1).forEach((cols) => {
-        const dt = normCsvDate(cols[iDate]);
-        if (!dt) return;
-        const desc = iDesc >= 0 ? (cols[iDesc] || 'Bank Transaction') : 'Bank Transaction';
-        let signed = 0;
-        if (iDebit >= 0 || iCredit >= 0) {
-          const cr = iCredit >= 0 ? parseCsvNum(cols[iCredit]) : NaN;
-          const db = iDebit >= 0 ? parseCsvNum(cols[iDebit]) : NaN;
-          if (!isNaN(cr) && cr !== 0) signed = Math.abs(cr);
-          else if (!isNaN(db) && db !== 0) signed = -Math.abs(db);
-          else return;
-        } else {
-          const n = parseCsvNum(cols[iAmt]);
-          if (isNaN(n) || n === 0) return;
-          signed = n;
-        }
-        if (iBal >= 0 && csvLatestBalance === null) {
-          const b = parseCsvNum(cols[iBal]);
-          if (!isNaN(b)) csvLatestBalance = b;
-        }
-        const kind = signed > 0 ? 'deposit' : 'expense';
-        const absAmt = Math.abs(signed);
-        const isDup = kind === 'deposit'
-          ? (state.deposits || []).some((d) => normCsvDate(d['Date']) === dt && Math.abs((parseFloat(String(d['Amount'] || 0).replace(/[^0-9.-]/g, '')) || 0) - absAmt) < 0.01 && String(d['Source'] || d['Notes'] || '').toLowerCase().includes(desc.slice(0, 12).toLowerCase()))
-          : (state.expenses || []).some((x) => normCsvDate(x['Expense Date']) === dt && Math.abs((parseFloat(String(x['Amount'] || 0).replace(/[^0-9.-]/g, '')) || 0) - absAmt) < 0.01 && String(x['Vendor / Payee'] || x['Purpose / Event Description'] || '').toLowerCase().includes(desc.slice(0, 12).toLowerCase()));
-        csvParsedRows.push({ date: dt, desc, kind, absAmt, isDup, selected: !isDup });
-      });
-      document.getElementById('csv-file-status').textContent = `Loaded ${csvParsedRows.length} transactions from ${f.name}`;
-      document.getElementById('csv-summary-bar').classList.remove('hidden');
-      const balWrap = document.getElementById('csv-update-bal-wrap');
-      if (csvLatestBalance !== null) {
-        balWrap.classList.remove('hidden');
-        document.getElementById('csv-update-bal-label').textContent = `Update Verified Balance to ${fmtMoney(csvLatestBalance)}`;
-      } else {
-        balWrap.classList.add('hidden');
-      }
-      renderCsvPreview();
-    });
-    document.getElementById('btn-run-csv-import').addEventListener('click', () => {
-      let addedDep = 0, addedExp = 0;
-      let maxDep = (state.deposits || []).reduce((mx, r) => { const m = String(r['Deposit ID'] || '').match(/(\d+)/); return m ? Math.max(mx, parseInt(m[1], 10)) : mx; }, 0);
-      let maxExp = (state.expenses || []).reduce((mx, r) => { const m = String(r['Expense ID'] || '').match(/(\d+)/); return m ? Math.max(mx, parseInt(m[1], 10)) : mx; }, 0);
-      let addedDisb = 0;
-      const detectChannel = (desc) => {
-        const u = String(desc || '').toUpperCase();
-        if (u.includes('ZEFFY') || u.includes('MAGHOSTBUSTERS.C')) return 'Zeffy / Website';
-        if (u.includes('AMER ONLINE GIV') || u.includes('CYBERGRANTS')) return 'Corporate Matching';
-        if (u.includes('MDEPOSIT') || u.includes('DEPOSIT') || u.includes('TELE TRF')) return 'Cash / Check Deposit';
-        if (u.includes('DOUBLE GOOD')) return 'Fundraiser';
-        if (u.includes('PAYPAL')) return 'PayPal';
-        if (u.includes('ETSY')) return 'Etsy';
-        if (u.includes('SSC VENDOR')) return 'Appearance / EFT';
-        if (u.includes('ZELLE')) return 'Zelle';
-        if (u.includes('RETURN')) return 'Merchant Return';
-        return 'Other';
-      };
-      const detectExpCat = (desc) => {
-        const u = String(desc || '').toUpperCase();
-        if (u.includes('SQSP')) return 'Website / Domain (Recurring)';
-        if (u.includes('NCOURT') || u.includes('MAOFFICE OF AT')) return 'Gov / Filing Fees (Recurring)';
-        if (u.includes('FACEBK') || u.includes('FACEBOOK')) return 'Advertising';
-        if (u.includes('VISTAPRINT') || u.includes('GOTPRINT') || u.includes('LUMAPRINTS') || u.includes('LANYARD') || u.includes('THESTUDIO')) return 'Printing & Merch';
-        return 'Supplies';
-      };
-      csvParsedRows.filter((r) => r.selected).forEach((r) => {
-        const uDesc = String(r.desc || '').toUpperCase();
-        if (r.kind === 'deposit') {
-          maxDep++;
-          const obj = {
-            'Deposit ID': 'DEP-' + String(maxDep).padStart(3, '0'),
-            'Date': r.date,
-            'Source': r.desc,
-            'Channel': detectChannel(r.desc),
-            'Amount': r.absAmt.toFixed(2),
-            'Payment Method': 'ACH / Bank Transfer',
-            'Notes': 'Imported from Rockland Trust **6440'
-          };
-          state.deposits.unshift(obj);
-          postSheetAction({ action: 'upsertRow', sheetName: 'Bank Deposits', rowIndex: null, rowObj: obj });
-          addedDep++;
-        } else if (uDesc.includes('PROJECT PURPLE') || uDesc.includes('LUSTGARTEN') || uDesc.includes('SWEET PEAS') || uDesc.includes('N-LOREM') || (state.charities || []).some((c) => { const cn = String(c['Charity Name'] || '').trim().toUpperCase(); return cn.length >= 4 && uDesc.includes(cn); })) {
-          const obj = {
-            'Disbursement ID': 'DSB-' + Date.now().toString().slice(-4) + addedDisb,
-            'Date': r.date,
-            'Charity Name': r.desc.slice(0, 48),
-            'Amount': r.absAmt.toFixed(2),
-            'Payment Method': 'Rockland Trust Debit Card',
-            'Notes': 'Auto-routed from Rockland Trust **6440'
-          };
-          state.disbursements.unshift(obj);
-          postSheetAction({ action: 'upsertRow', sheetName: 'Charity Disbursements', rowIndex: null, rowObj: obj });
-          addedDisb++;
-        } else {
-          maxExp++;
-          const obj = {
-            'Expense ID': 'EXP-' + String(maxExp).padStart(3, '0'),
-            'Expense Date': r.date,
-            'Category': detectExpCat(r.desc),
-            'Vendor / Payee': r.desc.slice(0, 48),
-            'Purpose / Event Description': r.desc,
-            'Amount': r.absAmt.toFixed(2),
-            'Payment Method': 'Rockland Trust Debit Card',
-            'Receipt & Reference': 'Rockland Trust CSV',
-            'Photo': ''
-          };
-          state.expenses.unshift(obj);
-          postSheetAction({ action: 'upsertRow', sheetName: 'Expenses', rowIndex: null, rowObj: obj });
-          addedExp++;
-        }
-      });
-      if (csvLatestBalance !== null && document.getElementById('csv-update-bal-chk').checked) {
-        const csvAsOf = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-        state.verifiedBank = { balance: csvLatestBalance, asOf: csvAsOf };
-        postSheetAction({ action: 'saveBankBalance', balance: csvLatestBalance, asOf: csvAsOf });
-      }
-      saveState();
-      renderExpenses();
-      renderTreasury();
-      document.getElementById('csv-import-modal').classList.add('hidden');
-      showToast(`Imported ${addedDep} deposits and ${addedExp} expenses from CSV!`);
-    });
 
     document.getElementById('btn-scan-rockland-emails')?.addEventListener('click', async () => {
         if (!syncUrl) { showToast('Connect Apps Script Sync first.', true); return; }
-        showToast('Scanning Rockland Trust & Zeffy emails...');
+        showToast('Scanning Zeffy confirmation emails...');
         const res = await postSheetAction({ action: 'syncFinanceAlerts', daysBack: 30 });
-        if (res && typeof res.addedDeposits === 'number') {
-          showToast(`Sync complete: +${res.addedDeposits} deposits, +${res.addedExpenses} expenses, +${res.addedDonations || 0} Zeffy donations, +${res.addedDues || 0} Zeffy dues (${res.skipped || 0} skipped).`);
+        if (res && typeof res.addedDonations === 'number') {
+          showToast(`Zeffy sync complete: +${res.addedDonations} donations, +${res.addedDues || 0} dues (${res.skipped || 0} skipped).`);
           loadSheetData();
         } else {
-          showToast('Finance email sync triggered — refreshing sheet...');
+          showToast('Zeffy email sync triggered — refreshing sheet...');
         }
       });
       document.getElementById('btn-install-rockland-trigger')?.addEventListener('click', async () => {
@@ -7513,7 +7496,220 @@
     document.getElementById('btn-add-doc').addEventListener('click', () => openRecordModal('docs', -1));
 
     document.getElementById('btn-close-photo-modal').addEventListener('click', () => document.getElementById('photo-modal').classList.add('hidden'));
-    document.getElementById('btn-close-record').addEventListener('click', () => document.getElementById('record-modal').classList.add('hidden'));
+
+    // === v1.7.5 AI ASSISTANT HANDLERS ===
+    let aiOutputCtx = null;
+    async function runAiOutputModal() {
+      if (!aiOutputCtx) return;
+      const txtEl = document.getElementById('ai-output-text');
+      const modeBar = document.getElementById('ai-draft-mode-bar');
+      txtEl.value = '✨ Thinking with Gemini...';
+      if (aiOutputCtx.type === 'eventDraft') {
+        modeBar.classList.remove('hidden');
+        modeBar.querySelectorAll('[data-ai-mode]').forEach((b) => {
+          const active = b.dataset.aiMode === aiOutputCtx.mode;
+          b.className = active ? 'px-3 py-1 rounded-lg text-xs font-bold bg-lime-400 text-slate-950' : 'px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-200 border border-slate-700';
+        });
+        const evt = aiOutputCtx.evt;
+        const title = evt['Event Name'] || '';
+        const rsvpNames = (state.rsvps || []).filter((r) => String(r['Event Name'] || '').trim().toLowerCase() === title.trim().toLowerCase() && String(r['Response'] || '').toLowerCase() === 'yes').map((r) => r['Member Name']);
+        const propNames = String(evt['Checklist'] || '').split('|').map((s) => s.split(':')[0].trim()).filter(Boolean);
+        const res = await postSheetAction({ action: 'aiDraftEventPost', mode: aiOutputCtx.mode, eventObj: evt, rsvpNames, propNames });
+        txtEl.value = (res && res.ok) ? res.draft : ((res && res.message) ? res.message : 'Could not generate draft.');
+      } else if (aiOutputCtx.type === 'boardSummary') {
+        modeBar.classList.add('hidden');
+        const res = await postSheetAction({ action: 'aiSummarizeBoardReport', kind: aiOutputCtx.kind, itemsSummary: aiOutputCtx.itemsSummary });
+        txtEl.value = (res && res.ok) ? res.summary : ((res && res.message) ? res.message : 'Could not generate summary.');
+      }
+    }
+    function openAiEventDraftModal(evt) {
+      if (!syncUrl) { showToast('Connect Apps Script Sync first.', true); return; }
+      aiOutputCtx = { type: 'eventDraft', evt, mode: 'crew' };
+      document.getElementById('ai-output-title').textContent = `✨ Draft Post — ${evt['Event Name'] || 'Event'}`;
+      document.getElementById('ai-output-modal').classList.remove('hidden');
+      runAiOutputModal();
+    }
+    function openAiFeedbackSummaryModal() {
+      if (!syncUrl) { showToast('Connect Apps Script Sync first.', true); return; }
+      const lines = (state.feedback || []).slice(0, 60).map((f) => `[${f.event}] (${f.author || 'Member'}): ${f.text}`);
+      if (!lines.length) { showToast('No feedback comments yet to summarize.', true); return; }
+      aiOutputCtx = { type: 'boardSummary', kind: 'feedback', itemsSummary: lines.join('\n') };
+      document.getElementById('ai-output-title').textContent = '✨ AI Event Feedback Board Summary';
+      document.getElementById('ai-output-modal').classList.remove('hidden');
+      runAiOutputModal();
+    }
+    document.getElementById('btn-ai-fin-summary')?.addEventListener('click', () => {
+      if (!syncUrl) { showToast('Connect Apps Script Sync first.', true); return; }
+      const lines = [
+        `Finance Year Filter: ${document.getElementById('finance-year-select')?.value || CURRENT_YEAR}`,
+        `Verified Bank Balance: ${document.getElementById('stat-bank-verified')?.textContent || 'Not set'}`,
+        `Total Expenses: ${document.getElementById('stat-exp-total')?.textContent || '$0.00'}`,
+        `Bank Deposits: ${document.getElementById('stat-dep-total')?.textContent || '$0.00'}`,
+        `Direct Donations: ${document.getElementById('stat-don-total')?.textContent || '$0.00'}`,
+        `Charity Disbursements: ${document.getElementById('stat-disb-total')?.textContent || '$0.00'}`,
+        `Dues Collected: ${document.getElementById('stat-dues-total')?.textContent || '$0.00'} (${document.getElementById('stat-dues-paid')?.textContent || '0'} paid, ${document.getElementById('stat-dues-unpaid')?.textContent || '0'} unpaid)`
+      ];
+      aiOutputCtx = { type: 'boardSummary', kind: 'finance', itemsSummary: lines.join('\n') };
+      document.getElementById('ai-output-title').textContent = '✨ AI Finance Board Summary';
+      document.getElementById('ai-output-modal').classList.remove('hidden');
+      runAiOutputModal();
+    });
+    document.querySelectorAll('#ai-draft-mode-bar [data-ai-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!aiOutputCtx || aiOutputCtx.type !== 'eventDraft') return;
+        aiOutputCtx.mode = btn.dataset.aiMode;
+        runAiOutputModal();
+      });
+    });
+    document.getElementById('btn-ai-regenerate')?.addEventListener('click', runAiOutputModal);
+    document.getElementById('btn-ai-copy')?.addEventListener('click', async () => {
+      const txt = document.getElementById('ai-output-text')?.value || '';
+      if (!txt) return;
+      try { await navigator.clipboard.writeText(txt); showToast('Copied to clipboard!'); } catch (e) { showToast('Select text and copy manually.', true); }
+    });
+    document.getElementById('btn-close-ai-output')?.addEventListener('click', () => document.getElementById('ai-output-modal').classList.add('hidden'));
+
+    // Statement Scanner Modal
+    let aiStmtDataUrl = '';
+    let aiStmtParsed = [];
+    let aiStmtEndBal = '';
+    let aiStmtAsOf = '';
+    document.getElementById('btn-open-ai-statement')?.addEventListener('click', () => {
+      aiStmtDataUrl = ''; aiStmtParsed = []; aiStmtEndBal = ''; aiStmtAsOf = '';
+      document.getElementById('ai-stmt-filename').textContent = '';
+      document.getElementById('ai-stmt-paste').value = '';
+      document.getElementById('ai-stmt-bal-note').textContent = '';
+      document.getElementById('ai-stmt-results').classList.add('hidden');
+      document.getElementById('btn-ai-stmt-import').classList.add('hidden');
+      document.getElementById('ai-statement-modal').classList.remove('hidden');
+    });
+    ['btn-close-ai-stmt', 'btn-cancel-ai-stmt'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('click', () => document.getElementById('ai-statement-modal').classList.add('hidden'));
+    });
+    document.getElementById('btn-ai-stmt-upload')?.addEventListener('click', () => document.getElementById('ai-stmt-file')?.click());
+    document.getElementById('ai-stmt-file')?.addEventListener('change', async (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      document.getElementById('ai-stmt-filename').textContent = f.name;
+      aiStmtDataUrl = await new Promise((res, rej) => { const r = new FileReader(); r.onerror = rej; r.onload = () => res(r.result); r.readAsDataURL(f); });
+      showToast(`Attached ${f.name} — click ✨ Scan Statement`);
+    });
+    document.getElementById('btn-ai-stmt-scan')?.addEventListener('click', async () => {
+      if (!syncUrl) { showToast('Connect Apps Script Sync first.', true); return; }
+      const source = document.getElementById('ai-stmt-source').value;
+      const rawText = document.getElementById('ai-stmt-paste').value.trim();
+      if (!aiStmtDataUrl && !rawText) { showToast('Upload a statement file or paste text first.', true); return; }
+      const btn = document.getElementById('btn-ai-stmt-scan');
+      const orig = btn.textContent;
+      btn.disabled = true; btn.textContent = '⏳ Scanning...';
+      const res = await postSheetAction({ action: 'aiParseStatement', source, dataUrl: aiStmtDataUrl, rawText });
+      btn.disabled = false; btn.textContent = orig;
+      if (!res || !res.ok) { showToast((res && res.message) ? res.message : 'Statement scan failed.', true); return; }
+      aiStmtParsed = res.transactions || [];
+      aiStmtEndBal = res.endingBalance || '';
+      aiStmtAsOf = res.asOfDate || '';
+      document.getElementById('ai-stmt-bal-note').textContent = aiStmtEndBal ? `Ending Balance: ${fmtMoney(aiStmtEndBal)}${aiStmtAsOf ? ' (' + aiStmtAsOf + ')' : ''}` : '';
+      const listEl = document.getElementById('ai-stmt-list');
+      listEl.innerHTML = aiStmtParsed.length ? aiStmtParsed.map((tx, i) => `
+        <label class="flex items-start gap-2.5 p-2 bg-slate-950 border border-slate-800 rounded-lg text-xs cursor-pointer">
+          <input type="checkbox" data-stmt-idx="${i}" checked class="mt-0.5 w-4 h-4 accent-lime-400 shrink-0" />
+          <div class="flex-1 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-1">
+              <span class="font-bold text-white">${escapeHtml(tx.name || 'Transaction')}</span>
+              <span class="font-bold ${tx.type === 'expense' ? 'text-amber-300' : 'text-lime-300'}">${tx.type === 'expense' ? '-' : '+'}${fmtMoney(tx.amount || 0)}</span>
+            </div>
+            <p class="text-[11px] text-slate-400">${escapeHtml(tx.date || '')} • <span class="uppercase">${escapeHtml(tx.type || '')}</span> • ${escapeHtml(tx.category || '')}</p>
+          </div>
+        </label>
+      `).join('') : '<p class="text-xs text-slate-400 italic">No transactions detected.</p>';
+      document.getElementById('ai-stmt-results').classList.remove('hidden');
+      document.getElementById('btn-ai-stmt-import').classList.toggle('hidden', aiStmtParsed.length === 0);
+    });
+    document.getElementById('btn-ai-stmt-toggle-all')?.addEventListener('click', () => {
+      const boxes = Array.from(document.querySelectorAll('#ai-stmt-list [data-stmt-idx]'));
+      const allChecked = boxes.every((b) => b.checked);
+      boxes.forEach((b) => { b.checked = !allChecked; });
+    });
+    document.getElementById('btn-ai-stmt-import')?.addEventListener('click', async () => {
+      const boxes = Array.from(document.querySelectorAll('#ai-stmt-list [data-stmt-idx]:checked'));
+      let imported = 0;
+      for (const b of boxes) {
+        const tx = aiStmtParsed[Number(b.dataset.stmtIdx)];
+        if (!tx) continue;
+        const amt = parseFloat(String(tx.amount || 0).replace(/[^0-9.-]/g, '')) || 0;
+        if (amt <= 0) continue;
+        const dt = tx.date || TODAY_ISO;
+        if (tx.type === 'expense') {
+          const row = { 'Expense ID': 'EXP-AI-' + Date.now().toString().slice(-4) + imported, 'Expense Date': dt, 'Vendor / Payee': tx.name || 'Vendor', 'Category': tx.category || 'Other', 'Purpose / Event Description': tx.notes || 'Imported from statement', 'Amount': amt.toFixed(2), 'Payment Method': 'Rockland Trust **6440' };
+          state.expenses.unshift(row);
+          postSheetAction({ action: 'upsertRow', sheetName: 'Expenses', rowIndex: null, rowObj: row });
+        } else if (tx.type === 'deposit') {
+          const row = { 'Deposit ID': 'DEP-AI-' + Date.now().toString().slice(-4) + imported, 'Date': dt, 'Year': dt.slice(0, 4), 'Source': tx.name || 'Deposit', 'Channel': tx.category || 'Other', 'Account': 'Rockland Trust **6440', 'Amount': amt.toFixed(2), 'Notes': tx.notes || 'Imported from statement' };
+          state.deposits.unshift(row);
+          postSheetAction({ action: 'upsertRow', sheetName: 'Bank Deposits', rowIndex: null, rowObj: row });
+        } else if (tx.type === 'dues') {
+          const row = { 'Dues ID': 'DUE-AI-' + Date.now().toString().slice(-4) + imported, 'Member Name': tx.name || 'Zeffy Payer', 'Payer Email': tx.email || '', 'Dues Year': dt.slice(0, 4), 'Amount': amt.toFixed(2), 'Payment Date': dt, 'Payment Method': 'Zeffy', 'Match Status': 'Unmatched', 'Notes': tx.notes || 'Imported from Zeffy statement' };
+          state.dues.unshift(row);
+          postSheetAction({ action: 'upsertRow', sheetName: 'Membership Dues', rowIndex: null, rowObj: row });
+        } else {
+          const row = { 'Donation ID': 'DON-AI-' + Date.now().toString().slice(-4) + imported, 'Donation Date': dt, 'Date': dt, 'Year': dt.slice(0, 4), 'Donor / Source': tx.name || 'Zeffy Supporter', 'Channel': 'Zeffy', 'Donation Type': 'Zeffy', 'Amount': amt.toFixed(2), 'Notes': tx.notes || tx.category || 'Imported from Zeffy statement' };
+          state.donations.unshift(row);
+          postSheetAction({ action: 'upsertRow', sheetName: 'Donations', rowIndex: null, rowObj: row });
+        }
+        imported++;
+      }
+      if (aiStmtEndBal && document.getElementById('ai-stmt-source').value === 'rockland') {
+        const balNum = parseFloat(aiStmtEndBal);
+        if (!isNaN(balNum)) {
+          state.verifiedBank = { balance: balNum, asOf: aiStmtAsOf || TODAY_ISO };
+          postSheetAction({ action: 'saveBankBalance', balance: balNum, asOf: aiStmtAsOf || TODAY_ISO });
+        }
+      }
+      saveState();
+      render();
+      document.getElementById('ai-statement-modal').classList.add('hidden');
+      playProtonPowerUp();
+      showToast(`Imported ${imported} statement transactions!`);
+    });
+
+    // Smart Zeffy Dues AI Matcher
+    document.getElementById('btn-ai-match-dues')?.addEventListener('click', async () => {
+      if (!syncUrl) { showToast('Connect Apps Script Sync first.', true); return; }
+      const unmatchedRows = (state.dues || []).filter((d) => String(d['Match Status'] || '').toLowerCase() === 'unmatched').map((d) => ({
+        duesId: d['Dues ID'] || '',
+        payerName: d['Member Name'] || '',
+        payerEmail: d['Payer Email'] || '',
+        amount: d['Amount'] || ''
+      }));
+      if (!unmatchedRows.length) { showToast('No unmatched Zeffy dues right now.'); return; }
+      const memberRoster = (state.members || []).filter((m) => String(m['Status'] || '').toLowerCase() === 'active').map((m) => ({
+        name: m['Full Name'] || '',
+        email: m['Email'] || ''
+      }));
+      const btn = document.getElementById('btn-ai-match-dues');
+      const orig = btn.textContent;
+      btn.disabled = true; btn.textContent = '⏳ Matching...';
+      const res = await postSheetAction({ action: 'aiMatchZeffyDues', unmatchedRows, memberRoster });
+      btn.disabled = false; btn.textContent = orig;
+      if (!res || !res.ok) { showToast((res && res.message) ? res.message : 'AI matching failed.', true); return; }
+      const matches = res.matches || [];
+      let applied = 0;
+      matches.forEach((m) => {
+        if (!m.suggestedMember) return;
+        const sel = Array.from(document.querySelectorAll('#dues-unmatched-list select')).find((s) => {
+          const rowTxt = s.closest('div')?.parentElement?.textContent || '';
+          return m.payerName && rowTxt.includes(m.payerName);
+        });
+        if (sel) {
+          const opt = Array.from(sel.options).find((o) => o.value === m.suggestedMember);
+          if (opt) { sel.value = opt.value; applied++; }
+        }
+      });
+      playProtonPowerUp();
+      showToast(applied ? `AI pre-selected ${applied} member match(es) — review and click Link!` : 'No clear member matches found.');
+    });
+
+        document.getElementById('btn-close-record').addEventListener('click', () => document.getElementById('record-modal').classList.add('hidden'));
     document.getElementById('btn-cancel-record').addEventListener('click', () => document.getElementById('record-modal').classList.add('hidden'));
     document.getElementById('split-target-loc').addEventListener('change', (e) => {
       const wrap = document.getElementById('split-new-loc-wrap');
@@ -7598,6 +7794,12 @@
     updateGlitchButton();
 
     document.getElementById('btn-open-settings').addEventListener('click', () => {
+      const gemBox = document.getElementById('settings-gemini-box');
+      const gemStat = document.getElementById('gemini-key-status');
+      if (gemBox) gemBox.classList.toggle('hidden', currentRole !== 'treasurer');
+      if (gemStat && state.financeSyncMeta && state.financeSyncMeta.hasGeminiKey) {
+        gemStat.innerHTML = '<span class="text-emerald-300 font-semibold">✓ Gemini API key saved</span> — paste a new key anytime to replace it.';
+      }
       updateSfxButton();
       updateGlitchButton();
       document.getElementById('settings-modal').classList.remove('hidden');
@@ -7610,6 +7812,21 @@
       document.getElementById('guide-modal').classList.add('hidden');
     });
     document.getElementById('settings-modal').addEventListener('click', (e) => { if (e.target && e.target.id === 'settings-modal') document.getElementById('settings-modal').classList.add('hidden'); });
+    document.getElementById('btn-save-gemini-key')?.addEventListener('click', async () => {
+      const inp = document.getElementById('gemini-api-key-input');
+      const apiKey = (inp?.value || '').trim();
+      if (!apiKey) { showToast('Paste your Gemini API key first.', true); return; }
+      const res = await postSheetAction({ action: 'saveGeminiApiKey', apiKey });
+      if (res && res.ok) {
+        if (inp) inp.value = '';
+        if (!state.financeSyncMeta) state.financeSyncMeta = {};
+        state.financeSyncMeta.hasGeminiKey = true;
+        const gemStat = document.getElementById('gemini-key-status');
+        if (gemStat) gemStat.innerHTML = '<span class="text-emerald-300 font-semibold">✓ Gemini API key saved</span> — AI Receipt Scanner is ready!';
+        playProtonPowerUp();
+      }
+      showToast((res && res.message) ? res.message : 'Gemini API key saved!');
+    });
     document.getElementById('btn-close-settings').addEventListener('click', () => {
       document.getElementById('settings-modal').classList.add('hidden');
     });
@@ -7880,8 +8097,36 @@
       });
     })();
 
-    // --- Etsy Orders CSV Importer ---
+    // --- Etsy Orders CSV & AI Monthly Report Importer ---
     let etsyPendingUpdates = [];
+    let etsyPendingOrders = [];
+    let etsyAiDataUrl = '';
+    const ETSY_IMPORTED_KEY = 'magb_etsy_imported_orders';
+
+    function getKnownEtsyOrderIds() {
+      const ids = new Set();
+      try {
+        const saved = JSON.parse(localStorage.getItem(ETSY_IMPORTED_KEY) || '[]');
+        if (Array.isArray(saved)) saved.forEach((id) => { if (id) ids.add(String(id).trim()); });
+      } catch (e) {}
+      (state.donations || []).forEach((d) => {
+        const txt = String(d['Notes'] || '') + ' ' + String(d['Donor / Source'] || '');
+        const matches = txt.match(/Etsy\s*#(\d{6,})/ig) || [];
+        matches.forEach((m) => {
+          const num = m.replace(/[^0-9]/g, '');
+          if (num) ids.add(num);
+        });
+      });
+      return ids;
+    }
+
+    function saveKnownEtsyOrderIds(newIds) {
+      if (!newIds.length) return;
+      const cur = getKnownEtsyOrderIds();
+      newIds.forEach((id) => { if (id) cur.add(String(id).trim()); });
+      try { localStorage.setItem(ETSY_IMPORTED_KEY, JSON.stringify(Array.from(cur).slice(-500))); } catch (e) {}
+    }
+
     function parseEtsyCsvText(text) {
       const lines = String(text || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter((l) => l.trim());
       if (lines.length < 2) return [];
@@ -7905,6 +8150,10 @@
       const iQty = hdrs.findIndex((h) => h === 'quantity' || h.includes('qty'));
       const iVar = hdrs.findIndex((h) => h.includes('variation'));
       const iSku = hdrs.findIndex((h) => h === 'sku');
+      const iOrder = hdrs.findIndex((h) => h.includes('order id') || h === 'order' || h.includes('receipt'));
+      const iDate = hdrs.findIndex((h) => h.includes('sale date') || h === 'date');
+      const iPrice = hdrs.findIndex((h) => h === 'item total' || h === 'price' || h.includes('order total'));
+      const iBuyer = hdrs.findIndex((h) => h.includes('buyer') || h.includes('ship name'));
       if (iTitle < 0) return [];
       const rows = [];
       for (let i = 1; i < lines.length; i++) {
@@ -7913,14 +8162,18 @@
         const qty = Math.max(1, parseInt(cols[iQty >= 0 ? iQty : -1] || '1', 10) || 1);
         const variation = iVar >= 0 ? (cols[iVar] || '') : '';
         const sku = iSku >= 0 ? (cols[iSku] || '') : '';
-        if (title) rows.push({ title, qty, variation, sku });
+        const orderId = iOrder >= 0 ? String(cols[iOrder] || '').replace(/[^0-9]/g, '') : '';
+        const date = iDate >= 0 ? (cols[iDate] || '') : '';
+        const price = iPrice >= 0 ? String(cols[iPrice] || '').replace(/[^0-9.]/g, '') : '';
+        const buyer = iBuyer >= 0 ? (cols[iBuyer] || '') : '';
+        if (title) rows.push({ orderId, date, title, qty, variation, sku, price, buyer });
       }
       return rows;
     }
 
     function matchEtsyItemToInventory(row) {
       const inv = state.inventory || [];
-      const tLow = (row.title + ' ' + row.variation).toLowerCase();
+      const tLow = ((row.title || '') + ' ' + (row.variation || '')).toLowerCase();
       if (tLow.includes('giclee') || tLow.includes('all nighter') || tLow.includes('cute little spud') || tLow.includes('teepublic')) {
         return { pod: true, targets: [] };
       }
@@ -7945,7 +8198,7 @@
         return { pod: false, bundle: true, targets };
       }
       if (row.sku) {
-        const bySku = inv.find((it) => String(it['Item SKU'] || '').trim().toLowerCase() === row.sku.trim().toLowerCase());
+        const bySku = inv.find((it) => String(it['Item SKU'] || '').trim().toLowerCase() === String(row.sku).trim().toLowerCase());
         if (bySku) return { pod: false, targets: [bySku] };
       }
       let target = null;
@@ -7961,32 +8214,39 @@
       return { pod: false, targets: target ? [target] : [] };
     }
 
-    function previewEtsyImport() {
-      const txt = document.getElementById('etsy-csv-paste').value;
-      const rows = parseEtsyCsvText(txt);
+    function previewEtsyRows(rows) {
       const listEl = document.getElementById('etsy-preview-list');
       const sumEl = document.getElementById('etsy-preview-summary');
       const applyBtn = document.getElementById('btn-apply-etsy-import');
       listEl.innerHTML = '';
       etsyPendingUpdates = [];
-      if (!rows.length) {
+      etsyPendingOrders = [];
+      if (!rows || !rows.length) {
         sumEl.textContent = 'No valid Etsy order rows found.';
         applyBtn.disabled = true;
         return;
       }
+      const knownIds = getKnownEtsyOrderIds();
       const deductMap = new Map();
-      let podCount = 0, unmatched = 0;
+      let podCount = 0, unmatched = 0, dupCount = 0;
       rows.forEach((r) => {
+        const oid = String(r.orderId || '').replace(/[^0-9]/g, '');
+        if (oid && knownIds.has(oid)) {
+          dupCount++;
+          listEl.innerHTML += `<div class="bg-slate-950/60 border border-slate-800 rounded px-3 py-1.5 text-slate-400 flex items-center justify-between gap-2"><span>Duplicate skipped: <strong>#${escapeHtml(oid)}</strong> — ${escapeHtml(r.title)}</span><span class="px-1.5 py-0.5 text-[10px] bg-slate-800 rounded">Already Imported</span></div>`;
+          return;
+        }
+        etsyPendingOrders.push({ ...r, orderId: oid });
         const m = matchEtsyItemToInventory(r);
         if (m.pod) { podCount++; return; }
         if (!m.targets.length) {
           unmatched++;
-          listEl.innerHTML += `<div class="bg-amber-950/30 border border-amber-500/30 rounded px-3 py-1.5 text-amber-300">Unmatched: ${escapeHtml(r.title)} (qty ${r.qty})</div>`;
+          listEl.innerHTML += `<div class="bg-amber-950/30 border border-amber-500/30 rounded px-3 py-1.5 text-amber-300">Unmatched: ${escapeHtml(r.title)} (qty ${r.qty}${oid ? ` • #${escapeHtml(oid)}` : ''})</div>`;
           return;
         }
         m.targets.forEach((it) => {
           const cur = deductMap.get(it) || 0;
-          deductMap.set(it, cur + r.qty);
+          deductMap.set(it, cur + (parseInt(r.qty, 10) || 1));
         });
       });
       deductMap.forEach((deductQty, it) => {
@@ -7995,12 +8255,48 @@
         etsyPendingUpdates.push({ item: it, deductQty, oldQ, newQ });
         listEl.innerHTML += `<div class="bg-slate-950 border border-slate-800 rounded px-3 py-1.5 flex items-center justify-between gap-2"><span class="text-white font-semibold">${escapeHtml(it['Item Name'])} <span class="text-slate-400 font-normal">(${escapeHtml(it['Storage Location'] || '')})</span></span><span class="text-lime-300 font-bold">${oldQ} → ${newQ} (-${deductQty})</span></div>`;
       });
-      sumEl.textContent = `${etsyPendingUpdates.length} SKU(s) to update • ${podCount} POD skipped • ${unmatched} unmatched`;
-      applyBtn.disabled = etsyPendingUpdates.length === 0;
+      sumEl.textContent = `${etsyPendingUpdates.length} SKU(s) to update • ${dupCount} duplicate(s) skipped • ${podCount} POD • ${unmatched} unmatched`;
+      applyBtn.disabled = etsyPendingUpdates.length === 0 && etsyPendingOrders.length === 0;
+    }
+
+    function previewEtsyImport() {
+      const txt = document.getElementById('etsy-csv-paste').value;
+      previewEtsyRows(parseEtsyCsvText(txt));
+    }
+
+    async function runAiEtsyParse() {
+      if (!syncUrl) { showToast('Connect Apps Script Sync first.', true); return; }
+      const rawText = document.getElementById('etsy-csv-paste').value.trim();
+      if (!etsyAiDataUrl && !rawText) { showToast('Upload a PDF/CSV/image or paste Etsy report text first.', true); return; }
+      const btn = document.getElementById('btn-ai-parse-etsy');
+      const prevTxt = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = '✨ Parsing with Gemini...';
+      const res = await postSheetAction({ action: 'aiParseStatement', source: 'etsy', dataUrl: etsyAiDataUrl, rawText });
+      btn.disabled = false;
+      btn.textContent = prevTxt;
+      if (!res || !res.ok) { showToast((res && res.message) || 'AI Etsy parse failed.', true); return; }
+      const orders = (res.orders || []).map((o) => ({
+        orderId: String(o.orderId || '').replace(/[^0-9]/g, ''),
+        date: String(o.date || '').trim(),
+        title: String(o.title || '').trim(),
+        variation: String(o.variation || '').trim(),
+        sku: String(o.sku || '').trim(),
+        qty: Math.max(1, parseInt(o.qty || '1', 10) || 1),
+        price: String(o.price || '').replace(/[^0-9.]/g, ''),
+        buyer: String(o.buyer || '').trim()
+      })).filter((o) => o.title);
+      previewEtsyRows(orders);
+      showToast(`Gemini parsed ${orders.length} Etsy item row(s)!`);
     }
 
     document.getElementById('btn-open-etsy-import')?.addEventListener('click', () => {
+      etsyAiDataUrl = '';
+      etsyPendingUpdates = [];
+      etsyPendingOrders = [];
       document.getElementById('etsy-csv-paste').value = '';
+      document.getElementById('etsy-csv-file').value = '';
+      document.getElementById('etsy-file-label').textContent = 'or paste Etsy CSV / email / report text below:';
       document.getElementById('etsy-preview-list').innerHTML = '';
       document.getElementById('etsy-preview-summary').textContent = '';
       document.getElementById('btn-apply-etsy-import').disabled = true;
@@ -8013,21 +8309,73 @@
     document.getElementById('etsy-csv-file')?.addEventListener('change', (e) => {
       const f = e.target.files && e.target.files[0];
       if (!f) return;
-      const r = new FileReader();
-      r.onload = () => { document.getElementById('etsy-csv-paste').value = r.result; previewEtsyImport(); };
-      r.readAsText(f);
+      document.getElementById('etsy-file-label').textContent = `Loaded: ${f.name}`;
+      const isTextCsv = f.type.startsWith('text/') || /\.(csv|txt)$/i.test(f.name);
+      if (isTextCsv) {
+        etsyAiDataUrl = '';
+        const r = new FileReader();
+        r.onload = () => {
+          document.getElementById('etsy-csv-paste').value = r.result;
+          if (/\.csv$/i.test(f.name)) previewEtsyImport();
+          else runAiEtsyParse();
+        };
+        r.readAsText(f);
+      } else {
+        const r = new FileReader();
+        r.onload = () => { etsyAiDataUrl = r.result; runAiEtsyParse(); };
+        r.readAsDataURL(f);
+      }
     });
     document.getElementById('btn-preview-etsy-csv')?.addEventListener('click', previewEtsyImport);
+    document.getElementById('btn-ai-parse-etsy')?.addEventListener('click', runAiEtsyParse);
     document.getElementById('btn-apply-etsy-import')?.addEventListener('click', async () => {
-      if (!etsyPendingUpdates.length) return;
+      if (!etsyPendingUpdates.length && !etsyPendingOrders.length) return;
       for (const u of etsyPendingUpdates) {
         u.item['Quantity in Stock'] = String(u.newQ);
         await postSheetAction({ action: 'upsertRow', sheetName: 'Inventory', rowIndex: u.item._row || null, rowObj: u.item });
       }
+      const logDonations = document.getElementById('etsy-log-donations-chk')?.checked;
+      let loggedDon = 0;
+      const newOrderIds = [];
+      if (etsyPendingOrders.length) {
+        const orderMap = new Map();
+        etsyPendingOrders.forEach((o) => {
+          if (o.orderId) newOrderIds.push(o.orderId);
+          if (!logDonations) return;
+          const amt = parseFloat(o.price || '0') || 0;
+          if (amt <= 0) return;
+          const key = o.orderId || `${o.date}|${o.buyer}|${o.title}`;
+          if (!orderMap.has(key)) orderMap.set(key, { orderId: o.orderId, date: o.date, buyer: o.buyer, total: 0, items: [] });
+          const grp = orderMap.get(key);
+          grp.total += amt;
+          grp.items.push(`${o.qty}x ${o.title}`);
+        });
+        let maxDon = (state.donations || []).reduce((mx, r) => {
+          const m = String(r['Donation ID'] || '').match(/(\d+)/);
+          return m ? Math.max(mx, parseInt(m[1], 10)) : mx;
+        }, 0);
+        for (const grp of orderMap.values()) {
+          maxDon++;
+          const obj = {
+            'Donation ID': 'DON-' + String(maxDon).padStart(3, '0'),
+            'Date': grp.date || new Date().toISOString().slice(0, 10),
+            'Donor / Source': grp.buyer ? `Etsy — ${grp.buyer}` : 'Etsy Store (MAGhostbusters)',
+            'Donation Type': 'Etsy Merch / Payout',
+            'Amount': grp.total.toFixed(2),
+            'Associated Event': '',
+            'Notes': `${grp.orderId ? `Etsy #${grp.orderId} — ` : ''}${grp.items.join(', ')}`
+          };
+          state.donations.unshift(obj);
+          await postSheetAction({ action: 'upsertRow', sheetName: 'Donations', rowIndex: null, rowObj: obj });
+          loggedDon++;
+        }
+        saveKnownEtsyOrderIds(newOrderIds);
+      }
       saveState();
       renderMerch();
+      if (loggedDon) renderTreasury();
       document.getElementById('etsy-import-modal').classList.add('hidden');
-      showToast(`Updated ${etsyPendingUpdates.length} Etsy inventory item(s)!`);
+      showToast(`Updated ${etsyPendingUpdates.length} SKU(s)${loggedDon ? ` & logged ${loggedDon} Etsy sale(s)` : ''}!`);
     });
 
     function getSignedInExecName() {
@@ -8379,16 +8727,12 @@
       if (isAppsScriptHost()) return;
       const gate = document.getElementById('exec-login-gate');
       const errEl = document.getElementById('exec-login-error');
-      const setupBox = document.getElementById('oauth-setup-box');
       if (!gate) return;
       gate.classList.remove('hidden');
       if (errEl) {
         errEl.textContent = errMsg;
         errEl.classList.toggle('hidden', !errMsg);
       }
-      if (setupBox) setupBox.classList.toggle('hidden', !!execOAuthClientId);
-      const cidInp = document.getElementById('oauth-client-id-input');
-      if (cidInp && execOAuthClientId) cidInp.value = execOAuthClientId;
       renderGoogleSignInButton();
     }
 
@@ -8443,18 +8787,7 @@
       google.accounts.id.renderButton(wrap, { theme: 'filled_black', size: 'large', width: 280, text: 'signin_with' });
     }
 
-    document.getElementById('btn-toggle-oauth-setup')?.addEventListener('click', () => {
-      document.getElementById('oauth-setup-box')?.classList.toggle('hidden');
-    });
-    document.getElementById('btn-save-oauth-client')?.addEventListener('click', () => {
-      const val = (document.getElementById('oauth-client-id-input')?.value || '').trim();
-      if (!val) { showToast('Paste your Google OAuth Client ID first.', true); return; }
-      execOAuthClientId = val;
-      try { localStorage.setItem(OAUTH_CID_KEY, val); } catch (e) {}
-      document.getElementById('oauth-setup-box')?.classList.add('hidden');
-      renderGoogleSignInButton();
-      showToast('Saved Google OAuth Client ID!');
-    });
+
     function isExecTokenExpired(tok) {
       if (!tok) return true;
       try {
