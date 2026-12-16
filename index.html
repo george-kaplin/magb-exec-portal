@@ -871,6 +871,7 @@
 
         </div>
         <div class="flex items-center gap-2 shrink-0">
+          <button id="btn-header-scan-expense" type="button" title="Scan Receipt or Log Expense" class="hidden inline-flex items-center justify-center gap-1.5 h-9 px-2.5 bg-sky-400 hover:bg-sky-300 border border-sky-300 text-slate-950 text-xs font-bold rounded whitespace-nowrap cursor-pointer">✨ <span class="hidden sm:inline">Scan Receipt</span></button>
           <button id="btn-exec-signout-header" type="button" title="Sign Out of Executive Portal" class="hidden inline-flex items-center justify-center gap-1.5 h-9 px-2.5 bg-slate-900 hover:bg-red-950 border border-slate-700 text-amber-300 text-xs font-bold whitespace-nowrap cursor-pointer">Sign Out</button>
           <button id="btn-open-alerts" type="button" title="Alerts &amp; Announcements" aria-label="Alerts" class="relative inline-flex items-center justify-center w-9 h-9 shrink-0 bg-slate-900 border border-slate-700 text-slate-200 hover:text-amber-300 whitespace-nowrap"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg><span id="alerts-unread-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 bg-red-500 text-white text-[10px] font-bold leading-[18px] text-center">0</span></button>
           <button id="btn-open-settings" type="button" title="App Settings" aria-label="App Settings" class="inline-flex items-center justify-center w-9 h-9 bg-slate-900 border border-slate-700 text-slate-200 hover:text-lime-300 shrink-0"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
@@ -1110,7 +1111,7 @@
           </div>
           <p class="text-xs text-slate-400 mt-0.5">Log operating expenses and member reimbursements with <strong>+ Log Expense / Receipt</strong> (use <strong>✨ AI Scan Receipt</strong> to auto-fill from a photo).</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2 shrink-0"><button id="btn-add-expense" type="button" class="px-3.5 py-2 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs self-start sm:self-auto">+ Log Expense / Receipt</button></div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0"><button id="btn-scan-expense" type="button" class="px-3.5 py-2 rounded-lg bg-sky-400/20 hover:bg-sky-400/30 border border-sky-400/50 text-sky-300 font-bold text-xs self-start sm:self-auto">✨ Scan Receipt</button><button id="btn-add-expense" type="button" class="px-3.5 py-2 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs self-start sm:self-auto">+ Log Expense / Receipt</button></div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <button type="button" data-exp-filter="all" class="px-3 py-1.5 text-xs font-bold bg-lime-400 text-slate-950 rounded-lg">All Expenses</button>
@@ -1268,6 +1269,7 @@
           <button type="button" data-income-pill="donations" class="px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950 rounded">Donations</button>
           <button type="button" data-income-pill="dues" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300 rounded">Membership Dues</button>
           <button type="button" data-income-pill="invoices" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300 rounded">Invoices</button>
+          <button type="button" data-income-pill="etsy" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300 rounded">🛍️ Etsy Sales</button>
         </div>
         <select id="treasury-sort" aria-label="Sort treasury entries" class="ml-auto bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-lime-300 font-semibold focus:outline-none focus:border-lime-400">
           <option value="date-desc" selected>Date: Newest First</option>
@@ -1385,6 +1387,41 @@
           </div>
         </div>
         <div id="donations-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch"></div>
+      </div>
+
+      <div id="subpanel-tr-etsy" class="hidden space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-white">Etsy Store Sales Snapshot</h2>
+            <p class="text-[11px] text-slate-400">Itemized Etsy orders &amp; top-selling merch parsed from your imported Etsy CSVs and AI monthly reports.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="etsy-sales-search" type="search" placeholder="Search buyer, item, or order #..." class="w-52 bg-slate-900 border border-slate-800 px-3 py-1.5 text-xs text-white" />
+            <button id="btn-income-import-etsy" type="button" class="px-3 py-1.5 bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-xs rounded">📥 Import Etsy / ✨ AI</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
+            <p class="text-[10px] uppercase tracking-wider text-slate-400">Etsy Revenue (Selected Year)</p>
+            <p id="etsy-stat-rev" class="text-xl font-bold text-lime-300 mt-1">$0.00</p>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
+            <p class="text-[10px] uppercase tracking-wider text-slate-400">Etsy Orders</p>
+            <p id="etsy-stat-orders" class="text-xl font-bold text-sky-300 mt-1">0</p>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
+            <p class="text-[10px] uppercase tracking-wider text-slate-400">Avg Order Value</p>
+            <p id="etsy-stat-avg" class="text-xl font-bold text-amber-300 mt-1">$0.00</p>
+          </div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-amber-300">Top Selling Etsy Items</h3>
+            <span id="etsy-top-items-count" class="text-[11px] text-slate-400"></span>
+          </div>
+          <div id="etsy-top-items" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+        </div>
+        <div id="etsy-sales-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch"></div>
       </div>
 
       <div id="subpanel-tr-charities" class="hidden space-y-3">
@@ -1566,7 +1603,7 @@
 
   <!-- 5. Classic Arcade Footer -->
   <footer class="max-w-5xl w-full mx-auto px-4 pt-4 pb-2 flex flex-col sm:flex-row items-center justify-center gap-2 text-center text-[11px] pixel-font text-slate-400">
-    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.7.5</span></span>
+    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.7.10</span></span>
     <button id="btn-manual-refresh" type="button" title="Refresh from Google Sheet" class="hidden inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium bg-slate-900 border border-slate-700 text-lime-300 hover:text-white whitespace-nowrap"><span id="exec-auth-badge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mr-1.5"></span><span id="sync-status-label">Synced</span><span>↻</span></button>
   </footer>
   <!-- Bottom Ghostbusters Caution Stripe -->
@@ -2281,7 +2318,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v1.7.5';
+    const APP_VERSION = 'v1.7.10';
     const CURRENT_YEAR = String(new Date().getFullYear());
     document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
@@ -3041,7 +3078,7 @@
 
     let incomeSubPill = 'donations';
     function switchIncomePill(pill) {
-      incomeSubPill = ['donations', 'dues', 'invoices'].includes(pill) ? pill : 'donations';
+      incomeSubPill = ['donations', 'dues', 'invoices', 'etsy'].includes(pill) ? pill : 'donations';
       document.querySelectorAll('[data-income-pill]').forEach((b) => {
         const active = b.dataset.incomePill === incomeSubPill;
         b.className = active ? 'px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950 rounded' : 'px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300 rounded';
@@ -3053,7 +3090,7 @@
     }
 
     function switchFinanceSubTab(sub) {
-      if (['donations', 'dues', 'invoices'].includes(sub)) {
+      if (['donations', 'dues', 'invoices', 'etsy'].includes(sub)) {
         incomeSubPill = sub;
         sub = 'income';
       } else if (sub === 'deposits') {
@@ -4805,6 +4842,7 @@
       document.getElementById('subpanel-tr-dues').classList.toggle('hidden', sub !== 'dues');
       document.getElementById('subpanel-tr-invoices').classList.toggle('hidden', sub !== 'invoices');
       document.getElementById('subpanel-tr-donations').classList.toggle('hidden', sub !== 'donations');
+      document.getElementById('subpanel-tr-etsy')?.classList.toggle('hidden', sub !== 'etsy');
       document.getElementById('subpanel-tr-disbursements').classList.toggle('hidden', sub !== 'charities');
       document.getElementById('subpanel-tr-charities').classList.toggle('hidden', sub !== 'charities');
       const sortEl = document.getElementById('treasury-sort');
@@ -5912,6 +5950,76 @@
         });
       }
 
+      const etsyEl = document.getElementById('etsy-sales-list');
+      if (etsyEl) {
+        const isEtsyRow = (d) => /etsy/i.test(`${d['Donation Method'] || ''} ${d['Donation Type'] || ''} ${d['Donor Name'] || ''} ${d['Donor / Source'] || ''} ${d['Notes'] || ''}`);
+        const etsyRows = sortEntries(yrDonations.filter(isEtsyRow));
+        const eQuery = (document.getElementById('etsy-sales-search')?.value || '').trim().toLowerCase();
+        const filteredEtsy = etsyRows.filter((d) => !eQuery || `${d['Donor Name'] || d['Donor / Source'] || ''} ${d['Notes'] || ''} ${d['Donation Date'] || d['Date'] || ''}`.toLowerCase().includes(eQuery));
+        const totalEtsyRev = filteredEtsy.reduce((s, d) => s + numVal(d['Amount']), 0);
+        const avgEtsy = filteredEtsy.length ? (totalEtsyRev / filteredEtsy.length) : 0;
+        const revEl = document.getElementById('etsy-stat-rev'); if (revEl) revEl.textContent = fmtMoney(totalEtsyRev);
+        const ordEl = document.getElementById('etsy-stat-orders'); if (ordEl) ordEl.textContent = String(filteredEtsy.length);
+        const avgEl = document.getElementById('etsy-stat-avg'); if (avgEl) avgEl.textContent = fmtMoney(avgEtsy);
+
+        const itemCounts = new Map();
+        filteredEtsy.forEach((d) => {
+          const note = String(d['Notes'] || '').replace(/^Etsy\s*#\S+\s*[—-]\s*/i, '').trim();
+          if (!note) return;
+          note.split(',').forEach((part) => {
+            const p = part.trim();
+            if (!p) return;
+            const m = p.match(/^(\d+)\s*x\s+(.+)$/i);
+            const qty = m ? parseInt(m[1], 10) : 1;
+            const name = (m ? m[2] : p).trim();
+            if (!name) return;
+            itemCounts.set(name, (itemCounts.get(name) || 0) + qty);
+          });
+        });
+        const topItemsEl = document.getElementById('etsy-top-items');
+        const topCntEl = document.getElementById('etsy-top-items-count');
+        const sortedItems = Array.from(itemCounts.entries()).sort((a, b) => b[1] - a[1]);
+        if (topCntEl) topCntEl.textContent = `${sortedItems.length} unique item(s)`;
+        if (topItemsEl) {
+          topItemsEl.innerHTML = sortedItems.length
+            ? sortedItems.slice(0, 12).map(([name, qty]) => `<div class="flex items-center justify-between gap-2 bg-slate-950/70 border border-slate-800 rounded-lg px-3 py-2 text-xs"><span class="text-slate-200 truncate" title="${escapeHtml(name)}">${escapeHtml(name)}</span><span class="px-2 py-0.5 rounded bg-lime-400/15 text-lime-300 font-bold shrink-0">${qty} sold</span></div>`).join('')
+            : '<p class="text-xs text-slate-400 col-span-full">No itemized Etsy sales yet. Click 📥 Import Etsy / ✨ AI to import orders.</p>';
+        }
+
+        etsyEl.innerHTML = '';
+        if (!filteredEtsy.length) {
+          etsyEl.innerHTML = '<div class="bg-slate-900 border border-slate-800 p-4 text-xs text-slate-400 col-span-full">No Etsy orders found for this filter.</div>';
+        } else {
+          filteredEtsy.forEach((d) => {
+            const idx = state.donations.indexOf(d);
+            const buyer = d['Donor Name'] || d['Donor / Source'] || 'Etsy Order';
+            const dt = d['Donation Date'] || d['Date'] || '';
+            const card = document.createElement('div');
+            card.className = 'bg-slate-900 border border-slate-800 p-4 flex flex-col justify-between h-full gap-3';
+            card.innerHTML = `
+              <div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <p class="text-sm font-bold text-white">${escapeHtml(buyer)}</p>
+                  <span class="px-1.5 py-0.5 text-[10px] font-bold bg-sky-400/15 text-sky-300 border border-sky-400/40 rounded">Etsy</span>
+                </div>
+                <p class="text-xs text-slate-400 mt-0.5">${escapeHtml(dt)}</p>
+                ${d['Notes'] ? `<p class="text-xs text-slate-200 mt-1.5">${escapeHtml(d['Notes'])}</p>` : ''}
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+                <span class="text-base font-bold text-lime-300">${fmtMoney(d['Amount'])}</span>
+                <div class="flex items-center gap-2">
+                  <button type="button" data-action="edit" class="px-2.5 py-1 bg-slate-800 text-lime-300 text-xs font-semibold border border-slate-700">Edit</button>
+                  <button type="button" data-action="delete" class="px-2.5 py-1 bg-slate-800 text-red-400 text-xs font-medium border border-slate-700">Delete</button>
+                </div>
+              </div>
+            `;
+            card.querySelector('[data-action="edit"]').addEventListener('click', () => openRecordModal('donations', idx));
+            card.querySelector('[data-action="delete"]').addEventListener('click', () => requestDelete('donations', idx, `${buyer} (${fmtMoney(d['Amount'])})`));
+            etsyEl.appendChild(card);
+          });
+        }
+      }
+
       const disbEl = document.getElementById('disbursements-list');
       disbEl.innerHTML = '';
       paginateItems('disbursements', sortEntries(yrDisbursements), disbEl, renderTreasury).forEach((d) => {
@@ -6946,7 +7054,14 @@
               const aiBtn = wrap.querySelector('[data-ai-scan-receipt]');
               if (aiBtn) aiBtn.classList.remove('hidden');
               urlInp.value = '';
-              showToast(`${isFilePdf ? 'PDF' : 'High-res photo'} attached — click ✨ AI Scan Receipt or Save!`);
+              if (bucket === 'expenses' && aiBtn && syncUrl) {
+                const vVal = document.querySelector('#record-fields [data-col="Vendor / Payee"]')?.value?.trim();
+                const aVal = document.querySelector('#record-fields [data-col="Amount"]')?.value?.trim();
+                if (!vVal && !aVal) { aiBtn.click(); }
+                else showToast(`${isFilePdf ? 'PDF' : 'High-res photo'} attached — click ✨ AI Scan Receipt or Save!`);
+              } else {
+                showToast(`${isFilePdf ? 'PDF' : 'High-res photo'} attached — click ✨ AI Scan Receipt or Save!`);
+              }
             } catch (err) {
               showToast('Could not read that file.', true);
             }
@@ -7072,11 +7187,15 @@
         } else {
           let fieldVal = val;
           if (bucket === 'expenses' && h === 'Expense ID' && index < 0 && !fieldVal) {
-            const maxNum = (state.expenses || []).reduce((mx, r) => {
-              const m = String(r['Expense ID'] || '').match(/(\d+)/);
-              return m ? Math.max(mx, parseInt(m[1], 10)) : mx;
-            }, 0);
-            fieldVal = 'EXP-' + String(maxNum + 1).padStart(3, '0');
+            if (currentRole !== 'treasurer') {
+              fieldVal = 'EXP-EX-' + Date.now().toString().slice(-5);
+            } else {
+              const maxNum = (state.expenses || []).reduce((mx, r) => {
+                const m = String(r['Expense ID'] || '').match(/(\d+)/);
+                return m ? Math.max(mx, parseInt(m[1], 10)) : mx;
+              }, 0);
+              fieldVal = 'EXP-' + String(maxNum + 1).padStart(3, '0');
+            }
           }
           const phMap = {
             'Expense ID': 'e.g., EXP-007',
@@ -7339,8 +7458,11 @@
       postSheetAction({ action: 'upsertRow', sheetName: SHEET_MAP[bucket], rowIndex: rowNum, rowObj: obj, ...extraDocMeta }).then((res) => {
         if (res && res.row) { obj._row = res.row; saveState(); }
       });
+      if (bucket === 'expenses' && currentRole !== 'treasurer') {
+        state.expenses = [];
+      }
       document.getElementById('record-modal').classList.add('hidden');
-      showToast(`Saved to ${SHEET_MAP[bucket]}!`);
+      showToast((bucket === 'expenses' && currentRole !== 'treasurer') ? 'Expense submitted for Treasurer review!' : `Saved to ${SHEET_MAP[bucket]}!`);
       render();
     });
 
@@ -7431,6 +7553,8 @@
     document.getElementById('btn-close-basket').addEventListener('click', () => document.getElementById('basket-modal').classList.add('hidden'));
     document.getElementById('btn-cancel-basket').addEventListener('click', () => document.getElementById('basket-modal').classList.add('hidden'));
     document.getElementById('btn-add-expense').addEventListener('click', () => openRecordModal('expenses', -1));
+    document.getElementById('btn-scan-expense')?.addEventListener('click', () => { openRecordModal('expenses', -1); document.querySelector('#record-fields [data-photo-file]')?.click(); });
+    document.getElementById('btn-header-scan-expense')?.addEventListener('click', () => { openRecordModal('expenses', -1); document.querySelector('#record-fields [data-photo-file]')?.click(); });
     document.getElementById('btn-add-member').addEventListener('click', () => openRecordModal('members', -1));
     document.getElementById('btn-add-project').addEventListener('click', () => openRecordModal('projects', -1));
     document.getElementById('proj-search').addEventListener('input', renderProjects);
@@ -7497,7 +7621,7 @@
 
     document.getElementById('btn-close-photo-modal').addEventListener('click', () => document.getElementById('photo-modal').classList.add('hidden'));
 
-    // === v1.7.5 AI ASSISTANT HANDLERS ===
+    // === v1.7.10 AI ASSISTANT HANDLERS ===
     let aiOutputCtx = null;
     async function runAiOutputModal() {
       if (!aiOutputCtx) return;
@@ -8290,6 +8414,8 @@
       showToast(`Gemini parsed ${orders.length} Etsy item row(s)!`);
     }
 
+    document.getElementById('etsy-sales-search')?.addEventListener('input', () => renderTreasury());
+    document.getElementById('btn-income-import-etsy')?.addEventListener('click', () => document.getElementById('btn-open-etsy-import')?.click());
     document.getElementById('btn-open-etsy-import')?.addEventListener('click', () => {
       etsyAiDataUrl = '';
       etsyPendingUpdates = [];
@@ -8358,9 +8484,9 @@
           maxDon++;
           const obj = {
             'Donation ID': 'DON-' + String(maxDon).padStart(3, '0'),
-            'Date': grp.date || new Date().toISOString().slice(0, 10),
-            'Donor / Source': grp.buyer ? `Etsy — ${grp.buyer}` : 'Etsy Store (MAGhostbusters)',
-            'Donation Type': 'Etsy Merch / Payout',
+            'Donation Date': grp.date || new Date().toISOString().slice(0, 10),
+            'Donor Name': grp.buyer ? `Etsy — ${grp.buyer}` : 'Etsy Store (MAGhostbusters)',
+            'Donation Method': 'Etsy Merch / Payout',
             'Amount': grp.total.toFixed(2),
             'Associated Event': '',
             'Notes': `${grp.orderId ? `Etsy #${grp.orderId} — ` : ''}${grp.items.join(', ')}`
@@ -8743,6 +8869,7 @@
       if (!isAppsScriptHost() && execIdToken) {
         document.getElementById('btn-exec-signout')?.classList.remove('hidden');
         document.getElementById('btn-exec-signout-header')?.classList.remove('hidden');
+      document.getElementById('btn-header-scan-expense')?.classList.remove('hidden');
       }
     }
 
@@ -8895,6 +9022,7 @@
       }
       document.getElementById('btn-exec-signout')?.classList.add('hidden');
       document.getElementById('btn-exec-signout-header')?.classList.add('hidden');
+      document.getElementById('btn-header-scan-expense')?.classList.add('hidden');
       document.getElementById('settings-modal')?.classList.add('hidden');
       showExecLoginGate('');
     }
