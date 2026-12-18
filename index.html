@@ -718,7 +718,7 @@ body.synthwave-mode select {
     }
     body.rgb-mode .slime-drops { display: none !important; }
 
-    /* === v1.7.59 Ecto-1 Animated Banner Sprites & Stylized Era Backdrops === */
+    /* === v1.7.63 Ecto-1 Animated Banner Sprites & Stylized Era Backdrops === */
     .ecto-sprite {
       display: none;
       position: absolute;
@@ -1079,7 +1079,7 @@ body.synthwave-mode select {
     }
 
 
-    /* Proton Stream & Sparks Task Alert (v1.7.59) */
+    /* Proton Stream & Sparks Task Alert (v1.7.63) */
     @keyframes protonStream {
       0% { background-position: 0% 50%; }
       100% { background-position: 200% 50%; }
@@ -1168,7 +1168,7 @@ body.synthwave-mode select {
     }
 
   </style>
-  <!-- Firebase Firestore (Zero-Downtime Migration Bridge v1.7.59) -->
+  <!-- Firebase Firestore (Zero-Downtime Migration Bridge v1.7.63) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -2096,7 +2096,7 @@ body.synthwave-mode select {
 
   <!-- 5. Classic Arcade Footer -->
   <footer class="max-w-5xl w-full mx-auto px-4 pt-4 pb-2 flex flex-col sm:flex-row items-center justify-center gap-2 text-center text-[11px] pixel-font text-slate-400">
-    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.7.59</span></span>
+    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.7.63</span></span>
     <button id="btn-manual-refresh" type="button" title="Refresh from Google Sheet" class="hidden inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium bg-slate-900 border border-slate-700 text-lime-300 hover:text-white whitespace-nowrap"><span id="exec-auth-badge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mr-1.5"></span><span id="sync-status-label">Synced</span><span>↻</span></button>
   </footer>
   <!-- Bottom Ghostbusters Caution Stripe -->
@@ -2878,7 +2878,7 @@ body.synthwave-mode select {
   </div>
 
   <script>
-    const APP_VERSION = 'v1.7.59';
+    const APP_VERSION = 'v1.7.63';
     const CURRENT_YEAR = String(new Date().getFullYear());
     document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
@@ -3571,10 +3571,14 @@ body.synthwave-mode select {
             return parsed;
           }
           window.__lastLocalWriteAt = Date.now();
-          const syncDelay = (body && (body.action === 'generateInvoiceDoc' || body.action === 'generateContractDoc')) ? 6500 : 4500;
-          window.__pendingPostSyncTimer = setTimeout(() => {
-            if (Date.now() - (window.__lastLocalWriteAt || 0) >= 4000) syncFromSheet(false);
-          }, syncDelay);
+          const isDocGen = Boolean(body && (body.action === 'generateInvoiceDoc' || body.action === 'generateContractDoc'));
+          const isFbLiveNow = Boolean(typeof window.magbFbIsLive === 'function' && window.magbFbIsLive());
+          if (!isFbLiveNow || isDocGen) {
+            const syncDelay = isDocGen ? 6500 : 4500;
+            window.__pendingPostSyncTimer = setTimeout(() => {
+              if (Date.now() - (window.__lastLocalWriteAt || 0) >= 4000) syncFromSheet(false);
+            }, syncDelay);
+          }
           return parsed || { ok: true };
         }
       } catch (e) {
@@ -3656,6 +3660,7 @@ body.synthwave-mode select {
         ? (rMap[sub] ? sub : (rRev[raffleSubTab] || 'raffle-items'))
         : (['all', 'merchandise', 'patches', 'slimelab', 'lowstock'].includes(sub) ? sub : (merchSubTab || 'all'));
       invSubTab = activeKey;
+      try { localStorage.setItem('magb_exec_inv_sub', activeKey); } catch (_e) {}
       updateUnifiedInvButtons(activeKey);
       document.getElementById('panel-merch').classList.toggle('hidden', isRaffleGroup);
       document.getElementById('panel-raffles').classList.toggle('hidden', !isRaffleGroup);
@@ -3669,6 +3674,7 @@ body.synthwave-mode select {
 
     function switchSetsProjectsSubTab(sub) {
       spSubTab = (sub === 'props' || sub === 'projects' || sub === 'storage') ? sub : 'props';
+      try { localStorage.setItem('magb_exec_sp_sub', spSubTab); } catch (_e) {}
       document.querySelectorAll('[data-sp-sub]').forEach((b) => {
         const active = b.dataset.spSub === spSubTab;
         b.className = active ? 'px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950' : 'px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300';
@@ -3710,6 +3716,7 @@ body.synthwave-mode select {
         sub = 'expenses';
       }
       finSubTab = sub;
+      try { localStorage.setItem('magb_exec_fin_sub', sub); } catch (_e) {}
       document.getElementById('exp-sort-select')?.addEventListener('change', () => renderExpenses());
       document.getElementById('donations-type-filter')?.addEventListener('change', () => { if (listPagerState.donations) listPagerState.donations.page = 1; renderTreasury(); });
       document.getElementById('donations-search')?.addEventListener('input', () => { if (listPagerState.donations) listPagerState.donations.page = 1; renderTreasury(); });
@@ -3737,6 +3744,7 @@ body.synthwave-mode select {
     function switchTab(tab) {
       if (currentTab !== tab) playPkeChirp();
       currentTab = tab;
+      try { localStorage.setItem('magb_exec_active_tab', tab); } catch (_e) {}
       if (typeof usageVisitedTabs !== 'undefined') usageVisitedTabs.add(tab);
       document.querySelectorAll('.nav-tab').forEach((b) => {
         const active = b.dataset.tab === tab;
@@ -8019,6 +8027,13 @@ body.synthwave-mode select {
       }
       saveState();
       refreshDatalists();
+      if (window.magbDb && typeof window.magbFbIsLive === 'function' && window.magbFbIsLive() && typeof MAGB_SHEET_TO_COL !== 'undefined') {
+        const delCol = MAGB_SHEET_TO_COL[SHEET_MAP[bucket]];
+        if (delCol && typeof fbSafeDocId === 'function') {
+          const delDocId = fbSafeDocId(rec, delCol, rec._row || 0);
+          if (delDocId) window.magbDb.collection(delCol).doc(delDocId).delete().catch((_e) => console.warn('FB deleteRecord mirror:', _e));
+        }
+      }
       if (rec._row) postSheetAction({ action: 'deleteRow', sheetName: SHEET_MAP[bucket], rowIndex: rec._row });
       if (bucket === 'storageLocations') {
         state.locations = Array.from(new Set((state.storageLocations || []).map((x) => String(x['Location Name'] || '').trim()).filter((n) => n && n !== '__ADD_NEW__'))).sort((a, b) => a.localeCompare(b));
@@ -8344,7 +8359,7 @@ body.synthwave-mode select {
 
     document.getElementById('btn-close-photo-modal').addEventListener('click', () => document.getElementById('photo-modal').classList.add('hidden'));
 
-    // === v1.7.59 AI ASSISTANT HANDLERS ===
+    // === v1.7.63 AI ASSISTANT HANDLERS ===
     let aiOutputCtx = null;
     async function runAiOutputModal() {
       if (!aiOutputCtx) return;
@@ -10501,7 +10516,7 @@ body.synthwave-mode select {
 
     document.getElementById('btn-theme-rgb')?.addEventListener('click', () => { if (typeof play8BitBeep === 'function') play8BitBeep(690, 0.05); applyTheme('rgb'); });
 
-    // === v1.7.59 TASKS MODULE (EXEC) ===
+    // === v1.7.63 TASKS MODULE (EXEC) ===
     var execTaskFilter = 'open';
     var pendingTaskFiles = [];
     function parseTaskReplies(raw) {
@@ -10962,11 +10977,23 @@ body.synthwave-mode select {
       if (tog) {
         const taskId = tog.dataset.taskToggle;
         const status = tog.dataset.nextStatus;
+        const prevStatusMap = new Map();
+        (state.tasks || []).forEach((r) => {
+          if (String(r['Task ID'] || '').trim() === String(taskId).trim()) {
+            prevStatusMap.set(r, r['Status']);
+            r['Status'] = status;
+          }
+        });
+        saveState();
+        renderTasks();
+        showToast(status === 'Done' ? 'Task marked complete!' : 'Task reopened.');
         const res = await postSheetAction({ action: 'toggleTaskStatus', taskId, status });
-        if (res && res.status === 'ok') {
-          showToast(status === 'Done' ? 'Task marked complete!' : 'Task reopened.');
-          await syncFromSheet(true);
-        } else showToast((res && res.message) ? res.message : 'Could not update task.', true);
+        if (res && res.status !== 'ok' && res.ok === false) {
+          prevStatusMap.forEach((oldSt, r) => { r['Status'] = oldSt; });
+          saveState();
+          renderTasks();
+          showToast((res && res.message) ? res.message : 'Could not update task.', true);
+        }
         return;
       }
       const rem = e.target.closest('[data-task-remind]');
@@ -10977,7 +11004,6 @@ body.synthwave-mode select {
         rem.disabled = false;
         if (res && res.status === 'ok') {
           showToast('Reminder emailed!');
-          await syncFromSheet(true);
         } else showToast('Could not send reminder.', true);
         return;
       }
@@ -10989,7 +11015,6 @@ body.synthwave-mode select {
         remG.disabled = false;
         if (res && res.status === 'ok') {
           showToast(`Reminded ${res.remindedCount || 0} pending crew member(s)!`);
-          await syncFromSheet(true);
         } else showToast('Could not send group reminders.', true);
         return;
       }
@@ -11010,22 +11035,49 @@ body.synthwave-mode select {
       const delG = e.target.closest('[data-task-delete-group]');
       if (delG) {
         const groupId = delG.dataset.taskDeleteGroup;
-        if (!confirm('Delete this entire group task for all assignees?')) return;
+        if (!confirm('Delete this entire group task for all assignees? This cannot be undone.')) return;
+        const prevTasks = (state.tasks || []).slice();
+        const removed = prevTasks.filter((t) => String(t['Group ID'] || '') === String(groupId));
+        state.tasks = prevTasks.filter((t) => String(t['Group ID'] || '') !== String(groupId));
+        saveState();
+        renderTasks();
+        showToast('Deleted group task.');
+        if (window.magbDb && window.magbFbIsLive && window.magbFbIsLive()) {
+          removed.forEach((t) => {
+            const tid = String(t['Task ID'] || '').trim();
+            if (tid) window.magbDb.collection('tasks').doc(tid).delete().catch(() => {});
+          });
+        }
         const res = await postSheetAction({ action: 'deleteTaskGroup', groupId });
-        if (res && res.status === 'ok') {
-          showToast(`Deleted group task (${res.deletedCount || 0} rows).`);
-          await syncFromSheet(true);
-        } else showToast('Could not delete group task.', true);
+        if (!res || res.status !== 'ok') {
+          state.tasks = prevTasks;
+          saveState();
+          renderTasks();
+          showToast('Could not delete group task on Sheet — restored.', true);
+        }
         return;
       }
       const del = e.target.closest('[data-task-delete]');
       if (del) {
         const taskId = del.dataset.taskDelete;
+        const target = (state.tasks || []).find((t) => String(t['Task ID'] || '') === String(taskId));
+        const tLabel = target ? (target['Task'] || target['Title'] || 'this task') : 'this task';
+        if (!confirm(`Delete "${tLabel}"? This cannot be undone.`)) return;
+        const prevTasks = (state.tasks || []).slice();
+        state.tasks = prevTasks.filter((t) => String(t['Task ID'] || '') !== String(taskId));
+        saveState();
+        renderTasks();
+        showToast('Task deleted.');
+        if (window.magbDb && window.magbFbIsLive && window.magbFbIsLive()) {
+          window.magbDb.collection('tasks').doc(String(taskId)).delete().catch(() => {});
+        }
         const res = await postSheetAction({ action: 'deleteTask', taskId });
-        if (res && res.status === 'ok') {
-          showToast('Task deleted.');
-          await syncFromSheet(true);
-        } else showToast('Could not delete task.', true);
+        if (!res || res.status !== 'ok') {
+          state.tasks = prevTasks;
+          saveState();
+          renderTasks();
+          showToast('Could not delete task on Sheet — restored.', true);
+        }
       }
     });
 
@@ -11037,15 +11089,38 @@ body.synthwave-mode select {
       const text = (inp?.value || '').trim();
       if (!text) return;
       const taskId = form.dataset.taskReplyForm;
+      const replyEntry = {
+        author: (typeof getExecDisplayName === 'function' ? getExecDisplayName() : 'Executive') || 'Executive',
+        role: 'exec',
+        text,
+        timestamp: new Date().toISOString()
+      };
+      const tRow = (state.tasks || []).find((r) => String(r['Task ID'] || '').trim() === String(taskId).trim());
+      if (tRow) {
+        let arr = [];
+        try { arr = JSON.parse(tRow['Replies JSON'] || '[]'); } catch (_e) { arr = []; }
+        arr.push(replyEntry);
+        tRow['Replies JSON'] = JSON.stringify(arr);
+        saveState();
+        renderTasks();
+        if (window.magbDb && typeof window.magbFbIsLive === 'function' && window.magbFbIsLive()) {
+          const safeTid = String(taskId).trim().replace(/[\/\s]+/g, '_');
+          if (safeTid) {
+            window.magbDb.collection('tasks').doc(safeTid).set({
+              'Replies JSON': tRow['Replies JSON'],
+              _updatedAt: new Date().toISOString()
+            }, { merge: true }).catch((_e) => console.warn('FB reply mirror:', _e));
+          }
+        }
+      }
+      inp.value = '';
       const res = await postSheetAction({ action: 'replyTask', taskId, text, notifyAssignee: true });
       if (res && res.status === 'ok') {
         showToast('Reply sent & emailed!');
-        inp.value = '';
-        await syncFromSheet(true);
       } else showToast('Could not send reply.', true);
     });
 
-    // === v1.7.59 POST-SHOW ATTENDANCE RECONCILIATION ===
+    // === v1.7.63 POST-SHOW ATTENDANCE RECONCILIATION ===
     var reconcileCtx = { eventName: '', entries: [] };
     function ensureReconcileModal() {
       if (document.getElementById('reconcile-attendance-modal')) return;
@@ -11185,7 +11260,7 @@ body.synthwave-mode select {
       document.getElementById('reconcile-attendance-modal').classList.remove('hidden');
     }
   
-    // === v1.7.59 STORAGE LOCATIONS & FACILITIES ===
+    // === v1.7.63 STORAGE LOCATIONS & FACILITIES ===
     function getStorageLocationRecords() {
       if (!Array.isArray(state.storageLocations)) state.storageLocations = [];
       return state.storageLocations.filter((x) => String(x['Location Name'] || '').trim() && String(x['Location Name'] || '').trim() !== '__ADD_NEW__');
@@ -11266,7 +11341,7 @@ body.synthwave-mode select {
     });
 
   
-    // === v1.7.59 EDIT EXISTING TASKS ===
+    // === v1.7.63 EDIT EXISTING TASKS ===
     let editTaskCtx = null;
     function openEditTaskModal(ctx) {
       editTaskCtx = ctx;
@@ -11297,40 +11372,108 @@ body.synthwave-mode select {
       editTaskCtx = null;
       document.getElementById('edit-task-modal')?.classList.add('hidden');
     }
-    document.getElementById('btn-close-edit-task')?.addEventListener('click', closeEditTaskModal);
-    document.getElementById('btn-cancel-edit-task')?.addEventListener('click', closeEditTaskModal);
-    document.getElementById('edit-task-modal')?.addEventListener('click', (e) => {
-      if (e.target && e.target.id === 'edit-task-modal') closeEditTaskModal();
+    // Delegated listeners so Close/Cancel/Backdrop/Save ALWAYS work regardless of DOM order
+    document.addEventListener('click', (e) => {
+      if (e.target && (e.target.closest('#btn-close-edit-task') || e.target.closest('#btn-cancel-edit-task') || e.target.id === 'edit-task-modal')) {
+        closeEditTaskModal();
+      }
     });
-    document.getElementById('edit-task-form')?.addEventListener('submit', async (e) => {
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && editTaskCtx) closeEditTaskModal();
+    });
+    document.addEventListener('submit', async (e) => {
+      if (!e.target || e.target.id !== 'edit-task-form') return;
       e.preventDefault();
       if (!editTaskCtx) return;
+      const ctx = editTaskCtx;
       const title = (document.getElementById('edit-task-title')?.value || '').trim();
       if (!title) { showToast('Task title is required.', true); return; }
       const dueDate = (document.getElementById('edit-task-due')?.value || '').trim();
       const eventName = (document.getElementById('edit-task-event')?.value || '').trim();
       const details = (document.getElementById('edit-task-details')?.value || '').trim();
-      const res = await postSheetAction({
-        action: 'updateTaskDetails',
-        taskId: editTaskCtx.taskId || '',
-        groupId: editTaskCtx.groupId || '',
-        title,
-        dueDate,
-        eventName,
-        details
+      const targetGrp = String(ctx.groupId || '').trim();
+      const targetTid = String(ctx.taskId || '').trim();
+      const prevTasks = (state.tasks || []).map((r) => Object.assign({}, r));
+      const matchedRows = [];
+      let updatedLocal = 0;
+      (state.tasks || []).forEach((r, idx) => {
+        const rowTid = String(r['Task ID'] || '').trim();
+        const rowGrp = String(r['Group ID'] || '').trim();
+        const isMatch = targetGrp ? (rowGrp === targetGrp) : (targetTid && rowTid === targetTid);
+        if (isMatch) {
+          r['Title'] = title;
+          r['Due Date'] = dueDate;
+          r['Event Name'] = eventName;
+          r['Details'] = details;
+          matchedRows.push({ row: r, idx });
+          updatedLocal++;
+        }
       });
-      if (res && res.status === 'ok') {
-        showToast(editTaskCtx.groupId ? `Updated group task (${res.updatedCount || editTaskCtx.rows.length} rows)!` : 'Task updated!');
-        closeEditTaskModal();
-        await syncFromSheet(true);
-      } else {
-        showToast((res && res.message) ? res.message : 'Could not update task.', true);
+      if (!updatedLocal) {
+        showToast('Could not locate that task in local list.', true);
+        return;
+      }
+      // Instant optimistic UI update + save
+      saveState();
+      closeEditTaskModal();
+      renderTasks();
+      // Mirror immediately to Firestore when Live Mode is ON
+      const fbLive = Boolean(window.magbDb && typeof window.magbFbIsLive === 'function' && window.magbFbIsLive());
+      if (fbLive) {
+        const nowIso = new Date().toISOString();
+        matchedRows.forEach(({ row, idx }) => {
+          const docId = (typeof fbSafeDocId === 'function')
+            ? fbSafeDocId(row, 'tasks', idx)
+            : String(row['Task ID'] || '').trim().replace(/[\/\s]+/g, '_');
+          if (!docId) return;
+          window.magbDb.collection('tasks').doc(docId).set({
+            Title: title,
+            Details: details,
+            'Due Date': dueDate,
+            'Event Name': eventName,
+            _updatedAt: nowIso
+          }, { merge: true }).catch((fbErr) => console.warn('FB updateTaskDetails mirror:', fbErr));
+        });
+      }
+      showToast(targetGrp ? `Updated group task (${updatedLocal} rows)!` : 'Task updated!');
+      // Persist to Google Sheet backup in background (no blocking 5s re-sync)
+      try {
+        const res = await postSheetAction({
+          action: 'updateTaskDetails',
+          taskId: targetTid,
+          groupId: targetGrp,
+          title,
+          dueDate,
+          eventName,
+          details
+        });
+        if (res && (res.status === 'error' || res.ok === false)) {
+          if (!fbLive) {
+            state.tasks = prevTasks;
+            saveState();
+            renderTasks();
+          }
+          showToast(res.message || res.error || 'Sheet backup could not update task.', true);
+        } else if (res && res.status !== 'ok') {
+          console.warn('updateTaskDetails Sheet response:', res);
+          if (!fbLive) {
+            showToast('Updated locally — deploy latest Code_Exec.gs to save edits to the Sheet.', true);
+          }
+        }
+      } catch (err) {
+        console.warn('updateTaskDetails error:', err);
+        if (!fbLive) {
+          state.tasks = prevTasks;
+          saveState();
+          renderTasks();
+          showToast('Could not update task on Google Sheet.', true);
+        }
       }
     });
 
   </script>
 
-  <!-- Edit Existing Task Modal (v1.7.59) -->
+  <!-- Edit Existing Task Modal (v1.7.63) -->
   <div id="edit-task-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="edit-task-modal-title">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
       <div class="flex items-start justify-between gap-4">
@@ -11371,7 +11514,7 @@ body.synthwave-mode select {
 
 
   <script>
-    // === v1.7.59 FIREBASE FIRESTORE MIGRATION BRIDGE (ZERO-DOWNTIME) ===
+    // === v1.7.63 FIREBASE FIRESTORE MIGRATION BRIDGE (ZERO-DOWNTIME) ===
     const MAGB_FIREBASE_CONFIG = {
       apiKey: "AIzaSyDPVK8EYWTErOA7X9rjAQh9mDBZ2R2zQhs",
       authDomain: "magb-suite.firebaseapp.com",
@@ -11581,7 +11724,7 @@ body.synthwave-mode select {
       }
     });
 
-    // === v1.7.59 DUAL-WRITE & LIVE MODE HELPERS ===
+    // === v1.7.63 DUAL-WRITE & LIVE MODE HELPERS ===
     const MAGB_FB_LIVE_KEY = 'magb_use_firestore_v1';
     window.magbFbIsLive = function() {
       try { return localStorage.getItem(MAGB_FB_LIVE_KEY) === '1'; } catch (e) { return false; }
@@ -11625,6 +11768,27 @@ body.synthwave-mode select {
           [`rsvps.${body.eventName}.${body.memberName}`]: body.status || '',
           updatedAt: now
         }, { merge: true }).catch((e) => console.warn('FB rsvp mirror:', e));
+      } else if (body.action === 'toggleTaskStatus' && body.taskId) {
+        const safeTid = String(body.taskId).trim().replace(/[\/\s]+/g, '_');
+        if (safeTid) {
+          window.magbDb.collection('tasks').doc(safeTid).set({
+            Status: body.status || 'Open',
+            _updatedAt: now
+          }, { merge: true }).catch((e) => console.warn('FB toggleTaskStatus mirror:', e));
+        }
+      } else if (body.action === 'deleteTask' && body.taskId) {
+        const safeTid = String(body.taskId).trim().replace(/[\/\s]+/g, '_');
+        if (safeTid) {
+          window.magbDb.collection('tasks').doc(safeTid).delete().catch((e) => console.warn('FB deleteTask mirror:', e));
+        }
+      } else if (body.action === 'deleteTaskGroup' && body.groupId) {
+        const targetG = String(body.groupId).trim();
+        (state.tasks || []).forEach((t, idx) => {
+          if (String(t['Group ID'] || '').trim() === targetG) {
+            const docId = fbSafeDocId(t, 'tasks', idx);
+            if (docId) window.magbDb.collection('tasks').doc(docId).delete().catch((e) => console.warn('FB deleteTaskGroup mirror:', e));
+          }
+        });
       }
     };
 
@@ -11644,7 +11808,7 @@ body.synthwave-mode select {
     }
     updateFbLiveToggleUI();
 
-    // === v1.7.59 FIREBASE GOOGLE AUTH (SECURITY RULES ENABLED) ===
+    // === v1.7.63 FIREBASE GOOGLE AUTH (SECURITY RULES ENABLED) ===
     function updateFbAuthUI(user) {
       const st = document.getElementById('fb-auth-status');
       const btn = document.getElementById('btn-fb-signin');
@@ -11752,6 +11916,28 @@ body.synthwave-mode select {
         btn.textContent = '📥 Load App from Firestore';
       }
     });
+  
+    // === v1.7.63 RESTORE LAST ACTIVE TAB ON RELOAD ===
+    (function restoreExecLastTab() {
+      try {
+        const savedInv = localStorage.getItem('magb_exec_inv_sub');
+        const savedSp = localStorage.getItem('magb_exec_sp_sub');
+        const savedFin = localStorage.getItem('magb_exec_fin_sub');
+        if (savedInv && typeof invSubTab !== 'undefined') invSubTab = savedInv;
+        if (savedSp && typeof spSubTab !== 'undefined') spSubTab = savedSp;
+        if (savedFin && typeof finSubTab !== 'undefined') finSubTab = savedFin;
+        const validTabs = ['events', 'members', 'inventory', 'setsprojects', 'finance', 'docs', 'polls', 'approvals', 'tasks'];
+        const saved = localStorage.getItem('magb_exec_active_tab');
+        if (saved && validTabs.includes(saved) && saved !== 'events' && typeof switchTab === 'function') {
+          if (saved === 'finance') {
+            const finBtn = document.querySelector('[data-tab="finance"]');
+            if (finBtn && !finBtn.classList.contains('hidden')) switchTab('finance');
+          } else {
+            switchTab(saved);
+          }
+        }
+      } catch (_e) {}
+    })();
   </script>
 </body>
 </html>
