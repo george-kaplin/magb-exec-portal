@@ -105,11 +105,11 @@
     button, .nav-tab {
       transition: transform 0.06s steps(2, end), box-shadow 0.06s steps(2, end), filter 0.1s ease;
     }
-    .nav-tab, button[type="submit"], button[data-action], #btn-open-sync, #btn-open-settings, #filter-upcoming, #filter-all,
+    .nav-tab, button[type="submit"], button[data-action], #btn-open-sync, #btn-open-settings, #btn-header-scan-expense, #btn-exec-signout-header, #btn-open-alerts, #filter-upcoming, #filter-all,
     [id^="btn-add-"], #btn-toggle-sfx, #btn-toggle-crt, #btn-theme-default, #btn-lang-en, #btn-lang-sumerian {
       box-shadow: inset 1px 1px 0px rgba(255,255,255,0.22), inset -1px -1px 0px rgba(0,0,0,0.45), 3px 3px 0px #000000 !important;
     }
-    .nav-tab:active, button[type="submit"]:active, button[data-action]:active, #btn-open-sync:active, #btn-open-settings:active,
+    .nav-tab:active, button[type="submit"]:active, button[data-action]:active, #btn-open-sync:active, #btn-open-settings:active, #btn-header-scan-expense:active, #btn-exec-signout-header:active, #btn-open-alerts:active,
     #filter-upcoming:active, #filter-all:active, [id^="btn-add-"]:active {
       transform: translate(2px, 2px) !important;
       box-shadow: inset 1px 1px 0px rgba(0,0,0,0.45), 1px 1px 0px #000000 !important;
@@ -718,7 +718,7 @@ body.synthwave-mode select {
     }
     body.rgb-mode .slime-drops { display: none !important; }
 
-    /* === v1.7.41 Ecto-1 Animated Banner Sprites & Stylized Era Backdrops === */
+    /* === v1.7.45 Ecto-1 Animated Banner Sprites & Stylized Era Backdrops === */
     .ecto-sprite {
       display: none;
       position: absolute;
@@ -752,14 +752,16 @@ body.synthwave-mode select {
       transform: translateX(-50%) !important;
     }
     @keyframes ectoDrive {
-      0%   { left: calc(100% + 20px); }
-      49%  { left: -240px; }
-      50%  { left: -240px; }
-      100% { left: calc(100% + 20px); }
+      0%   { left: calc(100% + 260px); }
+      48%  { left: -340px; }
+      50%  { left: -340px; }
+      98%  { left: calc(100% + 260px); }
+      100% { left: calc(100% + 260px); }
     }
     @keyframes ectoFlip {
       0%   { transform: scaleX(1); }
-      50%  { transform: scaleX(-1); }
+      49%  { transform: scaleX(-1); }
+      99%  { transform: scaleX(1); }
       100% { transform: scaleX(1); }
     }
     @keyframes ectoBounce {
@@ -794,9 +796,52 @@ body.synthwave-mode select {
       filter: drop-shadow(0 0 10px rgba(249, 115, 22, 0.55)) drop-shadow(0 0 16px rgba(236, 72, 153, 0.45));
     }
     body.gb2016-mode .slimer-track {
-      background-image: url('https://lh3.googleusercontent.com/d/1PX3MSWNU11Qm13MDj5TPKskoJHhH48_E'), linear-gradient(180deg, #06131f 0%, #0e2f44 54%, #0f172a 100%) !important;
-      border-bottom: 3px solid #38bdf8 !important;
-      box-shadow: inset 0 -10px 24px rgba(250, 204, 21, 0.18), inset 0 10px 18px rgba(56, 189, 248, 0.24) !important;
+      height: 140px !important;
+      background-image: url('https://lh3.googleusercontent.com/d/1NPQRFuCTmkjwwDyLilrB2J-QZ0Pb7fFT'), linear-gradient(180deg, #07111e 0%, #0f2033 65%, #0c1015 100%) !important;
+      background-repeat: repeat-x !important;
+      background-position: center bottom !important;
+      background-size: auto 100% !important;
+      border-bottom: 3px solid #f97316 !important;
+      box-shadow: inset 0 -8px 20px rgba(0, 0, 0, 0.45), inset 0 8px 18px rgba(56, 189, 248, 0.18) !important;
+    }
+    /* Keep 2016 ATC Ecto-1 riding low on the narrow street (matching 1984 stance) */
+    body.gb2016-mode .ecto-2016 {
+      height: 76px !important;
+      bottom: 6px;
+      animation: ectoDrive 11s linear infinite, ectoFlip 11s steps(1, end) infinite, ectoBounce 0.55s ease-in-out infinite !important;
+      filter: drop-shadow(0 0 8px rgba(249, 115, 22, 0.45)) drop-shadow(0 2px 5px rgba(0, 0, 0, 0.9));
+    }
+    body.rgb-mode .slimer-track {
+      height: 112px !important;
+      background-repeat: no-repeat !important;
+      background-position: center bottom !important;
+      background-size: cover !important;
+      image-rendering: pixelated;
+    }
+    body.gb1984-mode .slimer-track {
+      background-image: url('https://lh3.googleusercontent.com/d/1gYO_jr0SuPdIWH6V-UdPlxzBfh-m9ijR'), linear-gradient(180deg, #090d1a 0%, #141e38 56%, #0f172a 100%) !important;
+      border-bottom: 3px solid #ef4444 !important;
+      box-shadow: inset 0 -10px 22px rgba(239, 68, 68, 0.22), inset 0 10px 20px rgba(59, 130, 246, 0.15) !important;
+    }
+    body.gb1984-mode .ecto-1984 {
+      filter: drop-shadow(0 0 8px rgba(59, 130, 246, 0.45)) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.85));
+    }
+    body.gb1989-mode .slimer-track {
+      background-image: url('https://lh3.googleusercontent.com/d/1ugDVsRAeo-nFRSGtDjyz-dpaywwi2CSG'), linear-gradient(180deg, #160a24 0%, #3b0764 46%, #831843 72%, #0c0a14 100%) !important;
+      border-bottom: 3px solid #f97316 !important;
+      box-shadow: inset 0 -12px 26px rgba(236, 72, 153, 0.35), inset 0 8px 18px rgba(249, 115, 22, 0.22) !important;
+    }
+    body.gb1989-mode .ecto-1989 {
+      filter: drop-shadow(0 0 10px rgba(249, 115, 22, 0.55)) drop-shadow(0 0 16px rgba(236, 72, 153, 0.45));
+    }
+    body.gb2016-mode .slimer-track {
+      height: 140px !important;
+      background-image: url('https://lh3.googleusercontent.com/d/1NPQRFuCTmkjwwDyLilrB2J-QZ0Pb7fFT'), linear-gradient(180deg, #07111e 0%, #0f2033 65%, #0c1015 100%) !important;
+      background-repeat: repeat-x !important;
+      background-position: center bottom !important;
+      background-size: auto 100% !important;
+      border-bottom: 3px solid #f97316 !important;
+      box-shadow: inset 0 -8px 20px rgba(0, 0, 0, 0.45), inset 0 8px 18px rgba(56, 189, 248, 0.18) !important;
     }
     /* Keep 2016 ATC Ecto-1 driving ON the bridge road deck (not in the water below) */
     @keyframes ectoBounceAtc {
@@ -935,7 +980,7 @@ body.synthwave-mode select {
     }
 
 
-    /* Proton Stream & Sparks Task Alert (v1.7.41) */
+    /* Proton Stream & Sparks Task Alert (v1.7.45) */
     @keyframes protonStream {
       0% { background-position: 0% 50%; }
       100% { background-position: 200% 50%; }
@@ -1057,22 +1102,7 @@ body.synthwave-mode select {
   
             <img class="testarossa-sprite" src="https://lh3.googleusercontent.com/d/11O-DU2708l5xjrfOF6-fzeY3hb_Z0g0w" alt="" />
             <img class="ecto-sprite ecto-1984" src="https://lh3.googleusercontent.com/d/1umQfaJeFLb7ePJurgkjwYegnPfGR0YUu" alt="1984 Ecto-1 with waving Slimer" loading="lazy" />
-            <div class="ecto-1989-wrap" aria-hidden="true">
-              <img class="ecto-sprite ecto-1989" src="https://lh3.googleusercontent.com/d/13FJ9KYI5JS5_yfNjgFWg7HY264trrws9" alt="1989 Ecto-1A with waving Slimer" loading="lazy" />
-              <div class="pink-slime-splash" aria-hidden="true">
-                <span class="slime-wake"></span>
-                <span class="slime-glob g1"></span>
-                <span class="slime-glob g2"></span>
-                <span class="slime-glob g3"></span>
-                <span class="slime-glob g4"></span>
-                <span class="slime-glob g5"></span>
-                <span class="slime-glob g6"></span>
-                <span class="slime-glob g7"></span>
-                <span class="slime-glob g8"></span>
-                <span class="slime-glob g9"></span>
-                <span class="slime-glob g10"></span>
-              </div>
-            </div>
+            <img class="ecto-sprite ecto-1989" src="https://lh3.googleusercontent.com/d/13FJ9KYI5JS5_yfNjgFWg7HY264trrws9" alt="1989 Ecto-1A with waving Slimer" loading="lazy" />
             <img class="ecto-sprite ecto-2016" src="https://lh3.googleusercontent.com/d/1bba691-YY5cpC7ZvTDt9vf4jcxHMRqFG" alt="2016 Ecto-1 with waving Slimer" loading="lazy" />
             <img class="ecto-sprite ecto-rgb" src="https://lh3.googleusercontent.com/d/1Va6eXJEMQAfLZEmrC7Tsd1E8MBLQ404p" alt="The Real Ghostbusters Ecto-1 with waving Slimer" loading="lazy" />
 
@@ -1175,6 +1205,7 @@ body.synthwave-mode select {
     <div id="subnav-setsprojects" class="hidden mt-2 flex flex-wrap items-center gap-2 bg-slate-900 border border-slate-800 p-2">
       <button type="button" data-sp-sub="props" class="px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950">Set &amp; Props</button>
       <button type="button" data-sp-sub="projects" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Projects</button>
+      <button type="button" data-sp-sub="storage" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Storage Locations</button>
     </div>
     <div id="subnav-finance" class="hidden mt-2 flex flex-wrap items-center gap-2 bg-slate-900 border border-slate-800 p-2">
       <button type="button" data-fin-sub="summary" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Overview &amp; Bank</button>
@@ -1920,11 +1951,27 @@ body.synthwave-mode select {
       </div>
     </section>
 
+    <!-- SETS & PROJECTS SUBTAB: STORAGE LOCATIONS & FACILITIES -->
+    <section id="panel-storage" class="hidden mt-4 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-white">Storage Locations &amp; Facilities</h2>
+          <p class="text-xs text-slate-400">Manage storage sites, mailing addresses, contacts, and access notes. Split Storage and all location dropdowns pull directly from this list.</p>
+        </div>
+        <button id="btn-add-storage-location" type="button" class="px-3.5 py-2 bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs shrink-0 cursor-pointer">+ Add Storage Location</button>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-2">
+        <input id="storage-search" type="search" placeholder="Search locations, addresses, contacts, or notes..." class="w-full sm:w-80 bg-slate-900 border border-slate-800 px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" />
+        <span id="storage-count-pill" class="inline-flex items-center px-2.5 py-1.5 text-xs font-semibold bg-slate-900 border border-slate-800 text-sky-300 w-fit">0 Locations</span>
+      </div>
+      <div id="storage-locations-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+
   </div>
 
   <!-- 5. Classic Arcade Footer -->
   <footer class="max-w-5xl w-full mx-auto px-4 pt-4 pb-2 flex flex-col sm:flex-row items-center justify-center gap-2 text-center text-[11px] pixel-font text-slate-400">
-    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.7.41</span></span>
+    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.7.45</span></span>
     <button id="btn-manual-refresh" type="button" title="Refresh from Google Sheet" class="hidden inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium bg-slate-900 border border-slate-700 text-lime-300 hover:text-white whitespace-nowrap"><span id="exec-auth-badge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mr-1.5"></span><span id="sync-status-label">Synced</span><span>↻</span></button>
   </footer>
   <!-- Bottom Ghostbusters Caution Stripe -->
@@ -2675,7 +2722,7 @@ body.synthwave-mode select {
   </div>
 
   <script>
-    const APP_VERSION = 'v1.7.41';
+    const APP_VERSION = 'v1.7.45';
     const CURRENT_YEAR = String(new Date().getFullYear());
     document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
@@ -3168,9 +3215,10 @@ body.synthwave-mode select {
         if (Array.isArray(p.feedback)) state.feedback = p.feedback;
         if (Array.isArray(p.baskets)) state.baskets = p.baskets;
         if (Array.isArray(p.auctions)) state.auctions = p.auctions;
-        if (Array.isArray(p.storageLocations) && p.storageLocations.length) {
-          const sheetLocs = p.storageLocations.map((x) => String(x['Location Name'] || '').trim()).filter(Boolean);
-          if (sheetLocs.length) state.locations = Array.from(new Set(sheetLocs));
+        if (Array.isArray(p.storageLocations)) {
+          state.storageLocations = p.storageLocations.filter((x) => String(x['Location Name'] || '').trim() && String(x['Location Name'] || '').trim() !== '__ADD_NEW__');
+          const sheetLocs = state.storageLocations.map((x) => String(x['Location Name'] || '').trim()).filter(Boolean);
+          if (sheetLocs.length) state.locations = Array.from(new Set(sheetLocs)).sort((a, b) => a.localeCompare(b));
         }
         saveState();
         try {
@@ -3453,18 +3501,20 @@ body.synthwave-mode select {
     }
 
     function switchSetsProjectsSubTab(sub) {
-      spSubTab = sub === 'props' ? 'props' : 'projects';
+      spSubTab = (sub === 'props' || sub === 'projects' || sub === 'storage') ? sub : 'props';
       document.querySelectorAll('[data-sp-sub]').forEach((b) => {
         const active = b.dataset.spSub === spSubTab;
         b.className = active ? 'px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950' : 'px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300';
       });
       document.getElementById('panel-props').classList.toggle('hidden', spSubTab !== 'props');
-      document.getElementById('panel-projects').classList.toggle('hidden', spSubTab === 'props');
+      document.getElementById('panel-projects').classList.toggle('hidden', spSubTab !== 'projects');
+      document.getElementById('panel-storage')?.classList.toggle('hidden', spSubTab !== 'storage');
       const fullV = document.getElementById('projects-full-view');
       const budV = document.getElementById('projects-budget-view');
       if (fullV) fullV.classList.remove('hidden');
       if (budV) budV.classList.add('hidden');
       if (spSubTab === 'props') renderProps();
+      else if (spSubTab === 'storage') renderStorageLocations();
       else renderProjects();
     }
 
@@ -3527,8 +3577,8 @@ body.synthwave-mode select {
           ? 'nav-tab w-full xl:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap bg-lime-400 text-slate-950'
           : 'nav-tab w-full xl:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300';
       });
-      ['events', 'merch', 'props', 'raffles', 'expenses', 'treasury', 'members', 'docs', 'polls', 'tasks', 'approvals', 'projects'].forEach((name) => {
-        document.getElementById('panel-' + name).classList.add('hidden');
+      ['events', 'merch', 'props', 'raffles', 'expenses', 'treasury', 'members', 'docs', 'polls', 'tasks', 'approvals', 'projects', 'storage'].forEach((name) => {
+        document.getElementById('panel-' + name)?.classList.add('hidden');
       });
       document.getElementById('subnav-events')?.classList.toggle('hidden', tab !== 'events');
       document.getElementById('subnav-members')?.classList.toggle('hidden', tab !== 'members');
@@ -4519,6 +4569,7 @@ body.synthwave-mode select {
         }
       } else if (currentTab === 'setsprojects') {
         if (spSubTab === 'props') renderProps();
+        else if (spSubTab === 'storage') renderStorageLocations();
         else renderProjects();
       } else if (currentTab === 'finance') {
         if (finSubTab === 'expenses') renderExpenses();
@@ -6907,7 +6958,8 @@ body.synthwave-mode select {
       props: 'Set Inventory',
       baskets: 'Raffle Packages',
       auctions: 'Auctions',
-      vendors: 'Vendors'
+      vendors: 'Vendors',
+      storageLocations: 'Storage Locations'
     };
 
     const DATE_FIELDS = new Set(['Start Date', 'End Date', 'Event Date Start', 'Event Date End', 'Expense Date', 'Date', 'Donation Date', 'Due Date', 'Proposed Date', 'Payment Date']);
@@ -7148,12 +7200,17 @@ body.synthwave-mode select {
     }
 
     function openRecordModal(bucket, index, prefillObj = null) {
+      if (bucket === 'storageLocations') {
+        const base = ['Location ID', 'Location Name', 'Address', 'Contact / Handler', 'Notes'];
+        const existingCols = Array.isArray(state.headers.storageLocations) ? state.headers.storageLocations : [];
+        state.headers.storageLocations = Array.from(new Set([...base, ...existingCols]));
+      }
       const headers = state.headers[bucket];
       const hasIdx = index !== null && index !== undefined && index >= 0;
       const existing = hasIdx ? state[bucket][index] : prefillObj;
       modalCtx = { bucket, index: hasIdx ? index : -1, rowNum: hasIdx && existing ? existing._row : null };
 
-      const labels = { events: 'Event', intake: 'Event Request', dues: 'Dues Payment', donations: 'Donation', polls: 'Executive Vote', inventory: 'Merch Item', raffles: 'Raffle Item', expenses: 'Expense', members: 'Member', docs: 'Document', deposits: 'Bank Deposit', disbursements: 'Charity Disbursement', charities: 'Charity', projects: 'Project', props: 'Booth Exhibit / Prop' };
+      const labels = { events: 'Event', intake: 'Event Request', dues: 'Dues Payment', donations: 'Donation', polls: 'Executive Vote', inventory: 'Merch Item', raffles: 'Raffle Item', expenses: 'Expense', members: 'Member', docs: 'Document', deposits: 'Bank Deposit', disbursements: 'Charity Disbursement', charities: 'Charity', projects: 'Project', props: 'Booth Exhibit / Prop', storageLocations: 'Storage Location' };
       document.getElementById('record-modal-title').textContent = hasIdx ? `Edit ${labels[bucket]}` : `Add ${labels[bucket]}`;
       document.getElementById('record-modal-subtitle').textContent = `Showing all ${headers.length} columns from ${SHEET_MAP[bucket]}.`;
 
@@ -7794,6 +7851,11 @@ body.synthwave-mode select {
       saveState();
       refreshDatalists();
       if (rec._row) postSheetAction({ action: 'deleteRow', sheetName: SHEET_MAP[bucket], rowIndex: rec._row });
+      if (bucket === 'storageLocations') {
+        state.locations = Array.from(new Set((state.storageLocations || []).map((x) => String(x['Location Name'] || '').trim()).filter((n) => n && n !== '__ADD_NEW__'))).sort((a, b) => a.localeCompare(b));
+        refreshDatalists();
+        if (typeof renderStorageLocations === 'function') renderStorageLocations();
+      }
       showToast(`Deleted from ${SHEET_MAP[bucket]}.`);
       render();
     }
@@ -7816,6 +7878,8 @@ body.synthwave-mode select {
         state.locations.map((l) => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join('') +
         '<option value="__ADD_NEW__">+ Add new...</option>';
       document.getElementById('split-new-loc-wrap').classList.add('hidden');
+      const _snl = document.getElementById('split-new-loc-input');
+      if (_snl) _snl.value = '';
       document.getElementById('split-modal').classList.remove('hidden');
     }
 
@@ -7828,8 +7892,21 @@ body.synthwave-mode select {
         if (bucket === 'events' && currentRole !== 'treasurer' && ['Total Cash', 'Digital Donations', 'Appearance Fee', 'Appearance Paid?'].includes(el.dataset.col)) {
           return;
         }
-        const v = el.value.trim();
-        obj[el.dataset.col] = v === '__ADD_NEW__' ? '' : v;
+        let v = el.value.trim();
+        if (v === '__ADD_NEW__') {
+          const typedNew = (el.parentElement?.querySelector('.add-new-wrap input')?.value || '').trim();
+          if (typedNew) {
+            v = typedNew;
+            if (el.dataset.col === 'Storage Location' && !state.locations.includes(typedNew)) {
+              state.locations.push(typedNew);
+              postSheetAction({ action: 'upsertRow', sheetName: 'Storage Locations', rowIndex: null, rowObj: { 'Location ID': 'LOC-' + Date.now().toString().slice(-4), 'Location Name': typedNew } });
+              refreshDatalists();
+            }
+          } else {
+            v = '';
+          }
+        }
+        obj[el.dataset.col] = v;
       });
       if (index >= 0) {
         state[bucket][index] = obj;
@@ -7915,6 +7992,12 @@ body.synthwave-mode select {
         state.expenses = [];
       }
       document.getElementById('record-modal').classList.add('hidden');
+      if (bucket === 'storageLocations') {
+        state.storageLocations = (state.storageLocations || []).filter((x) => String(x['Location Name'] || '').trim() && String(x['Location Name'] || '').trim() !== '__ADD_NEW__');
+        state.locations = Array.from(new Set(state.storageLocations.map((x) => String(x['Location Name'] || '').trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b));
+        refreshDatalists();
+        if (typeof renderStorageLocations === 'function') renderStorageLocations();
+      }
       showToast((bucket === 'expenses' && currentRole !== 'treasurer') ? 'Expense submitted for Treasurer review!' : `Saved to ${SHEET_MAP[bucket]}!`);
       render();
     });
@@ -7924,7 +8007,23 @@ body.synthwave-mode select {
       if (!splitCtx) return;
       const { bucket, index, qtyKey, currentQty } = splitCtx;
       const moveQty = parseInt(document.getElementById('split-qty').value, 10);
-      const targetLoc = document.getElementById('split-target-loc').value.trim();
+      let targetLoc = document.getElementById('split-target-loc').value.trim();
+      if (targetLoc === '__ADD_NEW__') {
+        const newLocInp = document.getElementById('split-new-loc-input');
+        const customLoc = (newLocInp?.value || '').trim();
+        if (!customLoc) {
+          showToast('Type the new storage location name before splitting.', true);
+          newLocInp?.focus();
+          return;
+        }
+        if (!state.locations.includes(customLoc)) {
+          state.locations.push(customLoc);
+          postSheetAction({ action: 'upsertRow', sheetName: 'Storage Locations', rowIndex: null, rowObj: { 'Location ID': 'LOC-' + Date.now().toString().slice(-4), 'Location Name': customLoc } });
+        }
+        refreshDatalists();
+        if (newLocInp) newLocInp.value = '';
+        targetLoc = customLoc;
+      }
       if (!moveQty || moveQty < 1 || moveQty >= currentQty || !targetLoc) {
         showToast('Enter a valid quantity less than the current stock.', true);
         return;
@@ -8074,7 +8173,7 @@ body.synthwave-mode select {
 
     document.getElementById('btn-close-photo-modal').addEventListener('click', () => document.getElementById('photo-modal').classList.add('hidden'));
 
-    // === v1.7.41 AI ASSISTANT HANDLERS ===
+    // === v1.7.45 AI ASSISTANT HANDLERS ===
     let aiOutputCtx = null;
     async function runAiOutputModal() {
       if (!aiOutputCtx) return;
@@ -9492,9 +9591,10 @@ body.synthwave-mode select {
       if (Array.isArray(p.feedback)) state.feedback = p.feedback;
       if (Array.isArray(p.baskets)) state.baskets = p.baskets;
       if (Array.isArray(p.auctions)) state.auctions = p.auctions;
-      if (Array.isArray(p.storageLocations) && p.storageLocations.length) {
-        const sheetLocs = p.storageLocations.map((x) => String(x['Location Name'] || '').trim()).filter(Boolean);
-        if (sheetLocs.length) state.locations = Array.from(new Set(sheetLocs));
+      if (Array.isArray(p.storageLocations)) {
+        state.storageLocations = p.storageLocations.filter((x) => String(x['Location Name'] || '').trim() && String(x['Location Name'] || '').trim() !== '__ADD_NEW__');
+        const sheetLocs = state.storageLocations.map((x) => String(x['Location Name'] || '').trim()).filter(Boolean);
+        if (sheetLocs.length) state.locations = Array.from(new Set(sheetLocs)).sort((a, b) => a.localeCompare(b));
       }
       const authBadge = document.getElementById('exec-auth-badge');
       if (authBadge && p.userEmail) {
@@ -10222,7 +10322,7 @@ body.synthwave-mode select {
 
     document.getElementById('btn-theme-rgb')?.addEventListener('click', () => { if (typeof play8BitBeep === 'function') play8BitBeep(690, 0.05); applyTheme('rgb'); });
 
-    // === v1.7.41 TASKS MODULE (EXEC) ===
+    // === v1.7.45 TASKS MODULE (EXEC) ===
     var execTaskFilter = 'open';
     var pendingTaskFiles = [];
     function parseTaskReplies(raw) {
@@ -10460,6 +10560,7 @@ body.synthwave-mode select {
                   ? `<button type="button" data-task-toggle="${escapeHtml(tid)}" data-next-status="${isDone ? 'Open' : 'Done'}" class="px-2.5 py-1 text-xs font-bold ${isDone ? 'bg-amber-400 text-slate-950' : 'bg-lime-400 hover:bg-lime-300 text-slate-950'} cursor-pointer">${isDone ? '↺ Reopen' : '✓ Mark Done'}</button>`
                   : `<span class="px-2.5 py-1 text-[11px] font-semibold bg-slate-800/80 border border-slate-700 text-slate-400 cursor-default" title="Only the assigned person or the task creator can change completion status">🔒 Assignee Only</span>`}
                 ${!isDone ? `<button type="button" data-task-remind="${escapeHtml(tid)}" class="px-2.5 py-1 text-xs font-bold bg-sky-500 hover:bg-sky-400 text-slate-950 cursor-pointer">📧 Remind</button>` : ''}
+                <button type="button" data-task-edit="${escapeHtml(tid)}" class="px-2 py-1 text-xs font-bold bg-slate-800 hover:bg-slate-700 border border-slate-600 text-lime-300 cursor-pointer" title="Edit Task">✏️ Edit</button>
                 <button type="button" data-task-delete="${escapeHtml(tid)}" class="px-2 py-1 text-xs font-bold bg-slate-800 hover:bg-red-900 text-red-300 cursor-pointer" title="Delete Task">🗑️</button>
               </div>
             </div>
@@ -10509,6 +10610,7 @@ body.synthwave-mode select {
               </div>
               <div class="flex flex-wrap items-center gap-1.5">
                 ${openRows.length ? `<button type="button" data-task-remind-group="${escapeHtml(gid)}" class="px-2.5 py-1 text-xs font-bold bg-sky-500 hover:bg-sky-400 text-slate-950 cursor-pointer">📧 Remind Pending (${openRows.length})</button>` : ''}
+                <button type="button" data-task-edit-group="${escapeHtml(gid)}" class="px-2 py-1 text-xs font-bold bg-slate-800 hover:bg-slate-700 border border-slate-600 text-lime-300 cursor-pointer" title="Edit Group Task for All Crew">✏️ Edit</button>
                 <button type="button" data-task-delete-group="${escapeHtml(gid)}" class="px-2 py-1 text-xs font-bold bg-slate-800 hover:bg-red-900 text-red-300 cursor-pointer" title="Delete Entire Group Task">🗑️</button>
               </div>
             </div>
@@ -10712,6 +10814,20 @@ body.synthwave-mode select {
         } else showToast('Could not send group reminders.', true);
         return;
       }
+      const editG = e.target.closest('[data-task-edit-group]');
+      if (editG) {
+        const groupId = editG.dataset.taskEditGroup;
+        const rows = (state.tasks || []).filter((r) => String(r['Group ID'] || '').trim() === groupId);
+        if (rows.length) openEditTaskModal({ groupId, rows, lead: rows[0] });
+        return;
+      }
+      const editS = e.target.closest('[data-task-edit]');
+      if (editS) {
+        const taskId = editS.dataset.taskEdit;
+        const row = (state.tasks || []).find((r) => String(r['Task ID'] || '').trim() === taskId);
+        if (row) openEditTaskModal({ taskId, lead: row, rows: [row] });
+        return;
+      }
       const delG = e.target.closest('[data-task-delete-group]');
       if (delG) {
         const groupId = delG.dataset.taskDeleteGroup;
@@ -10750,7 +10866,7 @@ body.synthwave-mode select {
       } else showToast('Could not send reply.', true);
     });
 
-    // === v1.7.41 POST-SHOW ATTENDANCE RECONCILIATION ===
+    // === v1.7.45 POST-SHOW ATTENDANCE RECONCILIATION ===
     var reconcileCtx = { eventName: '', entries: [] };
     function ensureReconcileModal() {
       if (document.getElementById('reconcile-attendance-modal')) return;
@@ -10889,6 +11005,190 @@ body.synthwave-mode select {
       renderReconcileRows();
       document.getElementById('reconcile-attendance-modal').classList.remove('hidden');
     }
+  
+    // === v1.7.45 STORAGE LOCATIONS & FACILITIES ===
+    function getStorageLocationRecords() {
+      if (!Array.isArray(state.storageLocations)) state.storageLocations = [];
+      return state.storageLocations.filter((x) => String(x['Location Name'] || '').trim() && String(x['Location Name'] || '').trim() !== '__ADD_NEW__');
+    }
+    function renderStorageLocations() {
+      const grid = document.getElementById('storage-locations-grid');
+      const countPill = document.getElementById('storage-count-pill');
+      if (!grid) return;
+      const q = (document.getElementById('storage-search')?.value || '').trim().toLowerCase();
+      const allRecs = getStorageLocationRecords();
+      if (countPill) countPill.textContent = `${allRecs.length} Location${allRecs.length === 1 ? '' : 's'}`;
+      const filtered = allRecs
+        .map((rec, idx) => ({ rec, idx }))
+        .filter(({ rec }) => {
+          if (!q) return true;
+          const hay = [rec['Location Name'], rec['Address'], rec['Contact / Handler'], rec['Notes'], rec['Location ID']].join(' ').toLowerCase();
+          return hay.includes(q);
+        })
+        .sort((a, b) => String(a.rec['Location Name'] || '').localeCompare(String(b.rec['Location Name'] || '')));
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full bg-slate-900 border border-slate-800 p-6 text-center text-xs text-slate-400">No storage locations found. Click <strong class="text-lime-300">+ Add Storage Location</strong> to create your first facility with a mailing address.</div>`;
+        return;
+      }
+      grid.innerHTML = filtered.map(({ rec }) => {
+        const realIdx = state.storageLocations.indexOf(rec);
+        const name = String(rec['Location Name'] || '').trim();
+        const nameLow = name.toLowerCase();
+        const locId = String(rec['Location ID'] || '').trim();
+        const addr = String(rec['Address'] || '').trim();
+        const contact = String(rec['Contact / Handler'] || '').trim();
+        const notes = String(rec['Notes'] || '').trim();
+        const invCount = (state.inventory || []).filter((i) => String(i['Storage Location'] || '').trim().toLowerCase() === nameLow).length;
+        const propCount = (state.props || []).filter((p) => String(p['Storage Location'] || '').trim().toLowerCase() === nameLow).length;
+        const mapsUrl = addr ? ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(addr)) : '';
+        return `
+          <div class="bg-slate-900 border border-slate-700 p-4 space-y-2.5 flex flex-col justify-between">
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-bold text-white">📍 ${escapeHtml(name)}</h3>
+                  ${locId ? `<span class="text-[10px] font-mono text-slate-400">${escapeHtml(locId)}</span>` : ''}
+                </div>
+                <div class="flex flex-wrap gap-1">
+                  <span class="px-2 py-0.5 text-[10px] font-semibold bg-sky-500/15 border border-sky-400/35 text-sky-200">${invCount} Merch</span>
+                  <span class="px-2 py-0.5 text-[10px] font-semibold bg-amber-400/15 border border-amber-400/35 text-amber-200">${propCount} Set/Prop</span>
+                </div>
+              </div>
+              ${addr ? `<p class="text-xs text-slate-200 whitespace-pre-line">📮 ${escapeHtml(addr)} <a href="${escapeHtml(mapsUrl)}" target="_blank" rel="noopener noreferrer" class="ml-1 text-[11px] font-semibold text-sky-300 hover:text-sky-200 underline">Map ↗</a></p>` : `<p class="text-xs text-slate-500 italic">No mailing address added yet — click Edit to add one.</p>`}
+              ${contact ? `<p class="text-xs text-slate-300">👤 <strong class="text-lime-300">${escapeHtml(contact)}</strong></p>` : ''}
+              ${notes ? `<p class="text-xs text-slate-400 whitespace-pre-line">${escapeHtml(notes)}</p>` : ''}
+            </div>
+            <div class="flex flex-wrap items-center justify-end gap-1.5 pt-2 border-t border-slate-800">
+              <button type="button" data-loc-edit="${realIdx}" class="px-3 py-1 text-xs font-bold bg-slate-800 hover:bg-slate-700 border border-slate-600 text-lime-300 cursor-pointer">Edit</button>
+              <button type="button" data-loc-delete="${realIdx}" class="px-3 py-1 text-xs font-bold bg-slate-800 hover:bg-red-900 border border-slate-700 text-red-300 cursor-pointer">Delete</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+    document.getElementById('storage-search')?.addEventListener('input', renderStorageLocations);
+    document.getElementById('btn-add-storage-location')?.addEventListener('click', () => {
+      if (!Array.isArray(state.storageLocations)) state.storageLocations = [];
+      const newId = 'LOC-' + Date.now().toString().slice(-4);
+      openRecordModal('storageLocations', -1, { 'Location ID': newId, 'Location Name': '', 'Address': '', 'Contact / Handler': '', 'Notes': '' });
+    });
+    document.getElementById('storage-locations-grid')?.addEventListener('click', (e) => {
+      const editBtn = e.target.closest('[data-loc-edit]');
+      if (editBtn) {
+        const idx = parseInt(editBtn.dataset.locEdit, 10);
+        if (!isNaN(idx) && state.storageLocations[idx]) openRecordModal('storageLocations', idx);
+        return;
+      }
+      const delBtn = e.target.closest('[data-loc-delete]');
+      if (delBtn) {
+        const idx = parseInt(delBtn.dataset.locDelete, 10);
+        if (!isNaN(idx) && state.storageLocations[idx]) deleteRecord('storageLocations', idx);
+      }
+    });
+
+  
+    // === v1.7.45 EDIT EXISTING TASKS ===
+    let editTaskCtx = null;
+    function openEditTaskModal(ctx) {
+      editTaskCtx = ctx;
+      const t = ctx.lead || {};
+      const titleInp = document.getElementById('edit-task-title');
+      const dueInp = document.getElementById('edit-task-due');
+      const evSel = document.getElementById('edit-task-event');
+      const detInp = document.getElementById('edit-task-details');
+      const sub = document.getElementById('edit-task-modal-subtitle');
+      if (titleInp) titleInp.value = String(t['Title'] || '').trim();
+      if (dueInp) dueInp.value = String(t['Due Date'] || '').trim().slice(0, 10);
+      if (detInp) detInp.value = String(t['Details'] || '');
+      if (evSel) {
+        const curEv = String(t['Event Name'] || '').trim();
+        const evNames = Array.from(new Set((state.events || []).map((ev) => String(ev['Event Name'] || '').trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b));
+        if (curEv && !evNames.includes(curEv)) evNames.unshift(curEv);
+        evSel.innerHTML = '<option value="">No event link</option>' + evNames.map((n) => `<option value="${escapeHtml(n)}" ${n === curEv ? 'selected' : ''}>${escapeHtml(n)}</option>`).join('');
+      }
+      if (sub) {
+        sub.textContent = ctx.groupId
+          ? `Group task — changes update all ${ctx.rows.length} crew members while keeping everyone's completion status.`
+          : `Editing task for ${t['Assigned To Name'] || t['Assigned To Email'] || 'assignee'}.`;
+      }
+      document.getElementById('edit-task-modal')?.classList.remove('hidden');
+      titleInp?.focus();
+    }
+    function closeEditTaskModal() {
+      editTaskCtx = null;
+      document.getElementById('edit-task-modal')?.classList.add('hidden');
+    }
+    document.getElementById('btn-close-edit-task')?.addEventListener('click', closeEditTaskModal);
+    document.getElementById('btn-cancel-edit-task')?.addEventListener('click', closeEditTaskModal);
+    document.getElementById('edit-task-modal')?.addEventListener('click', (e) => {
+      if (e.target && e.target.id === 'edit-task-modal') closeEditTaskModal();
+    });
+    document.getElementById('edit-task-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!editTaskCtx) return;
+      const title = (document.getElementById('edit-task-title')?.value || '').trim();
+      if (!title) { showToast('Task title is required.', true); return; }
+      const dueDate = (document.getElementById('edit-task-due')?.value || '').trim();
+      const eventName = (document.getElementById('edit-task-event')?.value || '').trim();
+      const details = (document.getElementById('edit-task-details')?.value || '').trim();
+      const res = await postSheetAction({
+        action: 'updateTaskDetails',
+        taskId: editTaskCtx.taskId || '',
+        groupId: editTaskCtx.groupId || '',
+        title,
+        dueDate,
+        eventName,
+        details
+      });
+      if (res && res.status === 'ok') {
+        showToast(editTaskCtx.groupId ? `Updated group task (${res.updatedCount || editTaskCtx.rows.length} rows)!` : 'Task updated!');
+        closeEditTaskModal();
+        await syncFromSheet(true);
+      } else {
+        showToast((res && res.message) ? res.message : 'Could not update task.', true);
+      }
+    });
+
   </script>
+
+  <!-- Edit Existing Task Modal (v1.7.45) -->
+  <div id="edit-task-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="edit-task-modal-title">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h3 id="edit-task-modal-title" class="text-base font-bold text-white">✏️ Edit Task</h3>
+          <p id="edit-task-modal-subtitle" class="text-xs text-slate-400 mt-0.5">Update title, due date, linked event, or details.</p>
+        </div>
+        <button id="btn-close-edit-task" type="button" class="text-slate-400 hover:text-white text-xs px-2.5 py-1 border border-slate-700 cursor-pointer">Close</button>
+      </div>
+      <form id="edit-task-form" class="space-y-3">
+        <div>
+          <label for="edit-task-title" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Task Title</label>
+          <input id="edit-task-title" type="text" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-lime-400" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="edit-task-due" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Due Date (Optional)</label>
+            <input id="edit-task-due" type="date" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-lime-400" />
+          </div>
+          <div>
+            <label for="edit-task-event" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Linked Event</label>
+            <select id="edit-task-event" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-lime-400">
+              <option value="">No event link</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="edit-task-details" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Details / Notes</label>
+          <textarea id="edit-task-details" rows="4" placeholder="Add more info, instructions, or links..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-lime-400"></textarea>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button id="btn-cancel-edit-task" type="button" class="px-3.5 py-2 border border-slate-700 text-xs text-slate-200 hover:text-white cursor-pointer">Cancel</button>
+          <button type="submit" class="px-4 py-2 bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs cursor-pointer">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
 </body>
 </html>
