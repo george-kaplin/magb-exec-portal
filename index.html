@@ -705,7 +705,7 @@ body.synthwave-mode select {
     }
     body.rgb-mode .slime-drops { display: none !important; }
 
-    /* === v1.7.30 Ecto-1 Animated Banner Sprites & Stylized Era Backdrops === */
+    /* === v1.7.31 Ecto-1 Animated Banner Sprites & Stylized Era Backdrops === */
     .ecto-sprite {
       display: none;
       position: absolute;
@@ -800,7 +800,7 @@ body.synthwave-mode select {
     }
 
 
-    /* Proton Stream & Sparks Task Alert (v1.7.30) */
+    /* Proton Stream & Sparks Task Alert (v1.7.31) */
     @keyframes protonStream {
       0% { background-position: 0% 50%; }
       100% { background-position: 200% 50%; }
@@ -861,11 +861,13 @@ body.synthwave-mode select {
     .proton-spark.s2 { top: 64%; left: 42%; animation: protonSparkDriftA 2.3s linear infinite 0.5s; }
     .proton-spark.s3 { top: 32%; right: 12%; animation: protonSparkDriftB 2.0s linear infinite 0.25s; }
     .proton-spark.s4 { top: 66%; right: 34%; animation: protonSparkDriftB 2.4s linear infinite 0.8s; }
+    body.synthwave-mode .nav-tab.has-proton-tasks,
     .nav-tab.has-proton-tasks {
       position: relative;
       overflow: hidden;
       border-color: #fb923c !important;
-      animation: protonPulseGlow 1.9s ease-in-out infinite;
+      box-shadow: 0 0 10px rgba(251, 146, 60, 0.75), 0 0 20px rgba(56, 189, 248, 0.5) !important;
+      animation: protonPulseGlow 1.6s ease-in-out infinite !important;
     }
     .nav-tab.has-proton-tasks::after {
       content: "";
@@ -1753,7 +1755,7 @@ body.synthwave-mode select {
 
   <!-- 5. Classic Arcade Footer -->
   <footer class="max-w-5xl w-full mx-auto px-4 pt-4 pb-2 flex flex-col sm:flex-row items-center justify-center gap-2 text-center text-[11px] pixel-font text-slate-400">
-    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.7.30</span></span>
+    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.7.31</span></span>
     <button id="btn-manual-refresh" type="button" title="Refresh from Google Sheet" class="hidden inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium bg-slate-900 border border-slate-700 text-lime-300 hover:text-white whitespace-nowrap"><span id="exec-auth-badge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mr-1.5"></span><span id="sync-status-label">Synced</span><span>↻</span></button>
   </footer>
   <!-- Bottom Ghostbusters Caution Stripe -->
@@ -2504,7 +2506,7 @@ body.synthwave-mode select {
   </div>
 
   <script>
-    const APP_VERSION = 'v1.7.30';
+    const APP_VERSION = 'v1.7.31';
     const CURRENT_YEAR = String(new Date().getFullYear());
     document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
@@ -7845,7 +7847,7 @@ body.synthwave-mode select {
 
     document.getElementById('btn-close-photo-modal').addEventListener('click', () => document.getElementById('photo-modal').classList.add('hidden'));
 
-    // === v1.7.30 AI ASSISTANT HANDLERS ===
+    // === v1.7.31 AI ASSISTANT HANDLERS ===
     let aiOutputCtx = null;
     async function runAiOutputModal() {
       if (!aiOutputCtx) return;
@@ -9982,7 +9984,7 @@ body.synthwave-mode select {
 
     document.getElementById('btn-theme-rgb')?.addEventListener('click', () => { if (typeof play8BitBeep === 'function') play8BitBeep(690, 0.05); applyTheme('rgb'); });
 
-    // === v1.7.30 TASKS MODULE (EXEC) ===
+    // === v1.7.31 TASKS MODULE (EXEC) ===
     var execTaskFilter = 'open';
     function parseTaskReplies(raw) {
       if (Array.isArray(raw)) return raw;
@@ -10016,9 +10018,25 @@ body.synthwave-mode select {
         if (curE) eSel.value = curE;
       }
     }
+    function getSignedInExecEmail() {
+      try {
+        if (typeof execIdToken !== 'undefined' && execIdToken && String(execIdToken).includes('.')) {
+          const b64 = String(execIdToken).split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+          const payload = JSON.parse(atob(b64));
+          const em = String(payload.email || '').trim().toLowerCase();
+          if (em) return em;
+        }
+      } catch (e) {}
+      try {
+        const badgeText = String(document.getElementById('exec-auth-badge')?.textContent || '');
+        const m = badgeText.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/);
+        if (m) return m[0].trim().toLowerCase();
+      } catch (e) {}
+      return '';
+    }
     function getMyOpenExecTasks() {
       const tasks = Array.isArray(state.tasks) ? state.tasks : [];
-      const myEmail = String(typeof execUserEmail !== 'undefined' ? execUserEmail : '').trim().toLowerCase();
+      const myEmail = getSignedInExecEmail();
       if (!myEmail) return [];
       const me = (state.members || []).find((m) =>
         String(m['Email Address'] || '').trim().toLowerCase() === myEmail ||
@@ -10059,7 +10077,7 @@ body.synthwave-mode select {
       syncProtonTaskAlert();
       const tasks = Array.isArray(state.tasks) ? state.tasks : [];
       const today = new Date().toISOString().slice(0, 10);
-      const myEmail = String(typeof execUserEmail !== 'undefined' ? execUserEmail : '').toLowerCase();
+      const myEmail = getSignedInExecEmail();
       const openTasks = tasks.filter((t) => String(t['Status'] || 'Open').trim().toLowerCase() !== 'done');
       const doneTasks = tasks.filter((t) => String(t['Status'] || '').trim().toLowerCase() === 'done');
 
