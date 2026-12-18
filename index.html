@@ -718,7 +718,7 @@ body.synthwave-mode select {
     }
     body.rgb-mode .slime-drops { display: none !important; }
 
-    /* === v1.7.47 Ecto-1 Animated Banner Sprites & Stylized Era Backdrops === */
+    /* === v1.7.49 Ecto-1 Animated Banner Sprites & Stylized Era Backdrops === */
     .ecto-sprite {
       display: none;
       position: absolute;
@@ -1079,7 +1079,7 @@ body.synthwave-mode select {
     }
 
 
-    /* Proton Stream & Sparks Task Alert (v1.7.47) */
+    /* Proton Stream & Sparks Task Alert (v1.7.49) */
     @keyframes protonStream {
       0% { background-position: 0% 50%; }
       100% { background-position: 200% 50%; }
@@ -1313,8 +1313,15 @@ body.synthwave-mode select {
     <!-- TAB 1: EVENTS & RSVP (All 21 Non-Checklist Columns) -->
     <!-- Group Sub-Nav Bars -->
     <div id="subnav-inventory" class="hidden mt-2 flex flex-wrap items-center gap-2 bg-slate-900 border border-slate-800 p-2">
-      <button type="button" data-inv-sub="merchandise" class="px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950">Stock &amp; Merch <span id="lowstock-count-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] bg-slate-800 text-pink-300 border border-pink-500/40" title="Low stock items">0</span></button>
-      <button type="button" data-inv-sub="raffles" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Raffles &amp; Auctions</button>
+      <button type="button" data-inv-sub="all" class="px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950 rounded">All</button>
+      <button type="button" data-inv-sub="merchandise" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300 rounded">Merch</button>
+      <button type="button" data-inv-sub="patches" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300 rounded">Patches</button>
+      <button type="button" data-inv-sub="slimelab" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300 rounded">Slime Lab</button>
+      <button type="button" data-inv-sub="lowstock" class="px-3 py-1.5 text-xs font-semibold text-pink-300 hover:text-pink-200 rounded">Low Stock (≤5) <span id="lowstock-count-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] bg-slate-800 text-pink-300 border border-pink-500/40" title="Low stock items">0</span></button>
+      <span class="hidden sm:inline-block h-5 w-px bg-slate-700 mx-0.5" aria-hidden="true"></span>
+      <button type="button" data-inv-sub="raffle-items" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300 rounded">Raffle Items</button>
+      <button type="button" data-inv-sub="raffle-baskets" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300 rounded">Baskets</button>
+      <button type="button" data-inv-sub="auctions" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300 rounded">Auctions</button>
     </div>
     <div id="subnav-events" class="mt-2 flex flex-wrap items-center gap-2 bg-slate-900 border border-slate-800 p-2">
       <button type="button" data-evt-sub="official" class="px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950">Events Overview</button>
@@ -1392,41 +1399,33 @@ body.synthwave-mode select {
     </main>
 
     <!-- TAB 2: MERCH (Add, Edit, Delete, Split Storage) -->
-    <section id="panel-merch" class="hidden mt-4 space-y-4">
-      <details id="vendors-drawer" class="bg-slate-900 border border-slate-800 rounded-xl p-3">
-        <summary class="cursor-pointer select-none flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-lime-300">
-          <span>📦 Vendors &amp; Reorder Directory</span>
-          <span class="text-[11px] font-normal text-slate-400">Expand for suppliers, MOQs &amp; reorder links</span>
-        </summary>
-        <div class="mt-3 pt-3 border-t border-slate-800 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <p class="text-xs text-slate-400">Store websites, suppliers, MOQs, and account notes for pins, patches, stickers, slime supplies, and merch.</p>
-            <div class="flex flex-wrap items-center gap-2 shrink-0 w-full sm:w-auto">
-              <input id="vendors-search" type="search" placeholder="Search vendors or items..." class="flex-1 min-w-[150px] sm:w-52 bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" />
-              <button id="btn-add-vendor" type="button" class="px-3 py-1.5 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs shrink-0">+ Add Vendor</button>
-            </div>
-          </div>
-          <div id="vendors-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch"></div>
+    <section id="panel-merch" class="hidden mt-3 space-y-3">
+      <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2 min-w-0">
+          <h2 class="text-base font-bold text-white shrink-0">Merchandise Inventory</h2>
+          <button id="merch-low-stock-alert" type="button" class="hidden px-2 py-0.5 text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40 shrink-0"></button>
+          <div id="pager-bar-merch" data-inline="1" class="hidden flex flex-wrap items-center gap-1.5 text-[11px] bg-slate-900/70 border border-slate-800 rounded-lg px-2 py-0.5"></div>
         </div>
-      </details>
-      <div class="flex flex-wrap items-center gap-2 bg-slate-900 border border-slate-800 p-2 rounded-lg">
-        <button type="button" data-merch-sub="all" class="px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950 rounded">All</button>
-        <button type="button" data-merch-sub="merchandise" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300 rounded">Merch</button>
-        <button type="button" data-merch-sub="patches" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300 rounded">Patches</button>
-        <button type="button" data-merch-sub="slimelab" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300 rounded">Slime Lab</button>
-        <button type="button" data-merch-sub="lowstock" class="px-3 py-1.5 text-xs font-semibold text-pink-300 hover:text-pink-200 rounded">Low Stock (≤5)</button>
+        <div class="flex flex-wrap items-center gap-1.5 shrink-0 w-full xl:w-auto">
+          <input id="merch-search" type="search" placeholder="Search merch or storage..." class="flex-1 min-w-[140px] sm:w-48 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" />
+          <button id="btn-vendors-toggle" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 font-bold text-xs shrink-0" title="Toggle Vendors &amp; Reorder Directory">📦 Vendors</button>
+          <button id="btn-merch-report" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-lime-300 border border-slate-700 font-bold text-xs shrink-0">📊 Merch Report</button>
+          <button id="btn-open-etsy-import" type="button" class="px-2.5 py-1.5 rounded-lg bg-orange-400 hover:bg-orange-300 text-slate-950 font-bold text-xs shrink-0">📥 Import Etsy / ✨ AI</button>
+          <button id="btn-add-merch" type="button" class="px-3 py-1.5 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs shrink-0">+ Add Merch</button>
+        </div>
       </div>
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div>
-          <div class="flex flex-wrap items-center gap-2"><h2 class="text-base font-bold text-white">Merchandise Inventory</h2><button id="merch-low-stock-alert" type="button" class="hidden px-2 py-0.5 text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40"></button></div>
-          <p class="text-xs text-slate-400">Add, edit, delete, or split merch quantities across storage locations.</p>
+      <div id="vendors-drawer" class="hidden bg-slate-900 border border-sky-400/40 rounded-xl p-3 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-bold text-sky-300">📦 Vendors &amp; Reorder Directory</p>
+            <p class="text-[11px] text-slate-400">Store websites, suppliers, MOQs, and account notes for pins, patches, stickers, slime supplies, and merch.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0 w-full sm:w-auto">
+            <input id="vendors-search" type="search" placeholder="Search vendors or items..." class="flex-1 min-w-[150px] sm:w-52 bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" />
+            <button id="btn-add-vendor" type="button" class="px-3 py-1.5 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs shrink-0">+ Add Vendor</button>
+          </div>
         </div>
-        <div class="flex flex-wrap items-center gap-2 shrink-0 w-full lg:w-auto">
-          <input id="merch-search" type="search" placeholder="Search merch or storage..." class="flex-1 min-w-[150px] sm:w-52 bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" />
-          <button id="btn-merch-report" type="button" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-lime-300 border border-slate-700 font-bold text-xs shrink-0">📊 Merch Report</button>
-          <button id="btn-open-etsy-import" type="button" class="px-3 py-2 rounded-lg bg-orange-400 hover:bg-orange-300 text-slate-950 font-bold text-xs shrink-0">📥 Import Etsy / ✨ AI</button>
-          <button id="btn-add-merch" type="button" class="px-3.5 py-2 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs shrink-0">+ Add Merch</button>
-        </div>
+        <div id="vendors-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch"></div>
       </div>
       <div id="merch-report-bar" class="hidden bg-slate-900 border border-lime-400/40 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
         <div class="text-xs text-slate-200"><strong class="text-lime-300">Merchandise &amp; Inventory Valuation Report</strong> <span class="text-slate-400">— Export full stock, SKUs, storage locations, cost &amp; retail totals.</span></div>
@@ -1466,11 +1465,6 @@ body.synthwave-mode select {
 
     <!-- TAB 3: RAFFLES (Separate Area, Same Controls + Split Storage) -->
     <section id="panel-raffles" class="hidden mt-4 space-y-4">
-      <div class="flex flex-wrap items-center gap-2 bg-slate-900 border border-slate-800 p-2 rounded-lg">
-        <button type="button" data-raffle-sub="items" class="px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950">Raffle Items</button>
-        <button type="button" data-raffle-sub="baskets" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Raffle Baskets</button>
-        <button type="button" data-raffle-sub="auctions" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Auctions</button>
-      </div>
 
       <!-- Sub-panel: Raffle Items -->
       <div id="subpanel-raffle-items" class="space-y-4">
@@ -2098,7 +2092,7 @@ body.synthwave-mode select {
 
   <!-- 5. Classic Arcade Footer -->
   <footer class="max-w-5xl w-full mx-auto px-4 pt-4 pb-2 flex flex-col sm:flex-row items-center justify-center gap-2 text-center text-[11px] pixel-font text-slate-400">
-    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.7.47</span></span>
+    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.7.49</span></span>
     <button id="btn-manual-refresh" type="button" title="Refresh from Google Sheet" class="hidden inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium bg-slate-900 border border-slate-700 text-lime-300 hover:text-white whitespace-nowrap"><span id="exec-auth-badge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mr-1.5"></span><span id="sync-status-label">Synced</span><span>↻</span></button>
   </footer>
   <!-- Bottom Ghostbusters Caution Stripe -->
@@ -2849,7 +2843,7 @@ body.synthwave-mode select {
   </div>
 
   <script>
-    const APP_VERSION = 'v1.7.47';
+    const APP_VERSION = 'v1.7.49';
     const CURRENT_YEAR = String(new Date().getFullYear());
     document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
@@ -3566,7 +3560,7 @@ body.synthwave-mode select {
       document.getElementById('storage-locations-list').innerHTML = state.locations.map((l) => `<option value="${escapeHtml(l)}"></option>`).join('');
     }
 
-    let invSubTab = 'merchandise';
+    let invSubTab = 'all';
     let spSubTab = 'props';
     let finSubTab = 'expenses';
 
@@ -3606,24 +3600,32 @@ body.synthwave-mode select {
       }
     }
 
+    function updateUnifiedInvButtons(activeKey) {
+      document.querySelectorAll('[data-inv-sub]').forEach((b) => {
+        const active = b.dataset.invSub === activeKey;
+        if (b.dataset.invSub === 'lowstock') {
+          b.className = active ? 'px-3 py-1.5 text-xs font-semibold bg-pink-500 text-slate-950 rounded' : 'px-3 py-1.5 text-xs font-semibold text-pink-300 hover:text-pink-200 rounded';
+        } else {
+          b.className = active ? 'px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950 rounded' : 'px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300 rounded';
+        }
+      });
+    }
     function switchInventorySubTab(sub) {
       const isRaffleGroup = ['raffles', 'raffle-items', 'raffle-baskets', 'auctions'].includes(sub);
-      const normSub = isRaffleGroup ? 'raffles' : 'merchandise';
-      invSubTab = normSub;
-      document.querySelectorAll('[data-inv-sub]').forEach((b) => {
-        const active = b.dataset.invSub === normSub;
-        b.className = active ? 'px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950' : 'px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300';
-      });
+      const rMap = { 'raffle-items': 'items', 'raffle-baskets': 'baskets', 'auctions': 'auctions' };
+      const rRev = { 'items': 'raffle-items', 'baskets': 'raffle-baskets', 'auctions': 'auctions' };
+      const activeKey = isRaffleGroup
+        ? (rMap[sub] ? sub : (rRev[raffleSubTab] || 'raffle-items'))
+        : (['all', 'merchandise', 'patches', 'slimelab', 'lowstock'].includes(sub) ? sub : (merchSubTab || 'all'));
+      invSubTab = activeKey;
+      updateUnifiedInvButtons(activeKey);
       document.getElementById('panel-merch').classList.toggle('hidden', isRaffleGroup);
       document.getElementById('panel-raffles').classList.toggle('hidden', !isRaffleGroup);
       if (!isRaffleGroup) {
         renderVendors();
-        if (['patches', 'slimelab'].includes(sub)) switchMerchSubTab(sub);
-        else if (merchLowOnly) switchMerchSubTab('lowstock');
-        else switchMerchSubTab(merchSubTab || 'all');
+        switchMerchSubTab(activeKey);
       } else {
-        const rMap = { 'raffle-items': 'items', 'raffle-baskets': 'baskets', 'auctions': 'auctions' };
-        switchRaffleSubTab(rMap[sub] || raffleSubTab || 'items');
+        switchRaffleSubTab(rMap[activeKey] || 'items');
       }
     }
 
@@ -5190,9 +5192,9 @@ body.synthwave-mode select {
           </div>
           <p class="text-xs text-slate-400">Handler: ${escapeHtml(p['Primary Handler'] || 'TBD')}${p['Assigned Event'] ? ' • Assigned: <strong class="text-pink-300">' + escapeHtml(p['Assigned Event']) + '</strong>' : ''}</p>
           ${p['Notes & Specifications'] ? `<p class="text-xs text-slate-500">${escapeHtml(p['Notes & Specifications'])}</p>` : ''}
-          <div class="flex justify-end gap-1.5 pt-2 border-t border-slate-800">
-            <button type="button" data-action="edit" class="px-2.5 py-1 bg-slate-800 text-lime-300 text-xs font-semibold border border-slate-700">Edit / Assign</button>
-            <button type="button" data-action="delete" class="px-2.5 py-1 bg-slate-800 text-red-400 text-xs font-medium border border-slate-700">Delete</button>
+          <div class="flex justify-end items-center gap-1.5 pt-2 border-t border-slate-800">
+            <button type="button" data-action="edit" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-lime-300 text-xs font-semibold border border-slate-700">Edit / Assign</button>
+            <button type="button" data-action="delete" class="px-2 py-1 bg-slate-800 hover:bg-red-950 text-red-400 text-xs font-medium border border-slate-700 inline-flex items-center justify-center" title="Delete" aria-label="Delete">🗑️</button>
           </div>
         `;
         const vp = card.querySelector('[data-action="view-photo"]'); if (vp) vp.addEventListener('click', () => openPhotoModal(p['Equipment / Prop Name'], getFullSrc(p['Photo'])));
@@ -5289,11 +5291,11 @@ body.synthwave-mode select {
               ${splitHtml}
             </div>
           </div>
-          <div class="flex flex-wrap gap-2 shrink-0">
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
             <button type="button" data-action="split" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-semibold border border-slate-700">Split Storage</button>
             <button type="button" data-action="edit" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-lime-300 text-xs font-semibold border border-slate-700">Edit</button>
-            <button type="button" data-action="delete" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-red-950 text-red-400 text-xs font-medium border border-slate-700">Delete</button>
-            <button type="button" data-quick-photo-btn class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-semibold border border-slate-700 cursor-pointer inline-flex items-center gap-1" title="Auto-resize & upload photo to Workspace Drive">${photoItem['Photo'] ? 'Change Photo' : '+ Upload Photo'}</button>
+            <button type="button" data-quick-photo-btn class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-semibold border border-slate-700 cursor-pointer inline-flex items-center justify-center" title="${photoItem['Photo'] ? 'Change Photo (auto-resize & upload to Workspace Drive)' : 'Upload Photo (auto-resize & upload to Workspace Drive)'}" aria-label="${photoItem['Photo'] ? 'Change Photo' : 'Upload Photo'}">📷</button>
+            <button type="button" data-action="delete" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-red-950 text-red-400 text-xs font-medium border border-slate-700 inline-flex items-center justify-center" title="Delete" aria-label="Delete">🗑️</button>
             <input type="file" accept="image/*" data-quick-photo class="hidden" />
           </div>
         `;
@@ -5417,10 +5419,10 @@ body.synthwave-mode select {
               ${primary['Notes'] ? `<p class="text-xs text-slate-500 mt-1 break-words">${escapeHtml(primary['Notes'])}</p>` : ''}
             </div>
           </div>
-          ${isSplit ? '' : `<div class="flex flex-wrap gap-2 shrink-0">
+          ${isSplit ? '' : `<div class="flex flex-wrap items-center gap-1.5 shrink-0">
             <button type="button" data-action="split" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-semibold border border-slate-700">Split Storage</button>
             <button type="button" data-action="edit" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-lime-300 text-xs font-semibold border border-slate-700">Edit</button>
-            <button type="button" data-action="delete" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-red-950 text-red-400 text-xs font-medium border border-slate-700">Delete</button>
+            <button type="button" data-action="delete" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-red-950 text-red-400 text-xs font-medium border border-slate-700 inline-flex items-center justify-center" title="Delete" aria-label="Delete">🗑️</button>
           </div>`}
         `;
         const vp = card.querySelector('[data-action="view-photo"]'); if (vp) vp.addEventListener('click', () => openPhotoModal(primary['Item Name'], getFullSrc(photoItem['Photo'])));
@@ -5452,6 +5454,7 @@ body.synthwave-mode select {
           b.className = active ? 'px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950 rounded' : 'px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300 rounded';
         }
       });
+      updateUnifiedInvButtons(sub);
       renderMerch();
     }
 
@@ -5491,6 +5494,7 @@ body.synthwave-mode select {
       document.getElementById('subpanel-raffle-items').classList.toggle('hidden', sub !== 'items');
       document.getElementById('subpanel-raffle-baskets').classList.toggle('hidden', sub !== 'baskets');
       document.getElementById('subpanel-raffle-auctions').classList.toggle('hidden', sub !== 'auctions');
+      updateUnifiedInvButtons(sub === 'baskets' ? 'raffle-baskets' : (sub === 'auctions' ? 'auctions' : 'raffle-items'));
       if (sub === 'baskets') renderBaskets();
       else if (sub === 'auctions') renderAuctions();
       else renderRaffles();
@@ -8302,7 +8306,7 @@ body.synthwave-mode select {
 
     document.getElementById('btn-close-photo-modal').addEventListener('click', () => document.getElementById('photo-modal').classList.add('hidden'));
 
-    // === v1.7.47 AI ASSISTANT HANDLERS ===
+    // === v1.7.49 AI ASSISTANT HANDLERS ===
     let aiOutputCtx = null;
     async function runAiOutputModal() {
       if (!aiOutputCtx) return;
@@ -10211,6 +10215,14 @@ body.synthwave-mode select {
       };
     }
 
+    document.getElementById('btn-vendors-toggle')?.addEventListener('click', () => {
+      const drawer = document.getElementById('vendors-drawer');
+      if (!drawer) return;
+      const opening = drawer.classList.contains('hidden');
+      drawer.classList.toggle('hidden');
+      if (opening) renderVendors();
+      document.getElementById('btn-vendors-toggle')?.classList.toggle('border-sky-400', opening);
+    });
     document.getElementById('btn-merch-report')?.addEventListener('click', () => {
       document.getElementById('merch-report-bar')?.classList.toggle('hidden');
     });
@@ -10451,7 +10463,7 @@ body.synthwave-mode select {
 
     document.getElementById('btn-theme-rgb')?.addEventListener('click', () => { if (typeof play8BitBeep === 'function') play8BitBeep(690, 0.05); applyTheme('rgb'); });
 
-    // === v1.7.47 TASKS MODULE (EXEC) ===
+    // === v1.7.49 TASKS MODULE (EXEC) ===
     var execTaskFilter = 'open';
     var pendingTaskFiles = [];
     function parseTaskReplies(raw) {
@@ -10995,7 +11007,7 @@ body.synthwave-mode select {
       } else showToast('Could not send reply.', true);
     });
 
-    // === v1.7.47 POST-SHOW ATTENDANCE RECONCILIATION ===
+    // === v1.7.49 POST-SHOW ATTENDANCE RECONCILIATION ===
     var reconcileCtx = { eventName: '', entries: [] };
     function ensureReconcileModal() {
       if (document.getElementById('reconcile-attendance-modal')) return;
@@ -11135,7 +11147,7 @@ body.synthwave-mode select {
       document.getElementById('reconcile-attendance-modal').classList.remove('hidden');
     }
   
-    // === v1.7.47 STORAGE LOCATIONS & FACILITIES ===
+    // === v1.7.49 STORAGE LOCATIONS & FACILITIES ===
     function getStorageLocationRecords() {
       if (!Array.isArray(state.storageLocations)) state.storageLocations = [];
       return state.storageLocations.filter((x) => String(x['Location Name'] || '').trim() && String(x['Location Name'] || '').trim() !== '__ADD_NEW__');
@@ -11216,7 +11228,7 @@ body.synthwave-mode select {
     });
 
   
-    // === v1.7.47 EDIT EXISTING TASKS ===
+    // === v1.7.49 EDIT EXISTING TASKS ===
     let editTaskCtx = null;
     function openEditTaskModal(ctx) {
       editTaskCtx = ctx;
@@ -11280,7 +11292,7 @@ body.synthwave-mode select {
 
   </script>
 
-  <!-- Edit Existing Task Modal (v1.7.47) -->
+  <!-- Edit Existing Task Modal (v1.7.49) -->
   <div id="edit-task-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="edit-task-modal-title">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
       <div class="flex items-start justify-between gap-4">
