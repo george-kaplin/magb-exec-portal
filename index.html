@@ -705,7 +705,7 @@ body.synthwave-mode select {
     }
     body.rgb-mode .slime-drops { display: none !important; }
 
-    /* === v1.7.32 Ecto-1 Animated Banner Sprites & Stylized Era Backdrops === */
+    /* === v1.7.38 Ecto-1 Animated Banner Sprites & Stylized Era Backdrops === */
     .ecto-sprite {
       display: none;
       position: absolute;
@@ -753,12 +753,19 @@ body.synthwave-mode select {
       0%, 100% { bottom: 6px; }
       50%      { bottom: 8px; }
     }
-    /* Stylized Era Backdrops (Pure CSS — Zero Extra Bandwidth) */
+    /* External Pixel-Art Era Backdrops (Hosted in Shared_Assets/Banners — Zero Base64 Bloat) */
+    body.gb1984-mode .slimer-track,
+    body.gb1989-mode .slimer-track,
+    body.gb2016-mode .slimer-track,
+    body.rgb-mode .slimer-track {
+      height: 112px !important;
+      background-repeat: no-repeat !important;
+      background-position: center bottom !important;
+      background-size: cover !important;
+      image-rendering: pixelated;
+    }
     body.gb1984-mode .slimer-track {
-      height: 100px !important;
-      background:
-        repeating-linear-gradient(90deg, rgba(251, 191, 36, 0.14) 0px, rgba(251, 191, 36, 0.14) 2px, transparent 2px, transparent 96px),
-        linear-gradient(180deg, #090d1a 0%, #141e38 56%, #1f2937 56%, #1f2937 78%, #0f172a 78%, #0f172a 100%) !important;
+      background-image: url('https://lh3.googleusercontent.com/d/1gYO_jr0SuPdIWH6V-UdPlxzBfh-m9ijR'), linear-gradient(180deg, #090d1a 0%, #141e38 56%, #0f172a 100%) !important;
       border-bottom: 3px solid #ef4444 !important;
       box-shadow: inset 0 -10px 22px rgba(239, 68, 68, 0.22), inset 0 10px 20px rgba(59, 130, 246, 0.15) !important;
     }
@@ -766,10 +773,7 @@ body.synthwave-mode select {
       filter: drop-shadow(0 0 8px rgba(59, 130, 246, 0.45)) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.85));
     }
     body.gb1989-mode .slimer-track {
-      height: 100px !important;
-      background:
-        repeating-linear-gradient(90deg, rgba(249, 115, 22, 0.28) 0px, rgba(249, 115, 22, 0.28) 28px, transparent 28px, transparent 56px),
-        linear-gradient(180deg, #160a24 0%, #3b0764 46%, #831843 72%, #1e1b2e 72%, #0c0a14 100%) !important;
+      background-image: url('https://lh3.googleusercontent.com/d/1ugDVsRAeo-nFRSGtDjyz-dpaywwi2CSG'), linear-gradient(180deg, #160a24 0%, #3b0764 46%, #831843 72%, #0c0a14 100%) !important;
       border-bottom: 3px solid #f97316 !important;
       box-shadow: inset 0 -12px 26px rgba(236, 72, 153, 0.35), inset 0 8px 18px rgba(249, 115, 22, 0.22) !important;
     }
@@ -777,10 +781,7 @@ body.synthwave-mode select {
       filter: drop-shadow(0 0 10px rgba(249, 115, 22, 0.55)) drop-shadow(0 0 16px rgba(236, 72, 153, 0.45));
     }
     body.gb2016-mode .slimer-track {
-      height: 100px !important;
-      background:
-        repeating-linear-gradient(90deg, rgba(56, 189, 248, 0.16) 0px, rgba(56, 189, 248, 0.16) 40px, transparent 40px, transparent 88px),
-        linear-gradient(180deg, #06131f 0%, #0e2f44 54%, #1e293b 54%, #0f172a 100%) !important;
+      background-image: url('https://lh3.googleusercontent.com/d/1PX3MSWNU11Qm13MDj5TPKskoJHhH48_E'), linear-gradient(180deg, #06131f 0%, #0e2f44 54%, #0f172a 100%) !important;
       border-bottom: 3px solid #38bdf8 !important;
       box-shadow: inset 0 -10px 24px rgba(250, 204, 21, 0.18), inset 0 10px 18px rgba(56, 189, 248, 0.24) !important;
     }
@@ -788,10 +789,7 @@ body.synthwave-mode select {
       filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.45)) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.85));
     }
     body.rgb-mode .slimer-track {
-      height: 100px !important;
-      background:
-        repeating-linear-gradient(90deg, rgba(250, 204, 21, 0.35) 0px, rgba(250, 204, 21, 0.35) 22px, transparent 22px, transparent 48px),
-        linear-gradient(180deg, #1e1b4b 0%, #4338ca 42%, #7e22ce 68%, #1e293b 68%, #0f172a 100%) !important;
+      background-image: url('https://lh3.googleusercontent.com/d/15-VRPnfaGSsgkF2GiL3xEHUdoLr1c-nx'), linear-gradient(180deg, #1e1b4b 0%, #4338ca 42%, #7e22ce 68%, #0f172a 100%) !important;
       border-bottom: 3px solid #facc15 !important;
       box-shadow: inset 0 -12px 24px rgba(74, 222, 128, 0.28), inset 0 8px 18px rgba(250, 204, 21, 0.25) !important;
     }
@@ -800,7 +798,7 @@ body.synthwave-mode select {
     }
 
 
-    /* Proton Stream & Sparks Task Alert (v1.7.32) */
+    /* Proton Stream & Sparks Task Alert (v1.7.38) */
     @keyframes protonStream {
       0% { background-position: 0% 50%; }
       100% { background-position: 200% 50%; }
@@ -1639,17 +1637,10 @@ body.synthwave-mode select {
             <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Task Title</span>
             <input id="task-title-input" type="text" placeholder="Task title (e.g., Bring spare tent to load-in)" class="w-full bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white" required />
           </label>
-          <div class="md:col-span-3 space-y-1">
-            <div class="flex items-center justify-between gap-1">
-              <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Assign To <span id="task-assignee-count" class="text-lime-300">(0)</span></span>
-              <span class="flex items-center gap-1 text-[10px]">
-                <button type="button" data-task-pick="exec" class="px-1 py-0.5 bg-slate-800 hover:bg-sky-500 hover:text-slate-950 text-sky-300 font-bold cursor-pointer">Exec</button>
-                <button type="button" data-task-pick="all" class="px-1 py-0.5 bg-slate-800 hover:bg-lime-400 hover:text-slate-950 text-lime-300 font-bold cursor-pointer">All</button>
-                <button type="button" data-task-pick="clear" class="px-1 py-0.5 bg-slate-800 hover:bg-red-500 hover:text-white text-slate-400 font-bold cursor-pointer">Clear</button>
-              </span>
-            </div>
-            <div id="task-assignee-picker" class="bg-slate-950 border border-slate-700 p-1.5 max-h-28 overflow-y-auto space-y-1 text-xs"></div>
-          </div>
+          <label class="md:col-span-3 block space-y-1">
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Assign To <span id="task-assignee-count" class="text-lime-300">(0)</span></span>
+            <select id="task-assignee-select" class="w-full bg-slate-950 border border-slate-700 px-2.5 py-2 text-xs text-white"></select>
+          </label>
           <label class="md:col-span-2 block space-y-1">
             <span class="block text-[10px] font-bold uppercase tracking-wider text-sky-300">Due Date (Optional)</span>
             <input id="task-due-input" type="date" aria-label="Due Date (Optional)" class="w-full bg-slate-950 border border-slate-700 px-2.5 py-2 text-xs text-white" title="Optional due date" />
@@ -1658,7 +1649,26 @@ body.synthwave-mode select {
             <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Linked Event</span>
             <select id="task-event-select" class="w-full bg-slate-950 border border-slate-700 px-2.5 py-2 text-xs text-white"><option value="">No event link</option></select>
           </label>
-          <textarea id="task-details-input" rows="2" placeholder="Optional details, links, or notes..." class="md:col-span-8 bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white"></textarea>
+          <div class="md:col-span-12 flex flex-wrap items-center gap-1.5 bg-slate-950/60 border border-slate-800 px-2.5 py-1.5 min-h-[34px]">
+            <span class="flex items-center gap-1 shrink-0 mr-1">
+              <button type="button" data-task-pick="exec" class="px-2 py-0.5 text-[10px] font-bold bg-slate-800 hover:bg-sky-400 hover:text-slate-950 text-sky-300 border border-sky-500/30 cursor-pointer">All Exec</button>
+              <button type="button" data-task-pick="member" class="px-2 py-0.5 text-[10px] font-bold bg-slate-800 hover:bg-purple-400 hover:text-slate-950 text-purple-200 border border-purple-400/30 cursor-pointer">Members</button>
+              <button type="button" data-task-pick="all" class="px-2 py-0.5 text-[10px] font-bold bg-slate-800 hover:bg-lime-400 hover:text-slate-950 text-lime-300 border border-lime-500/30 cursor-pointer">All</button>
+              <button type="button" data-task-pick="clear" class="px-2 py-0.5 text-[10px] font-bold bg-slate-800 hover:bg-red-500 hover:text-white text-slate-400 border border-slate-700 cursor-pointer">Clear</button>
+            </span>
+            <div id="task-assignee-chips" class="flex flex-wrap items-center gap-1 flex-1 min-w-0"></div>
+          </div>
+          <div class="md:col-span-8 space-y-1.5">
+            <textarea id="task-details-input" rows="2" placeholder="Optional details, links, or notes..." class="w-full bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white"></textarea>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-slate-800 hover:bg-sky-500/20 border border-slate-700 hover:border-sky-400/50 text-[11px] font-semibold text-sky-300 cursor-pointer">
+                <span>📎 Attach File(s)</span>
+                <input id="task-files-input" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.png,.jpg,.jpeg,.webp,.gif" class="hidden" />
+              </label>
+              <span class="text-[10px] text-slate-500">PDF, Doc, Sheet, or Photo (max 8 MB each)</span>
+              <div id="task-files-preview" class="flex flex-wrap items-center gap-1"></div>
+            </div>
+          </div>
           <div class="md:col-span-4 flex flex-col justify-between gap-2">
             <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
               <input id="task-send-email-chk" type="checkbox" checked class="accent-lime-400" />
@@ -1762,7 +1772,7 @@ body.synthwave-mode select {
 
   <!-- 5. Classic Arcade Footer -->
   <footer class="max-w-5xl w-full mx-auto px-4 pt-4 pb-2 flex flex-col sm:flex-row items-center justify-center gap-2 text-center text-[11px] pixel-font text-slate-400">
-    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.7.32</span></span>
+    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.7.38</span></span>
     <button id="btn-manual-refresh" type="button" title="Refresh from Google Sheet" class="hidden inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium bg-slate-900 border border-slate-700 text-lime-300 hover:text-white whitespace-nowrap"><span id="exec-auth-badge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mr-1.5"></span><span id="sync-status-label">Synced</span><span>↻</span></button>
   </footer>
   <!-- Bottom Ghostbusters Caution Stripe -->
@@ -2513,7 +2523,7 @@ body.synthwave-mode select {
   </div>
 
   <script>
-    const APP_VERSION = 'v1.7.32';
+    const APP_VERSION = 'v1.7.38';
     const CURRENT_YEAR = String(new Date().getFullYear());
     document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
@@ -2963,6 +2973,27 @@ body.synthwave-mode select {
         applyExecRolePermissions();
         if (Array.isArray(p.events)) state.events = p.events.sort((a, b) => (normIsoDate(b['Start Date']) || '0000-00-00').localeCompare(normIsoDate(a['Start Date']) || '0000-00-00'));
         if (Array.isArray(p.intake)) state.intake = p.intake;
+        if (Array.isArray(p.rsvpRows)) {
+          state.rsvpRows = p.rsvpRows;
+          const map = {};
+          p.rsvpRows.forEach((row) => {
+            const evN = String(row['Event Name'] || '').trim();
+            const mN = String(row['Member Name'] || '').trim();
+            if (!evN || !mN) return;
+            if (!map[evN]) map[evN] = [];
+            const resp = String(row['Response'] || row['Status'] || 'Yes').trim() || 'Yes';
+            map[evN].push({
+              name: mN,
+              status: resp,
+              attendance: String(row['Attendance'] || '').trim(),
+              attendanceNote: String(row['Attendance Note'] || '').trim(),
+              reconciledBy: String(row['Reconciled By'] || '').trim(),
+              note: String(row['Note'] || '').trim(),
+              isGuest: !isRosterMember(mN)
+            });
+          });
+          state.rsvps = map;
+        }
         if (Array.isArray(p.vendors)) { state.vendors = p.vendors; if (p.vendors[0]) state.headers.vendors = Object.keys(p.vendors[0]).filter((k) => k !== '_row'); }
         if (Array.isArray(p.dues)) state.dues = p.dues;
         if (Array.isArray(p.invoices)) { state.invoices = p.invoices; if (p.invoices[0]) state.headers.invoices = Object.keys(p.invoices[0]).filter((k) => k !== '_row'); }
@@ -4563,12 +4594,34 @@ body.synthwave-mode select {
                     <div class="flex flex-wrap gap-1.5">
                       ${entries.length ? entries.map((r) => {
                         const isGuest = !isRosterMember(r.name);
-                        const cls = r.status === 'No'
-                          ? 'bg-red-950/50 text-red-300 border-red-500/40 line-through'
-                          : (isGuest ? 'bg-amber-950/50 text-amber-200 border-amber-400/60' : 'bg-slate-800 text-slate-200 border-slate-700');
+                        const att = String(r.attendance || '').trim().toLowerCase();
+                        const cls = att === 'no-show'
+                          ? 'bg-red-950/70 text-red-200 border-red-500 font-semibold'
+                          : (att === 'attended'
+                            ? 'bg-lime-500/15 text-lime-200 border-lime-400/50'
+                            : (att === 'excused'
+                              ? 'bg-amber-500/15 text-amber-200 border-amber-400/50'
+                              : (r.status === 'No'
+                                ? 'bg-red-950/50 text-red-300 border-red-500/40 line-through'
+                                : (isGuest ? 'bg-amber-950/50 text-amber-200 border-amber-400/60' : 'bg-slate-800 text-slate-200 border-slate-700'))));
+                        const attPrefix = att === 'attended' ? '✓ ' : (att === 'no-show' ? '✗ ' : (att === 'excused' ? '~ ' : (r.status === 'Tentative' ? '? ' : '')));
                         const gTag = isGuest ? ' <span class="px-1 py-0.5 text-[10px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/50">GUEST</span>' : '';
-                        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 text-xs border ${cls}">${r.status === 'Tentative' ? '? ' : ''}${escapeHtml(r.name)}${gTag}</span>`;
+                        const tip = r.attendanceNote ? ` title="${escapeHtml(r.attendanceNote)}"` : '';
+                        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 text-xs border ${cls}"${tip}>${attPrefix}${escapeHtml(r.name)}${gTag}</span>`;
                       }).join('') : '<span class="text-xs text-slate-500 italic">No RSVPs yet</span>'}
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      ${(() => {
+                        const attDone = entries.filter((r) => r.attendance).length;
+                        const noShowCnt = entries.filter((r) => String(r.attendance || '').toLowerCase() === 'no-show').length;
+                        const label = noShowCnt > 0
+                          ? `⚠ Reconcile (${noShowCnt} No-Show${noShowCnt === 1 ? '' : 's'})`
+                          : (attDone > 0 ? `✓ Attendance (${attDone}/${entries.length})` : '📋 Reconcile Attendance');
+                        const bCls = noShowCnt > 0
+                          ? 'bg-red-500/20 hover:bg-red-500/35 text-red-200 border-red-400/60'
+                          : (attDone > 0 ? 'bg-lime-500/15 hover:bg-lime-500/25 text-lime-200 border-lime-400/40' : 'bg-slate-800 hover:bg-sky-500/25 text-sky-200 border-sky-400/40');
+                        return `<button type="button" data-action="reconcile-evt" class="px-2.5 py-1 text-[11px] font-bold border ${bCls} cursor-pointer">${label}</button>`;
+                      })()}
                     </div>
                     <form data-rsvp-form class="flex flex-wrap gap-2">
                       <input type="text" list="member-roster-list" placeholder="Member name..." class="flex-1 min-w-[140px] bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" />
@@ -4691,6 +4744,8 @@ body.synthwave-mode select {
         if (chkBtn) chkBtn.addEventListener('click', () => openChecklistModal(state.events.indexOf(evt)));
         const edBtn = card.querySelector('[data-action="edit-evt"]');
         if (edBtn) edBtn.addEventListener('click', () => openRecordModal('events', state.events.indexOf(evt)));
+        const recBtn = card.querySelector('[data-action="reconcile-evt"]');
+        if (recBtn) recBtn.addEventListener('click', () => openReconcileModal(title));
         const draftBtn = card.querySelector('[data-action="ai-draft-evt"]');
         if (draftBtn) draftBtn.addEventListener('click', () => openAiEventDraftModal(evt));
         const delBtn = card.querySelector('[data-action="delete-evt"]');
@@ -5662,6 +5717,19 @@ body.synthwave-mode select {
               <p class="text-sm font-bold text-white">${escapeHtml(m['Full Name'] || 'Unnamed')}</p>
               <span class="px-2 py-0.5 rounded text-[11px] font-semibold ${m['Status'] === 'Active' ? 'bg-lime-400/15 text-lime-300 border border-lime-400/30' : (['Trial Period', 'Applicant', 'Rookie'].includes(m['Status']) ? 'bg-yellow-400/15 text-yellow-300 border border-yellow-400/40' : 'bg-red-500/20 text-red-300 border border-red-500/50')}">Status: ${escapeHtml(m['Status'] || 'Active')}</span>
               <span class="text-xs text-slate-400">${escapeHtml(m['Operational Role'] || m['Membership'] || '')}</span>
+              ${(() => {
+                const nmLow = String(m['Full Name'] || '').trim().toLowerCase();
+                if (!nmLow || !Array.isArray(state.rsvpRows)) return '';
+                const mine = state.rsvpRows.filter((r) => String(r['Member Name'] || '').trim().toLowerCase() === nmLow && String(r['Attendance'] || '').trim());
+                if (!mine.length) return '';
+                const attC = mine.filter((r) => String(r['Attendance']).toLowerCase() === 'attended').length;
+                const nsRows = mine.filter((r) => String(r['Attendance']).toLowerCase() === 'no-show');
+                if (nsRows.length > 0) {
+                  const detail = nsRows.map((r) => `${r['Event Name'] || 'Event'}${r['Attendance Note'] ? ' (' + r['Attendance Note'] + ')' : ''}`).join(' • ');
+                  return `<span class="px-2 py-0.5 text-[10px] font-bold bg-red-500/20 text-red-200 border border-red-400/50" title="${escapeHtml('No-Shows: ' + detail)}">✗ ${nsRows.length} No-Show${nsRows.length === 1 ? '' : 's'} • ${attC} Attended</span>`;
+                }
+                return `<span class="px-2 py-0.5 text-[10px] font-semibold bg-lime-500/15 text-lime-200 border border-lime-400/40">✓ ${attC} Attended</span>`;
+              })()}
               ${(memSubTab === 'onboarding' || ['applicant', 'rookie', 'trial period'].includes((m['Status'] || '').toLowerCase()) || String(m['Onboarding'] || '').trim()) ? (() => { const ob = countPipelineDone(m['Onboarding'], getPipelineDefaults('member')); return `<button type="button" data-action="onboarding" class="px-2 py-0.5 text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/40">Onboarding: ${ob.done}/${ob.total}</button>`; })() : ''}
             </div>
             <p class="text-xs text-slate-400">
@@ -7854,7 +7922,7 @@ body.synthwave-mode select {
 
     document.getElementById('btn-close-photo-modal').addEventListener('click', () => document.getElementById('photo-modal').classList.add('hidden'));
 
-    // === v1.7.32 AI ASSISTANT HANDLERS ===
+    // === v1.7.38 AI ASSISTANT HANDLERS ===
     let aiOutputCtx = null;
     async function runAiOutputModal() {
       if (!aiOutputCtx) return;
@@ -8453,6 +8521,17 @@ body.synthwave-mode select {
     render();
     if (syncUrl) {
       if (isAppsScriptHost() || (execIdToken && !isExecTokenExpired(execIdToken))) {
+        if (!isAppsScriptHost() && Array.isArray(state.events) && state.events.length > 0 && typeof hideExecLoginGate === 'function') {
+          hideExecLoginGate();
+          const authBadgeBoot = document.getElementById('exec-auth-badge');
+          const bootEmail = typeof getSignedInExecEmail === 'function' ? getSignedInExecEmail() : '';
+          if (authBadgeBoot && bootEmail) {
+            authBadgeBoot.textContent = (currentRole === 'treasurer' ? '💰 ' : '🔒 ') + bootEmail;
+            authBadgeBoot.classList.remove('hidden');
+          }
+          const lblBoot = document.getElementById('sync-status-label');
+          if (lblBoot) lblBoot.textContent = 'Updating...';
+        }
         syncFromSheet(false);
       }
       setInterval(() => {
@@ -9991,36 +10070,73 @@ body.synthwave-mode select {
 
     document.getElementById('btn-theme-rgb')?.addEventListener('click', () => { if (typeof play8BitBeep === 'function') play8BitBeep(690, 0.05); applyTheme('rgb'); });
 
-    // === v1.7.32 TASKS MODULE (EXEC) ===
+    // === v1.7.38 TASKS MODULE (EXEC) ===
     var execTaskFilter = 'open';
+    var pendingTaskFiles = [];
     function parseTaskReplies(raw) {
       if (Array.isArray(raw)) return raw;
       try { const arr = JSON.parse(String(raw || '[]')); return Array.isArray(arr) ? arr : []; } catch (e) { return []; }
     }
-    function updateTaskAssigneeCount() {
+    function parseTaskAttachments(raw) {
+      if (Array.isArray(raw)) return raw;
+      try { const arr = JSON.parse(String(raw || '[]')); return Array.isArray(arr) ? arr : []; } catch (e) { return []; }
+    }
+    function renderTaskAttachmentLinks(raw) {
+      const list = parseTaskAttachments(raw).filter((a) => a && a.url);
+      if (!list.length) return '';
+      return `<div class="flex flex-wrap items-center gap-1.5 pt-1">${list.map((a) => `<a href="${escapeHtml(a.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-semibold bg-sky-500/15 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 underline-offset-2 hover:underline">📎 ${escapeHtml(a.name || 'Attachment')} ↗</a>`).join('')}</div>`;
+    }
+    function renderPendingTaskFiles() {
+      const wrap = document.getElementById('task-files-preview');
+      if (!wrap) return;
+      if (!Array.isArray(pendingTaskFiles)) pendingTaskFiles = [];
+      wrap.innerHTML = pendingTaskFiles.map((f, idx) =>
+        `<button type="button" data-task-remove-file="${idx}" class="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-semibold bg-slate-900 border border-sky-400/40 text-sky-200 hover:bg-red-900/40 cursor-pointer" title="Remove file">📎 ${escapeHtml(f.name)} <span class="opacity-70">×</span></button>`
+      ).join('');
+    }
+    var selectedTaskAssignees = [];
+    function getCoreTaskRoster() {
+      return (state.members || []).filter((m) => {
+        const st = String(m['Status'] || 'Active').toLowerCase();
+        const memType = String(m['Membership'] || '').trim().toLowerCase();
+        const isExecOrMember = memType === 'executive' || memType === 'member';
+        return isExecOrMember && st !== 'inactive' && st !== 'former' && st !== 'removed' && st !== 'disgraced' && (m['Full Name'] || '').trim();
+      }).sort((a, b) => String(a['Full Name']).localeCompare(String(b['Full Name'])));
+    }
+    function renderTaskAssigneeChips() {
+      if (!Array.isArray(selectedTaskAssignees)) selectedTaskAssignees = [];
       const cntEl = document.getElementById('task-assignee-count');
-      if (!cntEl) return;
-      const n = document.querySelectorAll('#task-assignee-picker input[type="checkbox"]:checked').length;
-      cntEl.textContent = `(${n})`;
+      if (cntEl) cntEl.textContent = `(${selectedTaskAssignees.length})`;
+      const chipsWrap = document.getElementById('task-assignee-chips');
+      if (!chipsWrap) return;
+      if (!selectedTaskAssignees.length) {
+        chipsWrap.innerHTML = '<span class="text-[11px] text-slate-500 italic">No assignees selected — add one above or use a quick-select button.</span>';
+        return;
+      }
+      const roster = getCoreTaskRoster();
+      const roleByName = {};
+      roster.forEach((m) => { roleByName[String(m['Full Name'] || '').trim()] = String(m['Membership'] || '').trim().toLowerCase(); });
+      chipsWrap.innerHTML = selectedTaskAssignees.map((nm) => {
+        const isExec = roleByName[nm] === 'executive';
+        const cls = isExec
+          ? 'bg-sky-500/20 border-sky-400/50 text-sky-200 hover:bg-sky-500/35'
+          : 'bg-lime-500/15 border-lime-400/40 text-lime-200 hover:bg-lime-500/30';
+        return `<button type="button" data-task-remove-assignee="${escapeHtml(nm)}" class="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-semibold border ${cls} cursor-pointer" title="Remove ${escapeHtml(nm)}">${escapeHtml(nm)}<span class="opacity-70 ml-0.5">×</span></button>`;
+      }).join('');
     }
     function populateTaskDropdowns() {
-      const picker = document.getElementById('task-assignee-picker');
-      if (picker) {
-        const prevChecked = new Set(Array.from(picker.querySelectorAll('input[type="checkbox"]:checked')).map((i) => i.value));
-        const activeMembers = (state.members || []).filter((m) => {
-          const st = String(m['Status'] || 'Active').toLowerCase();
-          const memType = String(m['Membership'] || '').trim().toLowerCase();
-          const isExecOrMember = memType === 'executive' || memType === 'member';
-          return isExecOrMember && st !== 'inactive' && st !== 'former' && st !== 'removed' && st !== 'disgraced' && (m['Full Name'] || '').trim();
-        }).sort((a, b) => String(a['Full Name']).localeCompare(String(b['Full Name'])));
-        picker.innerHTML = activeMembers.length ? activeMembers.map((m) => {
+      if (!Array.isArray(selectedTaskAssignees)) selectedTaskAssignees = [];
+      const aSel = document.getElementById('task-assignee-select');
+      if (aSel) {
+        const activeMembers = getCoreTaskRoster();
+        aSel.innerHTML = '<option value="">+ Add assignee...</option>' + activeMembers.map((m) => {
           const nm = String(m['Full Name'] || '').trim();
           const role = String(m['Membership'] || '').trim();
-          const checked = prevChecked.has(nm) ? ' checked' : '';
-          return `<label class="flex items-center gap-1.5 px-1 py-0.5 hover:bg-slate-800/80 cursor-pointer text-slate-200"><input type="checkbox" value="${escapeHtml(nm)}" data-role="${escapeHtml(role.toLowerCase())}" class="accent-lime-400 shrink-0"${checked} /><span class="truncate">${escapeHtml(nm)}${role === 'Executive' ? ' <span class="text-[10px] text-sky-300">(Exec)</span>' : ''}</span></label>`;
-        }).join('') : '<div class="text-[11px] text-slate-500 px-1">No active Exec/Members found.</div>';
-        updateTaskAssigneeCount();
+          const added = selectedTaskAssignees.includes(nm) ? ' (added)' : '';
+          return `<option value="${escapeHtml(nm)}">${escapeHtml(nm)}${role === 'Executive' ? ' (Exec)' : ''}${added}</option>`;
+        }).join('');
       }
+      renderTaskAssigneeChips();
       const eSel = document.getElementById('task-event-select');
       if (eSel) {
         const curE = eSel.value;
@@ -10134,6 +10250,15 @@ body.synthwave-mode select {
           return d && /^\d{4}-\d{2}-\d{2}$/.test(d) && d < today;
         });
       }
+      const myOpenTaskIds = new Set(getMyOpenExecTasks().map((t) => String(t['Task ID'] || '').trim()).filter(Boolean));
+      const isItemForMe = (it) => it.isGroup
+        ? it.rows.some((r) => myOpenTaskIds.has(String(r['Task ID'] || '').trim()))
+        : myOpenTaskIds.has(String(it.row['Task ID'] || '').trim());
+      filteredItems = filteredItems.slice().sort((a, b) => {
+        const am = isItemForMe(a) ? 0 : 1;
+        const bm = isItemForMe(b) ? 0 : 1;
+        return am - bm;
+      });
 
       document.getElementById('my-tasks-proton-banner')?.addEventListener('click', () => switchTab('tasks'));
     document.querySelectorAll('.task-filter-btn').forEach((b) => {
@@ -10145,9 +10270,14 @@ body.synthwave-mode select {
 
       const renderCard = (t, isDone) => {
         const tid = String(t['Task ID'] || '').trim();
+        const isMine = !isDone && myOpenTaskIds.has(tid);
         const due = String(t['Due Date'] || '').trim();
         const isOverdue = !isDone && due && /^\d{4}-\d{2}-\d{2}$/.test(due) && due < today;
-        const borderCls = isDone ? 'border-slate-800 opacity-80' : (isOverdue ? 'border-red-500 bg-red-950/20' : 'border-slate-700');
+        const borderCls = isDone
+          ? 'border-slate-800 opacity-80'
+          : (isOverdue
+            ? 'border-red-500 bg-red-950/20' + (isMine ? ' border-l-4 border-l-lime-400 shadow-[0_0_16px_rgba(163,230,53,0.16)]' : '')
+            : (isMine ? 'border-lime-400/70 border-l-4 border-l-lime-400 bg-lime-950/15 shadow-[0_0_16px_rgba(163,230,53,0.14)]' : 'border-slate-700'));
         const evName = String(t['Event Name'] || '').trim();
         const replies = parseTaskReplies(t['Replies JSON']);
         const reminded = String(t['Last Reminded'] || '').trim();
@@ -10157,6 +10287,7 @@ body.synthwave-mode select {
               <div class="space-y-1">
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="text-sm font-bold ${isDone ? 'line-through text-slate-400' : 'text-white'}">${escapeHtml(t['Title'] || 'Untitled Task')}</span>
+                  ${isMine ? '<span class="px-1.5 py-0.5 text-[10px] font-extrabold bg-lime-400 text-slate-950 tracking-wide">⚡ ASSIGNED TO YOU</span>' : ''}
                   ${isOverdue ? '<span class="px-1.5 py-0.5 text-[10px] font-bold bg-red-500 text-white">OVERDUE</span>' : ''}
                   ${evName ? `<span class="px-1.5 py-0.5 text-[10px] font-semibold bg-amber-400/20 border border-amber-400/40 text-amber-200">📅 ${escapeHtml(evName)}</span>` : ''}
                 </div>
@@ -10166,6 +10297,7 @@ body.synthwave-mode select {
                   ${due ? ` • Due <strong class="${isOverdue ? 'text-red-300' : 'text-slate-100'}">${escapeHtml(due)}</strong>` : ''}
                 </p>
                 ${t['Details'] ? `<p class="text-xs text-slate-400 whitespace-pre-wrap">${escapeHtml(t['Details'])}</p>` : ''}
+                ${renderTaskAttachmentLinks(t['Attachments JSON'])}
                 ${reminded ? `<p class="text-[11px] text-sky-300/80">Last emailed/reminded: ${escapeHtml(reminded)}</p>` : ''}
               </div>
               <div class="flex flex-wrap items-center gap-1.5">
@@ -10187,9 +10319,14 @@ body.synthwave-mode select {
       const renderGroupCard = (g, allDone) => {
         const t = g.lead;
         const gid = g.groupId;
+        const isMine = !allDone && g.rows.some((r) => myOpenTaskIds.has(String(r['Task ID'] || '').trim()));
         const due = String(t['Due Date'] || '').trim();
         const isOverdue = !allDone && due && /^\d{4}-\d{2}-\d{2}$/.test(due) && due < today;
-        const borderCls = allDone ? 'border-slate-800 opacity-85' : (isOverdue ? 'border-red-500 bg-red-950/20' : 'border-sky-500/60');
+        const borderCls = allDone
+          ? 'border-slate-800 opacity-85'
+          : (isOverdue
+            ? 'border-red-500 bg-red-950/20' + (isMine ? ' border-l-4 border-l-lime-400 shadow-[0_0_16px_rgba(163,230,53,0.16)]' : '')
+            : (isMine ? 'border-lime-400/70 border-l-4 border-l-lime-400 bg-lime-950/15 shadow-[0_0_16px_rgba(163,230,53,0.14)]' : 'border-sky-500/60'));
         const evName = String(t['Event Name'] || '').trim();
         const doneRows = g.rows.filter((r) => String(r['Status'] || '').trim().toLowerCase() === 'done');
         const openRows = g.rows.filter((r) => String(r['Status'] || 'Open').trim().toLowerCase() !== 'done');
@@ -10201,6 +10338,7 @@ body.synthwave-mode select {
               <div class="space-y-1">
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="text-sm font-bold ${allDone ? 'line-through text-slate-400' : 'text-white'}">${escapeHtml(t['Title'] || 'Untitled Group Task')}</span>
+                  ${isMine ? '<span class="px-1.5 py-0.5 text-[10px] font-extrabold bg-lime-400 text-slate-950 tracking-wide">⚡ ASSIGNED TO YOU</span>' : ''}
                   <span class="px-1.5 py-0.5 text-[10px] font-bold bg-sky-500/20 border border-sky-400/40 text-sky-200">👥 ${doneRows.length}/${g.rows.length} DONE</span>
                   ${isOverdue ? '<span class="px-1.5 py-0.5 text-[10px] font-bold bg-red-500 text-white">OVERDUE</span>' : ''}
                   ${evName ? `<span class="px-1.5 py-0.5 text-[10px] font-semibold bg-amber-400/20 border border-amber-400/40 text-amber-200">📅 ${escapeHtml(evName)}</span>` : ''}
@@ -10209,6 +10347,7 @@ body.synthwave-mode select {
                   Group task (${g.rows.length} crew)${t['Assigned By Name'] ? ` • By ${escapeHtml(t['Assigned By Name'])}` : ''}${due ? ` • Due <strong class="${isOverdue ? 'text-red-300' : 'text-slate-100'}">${escapeHtml(due)}</strong>` : ''}
                 </p>
                 ${t['Details'] ? `<p class="text-xs text-slate-400 whitespace-pre-wrap">${escapeHtml(t['Details'])}</p>` : ''}
+                ${renderTaskAttachmentLinks(t['Attachments JSON'])}
                 ${reminded ? `<p class="text-[11px] text-sky-300/80">Last emailed/reminded: ${escapeHtml(reminded)}</p>` : ''}
               </div>
               <div class="flex flex-wrap items-center gap-1.5">
@@ -10244,26 +10383,76 @@ body.synthwave-mode select {
       b.addEventListener('click', () => { execTaskFilter = b.dataset.taskFilter || 'open'; renderExecTasks(); });
     });
 
-    document.getElementById('exec-task-form')?.addEventListener('change', (e) => {
-      if (e.target.closest('#task-assignee-picker')) updateTaskAssigneeCount();
+    document.getElementById('task-files-input')?.addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      if (!Array.isArray(pendingTaskFiles)) pendingTaskFiles = [];
+      for (const file of files) {
+        if (file.size > 8 * 1024 * 1024) {
+          showToast(`${file.name} is over 8 MB — skipped.`, true);
+          continue;
+        }
+        const dataUrl = await new Promise((resolve, reject) => {
+          const r = new FileReader();
+          r.onload = () => resolve(r.result);
+          r.onerror = () => reject(new Error('read failed'));
+          r.readAsDataURL(file);
+        }).catch(() => '');
+        if (dataUrl) pendingTaskFiles.push({ name: file.name, mime: file.type || 'application/octet-stream', dataUrl });
+      }
+      e.target.value = '';
+      renderPendingTaskFiles();
+    });
+    document.getElementById('task-assignee-select')?.addEventListener('change', (e) => {
+      const nm = String(e.target.value || '').trim();
+      if (!nm) return;
+      if (!selectedTaskAssignees.includes(nm)) {
+        selectedTaskAssignees.push(nm);
+        selectedTaskAssignees.sort((a, b) => a.localeCompare(b));
+      }
+      e.target.value = '';
+      populateTaskDropdowns();
     });
     document.getElementById('exec-task-form')?.addEventListener('click', (e) => {
+      const remFile = e.target.closest('[data-task-remove-file]');
+      if (remFile) {
+        const idx = parseInt(remFile.dataset.taskRemoveFile, 10);
+        if (!isNaN(idx)) pendingTaskFiles.splice(idx, 1);
+        renderPendingTaskFiles();
+        return;
+      }
+      const remChip = e.target.closest('[data-task-remove-assignee]');
+      if (remChip) {
+        const nm = remChip.dataset.taskRemoveAssignee;
+        selectedTaskAssignees = selectedTaskAssignees.filter((x) => x !== nm);
+        populateTaskDropdowns();
+        return;
+      }
       const pick = e.target.closest('[data-task-pick]');
       if (!pick) return;
       const mode = pick.dataset.taskPick;
-      document.querySelectorAll('#task-assignee-picker input[type="checkbox"]').forEach((cb) => {
-        if (mode === 'all') cb.checked = true;
-        else if (mode === 'exec') cb.checked = (cb.dataset.role === 'executive');
-        else if (mode === 'clear') cb.checked = false;
-      });
-      updateTaskAssigneeCount();
+      const roster = getCoreTaskRoster();
+      if (mode === 'clear') {
+        selectedTaskAssignees = [];
+      } else if (mode === 'all') {
+        selectedTaskAssignees = roster.map((m) => String(m['Full Name'] || '').trim());
+      } else if (mode === 'exec') {
+        selectedTaskAssignees = roster
+          .filter((m) => String(m['Membership'] || '').trim().toLowerCase() === 'executive')
+          .map((m) => String(m['Full Name'] || '').trim());
+      } else if (mode === 'member') {
+        selectedTaskAssignees = roster
+          .filter((m) => String(m['Membership'] || '').trim().toLowerCase() === 'member')
+          .map((m) => String(m['Full Name'] || '').trim());
+      }
+      populateTaskDropdowns();
     });
 
     document.getElementById('exec-task-form')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const title = document.getElementById('task-title-input').value.trim();
-      const pickedNames = Array.from(document.querySelectorAll('#task-assignee-picker input[type="checkbox"]:checked')).map((cb) => cb.value.trim()).filter(Boolean);
-      if (!title || !pickedNames.length) { showToast('Enter a title and select at least one assignee.', true); return; }
+      const pickedNames = selectedTaskAssignees.slice();
+      if (!title || !pickedNames.length) { showToast('Enter a title and add at least one assignee.', true); return; }
       const assignees = pickedNames.map((nm) => {
         const m = (state.members || []).find((row) => String(row['Full Name'] || '').trim() === nm) || {};
         return {
@@ -10282,6 +10471,7 @@ body.synthwave-mode select {
           assignedToEmail: assignees[0].email,
           assignedToSecondaryEmail: assignees[0].secondaryEmail,
           assignees,
+          attachments: Array.isArray(pendingTaskFiles) ? pendingTaskFiles : [],
           dueDate: document.getElementById('task-due-input').value.trim(),
           eventName: document.getElementById('task-event-select').value.trim()
         }
@@ -10294,8 +10484,10 @@ body.synthwave-mode select {
           const n = assignees.length;
           showToast(payload.sendEmailNow ? `Task assigned to ${n} & emailed!` : `Task assigned to ${n}!`);
           e.target.reset();
-          document.querySelectorAll('#task-assignee-picker input[type="checkbox"]').forEach((cb) => { cb.checked = false; });
-          updateTaskAssigneeCount();
+          selectedTaskAssignees = [];
+          pendingTaskFiles = [];
+          renderPendingTaskFiles();
+          populateTaskDropdowns();
           const chk = document.getElementById('task-send-email-chk');
           if (chk) chk.checked = true;
           await syncFromSheet(true);
@@ -10383,6 +10575,145 @@ body.synthwave-mode select {
       } else showToast('Could not send reply.', true);
     });
 
+    // === v1.7.38 POST-SHOW ATTENDANCE RECONCILIATION ===
+    var reconcileCtx = { eventName: '', entries: [] };
+    function ensureReconcileModal() {
+      if (document.getElementById('reconcile-attendance-modal')) return;
+      const div = document.createElement('div');
+      div.id = 'reconcile-attendance-modal';
+      div.className = 'hidden fixed inset-0 z-[9990] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4';
+      div.innerHTML = `
+        <div class="bg-slate-900 border border-sky-500/50 w-full max-w-2xl max-h-[85vh] flex flex-col shadow-2xl">
+          <div class="flex items-center justify-between gap-2 px-4 py-3 border-b border-slate-800">
+            <div>
+              <h3 class="text-sm font-bold text-white">📋 Reconcile Attendance</h3>
+              <p id="rec-modal-event" class="text-xs text-sky-300"></p>
+            </div>
+            <button type="button" id="rec-modal-close" class="px-2 py-1 text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer">✕</button>
+          </div>
+          <div class="px-4 py-2.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-950/50">
+            <button type="button" id="rec-mark-all-btn" class="px-2.5 py-1 text-xs font-bold bg-lime-400 hover:bg-lime-300 text-slate-950 cursor-pointer">✓ Mark All Attended</button>
+            <form id="rec-walkon-form" class="flex items-center gap-1.5">
+              <input id="rec-walkon-input" type="text" list="member-roster-list" placeholder="+ Add walk-on name..." class="bg-slate-950 border border-slate-700 px-2.5 py-1 text-xs text-white w-48" />
+              <button type="submit" class="px-2.5 py-1 text-xs font-bold bg-sky-500 hover:bg-sky-400 text-slate-950 cursor-pointer">Add</button>
+            </form>
+          </div>
+          <div id="rec-modal-list" class="p-4 overflow-y-auto space-y-2 flex-1"></div>
+          <div class="px-4 py-3 border-t border-slate-800 flex items-center justify-between gap-2 bg-slate-950/60">
+            <span id="rec-modal-summary" class="text-xs text-slate-400"></span>
+            <div class="flex items-center gap-2">
+              <button type="button" id="rec-modal-cancel" class="px-3 py-1.5 text-xs font-semibold bg-slate-800 text-slate-200 cursor-pointer">Cancel</button>
+              <button type="button" id="rec-modal-save" class="px-4 py-1.5 text-xs font-extrabold bg-lime-400 hover:bg-lime-300 text-slate-950 cursor-pointer">Save Attendance</button>
+            </div>
+          </div>
+        </div>`;
+      document.body.appendChild(div);
+      const close = () => div.classList.add('hidden');
+      div.querySelector('#rec-modal-close').addEventListener('click', close);
+      div.querySelector('#rec-modal-cancel').addEventListener('click', close);
+      div.addEventListener('click', (e) => { if (e.target === div) close(); });
+      div.querySelector('#rec-mark-all-btn').addEventListener('click', () => {
+        reconcileCtx.entries.forEach((ent) => { ent.attendance = 'Attended'; });
+        renderReconcileRows();
+      });
+      div.querySelector('#rec-walkon-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = div.querySelector('#rec-walkon-input');
+        const nm = String(inp.value || '').trim();
+        if (!nm) return;
+        if (!reconcileCtx.entries.some((x) => x.memberName.toLowerCase() === nm.toLowerCase())) {
+          reconcileCtx.entries.push({ memberName: nm, status: 'Walk-On', attendance: 'Attended', note: '' });
+        }
+        inp.value = '';
+        renderReconcileRows();
+      });
+      div.querySelector('#rec-modal-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-rec-idx]');
+        if (!btn) return;
+        const idx = parseInt(btn.dataset.recIdx, 10);
+        if (reconcileCtx.entries[idx]) {
+          reconcileCtx.entries[idx].attendance = btn.dataset.recVal;
+          renderReconcileRows();
+        }
+      });
+      div.querySelector('#rec-modal-list').addEventListener('input', (e) => {
+        const inp = e.target.closest('[data-rec-note-idx]');
+        if (!inp) return;
+        const idx = parseInt(inp.dataset.recNoteIdx, 10);
+        if (reconcileCtx.entries[idx]) reconcileCtx.entries[idx].note = inp.value;
+      });
+      div.querySelector('#rec-modal-save').addEventListener('click', async () => {
+        const saveBtn = div.querySelector('#rec-modal-save');
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'Saving...';
+        try {
+          const res = await postSheetAction({
+            action: 'saveAttendanceReconciliation',
+            eventName: reconcileCtx.eventName,
+            entries: reconcileCtx.entries
+          });
+          if (res && res.ok !== false) {
+            showToast(`Attendance saved (${res.updatedCount || reconcileCtx.entries.length} entries)!`);
+            close();
+            await syncFromSheet(true);
+          } else {
+            showToast((res && res.message) || 'Could not save attendance.', true);
+          }
+        } catch (err) {
+          showToast('Error saving attendance.', true);
+        } finally {
+          saveBtn.disabled = false;
+          saveBtn.textContent = 'Save Attendance';
+        }
+      });
+    }
+    function renderReconcileRows() {
+      const listEl = document.getElementById('rec-modal-list');
+      const sumEl = document.getElementById('rec-modal-summary');
+      if (!listEl) return;
+      const entries = reconcileCtx.entries || [];
+      const aCnt = entries.filter((x) => x.attendance === 'Attended').length;
+      const nCnt = entries.filter((x) => x.attendance === 'No-Show').length;
+      const eCnt = entries.filter((x) => x.attendance === 'Excused').length;
+      if (sumEl) sumEl.textContent = `${aCnt} Attended • ${nCnt} No-Show • ${eCnt} Excused`;
+      if (!entries.length) {
+        listEl.innerHTML = '<div class="text-xs text-slate-400 text-center py-6">No RSVPs yet — add walk-ons above.</div>';
+        return;
+      }
+      listEl.innerHTML = entries.map((ent, idx) => {
+        const cur = ent.attendance || '';
+        const bStyle = (val, onCls) => cur === val ? onCls : 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700';
+        return `
+          <div class="bg-slate-950 border border-slate-800 p-2.5 flex flex-wrap items-center gap-2">
+            <div class="min-w-[140px] flex-1">
+              <div class="text-xs font-bold text-white">${escapeHtml(ent.memberName)}</div>
+              <div class="text-[10px] text-slate-400">RSVP: ${escapeHtml(ent.status || 'Yes')}</div>
+            </div>
+            <div class="flex items-center gap-1 text-[11px] font-bold">
+              <button type="button" data-rec-idx="${idx}" data-rec-val="Attended" class="px-2 py-1 border ${bStyle('Attended', 'bg-lime-400 text-slate-950 border-lime-300')} cursor-pointer">✓ Attended</button>
+              <button type="button" data-rec-idx="${idx}" data-rec-val="No-Show" class="px-2 py-1 border ${bStyle('No-Show', 'bg-red-500 text-white border-red-400')} cursor-pointer">✗ No-Show</button>
+              <button type="button" data-rec-idx="${idx}" data-rec-val="Excused" class="px-2 py-1 border ${bStyle('Excused', 'bg-amber-400 text-slate-950 border-amber-300')} cursor-pointer">~ Excused</button>
+            </div>
+            <input type="text" data-rec-note-idx="${idx}" value="${escapeHtml(ent.note || '')}" placeholder="Optional note..." class="w-full sm:w-44 bg-slate-900 border border-slate-700 px-2 py-1 text-[11px] text-white" />
+          </div>`;
+      }).join('');
+    }
+    function openReconcileModal(eventName) {
+      ensureReconcileModal();
+      const raw = (state.rsvps && state.rsvps[eventName]) ? state.rsvps[eventName] : [];
+      reconcileCtx = {
+        eventName,
+        entries: raw.filter((r) => r.status !== 'No').map((r) => ({
+          memberName: r.name,
+          status: r.status || 'Yes',
+          attendance: r.attendance || '',
+          note: r.attendanceNote || ''
+        }))
+      };
+      document.getElementById('rec-modal-event').textContent = eventName;
+      renderReconcileRows();
+      document.getElementById('reconcile-attendance-modal').classList.remove('hidden');
+    }
   </script>
 </body>
 </html>
