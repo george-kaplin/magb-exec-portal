@@ -718,7 +718,7 @@ body.synthwave-mode select {
     }
     body.rgb-mode .slime-drops { display: none !important; }
 
-    /* === v1.7.63 Ecto-1 Animated Banner Sprites & Stylized Era Backdrops === */
+    /* === v1.7.64 Ecto-1 Animated Banner Sprites & Stylized Era Backdrops === */
     .ecto-sprite {
       display: none;
       position: absolute;
@@ -1079,7 +1079,7 @@ body.synthwave-mode select {
     }
 
 
-    /* Proton Stream & Sparks Task Alert (v1.7.63) */
+    /* Proton Stream & Sparks Task Alert (v1.7.64) */
     @keyframes protonStream {
       0% { background-position: 0% 50%; }
       100% { background-position: 200% 50%; }
@@ -1168,7 +1168,7 @@ body.synthwave-mode select {
     }
 
   </style>
-  <!-- Firebase Firestore (Zero-Downtime Migration Bridge v1.7.63) -->
+  <!-- Firebase Firestore (Zero-Downtime Migration Bridge v1.7.64) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -2096,7 +2096,7 @@ body.synthwave-mode select {
 
   <!-- 5. Classic Arcade Footer -->
   <footer class="max-w-5xl w-full mx-auto px-4 pt-4 pb-2 flex flex-col sm:flex-row items-center justify-center gap-2 text-center text-[11px] pixel-font text-slate-400">
-    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.7.63</span></span>
+    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.7.64</span></span>
     <button id="btn-manual-refresh" type="button" title="Refresh from Google Sheet" class="hidden inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium bg-slate-900 border border-slate-700 text-lime-300 hover:text-white whitespace-nowrap"><span id="exec-auth-badge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mr-1.5"></span><span id="sync-status-label">Synced</span><span>↻</span></button>
   </footer>
   <!-- Bottom Ghostbusters Caution Stripe -->
@@ -2878,7 +2878,7 @@ body.synthwave-mode select {
   </div>
 
   <script>
-    const APP_VERSION = 'v1.7.63';
+    const APP_VERSION = 'v1.7.64';
     const CURRENT_YEAR = String(new Date().getFullYear());
     document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
@@ -8359,7 +8359,7 @@ body.synthwave-mode select {
 
     document.getElementById('btn-close-photo-modal').addEventListener('click', () => document.getElementById('photo-modal').classList.add('hidden'));
 
-    // === v1.7.63 AI ASSISTANT HANDLERS ===
+    // === v1.7.64 AI ASSISTANT HANDLERS ===
     let aiOutputCtx = null;
     async function runAiOutputModal() {
       if (!aiOutputCtx) return;
@@ -10516,7 +10516,7 @@ body.synthwave-mode select {
 
     document.getElementById('btn-theme-rgb')?.addEventListener('click', () => { if (typeof play8BitBeep === 'function') play8BitBeep(690, 0.05); applyTheme('rgb'); });
 
-    // === v1.7.63 TASKS MODULE (EXEC) ===
+    // === v1.7.64 TASKS MODULE (EXEC) ===
     var execTaskFilter = 'open';
     var pendingTaskFiles = [];
     function parseTaskReplies(raw) {
@@ -10985,13 +10985,13 @@ body.synthwave-mode select {
           }
         });
         saveState();
-        renderTasks();
+        renderExecTasks();
         showToast(status === 'Done' ? 'Task marked complete!' : 'Task reopened.');
         const res = await postSheetAction({ action: 'toggleTaskStatus', taskId, status });
         if (res && res.status !== 'ok' && res.ok === false) {
           prevStatusMap.forEach((oldSt, r) => { r['Status'] = oldSt; });
           saveState();
-          renderTasks();
+          renderExecTasks();
           showToast((res && res.message) ? res.message : 'Could not update task.', true);
         }
         return;
@@ -11040,7 +11040,7 @@ body.synthwave-mode select {
         const removed = prevTasks.filter((t) => String(t['Group ID'] || '') === String(groupId));
         state.tasks = prevTasks.filter((t) => String(t['Group ID'] || '') !== String(groupId));
         saveState();
-        renderTasks();
+        renderExecTasks();
         showToast('Deleted group task.');
         if (window.magbDb && window.magbFbIsLive && window.magbFbIsLive()) {
           removed.forEach((t) => {
@@ -11052,7 +11052,7 @@ body.synthwave-mode select {
         if (!res || res.status !== 'ok') {
           state.tasks = prevTasks;
           saveState();
-          renderTasks();
+          renderExecTasks();
           showToast('Could not delete group task on Sheet — restored.', true);
         }
         return;
@@ -11066,7 +11066,7 @@ body.synthwave-mode select {
         const prevTasks = (state.tasks || []).slice();
         state.tasks = prevTasks.filter((t) => String(t['Task ID'] || '') !== String(taskId));
         saveState();
-        renderTasks();
+        renderExecTasks();
         showToast('Task deleted.');
         if (window.magbDb && window.magbFbIsLive && window.magbFbIsLive()) {
           window.magbDb.collection('tasks').doc(String(taskId)).delete().catch(() => {});
@@ -11075,7 +11075,7 @@ body.synthwave-mode select {
         if (!res || res.status !== 'ok') {
           state.tasks = prevTasks;
           saveState();
-          renderTasks();
+          renderExecTasks();
           showToast('Could not delete task on Sheet — restored.', true);
         }
       }
@@ -11102,7 +11102,7 @@ body.synthwave-mode select {
         arr.push(replyEntry);
         tRow['Replies JSON'] = JSON.stringify(arr);
         saveState();
-        renderTasks();
+        renderExecTasks();
         if (window.magbDb && typeof window.magbFbIsLive === 'function' && window.magbFbIsLive()) {
           const safeTid = String(taskId).trim().replace(/[\/\s]+/g, '_');
           if (safeTid) {
@@ -11120,7 +11120,7 @@ body.synthwave-mode select {
       } else showToast('Could not send reply.', true);
     });
 
-    // === v1.7.63 POST-SHOW ATTENDANCE RECONCILIATION ===
+    // === v1.7.64 POST-SHOW ATTENDANCE RECONCILIATION ===
     var reconcileCtx = { eventName: '', entries: [] };
     function ensureReconcileModal() {
       if (document.getElementById('reconcile-attendance-modal')) return;
@@ -11260,7 +11260,7 @@ body.synthwave-mode select {
       document.getElementById('reconcile-attendance-modal').classList.remove('hidden');
     }
   
-    // === v1.7.63 STORAGE LOCATIONS & FACILITIES ===
+    // === v1.7.64 STORAGE LOCATIONS & FACILITIES ===
     function getStorageLocationRecords() {
       if (!Array.isArray(state.storageLocations)) state.storageLocations = [];
       return state.storageLocations.filter((x) => String(x['Location Name'] || '').trim() && String(x['Location Name'] || '').trim() !== '__ADD_NEW__');
@@ -11341,7 +11341,7 @@ body.synthwave-mode select {
     });
 
   
-    // === v1.7.63 EDIT EXISTING TASKS ===
+    // === v1.7.64 EDIT EXISTING TASKS ===
     let editTaskCtx = null;
     function openEditTaskModal(ctx) {
       editTaskCtx = ctx;
@@ -11416,7 +11416,7 @@ body.synthwave-mode select {
       // Instant optimistic UI update + save
       saveState();
       closeEditTaskModal();
-      renderTasks();
+      renderExecTasks();
       // Mirror immediately to Firestore when Live Mode is ON
       const fbLive = Boolean(window.magbDb && typeof window.magbFbIsLive === 'function' && window.magbFbIsLive());
       if (fbLive) {
@@ -11451,7 +11451,7 @@ body.synthwave-mode select {
           if (!fbLive) {
             state.tasks = prevTasks;
             saveState();
-            renderTasks();
+            renderExecTasks();
           }
           showToast(res.message || res.error || 'Sheet backup could not update task.', true);
         } else if (res && res.status !== 'ok') {
@@ -11465,7 +11465,7 @@ body.synthwave-mode select {
         if (!fbLive) {
           state.tasks = prevTasks;
           saveState();
-          renderTasks();
+          renderExecTasks();
           showToast('Could not update task on Google Sheet.', true);
         }
       }
@@ -11473,7 +11473,7 @@ body.synthwave-mode select {
 
   </script>
 
-  <!-- Edit Existing Task Modal (v1.7.63) -->
+  <!-- Edit Existing Task Modal (v1.7.64) -->
   <div id="edit-task-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="edit-task-modal-title">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
       <div class="flex items-start justify-between gap-4">
@@ -11514,7 +11514,7 @@ body.synthwave-mode select {
 
 
   <script>
-    // === v1.7.63 FIREBASE FIRESTORE MIGRATION BRIDGE (ZERO-DOWNTIME) ===
+    // === v1.7.64 FIREBASE FIRESTORE MIGRATION BRIDGE (ZERO-DOWNTIME) ===
     const MAGB_FIREBASE_CONFIG = {
       apiKey: "AIzaSyDPVK8EYWTErOA7X9rjAQh9mDBZ2R2zQhs",
       authDomain: "magb-suite.firebaseapp.com",
@@ -11724,7 +11724,7 @@ body.synthwave-mode select {
       }
     });
 
-    // === v1.7.63 DUAL-WRITE & LIVE MODE HELPERS ===
+    // === v1.7.64 DUAL-WRITE & LIVE MODE HELPERS ===
     const MAGB_FB_LIVE_KEY = 'magb_use_firestore_v1';
     window.magbFbIsLive = function() {
       try { return localStorage.getItem(MAGB_FB_LIVE_KEY) === '1'; } catch (e) { return false; }
@@ -11808,7 +11808,7 @@ body.synthwave-mode select {
     }
     updateFbLiveToggleUI();
 
-    // === v1.7.63 FIREBASE GOOGLE AUTH (SECURITY RULES ENABLED) ===
+    // === v1.7.64 FIREBASE GOOGLE AUTH (SECURITY RULES ENABLED) ===
     function updateFbAuthUI(user) {
       const st = document.getElementById('fb-auth-status');
       const btn = document.getElementById('btn-fb-signin');
@@ -11917,7 +11917,7 @@ body.synthwave-mode select {
       }
     });
   
-    // === v1.7.63 RESTORE LAST ACTIVE TAB ON RELOAD ===
+    // === v1.7.64 RESTORE LAST ACTIVE TAB ON RELOAD ===
     (function restoreExecLastTab() {
       try {
         const savedInv = localStorage.getItem('magb_exec_inv_sub');
