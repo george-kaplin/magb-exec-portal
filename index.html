@@ -718,7 +718,7 @@ body.synthwave-mode select {
     }
     body.rgb-mode .slime-drops { display: none !important; }
 
-    /* === v1.7.45 Ecto-1 Animated Banner Sprites & Stylized Era Backdrops === */
+    /* === v1.7.47 Ecto-1 Animated Banner Sprites & Stylized Era Backdrops === */
     .ecto-sprite {
       display: none;
       position: absolute;
@@ -779,12 +779,23 @@ body.synthwave-mode select {
       background-size: cover !important;
       image-rendering: pixelated;
     }
+    @keyframes ectoBounceStreet {
+      0%, 100% { bottom: 2px; }
+      50%      { bottom: 4px; }
+    }
     body.gb1984-mode .slimer-track {
-      background-image: url('https://lh3.googleusercontent.com/d/1gYO_jr0SuPdIWH6V-UdPlxzBfh-m9ijR'), linear-gradient(180deg, #090d1a 0%, #141e38 56%, #0f172a 100%) !important;
+      height: 140px !important;
+      background-image: url('https://lh3.googleusercontent.com/d/1Md6Zb5CQxB6xTAkMSa-LYpWrXA1XODbS'), linear-gradient(180deg, #090d1a 0%, #141e38 56%, #0f172a 100%) !important;
+      background-repeat: repeat-x !important;
+      background-position: center bottom !important;
+      background-size: auto 100% !important;
       border-bottom: 3px solid #ef4444 !important;
-      box-shadow: inset 0 -10px 22px rgba(239, 68, 68, 0.22), inset 0 10px 20px rgba(59, 130, 246, 0.15) !important;
+      box-shadow: inset 0 -8px 20px rgba(0, 0, 0, 0.45), inset 0 8px 18px rgba(59, 130, 246, 0.15) !important;
     }
     body.gb1984-mode .ecto-1984 {
+      height: 76px !important;
+      bottom: 2px;
+      animation: ectoDrive 11s linear infinite, ectoFlip 11s steps(1, end) infinite, ectoBounceStreet 0.55s ease-in-out infinite !important;
       filter: drop-shadow(0 0 8px rgba(59, 130, 246, 0.45)) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.85));
     }
     body.gb1989-mode .slimer-track {
@@ -793,7 +804,95 @@ body.synthwave-mode select {
       box-shadow: inset 0 -12px 26px rgba(236, 72, 153, 0.35), inset 0 8px 18px rgba(249, 115, 22, 0.22) !important;
     }
     body.gb1989-mode .ecto-1989 {
-      filter: drop-shadow(0 0 10px rgba(249, 115, 22, 0.55)) drop-shadow(0 0 16px rgba(236, 72, 153, 0.45));
+      filter: drop-shadow(0 0 10px rgba(249, 115, 22, 0.55)) drop-shadow(0 0 14px rgba(236, 72, 153, 0.42));
+    }
+    /* Organic Liquid SVG Pink Slime Splash (GB2 '89) — rides off-screen cleanly with no squish */
+    .ecto-1989-organic-wrap {
+      display: none;
+      position: absolute;
+      bottom: 4px;
+      height: 80px;
+      width: auto;
+      z-index: 3;
+      pointer-events: none;
+      will-change: left, transform;
+    }
+    body.gb1989-mode .ecto-1989-organic-wrap {
+      display: block !important;
+      animation: ectoDrive 11s linear infinite, ectoFlip 11s steps(1, end) infinite, ectoBounceStreet 0.55s ease-in-out infinite;
+    }
+    body.gb1989-mode .ecto-1989-organic-wrap .ecto-1989 {
+      display: block !important;
+      position: relative !important;
+      bottom: 0 !important;
+      left: auto !important;
+      height: 80px !important;
+      width: auto !important;
+      animation: none !important;
+      transform: none !important;
+      z-index: 2;
+    }
+    body.no-glitch .ecto-1989-organic-wrap {
+      animation: none !important;
+      left: 50% !important;
+      transform: translateX(-50%) !important;
+    }
+    .slime-splash-svg {
+      position: absolute;
+      left: -18px;
+      bottom: -8px;
+      width: calc(100% + 92px);
+      height: 76px;
+      overflow: visible;
+      pointer-events: none;
+      z-index: 4;
+      filter: drop-shadow(0 0 6px rgba(236, 72, 153, 0.72));
+    }
+    .slime-splash-svg .slime-wave-a {
+      transform-origin: 45% 88%;
+      animation: organicSlimeWaveA 0.56s ease-in-out infinite alternate;
+    }
+    .slime-splash-svg .slime-wave-b {
+      transform-origin: 72% 88%;
+      animation: organicSlimeWaveB 0.48s ease-in-out infinite alternate;
+    }
+    .slime-splash-svg .slime-drop-a {
+      animation: organicDropArcA 0.68s cubic-bezier(0.22, 0.82, 0.42, 1) infinite;
+    }
+    .slime-splash-svg .slime-drop-b {
+      animation: organicDropArcB 0.78s cubic-bezier(0.22, 0.82, 0.42, 1) infinite 0.24s;
+    }
+    .slime-splash-svg .slime-drop-c {
+      animation: organicDropArcC 0.62s cubic-bezier(0.2, 0.85, 0.45, 1) infinite 0.40s;
+    }
+    body.no-glitch .slime-splash-svg * {
+      animation: none !important;
+    }
+    @keyframes organicSlimeWaveA {
+      0%   { transform: translateY(0px) scaleY(0.86) scaleX(0.98); }
+      100% { transform: translateY(-3px) scaleY(1.16) scaleX(1.04); }
+    }
+    @keyframes organicSlimeWaveB {
+      0%   { transform: translateY(0px) scaleY(0.92) scaleX(0.95); opacity: 0.92; }
+      100% { transform: translateY(-4px) scaleY(1.22) scaleX(1.08); opacity: 1; }
+    }
+    @keyframes organicDropArcA {
+      0%   { transform: translate(0px, 0px) scale(0.75); opacity: 0; }
+      18%  { opacity: 0.98; }
+      55%  { transform: translate(26px, -22px) scale(1.08); opacity: 0.95; }
+      100% { transform: translate(52px, 4px) scale(0.45); opacity: 0; }
+    }
+    @keyframes organicDropArcB {
+      0%   { transform: translate(0px, 0px) scale(0.7); opacity: 0; }
+      20%  { opacity: 0.96; }
+      50%  { transform: translate(34px, -28px) scale(1.12); opacity: 0.92; }
+      100% { transform: translate(66px, 6px) scale(0.4); opacity: 0; }
+    }
+    @keyframes organicDropArcC {
+      0%   { transform: translate(0px, 0px) scale(0.8); opacity: 0; }
+      16%  { opacity: 0.98; }
+      52%  { transform: translate(16px, -18px) scale(1.04); opacity: 0.95; }
+      100% { transform: translate(34px, 5px) scale(0.38); opacity: 0; }
     }
     body.gb2016-mode .slimer-track {
       height: 140px !important;
@@ -807,8 +906,8 @@ body.synthwave-mode select {
     /* Keep 2016 ATC Ecto-1 riding low on the narrow street (matching 1984 stance) */
     body.gb2016-mode .ecto-2016 {
       height: 76px !important;
-      bottom: 6px;
-      animation: ectoDrive 11s linear infinite, ectoFlip 11s steps(1, end) infinite, ectoBounce 0.55s ease-in-out infinite !important;
+      bottom: 2px;
+      animation: ectoDrive 11s linear infinite, ectoFlip 11s steps(1, end) infinite, ectoBounceStreet 0.55s ease-in-out infinite !important;
       filter: drop-shadow(0 0 8px rgba(249, 115, 22, 0.45)) drop-shadow(0 2px 5px rgba(0, 0, 0, 0.9));
     }
     body.rgb-mode .slimer-track {
@@ -980,7 +1079,7 @@ body.synthwave-mode select {
     }
 
 
-    /* Proton Stream & Sparks Task Alert (v1.7.45) */
+    /* Proton Stream & Sparks Task Alert (v1.7.47) */
     @keyframes protonStream {
       0% { background-position: 0% 50%; }
       100% { background-position: 200% 50%; }
@@ -1102,7 +1201,35 @@ body.synthwave-mode select {
   
             <img class="testarossa-sprite" src="https://lh3.googleusercontent.com/d/11O-DU2708l5xjrfOF6-fzeY3hb_Z0g0w" alt="" />
             <img class="ecto-sprite ecto-1984" src="https://lh3.googleusercontent.com/d/1umQfaJeFLb7ePJurgkjwYegnPfGR0YUu" alt="1984 Ecto-1 with waving Slimer" loading="lazy" />
-            <img class="ecto-sprite ecto-1989" src="https://lh3.googleusercontent.com/d/13FJ9KYI5JS5_yfNjgFWg7HY264trrws9" alt="1989 Ecto-1A with waving Slimer" loading="lazy" />
+            <div class="ecto-1989-organic-wrap" aria-hidden="true">
+              <img class="ecto-sprite ecto-1989" src="https://lh3.googleusercontent.com/d/13FJ9KYI5JS5_yfNjgFWg7HY264trrws9" alt="1989 Ecto-1A with waving Slimer" loading="lazy" />
+              <svg class="slime-splash-svg" viewBox="0 0 320 90" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                  <linearGradient id="moodSlimeGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#fbcfe8" />
+                    <stop offset="45%" stop-color="#f472b6" />
+                    <stop offset="100%" stop-color="#db2777" />
+                  </linearGradient>
+                  <linearGradient id="moodSlimeRear" x1="0" y1="0" x2="1" y2="0.4">
+                    <stop offset="0%" stop-color="#ec4899" />
+                    <stop offset="65%" stop-color="#f472b6" />
+                    <stop offset="100%" stop-color="#f472b6" stop-opacity="0" />
+                  </linearGradient>
+                </defs>
+                <!-- Smooth organic front bow-wave curling up over the front tire -->
+                <path class="slime-wave-a" d="M20 79 C28 60, 44 50, 56 58 C46 58, 42 66, 52 72 C64 78, 86 73, 108 77 C86 84, 34 86, 20 79 Z" fill="url(#moodSlimeGrad)" opacity="0.92" />
+                <path class="slime-wave-a" d="M28 74 C36 62, 46 57, 52 60" stroke="#fdf2f8" stroke-width="2" stroke-linecap="round" opacity="0.72" />
+                <!-- Sweeping organic rooster-tail plume behind the rear tire -->
+                <path class="slime-wave-b" d="M188 79 C202 68, 218 46, 248 38 C236 52, 232 62, 250 60 C266 58, 282 50, 294 42 C282 62, 266 76, 240 82 C216 86, 198 84, 188 79 Z" fill="url(#moodSlimeRear)" opacity="0.94" />
+                <path class="slime-wave-b" d="M202 74 C216 61, 228 50, 242 44" stroke="#fdf2f8" stroke-width="2.2" stroke-linecap="round" opacity="0.7" />
+                <!-- Soft liquid tire-splash droplets (smooth teardrop/ellipse curves) -->
+                <path class="slime-drop-a" d="M208 62 C214 54, 222 54, 222 60 C222 65, 213 67, 208 62 Z" fill="#f472b6" />
+                <path class="slime-drop-b" d="M226 56 C234 46, 244 48, 242 56 C240 62, 230 62, 226 56 Z" fill="#fbcfe8" />
+                <ellipse class="slime-drop-c" cx="58" cy="60" rx="5.5" ry="3.5" transform="rotate(-24 58 60)" fill="#f472b6" />
+                <ellipse class="slime-drop-a" cx="242" cy="48" rx="4" ry="2.6" transform="rotate(-18 242 48)" fill="#fdf2f8" opacity="0.88" />
+                <ellipse class="slime-drop-b" cx="198" cy="68" rx="4.5" ry="3" transform="rotate(-12 198 68)" fill="#ec4899" />
+              </svg>
+            </div>
             <img class="ecto-sprite ecto-2016" src="https://lh3.googleusercontent.com/d/1bba691-YY5cpC7ZvTDt9vf4jcxHMRqFG" alt="2016 Ecto-1 with waving Slimer" loading="lazy" />
             <img class="ecto-sprite ecto-rgb" src="https://lh3.googleusercontent.com/d/1Va6eXJEMQAfLZEmrC7Tsd1E8MBLQ404p" alt="The Real Ghostbusters Ecto-1 with waving Slimer" loading="lazy" />
 
@@ -1971,7 +2098,7 @@ body.synthwave-mode select {
 
   <!-- 5. Classic Arcade Footer -->
   <footer class="max-w-5xl w-full mx-auto px-4 pt-4 pb-2 flex flex-col sm:flex-row items-center justify-center gap-2 text-center text-[11px] pixel-font text-slate-400">
-    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.7.45</span></span>
+    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.7.47</span></span>
     <button id="btn-manual-refresh" type="button" title="Refresh from Google Sheet" class="hidden inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium bg-slate-900 border border-slate-700 text-lime-300 hover:text-white whitespace-nowrap"><span id="exec-auth-badge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mr-1.5"></span><span id="sync-status-label">Synced</span><span>↻</span></button>
   </footer>
   <!-- Bottom Ghostbusters Caution Stripe -->
@@ -2722,7 +2849,7 @@ body.synthwave-mode select {
   </div>
 
   <script>
-    const APP_VERSION = 'v1.7.45';
+    const APP_VERSION = 'v1.7.47';
     const CURRENT_YEAR = String(new Date().getFullYear());
     document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
@@ -8036,7 +8163,9 @@ body.synthwave-mode select {
 
       saveState();
       postSheetAction({ action: 'upsertRow', sheetName: SHEET_MAP[bucket], rowIndex: orig._row, rowObj: orig });
-      postSheetAction({ action: 'upsertRow', sheetName: SHEET_MAP[bucket], rowIndex: null, rowObj: splitCopy });
+      postSheetAction({ action: 'upsertRow', sheetName: SHEET_MAP[bucket], rowIndex: null, forceAppend: true, rowObj: splitCopy }).then((res) => {
+        if (res && res.row) { splitCopy._row = res.row; saveState(); }
+      });
       document.getElementById('split-modal').classList.add('hidden');
       showToast(`Split ${moveQty} to ${targetLoc}!`);
       render();
@@ -8173,7 +8302,7 @@ body.synthwave-mode select {
 
     document.getElementById('btn-close-photo-modal').addEventListener('click', () => document.getElementById('photo-modal').classList.add('hidden'));
 
-    // === v1.7.45 AI ASSISTANT HANDLERS ===
+    // === v1.7.47 AI ASSISTANT HANDLERS ===
     let aiOutputCtx = null;
     async function runAiOutputModal() {
       if (!aiOutputCtx) return;
@@ -10322,7 +10451,7 @@ body.synthwave-mode select {
 
     document.getElementById('btn-theme-rgb')?.addEventListener('click', () => { if (typeof play8BitBeep === 'function') play8BitBeep(690, 0.05); applyTheme('rgb'); });
 
-    // === v1.7.45 TASKS MODULE (EXEC) ===
+    // === v1.7.47 TASKS MODULE (EXEC) ===
     var execTaskFilter = 'open';
     var pendingTaskFiles = [];
     function parseTaskReplies(raw) {
@@ -10866,7 +10995,7 @@ body.synthwave-mode select {
       } else showToast('Could not send reply.', true);
     });
 
-    // === v1.7.45 POST-SHOW ATTENDANCE RECONCILIATION ===
+    // === v1.7.47 POST-SHOW ATTENDANCE RECONCILIATION ===
     var reconcileCtx = { eventName: '', entries: [] };
     function ensureReconcileModal() {
       if (document.getElementById('reconcile-attendance-modal')) return;
@@ -11006,7 +11135,7 @@ body.synthwave-mode select {
       document.getElementById('reconcile-attendance-modal').classList.remove('hidden');
     }
   
-    // === v1.7.45 STORAGE LOCATIONS & FACILITIES ===
+    // === v1.7.47 STORAGE LOCATIONS & FACILITIES ===
     function getStorageLocationRecords() {
       if (!Array.isArray(state.storageLocations)) state.storageLocations = [];
       return state.storageLocations.filter((x) => String(x['Location Name'] || '').trim() && String(x['Location Name'] || '').trim() !== '__ADD_NEW__');
@@ -11087,7 +11216,7 @@ body.synthwave-mode select {
     });
 
   
-    // === v1.7.45 EDIT EXISTING TASKS ===
+    // === v1.7.47 EDIT EXISTING TASKS ===
     let editTaskCtx = null;
     function openEditTaskModal(ctx) {
       editTaskCtx = ctx;
@@ -11151,7 +11280,7 @@ body.synthwave-mode select {
 
   </script>
 
-  <!-- Edit Existing Task Modal (v1.7.45) -->
+  <!-- Edit Existing Task Modal (v1.7.47) -->
   <div id="edit-task-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="edit-task-modal-title">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
       <div class="flex items-start justify-between gap-4">
