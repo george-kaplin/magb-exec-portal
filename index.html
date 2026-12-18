@@ -898,7 +898,7 @@
     }
     body.rgb-mode .slime-drops, body.rgb-mode .nostromo-eggs { display: none !important; }
 
-    /* === v1.7.25 Ecto-1 Animated Banner Sprites & Stylized Era Backdrops === */
+    /* === v1.7.26 Ecto-1 Animated Banner Sprites & Stylized Era Backdrops === */
     .ecto-sprite {
       display: none;
       position: absolute;
@@ -1836,7 +1836,7 @@
 
   <!-- 5. Classic Arcade Footer -->
   <footer class="max-w-5xl w-full mx-auto px-4 pt-4 pb-2 flex flex-col sm:flex-row items-center justify-center gap-2 text-center text-[11px] pixel-font text-slate-400">
-    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.7.25</span></span>
+    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.7.26</span></span>
     <button id="btn-manual-refresh" type="button" title="Refresh from Google Sheet" class="hidden inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium bg-slate-900 border border-slate-700 text-lime-300 hover:text-white whitespace-nowrap"><span id="exec-auth-badge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mr-1.5"></span><span id="sync-status-label">Synced</span><span>↻</span></button>
   </footer>
   <!-- Bottom Ghostbusters Caution Stripe -->
@@ -2587,7 +2587,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v1.7.25';
+    const APP_VERSION = 'v1.7.26';
     const CURRENT_YEAR = String(new Date().getFullYear());
     document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
@@ -7924,7 +7924,7 @@
 
     document.getElementById('btn-close-photo-modal').addEventListener('click', () => document.getElementById('photo-modal').classList.add('hidden'));
 
-    // === v1.7.25 AI ASSISTANT HANDLERS ===
+    // === v1.7.26 AI ASSISTANT HANDLERS ===
     let aiOutputCtx = null;
     async function runAiOutputModal() {
       if (!aiOutputCtx) return;
@@ -10061,8 +10061,8 @@
 
     document.getElementById('btn-theme-rgb')?.addEventListener('click', () => { if (typeof play8BitBeep === 'function') play8BitBeep(690, 0.05); applyTheme('rgb'); });
 
-    // === v1.7.25 TASKS MODULE (EXEC) ===
-    let execTaskFilter = 'open';
+    // === v1.7.26 TASKS MODULE (EXEC) ===
+    var execTaskFilter = 'open';
     function parseTaskReplies(raw) {
       if (Array.isArray(raw)) return raw;
       try { const arr = JSON.parse(String(raw || '[]')); return Array.isArray(arr) ? arr : []; } catch (e) { return []; }
@@ -10207,13 +10207,13 @@
       const btn = document.getElementById('btn-exec-add-task');
       if (btn) btn.disabled = true;
       try {
-        const res = await execPost(payload);
+        const res = await postSheetAction(payload);
         if (res && res.status === 'ok') {
           showToast(payload.sendEmailNow ? 'Task assigned & emailed!' : 'Task assigned!');
           e.target.reset();
           const chk = document.getElementById('task-send-email-chk');
           if (chk) chk.checked = true;
-          await syncWithSheet(true);
+          await syncFromSheet(true);
         } else {
           showToast((res && res.message) || 'Could not assign task.', true);
         }
@@ -10229,10 +10229,10 @@
       if (tog) {
         const taskId = tog.dataset.taskToggle;
         const status = tog.dataset.nextStatus;
-        const res = await execPost({ action: 'toggleTaskStatus', taskId, status });
+        const res = await postSheetAction({ action: 'toggleTaskStatus', taskId, status });
         if (res && res.status === 'ok') {
           showToast(status === 'Done' ? 'Task marked complete!' : 'Task reopened.');
-          await syncWithSheet(true);
+          await syncFromSheet(true);
         } else showToast('Could not update task.', true);
         return;
       }
@@ -10240,21 +10240,21 @@
       if (rem) {
         const taskId = rem.dataset.taskRemind;
         rem.disabled = true;
-        const res = await execPost({ action: 'remindTask', taskId });
+        const res = await postSheetAction({ action: 'remindTask', taskId });
         rem.disabled = false;
         if (res && res.status === 'ok') {
           showToast('Reminder emailed!');
-          await syncWithSheet(true);
+          await syncFromSheet(true);
         } else showToast('Could not send reminder.', true);
         return;
       }
       const del = e.target.closest('[data-task-delete]');
       if (del) {
         const taskId = del.dataset.taskDelete;
-        const res = await execPost({ action: 'deleteTask', taskId });
+        const res = await postSheetAction({ action: 'deleteTask', taskId });
         if (res && res.status === 'ok') {
           showToast('Task deleted.');
-          await syncWithSheet(true);
+          await syncFromSheet(true);
         } else showToast('Could not delete task.', true);
       }
     });
@@ -10267,11 +10267,11 @@
       const text = (inp?.value || '').trim();
       if (!text) return;
       const taskId = form.dataset.taskReplyForm;
-      const res = await execPost({ action: 'replyTask', taskId, text, notifyAssignee: true });
+      const res = await postSheetAction({ action: 'replyTask', taskId, text, notifyAssignee: true });
       if (res && res.status === 'ok') {
         showToast('Reply sent & emailed!');
         inp.value = '';
-        await syncWithSheet(true);
+        await syncFromSheet(true);
       } else showToast('Could not send reply.', true);
     });
 
