@@ -898,7 +898,7 @@
     }
     body.rgb-mode .slime-drops, body.rgb-mode .nostromo-eggs { display: none !important; }
 
-    /* === v1.7.24 Ecto-1 Animated Banner Sprites & Stylized Era Backdrops === */
+    /* === v1.7.25 Ecto-1 Animated Banner Sprites & Stylized Era Backdrops === */
     .ecto-sprite {
       display: none;
       position: absolute;
@@ -1086,6 +1086,7 @@
         <button type="button" data-tab="docs" class="nav-tab w-full xl:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300"><svg class="w-3.5 h-3.5 inline-block mr-1.5 shrink-0" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="1" width="8" height="14" fill="currentColor"/><rect x="11" y="3" width="2" height="12" fill="currentColor"/><rect x="5" y="4" width="6" height="2" fill="#090d16"/><rect x="5" y="8" width="6" height="2" fill="#090d16"/><rect x="5" y="11" width="4" height="2" fill="#090d16"/></svg>Docs</button>
         <button type="button" data-tab="polls" class="nav-tab w-full xl:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300">🗳️ Polls <span id="nav-polls-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] bg-lime-400 text-slate-950 font-bold rounded">0</span></button>
         <button type="button" data-tab="approvals" class="nav-tab w-full xl:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-amber-300">🛡️ Approvals <span id="nav-approvals-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] bg-amber-400 text-slate-950 font-bold rounded">0</span></button>
+        <button type="button" data-tab="tasks" class="nav-tab w-full xl:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-sky-300">✅ Tasks <span id="nav-tasks-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] bg-sky-400 text-slate-950 font-bold rounded">0</span></button>
       </nav>
     </header>
 
@@ -1713,6 +1714,40 @@
       <div id="polls-list" class="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch"></div>
     </section>
     <!-- TAB: MEMBER UPDATE APPROVALS -->
+    <section id="panel-tasks" class="hidden mt-4 space-y-4">
+      <div class="bg-slate-900 border border-slate-700 p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-white">✅ Crew &amp; Exec Tasks</h2>
+            <p class="text-xs text-slate-400">Assign simple tasks to any Exec or Member. Notifications go to both primary &amp; secondary emails by default.</p>
+          </div>
+          <div class="flex items-center gap-1.5 text-xs">
+            <button type="button" data-task-filter="open" class="task-filter-btn px-2.5 py-1 bg-sky-400 text-slate-950 font-bold cursor-pointer">All Open</button>
+            <button type="button" data-task-filter="mine" class="task-filter-btn px-2.5 py-1 bg-slate-800 text-slate-200 font-semibold cursor-pointer">Assigned by Me</button>
+            <button type="button" data-task-filter="overdue" class="task-filter-btn px-2.5 py-1 bg-slate-800 text-slate-200 font-semibold cursor-pointer">Overdue</button>
+          </div>
+        </div>
+        <form id="exec-task-form" class="grid grid-cols-1 md:grid-cols-12 gap-2 pt-2 border-t border-slate-800">
+          <input id="task-title-input" type="text" placeholder="Task title (e.g., Bring spare tent to load-in)" class="md:col-span-5 bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white" required />
+          <select id="task-assignee-select" class="md:col-span-3 bg-slate-950 border border-slate-700 px-2.5 py-2 text-xs text-white" required></select>
+          <input id="task-due-input" type="date" class="md:col-span-2 bg-slate-950 border border-slate-700 px-2.5 py-2 text-xs text-white" title="Optional due date" />
+          <select id="task-event-select" class="md:col-span-2 bg-slate-950 border border-slate-700 px-2.5 py-2 text-xs text-white"><option value="">No event link</option></select>
+          <textarea id="task-details-input" rows="2" placeholder="Optional details, links, or notes..." class="md:col-span-8 bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white"></textarea>
+          <div class="md:col-span-4 flex flex-col justify-between gap-2">
+            <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+              <input id="task-send-email-chk" type="checkbox" checked class="accent-lime-400" />
+              <span>Email assignee now (both emails)</span>
+            </label>
+            <button id="btn-exec-add-task" type="submit" class="w-full bg-lime-400 hover:bg-lime-300 text-slate-950 text-xs font-extrabold py-2 cursor-pointer">+ Assign Task</button>
+          </div>
+        </form>
+      </div>
+      <div id="exec-tasks-open-list" class="space-y-3"></div>
+      <details id="exec-tasks-done-drawer" class="bg-slate-900/70 border border-slate-800 p-3">
+        <summary class="cursor-pointer text-xs font-bold text-slate-300 select-none">Completed Tasks (<span id="exec-tasks-done-count">0</span>)</summary>
+        <div id="exec-tasks-done-list" class="space-y-2 mt-3"></div>
+      </details>
+    </section>
     <section id="panel-approvals" class="hidden mt-4 space-y-4">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
@@ -1801,7 +1836,7 @@
 
   <!-- 5. Classic Arcade Footer -->
   <footer class="max-w-5xl w-full mx-auto px-4 pt-4 pb-2 flex flex-col sm:flex-row items-center justify-center gap-2 text-center text-[11px] pixel-font text-slate-400">
-    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.7.24</span></span>
+    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.7.25</span></span>
     <button id="btn-manual-refresh" type="button" title="Refresh from Google Sheet" class="hidden inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium bg-slate-900 border border-slate-700 text-lime-300 hover:text-white whitespace-nowrap"><span id="exec-auth-badge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mr-1.5"></span><span id="sync-status-label">Synced</span><span>↻</span></button>
   </footer>
   <!-- Bottom Ghostbusters Caution Stripe -->
@@ -2552,7 +2587,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v1.7.24';
+    const APP_VERSION = 'v1.7.25';
     const CURRENT_YEAR = String(new Date().getFullYear());
     document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
@@ -2578,7 +2613,7 @@
     const PROJ_HEADERS = ["Priority", "Task", "Description", "Status", "Location", "Owner", "Volunteers", "Help Wanted", "Help Details", "Due Date", "Projected Launch", "Notes", "Support Files", "Expected Cost", "Allocated Budget", "Funding Decision"];
     const TREASURY_SEED = {"headers":{"deposits":["Deposit ID","Date","Event Name","Bank","Year","Amount","Notes"],"disbursements":["Disbursement ID","Date","Charity Recipient","Associated Event","Disbursement Method","Amount","Notes","Check Number"],"charities":["Charity Name","Legal Status","Primary Contact","Contact Email","Website","Location","Default Disbursement Method","Notes","SONY Approved"]},"deposits":[],"disbursements":[],"charities":[]};
     const DEFAULT_DROPDOWNS = {"eventStatuses": ["Booked", "Tentative", "Completed", "Cancelled", "In Progress", "Postponed"], "eventTypes": ["Comic Con & Expo", "Parade & Festival", "Haunt & Appearance", "Brewery Event", "Private Appearance", "Photoshoot", "Community Event", "Fundraiser"], "years": ["2025", "2026", "2027"], "donationMethods": ["Cash", "Zeffy", "Appearance Fee", "Benevity / Corporate Match", "Website Donation", "Fundraiser", "Etsy Merch / Payout", "PayPal / Zelle", "Physical Check"], "donationDesignations": ["General Fund", "Charity / Disbursement", "Equipment & Props", "Event Appearance"], "yesNo": ["Yes", "No"], "itemCategories": ["Pins & Badges", "Stickers & Prints", "Patches", "Collectibles", "Raffles & Tickets", "Raw Ingredients", "Interactive Samples", "Chemical Agents", "Packaging", "Kits", "Props & Set Pieces", "Plush & Toys", "Prop Replicas", "Apparel", "Art Prints", "Charity Swag", "Displays & Signage", "Additives", "Art & Prints", "Booth & Logistics", "Booth Graphics", "Interactive Booth Display", "Prop Maintenance & Supplies", "Props", "Signage", "Stage Backdrops", "Supplies", "Tickets"], "inventoryTypes": ["Merchandise", "Slime Lab"], "ticketTiers": ["Standard ($5)", "Wingspan ($25)"], "raffleStatuses": ["Out of Stock", "Ready"], "expenseCategories": ["Slime Lab Materials", "Project / Prop Build", "Show Food & Parking", "Merchandise Purchase", "Booth & Logistics", "Booth Graphics", "Software & Web", "Supplies", "Other"], "paymentMethods": ["Cash", "Rockland Trust Debit Card", "Rockland Trust Check", "Reimbursement", "ACH / Bank Transfer", "Credit Card", "None"], "memberStatuses": ["Active", "Applicant", "Rookie", "Trial Period", "Inactive", "Disgraced"], "memberships": ["Executive", "Member", "Family", "Friends"], "operationalRoles": ["CTO", "Member", "Event Coordinator", "Executive", "Family Member", "Friend of MAGB", "President / Treasurer / Prop Master"], "states": ["CT", "MA", "ME", "NH", "RI", "VT"], "docCategories": ["Agenda & Operations", "Financial", "Executive Responsibilities", "Procedural Documents", "Other"], "intakeStages": ["Wish List", "New Request", "Gathering Details", "Availability Check", "Contract / Invoice", "Ready to Book", "Promoted", "Declined"], "fundingDecisions": ["Approved / Pursue", "Under Review", "On Hold / Back Burner", "Funded / Complete"]};
-    const INITIAL_DATA = {"headers":{"events":["Event ID","Event Name","Start Date","Status","Year","Cashbox","Starting Cash","Cash Collected","Total Cash","Digital Donations","Appearance Fee","Lead Coordinator","Co-Coordinator","Event Type","Charity","Location","Notes","Appearance Paid?","End Date","Venue","Event Contact Name","Checklist","Street Address","City","State","Event Contact Phone","Event Contact Email","Additional Information","Event Group"],"inventory":["Item SKU","Item Name","Category","Inventory Type","Quantity in Stock","Unit Cost","Retail Price","Storage Location","Status & Notes","Inventory Value","Stock Status","Photo","Vendor / Store","Reorder URL"],"raffles":["Item Name","Category","Donor","Estimated Value","Ticket Tier","Quantity","Storage Location","Target Show","Status","Notes","Raffle ID","Photo"],"expenses":["Expense ID","Expense Date","Category","Vendor / Payee","Purpose / Event Description","Amount","Payment Method","Receipt & Reference","Photo"],"members":["Member ID","Full Name","Operational Role","Status","Membership","Email Address","Phone Number","Street Address","Town / City","State","Zip Code","Equipment & Pack","Patch Achievement","Year Joined","Notes & Specialization","Discord Name","Active RSVPs","Patch Name","Relationship","Sponsoring Member","Onboarding","Dues Paid"]},"events":[],"inventory":[],"raffles":[],"expenses":[],"members":[],"locations":["Central HQ / Prop Storage","Jeff Etsy Store","Josh House","Brie House","Bluestreak's House","Jeff's House"],"rsvps":{}};
+    const INITIAL_DATA = {"headers":{"events":["Event ID","Event Name","Start Date","Status","Year","Cashbox","Starting Cash","Cash Collected","Total Cash","Digital Donations","Appearance Fee","Lead Coordinator","Co-Coordinator","Event Type","Charity","Location","Notes","Appearance Paid?","End Date","Venue","Event Contact Name","Checklist","Street Address","City","State","Event Contact Phone","Event Contact Email","Additional Information","Event Group"],"inventory":["Item SKU","Item Name","Category","Inventory Type","Quantity in Stock","Unit Cost","Retail Price","Storage Location","Status & Notes","Inventory Value","Stock Status","Photo","Vendor / Store","Reorder URL"],"raffles":["Item Name","Category","Donor","Estimated Value","Ticket Tier","Quantity","Storage Location","Target Show","Status","Notes","Raffle ID","Photo"],"expenses":["Expense ID","Expense Date","Category","Vendor / Payee","Purpose / Event Description","Amount","Payment Method","Receipt & Reference","Photo"],"members":["Member ID","Full Name","Operational Role","Status","Membership","Email Address","Phone Number","Street Address","Town / City","State","Zip Code","Equipment & Pack","Patch Achievement","Year Joined","Notes & Specialization","Discord Name","Active RSVPs","Patch Name","Relationship","Sponsoring Member","Onboarding","Dues Paid","Secondary Email"]},"events":[],"inventory":[],"raffles":[],"expenses":[],"members":[],"locations":["Central HQ / Prop Storage","Jeff Etsy Store","Josh House","Brie House","Bluestreak's House","Jeff's House"],"rsvps":{}};
 
     const INITIAL_FEEDBACK = [
       { id: "FBK-03", event: "Rhode Island Comic Con", type: "Comment", text: "We need to address staffing. We have too many people at the event and it blocked access to the booth. Need to either get a larger booth space or limit staff to 15 per day", author: "David Silva" },
@@ -2589,6 +2624,7 @@
     if (!state.headers.baskets) state.headers.baskets = ["Package ID", "Package Name", "Included Items", "Estimated Value", "Ticket Tier", "Quantity", "Storage Location", "Target Show", "Status"];
     if (!state.headers.polls) state.headers.polls = ["Poll ID", "Question", "Poll Type", "Allow Custom", "Share with Members", "Options", "Status", "Created Date", "Yea", "Nay", "Notes"];
       if (!Array.isArray(state.polls)) state.polls = [];
+      if (!Array.isArray(state.tasks)) state.tasks = [];
       if (!state.headers.donations) state.headers.donations = ["Donation ID", "Donation Date", "Donor Name", "Associated Event", "Amount", "Donation Method", "Designation", "Notes"];
     if (!Array.isArray(state.donations)) state.donations = [{ _row: 2, "Donation ID": "DON-001", "Donation Date": "2026-08-08", "Donor Name": "Anonymous", "Associated Event": "Fan Expo Boston", "Amount": "25.00", "Donation Method": "Cash", "Designation": "Project Purple", "Notes": "Booth cash box donation" }];
     if (!state.headers.auctions) state.headers.auctions = ["Auction ID", "Item Name", "Category", "Donor", "Estimated Value", "Starting Bid", "Current / Winning Bid", "Winning Bidder", "Quantity", "Storage Location", "Target Show", "Status", "Notes", "Photo"];
@@ -3015,6 +3051,7 @@
         if (Array.isArray(p.disbursements)) state.disbursements = p.disbursements;
         if (Array.isArray(p.charities)) state.charities = p.charities.filter((c) => (c['Charity Name'] || '').trim() !== '');
         if (Array.isArray(p.polls)) state.polls = p.polls;
+        if (Array.isArray(p.tasks)) state.tasks = p.tasks;
       if (Array.isArray(p.alerts)) state.alerts = p.alerts;
         if (Array.isArray(p.alerts)) state.alerts = p.alerts;
         if (Array.isArray(p.pendingUpdates)) state.pendingUpdates = p.pendingUpdates;
@@ -3373,7 +3410,7 @@
           ? 'nav-tab w-full xl:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap bg-lime-400 text-slate-950'
           : 'nav-tab w-full xl:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300';
       });
-      ['events', 'merch', 'props', 'raffles', 'expenses', 'treasury', 'members', 'docs', 'polls', 'approvals', 'projects'].forEach((name) => {
+      ['events', 'merch', 'props', 'raffles', 'expenses', 'treasury', 'members', 'docs', 'polls', 'tasks', 'approvals', 'projects'].forEach((name) => {
         document.getElementById('panel-' + name).classList.add('hidden');
       });
       document.getElementById('subnav-events')?.classList.toggle('hidden', tab !== 'events');
@@ -3386,6 +3423,7 @@
       else if (tab === 'members') showPanelGlitch(document.getElementById('panel-members'));
       else if (tab === 'docs') showPanelGlitch(document.getElementById('panel-docs'));
       else if (tab === 'polls') showPanelGlitch(document.getElementById('panel-polls'));
+      else if (tab === 'tasks') showPanelGlitch(document.getElementById('panel-tasks'));
       else if (tab === 'approvals') showPanelGlitch(document.getElementById('panel-approvals'));
       else if (tab === 'inventory') switchInventorySubTab(invSubTab);
       else if (tab === 'setsprojects') switchSetsProjectsSubTab(spSubTab);
@@ -4344,12 +4382,14 @@
     function render() {
       updatePipelineBadges();
       renderPolls();
+      if (typeof renderExecTasks === 'function') renderExecTasks();
       renderApprovals();
       if (typeof updateExecAlertsBadge === 'function') updateExecAlertsBadge();
       if (currentTab === 'events') { if (evtSubTab === 'intake') renderIntake(); else renderEvents(); }
       else if (currentTab === 'members') renderMembers();
       else if (currentTab === 'docs') renderDocs();
       else if (currentTab === 'polls') renderPolls();
+      else if (currentTab === 'tasks' && typeof renderExecTasks === 'function') renderExecTasks();
       else if (currentTab === 'inventory') {
         if (invSubTab === 'raffles') {
           if (raffleSubTab === 'baskets') renderBaskets();
@@ -5633,7 +5673,7 @@
         (m['Full Name'] || '').toLowerCase().includes(q) ||
         (m['Discord Name'] || '').toLowerCase().includes(q) ||
         (m['Town / City'] || '').toLowerCase().includes(q) ||
-        (m['Email Address'] || '').toLowerCase().includes(q)
+        (m['Email Address'] || '').toLowerCase().includes(q) || (m['Secondary Email'] || '').toLowerCase().includes(q)
       );
       const sortBy = document.getElementById('member-sort')?.value || 'role-asc';
       const lastWord = (n) => {
@@ -5698,7 +5738,7 @@
               ${(memSubTab === 'onboarding' || ['applicant', 'rookie', 'trial period'].includes((m['Status'] || '').toLowerCase()) || String(m['Onboarding'] || '').trim()) ? (() => { const ob = countPipelineDone(m['Onboarding'], getPipelineDefaults('member')); return `<button type="button" data-action="onboarding" class="px-2 py-0.5 text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/40">Onboarding: ${ob.done}/${ob.total}</button>`; })() : ''}
             </div>
             <p class="text-xs text-slate-400">
-              ${escapeHtml(m['Email Address'] || 'No email')} • ${escapeHtml(m['Phone Number'] || 'No phone')} • Discord: ${escapeHtml(m['Discord Name'] || '—')}
+              ${escapeHtml(m['Email Address'] || 'No email')}${m['Secondary Email'] ? ' / ' + escapeHtml(m['Secondary Email']) : ''} • ${escapeHtml(m['Phone Number'] || 'No phone')} • Discord: ${escapeHtml(m['Discord Name'] || '—')}
             </p>
             <p class="text-xs text-slate-500">${escapeHtml([m['Street Address'], m['Town / City'], m['State'], m['Zip Code']].filter(Boolean).join(', ') || 'No address')}</p>
             ${(m['Equipment & Pack'] || m['Notes & Specialization']) ? `<p class="text-xs text-sky-300">Gear: ${escapeHtml(m['Equipment & Pack'] || '—')} • Specialty: ${escapeHtml(m['Notes & Specialization'] || '—')}</p>` : ''}
@@ -7475,7 +7515,8 @@
             'Event Contact Phone': 'e.g., (508) 555-1234',
             'Event Contact Email': 'e.g., contact@example.com',
             'Full Name': 'e.g., Peter Venkman',
-            'Email Address': 'e.g., member@example.com',
+            'Email Address': 'e.g., member@maghostbusters.com',
+            'Secondary Email': 'e.g., personal@gmail.com',
             'Phone Number': 'e.g., (508) 555-1234',
             'Discord Name': 'e.g., Venkman84',
             'Patch Name': 'Name on uniform patch',
@@ -7883,7 +7924,7 @@
 
     document.getElementById('btn-close-photo-modal').addEventListener('click', () => document.getElementById('photo-modal').classList.add('hidden'));
 
-    // === v1.7.24 AI ASSISTANT HANDLERS ===
+    // === v1.7.25 AI ASSISTANT HANDLERS ===
     let aiOutputCtx = null;
     async function runAiOutputModal() {
       if (!aiOutputCtx) return;
@@ -9284,6 +9325,7 @@
       if (Array.isArray(p.disbursements)) state.disbursements = p.disbursements;
       if (Array.isArray(p.charities)) state.charities = p.charities;
       if (Array.isArray(p.polls)) state.polls = p.polls;
+        if (Array.isArray(p.tasks)) state.tasks = p.tasks;
       if (Array.isArray(p.pendingUpdates)) state.pendingUpdates = p.pendingUpdates;
       if (Array.isArray(p.members)) state.members = p.members;
       if (Array.isArray(p.feedback)) state.feedback = p.feedback;
@@ -10018,6 +10060,221 @@
     document.getElementById('btn-theme-gb2016')?.addEventListener('click', () => { if (typeof play8BitBeep === 'function') play8BitBeep(740, 0.05); applyTheme('gb2016'); });
 
     document.getElementById('btn-theme-rgb')?.addEventListener('click', () => { if (typeof play8BitBeep === 'function') play8BitBeep(690, 0.05); applyTheme('rgb'); });
-</script>
+
+    // === v1.7.25 TASKS MODULE (EXEC) ===
+    let execTaskFilter = 'open';
+    function parseTaskReplies(raw) {
+      if (Array.isArray(raw)) return raw;
+      try { const arr = JSON.parse(String(raw || '[]')); return Array.isArray(arr) ? arr : []; } catch (e) { return []; }
+    }
+    function populateTaskDropdowns() {
+      const aSel = document.getElementById('task-assignee-select');
+      if (aSel) {
+        const cur = aSel.value;
+        const activeMembers = (state.members || []).filter((m) => {
+          const st = String(m['Status'] || 'Active').toLowerCase();
+          return st !== 'inactive' && st !== 'former' && st !== 'removed' && st !== 'disgraced' && (m['Full Name'] || '').trim();
+        }).sort((a, b) => String(a['Full Name']).localeCompare(String(b['Full Name'])));
+        aSel.innerHTML = '<option value="">Assign to...</option>' + activeMembers.map((m) => {
+          const nm = String(m['Full Name'] || '').trim();
+          const role = String(m['Membership'] || '').trim();
+          return `<option value="${escapeHtml(nm)}">${escapeHtml(nm)}${role === 'Executive' ? ' (Exec)' : ''}</option>`;
+        }).join('');
+        if (cur) aSel.value = cur;
+      }
+      const eSel = document.getElementById('task-event-select');
+      if (eSel) {
+        const curE = eSel.value;
+        const evs = (state.events || []).filter((ev) => (ev['Event Name'] || '').trim()).slice(-40).reverse();
+        eSel.innerHTML = '<option value="">No event link</option>' + evs.map((ev) => {
+          const en = String(ev['Event Name'] || '').trim();
+          return `<option value="${escapeHtml(en)}">${escapeHtml(en)}</option>`;
+        }).join('');
+        if (curE) eSel.value = curE;
+      }
+    }
+    function renderExecTasks() {
+      populateTaskDropdowns();
+      const tasks = Array.isArray(state.tasks) ? state.tasks : [];
+      const today = new Date().toISOString().slice(0, 10);
+      const myEmail = String(typeof execUserEmail !== 'undefined' ? execUserEmail : '').toLowerCase();
+      const openTasks = tasks.filter((t) => String(t['Status'] || 'Open').trim().toLowerCase() !== 'done');
+      const doneTasks = tasks.filter((t) => String(t['Status'] || '').trim().toLowerCase() === 'done');
+
+      const badge = document.getElementById('nav-tasks-badge');
+      if (badge) {
+        badge.textContent = String(openTasks.length);
+        badge.classList.toggle('hidden', openTasks.length === 0);
+      }
+      const doneCount = document.getElementById('exec-tasks-done-count');
+      if (doneCount) doneCount.textContent = String(doneTasks.length);
+
+      let filtered = openTasks.slice().reverse();
+      if (execTaskFilter === 'mine') {
+        filtered = filtered.filter((t) => String(t['Assigned By Email'] || '').toLowerCase() === myEmail);
+      } else if (execTaskFilter === 'overdue') {
+        filtered = filtered.filter((t) => {
+          const d = String(t['Due Date'] || '').trim();
+          return d && /^\d{4}-\d{2}-\d{2}$/.test(d) && d < today;
+        });
+      }
+
+      document.querySelectorAll('.task-filter-btn').forEach((b) => {
+        const active = b.dataset.taskFilter === execTaskFilter;
+        b.className = active
+          ? 'task-filter-btn px-2.5 py-1 bg-sky-400 text-slate-950 font-bold cursor-pointer'
+          : 'task-filter-btn px-2.5 py-1 bg-slate-800 text-slate-200 font-semibold cursor-pointer';
+      });
+
+      const renderCard = (t, isDone) => {
+        const tid = String(t['Task ID'] || '').trim();
+        const due = String(t['Due Date'] || '').trim();
+        const isOverdue = !isDone && due && /^\d{4}-\d{2}-\d{2}$/.test(due) && due < today;
+        const borderCls = isDone ? 'border-slate-800 opacity-80' : (isOverdue ? 'border-red-500 bg-red-950/20' : 'border-slate-700');
+        const evName = String(t['Event Name'] || '').trim();
+        const replies = parseTaskReplies(t['Replies JSON']);
+        const reminded = String(t['Last Reminded'] || '').trim();
+        return `
+          <div class="bg-slate-900 border ${borderCls} p-4 space-y-2.5">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-sm font-bold ${isDone ? 'line-through text-slate-400' : 'text-white'}">${escapeHtml(t['Title'] || 'Untitled Task')}</span>
+                  ${isOverdue ? '<span class="px-1.5 py-0.5 text-[10px] font-bold bg-red-500 text-white">OVERDUE</span>' : ''}
+                  ${evName ? `<span class="px-1.5 py-0.5 text-[10px] font-semibold bg-amber-400/20 border border-amber-400/40 text-amber-200">📅 ${escapeHtml(evName)}</span>` : ''}
+                </div>
+                <p class="text-xs text-slate-300">
+                  Assigned to <strong class="text-lime-300">${escapeHtml(t['Assigned To Name'] || t['Assigned To Email'] || 'Unassigned')}</strong>
+                  ${t['Assigned By Name'] ? ` • By ${escapeHtml(t['Assigned By Name'])}` : ''}
+                  ${due ? ` • Due <strong class="${isOverdue ? 'text-red-300' : 'text-slate-100'}">${escapeHtml(due)}</strong>` : ''}
+                </p>
+                ${t['Details'] ? `<p class="text-xs text-slate-400 whitespace-pre-wrap">${escapeHtml(t['Details'])}</p>` : ''}
+                ${reminded ? `<p class="text-[11px] text-sky-300/80">Last emailed/reminded: ${escapeHtml(reminded)}</p>` : ''}
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" data-task-toggle="${escapeHtml(tid)}" data-next-status="${isDone ? 'Open' : 'Done'}" class="px-2.5 py-1 text-xs font-bold ${isDone ? 'bg-amber-400 text-slate-950' : 'bg-lime-400 text-slate-950'} cursor-pointer">${isDone ? '↺ Reopen' : '✓ Mark Done'}</button>
+                ${!isDone ? `<button type="button" data-task-remind="${escapeHtml(tid)}" class="px-2.5 py-1 text-xs font-bold bg-sky-500 hover:bg-sky-400 text-slate-950 cursor-pointer">📧 Remind</button>` : ''}
+                <button type="button" data-task-delete="${escapeHtml(tid)}" class="px-2 py-1 text-xs font-bold bg-slate-800 hover:bg-red-900 text-red-300 cursor-pointer" title="Delete Task">🗑️</button>
+              </div>
+            </div>
+            <div class="pt-2 border-t border-slate-800 space-y-2">
+              ${replies.length ? replies.map((r) => `<div class="text-xs bg-slate-950/70 border border-slate-800 px-2.5 py-1.5"><strong class="${r.role === 'member' ? 'text-pink-300' : 'text-sky-300'}">${escapeHtml(r.author || 'User')}</strong> <span class="text-slate-500 text-[10px]">${escapeHtml(String(r.timestamp || '').slice(0, 16).replace('T', ' '))}</span><div class="text-slate-200 mt-0.5">${escapeHtml(r.text || '')}</div></div>`).join('') : '<div class="text-[11px] text-slate-500">No replies yet.</div>'}
+              <form class="flex gap-1.5" data-task-reply-form="${escapeHtml(tid)}">
+                <input type="text" placeholder="Reply to assignee..." class="flex-1 bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white" required />
+                <button type="submit" class="px-3 py-1.5 bg-slate-800 hover:bg-sky-500 hover:text-slate-950 border border-slate-700 text-xs font-bold text-slate-200 cursor-pointer">Reply</button>
+              </form>
+            </div>
+          </div>`;
+      };
+
+      const openWrap = document.getElementById('exec-tasks-open-list');
+      if (openWrap) {
+        openWrap.innerHTML = filtered.length
+          ? filtered.map((t) => renderCard(t, false)).join('')
+          : '<div class="bg-slate-900/60 border border-slate-800 p-6 text-center text-xs text-slate-400">No matching open tasks right now.</div>';
+      }
+      const doneWrap = document.getElementById('exec-tasks-done-list');
+      if (doneWrap) {
+        doneWrap.innerHTML = doneTasks.length
+          ? doneTasks.slice().reverse().map((t) => renderCard(t, true)).join('')
+          : '<div class="text-xs text-slate-500">No completed tasks yet.</div>';
+      }
+    }
+
+    document.querySelectorAll('.task-filter-btn').forEach((b) => {
+      b.addEventListener('click', () => { execTaskFilter = b.dataset.taskFilter || 'open'; renderExecTasks(); });
+    });
+
+    document.getElementById('exec-task-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = document.getElementById('task-title-input').value.trim();
+      const assignedToName = document.getElementById('task-assignee-select').value.trim();
+      if (!title || !assignedToName) { showToast('Enter a title and choose an assignee.', true); return; }
+      const member = (state.members || []).find((m) => String(m['Full Name'] || '').trim() === assignedToName) || {};
+      const payload = {
+        action: 'upsertTask',
+        sendEmailNow: !!document.getElementById('task-send-email-chk')?.checked,
+        task: {
+          title,
+          details: document.getElementById('task-details-input').value.trim(),
+          assignedToName,
+          assignedToEmail: String(member['Email Address'] || '').trim(),
+          assignedToSecondaryEmail: String(member['Secondary Email'] || '').trim(),
+          dueDate: document.getElementById('task-due-input').value.trim(),
+          eventName: document.getElementById('task-event-select').value.trim()
+        }
+      };
+      const btn = document.getElementById('btn-exec-add-task');
+      if (btn) btn.disabled = true;
+      try {
+        const res = await execPost(payload);
+        if (res && res.status === 'ok') {
+          showToast(payload.sendEmailNow ? 'Task assigned & emailed!' : 'Task assigned!');
+          e.target.reset();
+          const chk = document.getElementById('task-send-email-chk');
+          if (chk) chk.checked = true;
+          await syncWithSheet(true);
+        } else {
+          showToast((res && res.message) || 'Could not assign task.', true);
+        }
+      } catch (err) {
+        showToast('Error assigning task.', true);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    });
+
+    document.getElementById('panel-tasks')?.addEventListener('click', async (e) => {
+      const tog = e.target.closest('[data-task-toggle]');
+      if (tog) {
+        const taskId = tog.dataset.taskToggle;
+        const status = tog.dataset.nextStatus;
+        const res = await execPost({ action: 'toggleTaskStatus', taskId, status });
+        if (res && res.status === 'ok') {
+          showToast(status === 'Done' ? 'Task marked complete!' : 'Task reopened.');
+          await syncWithSheet(true);
+        } else showToast('Could not update task.', true);
+        return;
+      }
+      const rem = e.target.closest('[data-task-remind]');
+      if (rem) {
+        const taskId = rem.dataset.taskRemind;
+        rem.disabled = true;
+        const res = await execPost({ action: 'remindTask', taskId });
+        rem.disabled = false;
+        if (res && res.status === 'ok') {
+          showToast('Reminder emailed!');
+          await syncWithSheet(true);
+        } else showToast('Could not send reminder.', true);
+        return;
+      }
+      const del = e.target.closest('[data-task-delete]');
+      if (del) {
+        const taskId = del.dataset.taskDelete;
+        const res = await execPost({ action: 'deleteTask', taskId });
+        if (res && res.status === 'ok') {
+          showToast('Task deleted.');
+          await syncWithSheet(true);
+        } else showToast('Could not delete task.', true);
+      }
+    });
+
+    document.getElementById('panel-tasks')?.addEventListener('submit', async (e) => {
+      const form = e.target.closest('[data-task-reply-form]');
+      if (!form) return;
+      e.preventDefault();
+      const inp = form.querySelector('input');
+      const text = (inp?.value || '').trim();
+      if (!text) return;
+      const taskId = form.dataset.taskReplyForm;
+      const res = await execPost({ action: 'replyTask', taskId, text, notifyAssignee: true });
+      if (res && res.status === 'ok') {
+        showToast('Reply sent & emailed!');
+        inp.value = '';
+        await syncWithSheet(true);
+      } else showToast('Could not send reply.', true);
+    });
+
+  </script>
 </body>
 </html>
