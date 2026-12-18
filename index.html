@@ -718,7 +718,7 @@ body.synthwave-mode select {
     }
     body.rgb-mode .slime-drops { display: none !important; }
 
-    /* === v1.7.49 Ecto-1 Animated Banner Sprites & Stylized Era Backdrops === */
+    /* === v1.7.50 Ecto-1 Animated Banner Sprites & Stylized Era Backdrops === */
     .ecto-sprite {
       display: none;
       position: absolute;
@@ -1079,7 +1079,7 @@ body.synthwave-mode select {
     }
 
 
-    /* Proton Stream & Sparks Task Alert (v1.7.49) */
+    /* Proton Stream & Sparks Task Alert (v1.7.50) */
     @keyframes protonStream {
       0% { background-position: 0% 50%; }
       100% { background-position: 200% 50%; }
@@ -1168,6 +1168,9 @@ body.synthwave-mode select {
     }
 
   </style>
+  <!-- Firebase Firestore (Zero-Downtime Migration Bridge v1.7.50) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 </head>
 <body class="text-slate-100 min-h-screen flex flex-col overflow-x-hidden">
   <div id="offline-banner" class="hidden fixed top-0 inset-x-0 z-[120] bg-amber-500 text-slate-950 text-xs font-bold text-center py-1.5 px-3 shadow-lg">📡 Offline — viewing cached data. Reconnect to sync or save changes.</div>
@@ -2092,7 +2095,7 @@ body.synthwave-mode select {
 
   <!-- 5. Classic Arcade Footer -->
   <footer class="max-w-5xl w-full mx-auto px-4 pt-4 pb-2 flex flex-col sm:flex-row items-center justify-center gap-2 text-center text-[11px] pixel-font text-slate-400">
-    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.7.49</span></span>
+    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.7.50</span></span>
     <button id="btn-manual-refresh" type="button" title="Refresh from Google Sheet" class="hidden inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium bg-slate-900 border border-slate-700 text-lime-300 hover:text-white whitespace-nowrap"><span id="exec-auth-badge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mr-1.5"></span><span id="sync-status-label">Synced</span><span>↻</span></button>
   </footer>
   <!-- Bottom Ghostbusters Caution Stripe -->
@@ -2824,6 +2827,21 @@ body.synthwave-mode select {
           <div id="settings-features-list" class="mt-3 pt-3 border-t border-slate-800 space-y-2"></div>
         </details>
 
+        <details id="settings-firebase-drawer" class="bg-slate-950 border border-amber-500/40 rounded-xl px-3.5 py-3">
+          <summary class="cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-bold text-amber-300">
+            <span>🔥 Database Migration (Firebase Firestore)</span>
+            <span id="fb-status-pill" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">magb-suite</span>
+          </summary>
+          <div class="mt-3 pt-3 border-t border-slate-800 space-y-2.5">
+            <p class="text-[11px] text-slate-400">Zero-downtime bridge: copies your live Google Sheet data into <strong class="text-white">magb-suite</strong> Firestore and verifies record counts. Live reads &amp; saves remain on Google Sheets until we flip the switch.</p>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-fb-migrate" type="button" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 cursor-pointer">🚀 Copy Live Sheet → Firestore</button>
+              <button id="btn-fb-verify" type="button" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 cursor-pointer">🔍 Verify Counts</button>
+            </div>
+            <div id="fb-migrate-log" class="hidden text-[11px] font-mono bg-slate-900 border border-slate-800 rounded-lg p-2.5 max-h-48 overflow-y-auto text-slate-300 whitespace-pre-wrap"></div>
+          </div>
+        </details>
+
         <div class="flex items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5">
           <span id="settings-config-status" class="text-[11px] text-slate-400">Saved to Sheet Settings tab (shared across all execs).</span>
           <button id="btn-save-app-config" type="button" class="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 shrink-0 cursor-pointer">Save Settings</button>
@@ -2843,7 +2861,7 @@ body.synthwave-mode select {
   </div>
 
   <script>
-    const APP_VERSION = 'v1.7.49';
+    const APP_VERSION = 'v1.7.50';
     const CURRENT_YEAR = String(new Date().getFullYear());
     document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
@@ -8306,7 +8324,7 @@ body.synthwave-mode select {
 
     document.getElementById('btn-close-photo-modal').addEventListener('click', () => document.getElementById('photo-modal').classList.add('hidden'));
 
-    // === v1.7.49 AI ASSISTANT HANDLERS ===
+    // === v1.7.50 AI ASSISTANT HANDLERS ===
     let aiOutputCtx = null;
     async function runAiOutputModal() {
       if (!aiOutputCtx) return;
@@ -10088,7 +10106,183 @@ body.synthwave-mode select {
       const win = window.open('', '_blank');
       if (!win) { showToast('Allow pop-ups to print/save PDF.', true); return; }
       const body = buildReportTableHtml(title, subtitle, kpis, headers, rows);
-      win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title></head><body style="padding:24px;">${body}<script>window.onload=function(){window.print();};<\/script></body></html>`);
+      win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title></head><body style="padding:24px;">${body}<script>window.onload=function(){window.print();};<\/script>
+  <script>
+    // === v1.7.50 FIREBASE FIRESTORE MIGRATION BRIDGE (ZERO-DOWNTIME) ===
+    const MAGB_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDPVK8EYWTErOA7X9rjAQh9mDBZ2R2zQhs",
+      authDomain: "magb-suite.firebaseapp.com",
+      projectId: "magb-suite",
+      storageBucket: "magb-suite.firebasestorage.app",
+      messagingSenderId: "455367595137",
+      appId: "1:455367595137:web:7e4879c9331b20e803a980",
+      measurementId: "G-EQFR4QCL4F"
+    };
+
+    const MAGB_FB_COLLECTIONS = [
+      'events', 'intake', 'dues', 'invoices', 'inventory', 'raffles',
+      'expenses', 'members', 'docs', 'deposits', 'donations', 'polls',
+      'disbursements', 'charities', 'projects', 'props', 'baskets',
+      'auctions', 'vendors', 'storageLocations', 'tasks', 'feedback'
+    ];
+
+    window.magbDb = null;
+    (function initMagbFirebase() {
+      const pill = document.getElementById('fb-status-pill');
+      try {
+        if (typeof firebase === 'undefined' || !firebase.initializeApp) {
+          if (pill) pill.textContent = 'SDK unavailable';
+          return;
+        }
+        const app = (firebase.apps && firebase.apps.length) ? firebase.apps[0] : firebase.initializeApp(MAGB_FIREBASE_CONFIG);
+        window.magbDb = firebase.firestore(app);
+        if (pill) {
+          pill.textContent = 'Ready • magb-suite';
+          pill.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-lime-400/15 text-lime-300 border border-lime-400/40';
+        }
+      } catch (err) {
+        console.warn('Firebase init error:', err);
+        if (pill) {
+          pill.textContent = 'Init error';
+          pill.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-red-500/20 text-red-300 border border-red-500/40';
+        }
+      }
+    })();
+
+    function fbSafeDocId(rec, colName, idx) {
+      const idKeys = [
+        'Event ID', 'Item SKU', 'Raffle ID', 'Expense ID', 'Member ID',
+        'Deposit ID', 'Donation ID', 'Disbursement ID', 'Poll ID',
+        'Package ID', 'Auction ID', 'Prop ID', 'Location ID', 'Task ID',
+        'Vendor ID', 'Invoice ID', 'Dues ID', 'Intake ID', 'id'
+      ];
+      let raw = '';
+      for (const k of idKeys) {
+        if (rec && rec[k] !== undefined && rec[k] !== null && String(rec[k]).trim() !== '') {
+          raw = String(rec[k]).trim();
+          break;
+        }
+      }
+      if (colName === 'inventory' && raw) {
+        const loc = String((rec && rec['Storage Location']) || 'default').trim();
+        raw = `${raw}__${loc}`;
+      }
+      if (!raw) raw = `row_${(rec && rec._row) ? rec._row : idx}`;
+      return raw.replace(/[\/#?\[%\]]+/g, '_').replace(/\s+/g, '_').slice(0, 180);
+    }
+
+    function fbCleanObject(obj) {
+      const out = {};
+      if (!obj || typeof obj !== 'object') return out;
+      for (const [k, v] of Object.entries(obj)) {
+        if (v === undefined) continue;
+        if (typeof v === 'function') continue;
+        out[k] = v;
+      }
+      return out;
+    }
+
+    function fbLog(msg, append = true) {
+      const el = document.getElementById('fb-migrate-log');
+      if (!el) return;
+      el.classList.remove('hidden');
+      el.textContent = append ? (el.textContent + (el.textContent ? '\n' : '') + msg) : msg;
+      el.scrollTop = el.scrollHeight;
+    }
+
+    document.getElementById('btn-fb-migrate')?.addEventListener('click', async () => {
+      if (!window.magbDb) {
+        fbLog('❌ Firestore not initialized yet. Check internet connection or refresh.', false);
+        return;
+      }
+      const btn = document.getElementById('btn-fb-migrate');
+      btn.disabled = true;
+      btn.textContent = 'Copying...';
+      fbLog('Starting zero-downtime copy from current live state → Firestore (magb-suite)...', false);
+      let totalDocs = 0;
+      try {
+        for (const colName of MAGB_FB_COLLECTIONS) {
+          const arr = Array.isArray(state[colName]) ? state[colName] : [];
+          if (!arr.length) {
+            fbLog(`• ${colName}: 0 records (skipped)`);
+            continue;
+          }
+          const colRef = window.magbDb.collection(colName);
+          let batch = window.magbDb.batch();
+          let opCount = 0;
+          let colWritten = 0;
+          for (let i = 0; i < arr.length; i++) {
+            const docId = fbSafeDocId(arr[i], colName, i);
+            const clean = fbCleanObject(arr[i]);
+            clean._migratedAt = new Date().toISOString();
+            batch.set(colRef.doc(docId), clean, { merge: true });
+            opCount++;
+            colWritten++;
+            if (opCount >= 400) {
+              await batch.commit();
+              batch = window.magbDb.batch();
+              opCount = 0;
+            }
+          }
+          if (opCount > 0) await batch.commit();
+          totalDocs += colWritten;
+          fbLog(`✅ ${colName}: copied ${colWritten} record(s)`);
+        }
+
+        // Copy meta config (headers, dropdowns, locations, rsvps)
+        await window.magbDb.collection('meta').doc('appConfig').set({
+          headers: state.headers || {},
+          dropdowns: state.dropdowns || {},
+          locations: Array.isArray(state.locations) ? state.locations : [],
+          rsvps: state.rsvps || {},
+          migratedFromVersion: APP_VERSION,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+        fbLog(`✅ meta/appConfig: saved headers, dropdowns, locations & RSVPs`);
+        fbLog(`\n🎉 Done! Copied ${totalDocs} total records safely into magb-suite.`);
+        const pill = document.getElementById('fb-status-pill');
+        if (pill) pill.textContent = `Synced • ${totalDocs} docs`;
+      } catch (err) {
+        console.error('Migration error:', err);
+        fbLog(`❌ Error: ${err && err.message ? err.message : String(err)}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🚀 Copy Live Sheet → Firestore';
+      }
+    });
+
+    document.getElementById('btn-fb-verify')?.addEventListener('click', async () => {
+      if (!window.magbDb) {
+        fbLog('❌ Firestore not initialized yet.', false);
+        return;
+      }
+      const btn = document.getElementById('btn-fb-verify');
+      btn.disabled = true;
+      btn.textContent = 'Checking...';
+      fbLog('Comparing live Sheet counts vs Firestore (magb-suite)...', false);
+      let mismatches = 0;
+      try {
+        for (const colName of MAGB_FB_COLLECTIONS) {
+          const localCount = Array.isArray(state[colName]) ? state[colName].length : 0;
+          const snap = await window.magbDb.collection(colName).get();
+          const fbCount = snap.size;
+          if (localCount === fbCount) {
+            if (localCount > 0 || fbCount > 0) fbLog(`✅ ${colName}: Sheet=${localCount} | Firestore=${fbCount}`);
+          } else {
+            mismatches++;
+            fbLog(`⚠️ ${colName}: Sheet=${localCount} | Firestore=${fbCount} (diff)`);
+          }
+        }
+        fbLog(mismatches === 0 ? '\n🎉 100% Match across all collections!' : `\nFound ${mismatches} difference(s). Run Copy again after refreshing.`);
+      } catch (err) {
+        fbLog(`❌ Verify error: ${err && err.message ? err.message : String(err)}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🔍 Verify Counts';
+      }
+    });
+  </script>
+</body></html>`);
       win.document.close();
     }
     async function emailReportViaBackend({ reportType, year, title, subtitle, kpis, headers, rows, bundleReceipts = false, receiptUrls = [], defaultTo = '' }) {
@@ -10463,7 +10657,7 @@ body.synthwave-mode select {
 
     document.getElementById('btn-theme-rgb')?.addEventListener('click', () => { if (typeof play8BitBeep === 'function') play8BitBeep(690, 0.05); applyTheme('rgb'); });
 
-    // === v1.7.49 TASKS MODULE (EXEC) ===
+    // === v1.7.50 TASKS MODULE (EXEC) ===
     var execTaskFilter = 'open';
     var pendingTaskFiles = [];
     function parseTaskReplies(raw) {
@@ -11007,7 +11201,7 @@ body.synthwave-mode select {
       } else showToast('Could not send reply.', true);
     });
 
-    // === v1.7.49 POST-SHOW ATTENDANCE RECONCILIATION ===
+    // === v1.7.50 POST-SHOW ATTENDANCE RECONCILIATION ===
     var reconcileCtx = { eventName: '', entries: [] };
     function ensureReconcileModal() {
       if (document.getElementById('reconcile-attendance-modal')) return;
@@ -11147,7 +11341,7 @@ body.synthwave-mode select {
       document.getElementById('reconcile-attendance-modal').classList.remove('hidden');
     }
   
-    // === v1.7.49 STORAGE LOCATIONS & FACILITIES ===
+    // === v1.7.50 STORAGE LOCATIONS & FACILITIES ===
     function getStorageLocationRecords() {
       if (!Array.isArray(state.storageLocations)) state.storageLocations = [];
       return state.storageLocations.filter((x) => String(x['Location Name'] || '').trim() && String(x['Location Name'] || '').trim() !== '__ADD_NEW__');
@@ -11228,7 +11422,7 @@ body.synthwave-mode select {
     });
 
   
-    // === v1.7.49 EDIT EXISTING TASKS ===
+    // === v1.7.50 EDIT EXISTING TASKS ===
     let editTaskCtx = null;
     function openEditTaskModal(ctx) {
       editTaskCtx = ctx;
@@ -11292,7 +11486,7 @@ body.synthwave-mode select {
 
   </script>
 
-  <!-- Edit Existing Task Modal (v1.7.49) -->
+  <!-- Edit Existing Task Modal (v1.7.50) -->
   <div id="edit-task-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="edit-task-modal-title">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
       <div class="flex items-start justify-between gap-4">
