@@ -898,7 +898,7 @@
     }
     body.rgb-mode .slime-drops, body.rgb-mode .nostromo-eggs { display: none !important; }
 
-    /* === v1.7.26 Ecto-1 Animated Banner Sprites & Stylized Era Backdrops === */
+    /* === v1.7.28 Ecto-1 Animated Banner Sprites & Stylized Era Backdrops === */
     .ecto-sprite {
       display: none;
       position: absolute;
@@ -1091,6 +1091,7 @@
     </header>
 
     <datalist id="member-roster-list"></datalist>
+    <datalist id="core-member-roster-list"></datalist>
     <datalist id="storage-locations-list"></datalist>
 
     <!-- Toast Notification -->
@@ -1727,11 +1728,23 @@
             <button type="button" data-task-filter="overdue" class="task-filter-btn px-2.5 py-1 bg-slate-800 text-slate-200 font-semibold cursor-pointer">Overdue</button>
           </div>
         </div>
-        <form id="exec-task-form" class="grid grid-cols-1 md:grid-cols-12 gap-2 pt-2 border-t border-slate-800">
-          <input id="task-title-input" type="text" placeholder="Task title (e.g., Bring spare tent to load-in)" class="md:col-span-5 bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white" required />
-          <select id="task-assignee-select" class="md:col-span-3 bg-slate-950 border border-slate-700 px-2.5 py-2 text-xs text-white" required></select>
-          <input id="task-due-input" type="date" class="md:col-span-2 bg-slate-950 border border-slate-700 px-2.5 py-2 text-xs text-white" title="Optional due date" />
-          <select id="task-event-select" class="md:col-span-2 bg-slate-950 border border-slate-700 px-2.5 py-2 text-xs text-white"><option value="">No event link</option></select>
+        <form id="exec-task-form" class="grid grid-cols-1 md:grid-cols-12 gap-2.5 pt-2 border-t border-slate-800 items-end">
+          <label class="md:col-span-5 block space-y-1">
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Task Title</span>
+            <input id="task-title-input" type="text" placeholder="Task title (e.g., Bring spare tent to load-in)" class="w-full bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white" required />
+          </label>
+          <label class="md:col-span-3 block space-y-1">
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Assign To (Exec / Member)</span>
+            <select id="task-assignee-select" class="w-full bg-slate-950 border border-slate-700 px-2.5 py-2 text-xs text-white" required></select>
+          </label>
+          <label class="md:col-span-2 block space-y-1">
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-sky-300">Due Date (Optional)</span>
+            <input id="task-due-input" type="date" aria-label="Due Date (Optional)" class="w-full bg-slate-950 border border-slate-700 px-2.5 py-2 text-xs text-white" title="Optional due date" />
+          </label>
+          <label class="md:col-span-2 block space-y-1">
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Linked Event</span>
+            <select id="task-event-select" class="w-full bg-slate-950 border border-slate-700 px-2.5 py-2 text-xs text-white"><option value="">No event link</option></select>
+          </label>
           <textarea id="task-details-input" rows="2" placeholder="Optional details, links, or notes..." class="md:col-span-8 bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white"></textarea>
           <div class="md:col-span-4 flex flex-col justify-between gap-2">
             <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
@@ -1836,7 +1849,7 @@
 
   <!-- 5. Classic Arcade Footer -->
   <footer class="max-w-5xl w-full mx-auto px-4 pt-4 pb-2 flex flex-col sm:flex-row items-center justify-center gap-2 text-center text-[11px] pixel-font text-slate-400">
-    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.7.26</span></span>
+    <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.7.28</span></span>
     <button id="btn-manual-refresh" type="button" title="Refresh from Google Sheet" class="hidden inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium bg-slate-900 border border-slate-700 text-lime-300 hover:text-white whitespace-nowrap"><span id="exec-auth-badge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mr-1.5"></span><span id="sync-status-label">Synced</span><span>↻</span></button>
   </footer>
   <!-- Bottom Ghostbusters Caution Stripe -->
@@ -2587,7 +2600,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v1.7.26';
+    const APP_VERSION = 'v1.7.28';
     const CURRENT_YEAR = String(new Date().getFullYear());
     document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
@@ -3269,8 +3282,16 @@
     }
 
     function refreshDatalists() {
+      const isCoreMem = (m) => {
+        const st = String(m['Status'] || '').toLowerCase();
+        const mt = String(m['Membership'] || '').trim().toLowerCase();
+        return (mt === 'executive' || mt === 'member') && st !== 'inactive' && st !== 'former' && st !== 'removed' && st !== 'disgraced';
+      };
       const activeNames = Array.from(new Set(state.members.filter((m) => (m['Status'] || '').toLowerCase() === 'active').map((m) => m['Full Name']).filter(Boolean))).sort();
+      const coreNames = Array.from(new Set(state.members.filter(isCoreMem).map((m) => m['Full Name']).filter(Boolean))).sort();
       document.getElementById('member-roster-list').innerHTML = activeNames.map((n) => `<option value="${escapeHtml(n)}"></option>`).join('');
+      const coreDl = document.getElementById('core-member-roster-list');
+      if (coreDl) coreDl.innerHTML = coreNames.map((n) => `<option value="${escapeHtml(n)}"></option>`).join('');
       document.getElementById('storage-locations-list').innerHTML = state.locations.map((l) => `<option value="${escapeHtml(l)}"></option>`).join('');
     }
 
@@ -4565,7 +4586,7 @@
                     </div>
                   `).join('')}</div>` : '<p class="text-xs text-slate-500 italic">No feedback posted yet.</p>'}
                   <form data-feedback-form class="flex flex-wrap gap-2 pt-1">
-                    <input type="text" data-fb-author list="member-roster-list" placeholder="Your name..." class="w-full sm:w-36 bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" />
+                    <input type="text" data-fb-author list="core-member-roster-list" placeholder="Your name..." class="w-full sm:w-36 bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" />
                     <input type="text" data-fb-text placeholder="Add feedback..." class="flex-1 min-w-[140px] bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" />
                     <button type="submit" class="px-3.5 py-1.5 bg-slate-800 hover:bg-pink-500 hover:text-white text-pink-300 text-xs font-bold border border-slate-700">Post</button>
                   </form>
@@ -6713,7 +6734,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
             <p class="text-xs text-slate-400">Volunteers: <span class="text-lime-300">${escapeHtml(p['Volunteers'] || 'None yet')}</span></p>
             <form class="flex flex-wrap gap-2">
-              <input type="text" list="member-roster-list" placeholder="Your name to help..." class="w-44 bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white" />
+              <input type="text" list="core-member-roster-list" placeholder="Your name to help..." class="w-44 bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white" />
               <button type="submit" class="px-3 py-1.5 bg-pink-500 hover:bg-pink-400 text-slate-950 font-bold text-xs">Offer Help</button>
             </form>
           </div>
@@ -6769,8 +6790,11 @@
       const dd = state.dropdowns || {};
       const evNames = Array.from(new Set((state.events || []).map((e) => String(e['Event Name'] || '').trim()).filter(Boolean)));
       const charityNames = Array.from(new Set((state.charities || []).map((c) => String(c['Charity Name'] || '').trim()).filter(Boolean))).sort();
-      const activeMemberNames = Array.from(new Set((state.members || []).filter((m) => String(m['Status'] || '').toLowerCase() === 'active').map((m) => String(m['Full Name'] || '').trim()).filter(Boolean))).sort();
-      const allMemberNames = Array.from(new Set((state.members || []).map((m) => String(m['Full Name'] || '').trim()).filter(Boolean))).sort();
+      const coreMemberNames = Array.from(new Set((state.members || []).filter((m) => {
+        const st = String(m['Status'] || '').toLowerCase();
+        const mt = String(m['Membership'] || '').trim().toLowerCase();
+        return (mt === 'executive' || mt === 'member') && st !== 'inactive' && st !== 'former' && st !== 'removed' && st !== 'disgraced';
+      }).map((m) => String(m['Full Name'] || '').trim()).filter(Boolean))).sort();
       const merchVendorNames = Array.from(new Set(
         (state.vendors || []).map((v) => String(v['Vendor / Store Name'] || '').trim()).filter(Boolean)
       )).sort();
@@ -6782,10 +6806,10 @@
       if (colName === 'Storage Location') return { key: '__locations__', options: state.locations };
       if (colName === 'SONY Approved') return { key: null, options: ['Yes', 'No', 'Pending'] };
       if (colName === 'Lead Coordinator' || colName === 'Co-Coordinator' || colName === 'Primary Handler' || colName === 'Owner') {
-        return { key: null, options: activeMemberNames };
+        return { key: null, options: coreMemberNames };
       }
       if (colName === 'Sponsoring Member' || colName === 'Member Name') {
-        return { key: null, options: allMemberNames };
+        return { key: null, options: coreMemberNames };
       }
       if (colName === 'Target Show' || colName === 'Linked Event' || colName === 'Assigned Event') {
         return { key: null, options: evNames };
@@ -7924,7 +7948,7 @@
 
     document.getElementById('btn-close-photo-modal').addEventListener('click', () => document.getElementById('photo-modal').classList.add('hidden'));
 
-    // === v1.7.26 AI ASSISTANT HANDLERS ===
+    // === v1.7.28 AI ASSISTANT HANDLERS ===
     let aiOutputCtx = null;
     async function runAiOutputModal() {
       if (!aiOutputCtx) return;
@@ -8109,7 +8133,7 @@
         amount: d['Amount'] || ''
       }));
       if (!unmatchedRows.length) { showToast('No unmatched Zeffy dues right now.'); return; }
-      const memberRoster = (state.members || []).filter((m) => String(m['Status'] || '').toLowerCase() === 'active').map((m) => ({
+      const memberRoster = (state.members || []).filter((m) => { const st = String(m['Status'] || '').toLowerCase(); const mt = String(m['Membership'] || '').trim().toLowerCase(); return (mt === 'executive' || mt === 'member') && st !== 'inactive' && st !== 'former' && st !== 'removed' && st !== 'disgraced'; }).map((m) => ({
         name: m['Full Name'] || '',
         email: m['Email'] || ''
       }));
@@ -10061,7 +10085,7 @@
 
     document.getElementById('btn-theme-rgb')?.addEventListener('click', () => { if (typeof play8BitBeep === 'function') play8BitBeep(690, 0.05); applyTheme('rgb'); });
 
-    // === v1.7.26 TASKS MODULE (EXEC) ===
+    // === v1.7.28 TASKS MODULE (EXEC) ===
     var execTaskFilter = 'open';
     function parseTaskReplies(raw) {
       if (Array.isArray(raw)) return raw;
@@ -10073,7 +10097,9 @@
         const cur = aSel.value;
         const activeMembers = (state.members || []).filter((m) => {
           const st = String(m['Status'] || 'Active').toLowerCase();
-          return st !== 'inactive' && st !== 'former' && st !== 'removed' && st !== 'disgraced' && (m['Full Name'] || '').trim();
+          const memType = String(m['Membership'] || '').trim().toLowerCase();
+          const isExecOrMember = memType === 'executive' || memType === 'member';
+          return isExecOrMember && st !== 'inactive' && st !== 'former' && st !== 'removed' && st !== 'disgraced' && (m['Full Name'] || '').trim();
         }).sort((a, b) => String(a['Full Name']).localeCompare(String(b['Full Name'])));
         aSel.innerHTML = '<option value="">Assign to...</option>' + activeMembers.map((m) => {
           const nm = String(m['Full Name'] || '').trim();
