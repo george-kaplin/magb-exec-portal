@@ -1,8 +1,14 @@
-// MAGB Offline Service Worker (magb-exec-v1.7.64)
-const CACHE_NAME = 'magb-exec-v1.7.64';
+// MAGB Offline Service Worker (magb-exec-v1.7.67)
+const CACHE_NAME = 'magb-exec-v1.7.67';
 const CORE_ASSETS = [
   './',
   './index.html',
+  './styles.css',
+  './js/core.js',
+  './js/views.js',
+  './js/modals-ai.js',
+  './js/ops-tasks.js',
+  './js/firebase.js',
   './manifest.webmanifest',
   'https://lh3.googleusercontent.com/d/1fH560Jes7eGGgUB8eCXS6twuFWHdc7M8=w192',
   'https://lh3.googleusercontent.com/d/1fH560Jes7eGGgUB8eCXS6twuFWHdc7M8=w512'
