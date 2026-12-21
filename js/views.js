@@ -584,7 +584,7 @@
       updatePipelineBadges();
       renderPolls();
       if (typeof renderExecTasks === 'function') renderExecTasks();
-      renderApprovals();
+      if (typeof renderApprovals === 'function') renderApprovals();
       if (typeof updateExecAlertsBadge === 'function') updateExecAlertsBadge();
       if (currentTab === 'events') { if (evtSubTab === 'intake') renderIntake(); else renderEvents(); }
       else if (currentTab === 'members') renderMembers();
@@ -593,7 +593,7 @@
         if (commsSubTab === 'announcements' && typeof renderExecAnnouncements === 'function') renderExecAnnouncements();
         else if (commsSubTab === 'polls') renderPolls();
         else if (commsSubTab === 'tasks' && typeof renderExecTasks === 'function') renderExecTasks();
-        else if (commsSubTab === 'approvals') renderApprovals();
+        else if (commsSubTab === 'approvals' && typeof renderApprovals === 'function') renderApprovals();
       }
       else if (currentTab === 'inventory') {
         if (invSubTab === 'raffles') {
@@ -606,7 +606,7 @@
         }
       } else if (currentTab === 'setsprojects') {
         if (spSubTab === 'props') renderProps();
-        else if (spSubTab === 'storage') renderStorageLocations();
+        else if (spSubTab === 'storage' && typeof renderStorageLocations === 'function') renderStorageLocations();
         else renderProjects();
       } else if (currentTab === 'finance') {
         if (finSubTab === 'expenses') renderExpenses();
