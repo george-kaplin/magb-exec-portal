@@ -1,4 +1,4 @@
-    // === v1.7.68 FIREBASE FIRESTORE MIGRATION BRIDGE (ZERO-DOWNTIME) ===
+    // === v1.7.69 FIREBASE FIRESTORE MIGRATION BRIDGE (ZERO-DOWNTIME) ===
     const MAGB_FIREBASE_CONFIG = {
       apiKey: "AIzaSyDPVK8EYWTErOA7X9rjAQh9mDBZ2R2zQhs",
       authDomain: "magb-suite.firebaseapp.com",
@@ -31,7 +31,7 @@
           window.magbDb.enablePersistence({ synchronizeTabs: true }).catch(() => {});
         }
         if (pill) {
-          const isLive = (() => { try { return localStorage.getItem('magb_use_firestore_v1') === '1'; } catch (e) { return false; } })();
+          const isLive = (() => { try { const v = localStorage.getItem('magb_use_firestore_v1'); return v === null ? true : v === '1'; } catch (e) { return true; } })();
           pill.textContent = isLive ? 'LIVE • magb-suite' : 'Ready • magb-suite';
           pill.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-lime-400/15 text-lime-300 border border-lime-400/40';
         }
@@ -208,10 +208,13 @@
       }
     });
 
-    // === v1.7.68 DUAL-WRITE & LIVE MODE HELPERS ===
+    // === v1.7.69 DUAL-WRITE & LIVE MODE HELPERS ===
     const MAGB_FB_LIVE_KEY = 'magb_use_firestore_v1';
     window.magbFbIsLive = function() {
-      try { return localStorage.getItem(MAGB_FB_LIVE_KEY) === '1'; } catch (e) { return false; }
+      try {
+        const v = localStorage.getItem(MAGB_FB_LIVE_KEY);
+        return v === null ? true : v === '1';
+      } catch (e) { return true; }
     };
 
     const MAGB_SHEET_TO_COL = {
@@ -293,7 +296,7 @@
     }
     updateFbLiveToggleUI();
 
-    // === v1.7.68 FIREBASE GOOGLE AUTH (SECURITY RULES ENABLED) ===
+    // === v1.7.69 FIREBASE GOOGLE AUTH (SECURITY RULES ENABLED) ===
     function updateFbAuthUI(user) {
       const st = document.getElementById('fb-auth-status');
       const btn = document.getElementById('btn-fb-signin');
@@ -315,6 +318,10 @@
     if (window.magbAuth) {
       window.magbAuth.onAuthStateChanged((user) => {
         updateFbAuthUI(user);
+        if (user && window.magbFbIsLive() && !window.__magbFbAutoLoaded) {
+          window.__magbFbAutoLoaded = true;
+          document.getElementById('btn-fb-load-now')?.click();
+        }
       });
       // Attempt silent bridge from existing Google ID token (if JWT, not opaque session token)
       try {
@@ -402,7 +409,7 @@
       }
     });
   
-    // === v1.7.68 RESTORE LAST ACTIVE TAB ON RELOAD ===
+    // === v1.7.69 RESTORE LAST ACTIVE TAB ON RELOAD ===
     (function restoreExecLastTab() {
       try {
         const savedInv = localStorage.getItem('magb_exec_inv_sub');
