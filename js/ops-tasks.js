@@ -934,7 +934,7 @@
 
     document.getElementById('btn-theme-rgb')?.addEventListener('click', () => { if (typeof play8BitBeep === 'function') play8BitBeep(690, 0.05); applyTheme('rgb'); });
 
-    // === v1.7.67 TASKS MODULE (EXEC) ===
+    // === v1.7.68 TASKS MODULE (EXEC) ===
     var execTaskFilter = 'open';
     var pendingTaskFiles = [];
     function parseTaskReplies(raw) {
@@ -1569,7 +1569,7 @@
       } else showToast('Could not send reply.', true);
     });
 
-    // === v1.7.67 POST-SHOW ATTENDANCE RECONCILIATION ===
+    // === v1.7.68 POST-SHOW ATTENDANCE RECONCILIATION ===
     var reconcileCtx = { eventName: '', entries: [] };
     function ensureReconcileModal() {
       if (document.getElementById('reconcile-attendance-modal')) return;
@@ -1709,7 +1709,7 @@
       document.getElementById('reconcile-attendance-modal').classList.remove('hidden');
     }
   
-    // === v1.7.67 STORAGE LOCATIONS & FACILITIES ===
+    // === v1.7.68 STORAGE LOCATIONS & FACILITIES ===
     function getStorageLocationRecords() {
       if (!Array.isArray(state.storageLocations)) state.storageLocations = [];
       return state.storageLocations.filter((x) => String(x['Location Name'] || '').trim() && String(x['Location Name'] || '').trim() !== '__ADD_NEW__');
@@ -1790,7 +1790,7 @@
     });
 
   
-    // === v1.7.67 EDIT EXISTING TASKS ===
+    // === v1.7.68 EDIT EXISTING TASKS ===
     let editTaskCtx = null;
     function openEditTaskModal(ctx) {
       editTaskCtx = ctx;

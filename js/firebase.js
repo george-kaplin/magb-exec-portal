@@ -1,4 +1,4 @@
-    // === v1.7.67 FIREBASE FIRESTORE MIGRATION BRIDGE (ZERO-DOWNTIME) ===
+    // === v1.7.68 FIREBASE FIRESTORE MIGRATION BRIDGE (ZERO-DOWNTIME) ===
     const MAGB_FIREBASE_CONFIG = {
       apiKey: "AIzaSyDPVK8EYWTErOA7X9rjAQh9mDBZ2R2zQhs",
       authDomain: "magb-suite.firebaseapp.com",
@@ -208,7 +208,7 @@
       }
     });
 
-    // === v1.7.67 DUAL-WRITE & LIVE MODE HELPERS ===
+    // === v1.7.68 DUAL-WRITE & LIVE MODE HELPERS ===
     const MAGB_FB_LIVE_KEY = 'magb_use_firestore_v1';
     window.magbFbIsLive = function() {
       try { return localStorage.getItem(MAGB_FB_LIVE_KEY) === '1'; } catch (e) { return false; }
@@ -293,7 +293,7 @@
     }
     updateFbLiveToggleUI();
 
-    // === v1.7.67 FIREBASE GOOGLE AUTH (SECURITY RULES ENABLED) ===
+    // === v1.7.68 FIREBASE GOOGLE AUTH (SECURITY RULES ENABLED) ===
     function updateFbAuthUI(user) {
       const st = document.getElementById('fb-auth-status');
       const btn = document.getElementById('btn-fb-signin');
@@ -402,7 +402,7 @@
       }
     });
   
-    // === v1.7.67 RESTORE LAST ACTIVE TAB ON RELOAD ===
+    // === v1.7.68 RESTORE LAST ACTIVE TAB ON RELOAD ===
     (function restoreExecLastTab() {
       try {
         const savedInv = localStorage.getItem('magb_exec_inv_sub');

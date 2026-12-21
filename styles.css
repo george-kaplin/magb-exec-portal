@@ -698,7 +698,7 @@ body.synthwave-mode select {
     }
     body.rgb-mode .slime-drops { display: none !important; }
 
-    /* === v1.7.67 Ecto-1 Animated Banner Sprites & Stylized Era Backdrops === */
+    /* === v1.7.68 Ecto-1 Animated Banner Sprites & Stylized Era Backdrops === */
     .ecto-sprite {
       display: none;
       position: absolute;
@@ -1059,7 +1059,7 @@ body.synthwave-mode select {
     }
 
 
-    /* Proton Stream & Sparks Task Alert (v1.7.67) */
+    /* Proton Stream & Sparks Task Alert (v1.7.68) */
     @keyframes protonStream {
       0% { background-position: 0% 50%; }
       100% { background-position: 200% 50%; }
