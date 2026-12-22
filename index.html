@@ -16,12 +16,14 @@
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Cinzel:wght@900&family=IBM+Plex+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Cinzel:wght@900&family=IBM+Plex+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Bungee&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
-  <!-- Firebase Firestore (Zero-Downtime Migration Bridge v1.7.69) -->
+  <link rel="stylesheet" href="./styles-v2.css" />
+  <!-- Firebase Firestore (Firestore + FCM Push Bridge v2.0.0) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
 </head>
 <body class="text-slate-100 min-h-screen flex flex-col overflow-x-hidden">
   <div id="offline-banner" class="hidden fixed top-0 inset-x-0 z-[120] bg-amber-500 text-slate-950 text-xs font-bold text-center py-1.5 px-3 shadow-lg">📡 Offline — viewing cached data. Reconnect to sync or save changes.</div>
@@ -47,52 +49,12 @@
   </div>
   <!-- Top Ghostbusters Caution Stripe -->
   <div class="hazard-bar w-full"></div>
-  <!-- 8-Bit Flying Slimer Marquee -->
-  <div class="slimer-track w-full" aria-hidden="true">
-    <div class="slime-drip-bar" aria-hidden="true"></div>
-    <div class="slime-drops" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-    <img src="https://lh3.googleusercontent.com/d/144FhlDXKlPjny0DkihZIJ8fqZbl928Dh" alt="8-bit Slimer" class="slimer-sprite" />
-  
-            <img class="testarossa-sprite" src="https://lh3.googleusercontent.com/d/11O-DU2708l5xjrfOF6-fzeY3hb_Z0g0w" alt="" />
-            <img class="ecto-sprite ecto-1984" src="https://lh3.googleusercontent.com/d/1umQfaJeFLb7ePJurgkjwYegnPfGR0YUu" alt="1984 Ecto-1 with waving Slimer" loading="lazy" />
-            <div class="ecto-1989-organic-wrap" aria-hidden="true">
-              <img class="ecto-sprite ecto-1989" src="https://lh3.googleusercontent.com/d/13FJ9KYI5JS5_yfNjgFWg7HY264trrws9" alt="1989 Ecto-1A with waving Slimer" loading="lazy" />
-              <svg class="slime-splash-svg" viewBox="0 0 320 90" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <defs>
-                  <linearGradient id="moodSlimeGrad" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#fbcfe8" />
-                    <stop offset="45%" stop-color="#f472b6" />
-                    <stop offset="100%" stop-color="#db2777" />
-                  </linearGradient>
-                  <linearGradient id="moodSlimeRear" x1="0" y1="0" x2="1" y2="0.4">
-                    <stop offset="0%" stop-color="#ec4899" />
-                    <stop offset="65%" stop-color="#f472b6" />
-                    <stop offset="100%" stop-color="#f472b6" stop-opacity="0" />
-                  </linearGradient>
-                </defs>
-                <!-- Smooth organic front bow-wave curling up over the front tire -->
-                <path class="slime-wave-a" d="M20 79 C28 60, 44 50, 56 58 C46 58, 42 66, 52 72 C64 78, 86 73, 108 77 C86 84, 34 86, 20 79 Z" fill="url(#moodSlimeGrad)" opacity="0.92" />
-                <path class="slime-wave-a" d="M28 74 C36 62, 46 57, 52 60" stroke="#fdf2f8" stroke-width="2" stroke-linecap="round" opacity="0.72" />
-                <!-- Sweeping organic rooster-tail plume behind the rear tire -->
-                <path class="slime-wave-b" d="M188 79 C202 68, 218 46, 248 38 C236 52, 232 62, 250 60 C266 58, 282 50, 294 42 C282 62, 266 76, 240 82 C216 86, 198 84, 188 79 Z" fill="url(#moodSlimeRear)" opacity="0.94" />
-                <path class="slime-wave-b" d="M202 74 C216 61, 228 50, 242 44" stroke="#fdf2f8" stroke-width="2.2" stroke-linecap="round" opacity="0.7" />
-                <!-- Soft liquid tire-splash droplets (smooth teardrop/ellipse curves) -->
-                <path class="slime-drop-a" d="M208 62 C214 54, 222 54, 222 60 C222 65, 213 67, 208 62 Z" fill="#f472b6" />
-                <path class="slime-drop-b" d="M226 56 C234 46, 244 48, 242 56 C240 62, 230 62, 226 56 Z" fill="#fbcfe8" />
-                <ellipse class="slime-drop-c" cx="58" cy="60" rx="5.5" ry="3.5" transform="rotate(-24 58 60)" fill="#f472b6" />
-                <ellipse class="slime-drop-a" cx="242" cy="48" rx="4" ry="2.6" transform="rotate(-18 242 48)" fill="#fdf2f8" opacity="0.88" />
-                <ellipse class="slime-drop-b" cx="198" cy="68" rx="4.5" ry="3" transform="rotate(-12 198 68)" fill="#ec4899" />
-              </svg>
-            </div>
-            <img class="ecto-sprite ecto-2016" src="https://lh3.googleusercontent.com/d/1bba691-YY5cpC7ZvTDt9vf4jcxHMRqFG" alt="2016 Ecto-1 with waving Slimer" loading="lazy" />
-            <img class="ecto-sprite ecto-rgb" src="https://lh3.googleusercontent.com/d/1Va6eXJEMQAfLZEmrC7Tsd1E8MBLQ404p" alt="The Real Ghostbusters Ecto-1 with waving Slimer" loading="lazy" />
-
-
-  </div>
-
-  <div class="max-w-7xl w-full mx-auto px-4 py-2 sm:py-3 flex-1">
-    <!-- Header -->
-    <header class="pb-3 border-b-2 border-red-500/70 space-y-2.5">
+  <div class="app-shell">
+    <div class="console-frame">
+      <div id="v2-switchboard-mount"></div>
+      <div id="v1-panels-wrap">
+    <!-- Legacy Header (hidden in v2.0; preserves modal/signout button hooks) -->
+    <header id="v1-legacy-header" class="pb-3 border-b-2 border-red-500/70 space-y-2.5">
       <div id="exec-logo-block" class="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
         <div class="flex flex-col items-start gap-0.5">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="-15 -10 950 230" role="img" aria-label="Massachusetts Ghostbusters" class="h-[65px] sm:h-[85px] w-auto max-w-full overflow-visible">
@@ -1030,7 +992,10 @@
   </div>
 
   <!-- 5. Classic Arcade Footer -->
-  <footer class="max-w-5xl w-full mx-auto px-4 pt-4 pb-2 flex flex-col sm:flex-row items-center justify-center gap-2 text-center text-[11px] pixel-font text-slate-400">
+        </div>
+    </div>
+  </div>
+  <footer class="v1-legacy-footer max-w-5xl w-full mx-auto px-4 pt-4 pb-2 flex flex-col sm:flex-row items-center justify-center gap-2 text-center text-[11px] pixel-font text-slate-400">
     <span>2015–<span class="footer-current-year">2026</span> MASSACHUSETTS GHOSTBUSTERS • WE'RE READY TO BELIEVE YOU • 501(C)(3) <span class="app-version-label opacity-50 ml-1">v1.7.69</span></span>
     <button id="btn-manual-refresh" type="button" title="Refresh from Google Sheet" class="hidden inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium bg-slate-900 border border-slate-700 text-lime-300 hover:text-white whitespace-nowrap"><span id="exec-auth-badge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mr-1.5"></span><span id="sync-status-label">Synced</span><span>↻</span></button>
   </footer>
@@ -1696,12 +1661,12 @@
   <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-xl w-full max-h-[88vh] overflow-y-auto p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between gap-3">
-        <h3 id="settings-modal-title" data-no-sumerian="1" class="text-base font-bold text-white">App Settings</h3>
-        <button id="btn-close-settings" data-no-sumerian="1" type="button" class="text-slate-400 hover:text-white text-xs px-2.5 py-1 rounded-lg border border-slate-800">Close</button>
+        <h3 id="settings-modal-title" class="text-base font-bold text-white">App Settings</h3>
+        <button id="btn-close-settings" type="button" class="text-slate-400 hover:text-white text-xs px-2.5 py-1 rounded-lg border border-slate-800">Close</button>
       </div>
       <div class="space-y-3">
         <details id="settings-display-drawer" class="bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3">
-          <summary class="cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-bold text-amber-300" data-no-sumerian="1">
+          <summary class="cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-bold text-amber-300">
             <span>🎨 Display, Audio &amp; Language</span>
             <span class="text-[11px] font-normal text-slate-400">Skins, SFX, Glitch &amp; Language</span>
           </summary>
@@ -1727,21 +1692,20 @@
               </div>
               <div class="grid grid-cols-3 gap-2">
                 <button id="btn-theme-default" type="button" class="px-2.5 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-lime-400 text-slate-950">Default</button>
-                <button id="btn-theme-synthwave" data-no-sumerian="1" type="button" class="px-2.5 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-slate-800 text-slate-200">Synthwave</button>
-                <button id="btn-theme-gb1984" data-no-sumerian="1" type="button" class="px-2.5 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-slate-800 text-slate-200">1984 GB I</button>
-                <button id="btn-theme-gb1989" data-no-sumerian="1" type="button" class="px-2.5 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-slate-800 text-slate-200">1989 GB II</button>
-                <button id="btn-theme-gb2016" data-no-sumerian="1" type="button" class="px-2.5 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-slate-800 text-slate-200">2016 ATC</button>
-                <button id="btn-theme-rgb" data-no-sumerian="1" type="button" class="px-2.5 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-slate-800 text-slate-200">RGB Cartoon</button>
+                <button id="btn-theme-synthwave" type="button" class="px-2.5 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-slate-800 text-slate-200">Synthwave</button>
+                <button id="btn-theme-gb1984" type="button" class="px-2.5 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-slate-800 text-slate-200">1984 GB I</button>
+                <button id="btn-theme-gb2016" type="button" class="px-2.5 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-slate-800 text-slate-200">2016 ATC</button>
+                <button id="btn-theme-rgb" type="button" class="px-2.5 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-slate-800 text-slate-200">RGB Cartoon</button>
               </div>
             </div>
-            <div class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2.5 space-y-2" data-no-sumerian="1">
-              <div data-no-sumerian="1">
-                <p class="text-xs font-bold text-white" data-no-sumerian="1">Language</p>
-                <p class="text-[11px] text-slate-400" data-no-sumerian="1">Standard English or Gozerian Tablet</p>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2.5 space-y-2">
+              <div>
+                <p class="text-xs font-bold text-white">Language</p>
+                <p class="text-[11px] text-slate-400">Standard English or Gozerian Tablet</p>
               </div>
-              <div class="grid grid-cols-2 gap-2" data-no-sumerian="1">
-                <button id="btn-lang-en" type="button" data-no-sumerian="1" class="px-3 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-lime-400 text-slate-950">English</button>
-                <button id="btn-lang-sumerian" type="button" data-no-sumerian="1" class="px-3 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-slate-800 text-slate-200">Ancient Sumerian</button>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="btn-lang-en" type="button" class="px-3 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-lime-400 text-slate-950">English</button>
+                <button id="btn-lang-sumerian" type="button" class="px-3 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-slate-800 text-slate-200">Ancient Sumerian</button>
               </div>
             </div>
           </div>
@@ -1927,5 +1891,6 @@
   <script src="./js/modals-ai.js"></script>
   <script src="./js/ops-tasks.js"></script>
   <script src="./js/firebase.js"></script>
+  <script src="./js/switchboard-v2.js"></script>
 </body>
 </html>
