@@ -1,4 +1,4 @@
-    const APP_VERSION = 'v2.0.1';
+    const APP_VERSION = 'v2.0.3';
     const CURRENT_YEAR = String(new Date().getFullYear());
     document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
@@ -433,6 +433,10 @@
         }
         hideExecLoginGate();
         isAppAdmin = (p.isAdmin === true) || ADMIN_EMAILS_UI.includes(String(p.userEmail || '').trim().toLowerCase());
+        if (p.userEmail) {
+          window.currentUserEmail = String(p.userEmail).trim().toLowerCase();
+          try { localStorage.setItem('magb_exec_user_email', window.currentUserEmail); } catch (_e) {}
+        }
         const authBadge = document.getElementById('exec-auth-badge');
         if (authBadge && p.userEmail) {
           authBadge.textContent = (isAppAdmin ? '👑 ' : p.role === 'treasurer' ? '💰 ' : '🔒 ') + p.userEmail;

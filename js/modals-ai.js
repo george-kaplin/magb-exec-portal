@@ -2142,16 +2142,34 @@
 
     function getSignedInExecName() {
       try {
-        if (execIdToken && String(execIdToken).includes('.')) {
+        let em = String(window.currentUserEmail || '').trim().toLowerCase();
+        let jwtName = '';
+        if (!em && execIdToken && String(execIdToken).includes('.')) {
           const b64 = String(execIdToken).split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
           const payload = JSON.parse(atob(b64));
-          const em = String(payload.email || '').trim().toLowerCase();
-          if (em) {
-            const match = (state.members || []).find((m) => String(m['Email Address'] || '').trim().toLowerCase() === em);
-            if (match && match['Full Name']) return String(match['Full Name']).trim();
-            if (payload.name) return String(payload.name).trim();
-            return em.split('@')[0];
-          }
+          em = String(payload.email || '').trim().toLowerCase();
+          jwtName = String(payload.name || '').trim();
+        }
+        if (!em) {
+          const b = document.getElementById('exec-auth-badge');
+          const hit = b && b.textContent ? b.textContent.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i) : null;
+          if (hit) em = hit[0].toLowerCase().trim();
+        }
+        if (!em) {
+          try { em = String(localStorage.getItem('magb_exec_user_email') || '').trim().toLowerCase(); } catch (_e) {}
+        }
+        if (em) {
+          const list = Array.isArray(state.members) ? state.members : [];
+          const byEmail = (m) => {
+            const p1 = String(m['Email Address'] || '').trim().toLowerCase();
+            const p2 = String(m['Secondary Email'] || '').trim().toLowerCase();
+            return p1 === em || p2 === em;
+          };
+          const activeMatch = list.find((m) => String(m['Status'] || '').trim().toLowerCase() === 'active' && byEmail(m));
+          const anyMatch = activeMatch || list.find(byEmail);
+          if (anyMatch && anyMatch['Full Name']) return String(anyMatch['Full Name']).trim();
+          if (jwtName) return jwtName;
+          return em.split('@')[0];
         }
       } catch (e) {}
       return 'Executive';
