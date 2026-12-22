@@ -32,10 +32,10 @@
 
   const SKIN_ICONS = {
     gb1984:    { events:'15', rsvp:'2', photos:'20', dispatch:'7', janine:'44', polls:'9', roster:'16', merch:'21', workshop:'5', expenses:'18', docs:'48', settings:'45', treasury:'32', signoff:'1' },
-    synthwave: { events:'synth_ferrari', rsvp:'sw_2', photos:'sw_20', dispatch:'sw_7', janine:'sw_44', polls:'sw_9', roster:'sw_16', merch:'21', workshop:'sw_5', expenses:'sw_18', docs:'sw_48', settings:'sw_45', treasury:'sw_32', signoff:'sw_1' },
-    rgb:       { events:'rgb_ecto', rsvp:'42', photos:'20', dispatch:'7', janine:'30', polls:'9', roster:'27', merch:'21', workshop:'23', expenses:'18', docs:'48', settings:'46', treasury:'6', signoff:'41' },
-    atc:       { events:'28', rsvp:'43', photos:'20', dispatch:'7', janine:'31', polls:'9', roster:'24', merch:'21', workshop:'22', expenses:'18', docs:'48', settings:'47', treasury:'6', signoff:'29' },
-    sumerian:  { events:'gozer_ecto', rsvp:'40', photos:'39', dispatch:'33', janine:'25', polls:'37', roster:'8', merch:'35', workshop:'13', expenses:'18', docs:'53', settings:'36', treasury:'38', signoff:'14' }
+    synthwave: { events:'synth_ferrari', rsvp:'sw_2', photos:'sw_20', dispatch:'sw_7', janine:'sw_44', polls:'sw_9', roster:'sw_16', merch:'sw_merch', workshop:'sw_5', expenses:'sw_18', docs:'sw_48', settings:'sw_45', treasury:'sw_32', signoff:'sw_1' },
+    rgb:       { events:'rgb_ecto', rsvp:'42', photos:'rgb_egon', dispatch:'rgb_dispatch', janine:'30', polls:'rgb_polls', roster:'27', merch:'rgb_merch', workshop:'23', expenses:'rgb_expenses', docs:'rgb_docs', settings:'46', treasury:'rgb_treasury', signoff:'41' },
+    atc:       { events:'28', rsvp:'43', photos:'atc_holtzmann', dispatch:'atc_dispatch', janine:'31', polls:'atc_polls', roster:'24', merch:'atc_merch', workshop:'22', expenses:'atc_expenses', docs:'atc_docs', settings:'47', treasury:'atc_treasury', signoff:'29' },
+    sumerian:  { events:'gozer_ecto', rsvp:'40', photos:'39', dispatch:'33', janine:'25', polls:'37', roster:'8', merch:'35', workshop:'13', expenses:'sumerian_expenses', docs:'53', settings:'36', treasury:'38', signoff:'14' }
   };
 
   const SUBNAV_ICONS = {
@@ -712,7 +712,7 @@
             </div>
           </div>
           <div class="home-footer-meta">
-            <span>MAGB Executive Portal v2.0.4 • 5 Skins • Native Pixel Scaling</span>
+            <span>MAGB Executive Portal v2.0.7 • 5 Skins • Native Pixel Scaling</span>
             <span>501(c)(3) Nonprofit</span>
           </div>
         </div>
