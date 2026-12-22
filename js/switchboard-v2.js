@@ -139,10 +139,30 @@
     } catch (_e) {}
   }
 
+  function getLiveState() {
+    try {
+      if (typeof state !== 'undefined' && state) return state;
+    } catch (_e) {}
+    return window.state || {};
+  }
+
   function getRoleInfo() {
-    const email = (window.currentUserEmail || localStorage.getItem('magb_exec_user_email') || '').toLowerCase().trim();
-    const isAdmin = !!(window.isCurrentUserAdmin || email === 'david@maghostbusters.com');
-    const isTreasurer = !!(isAdmin || window.isCurrentUserTreasurer || ['josh@maghostbusters.com', 'davem@maghostbusters.com'].includes(email));
+    let badgeEmail = '';
+    try {
+      const b = document.getElementById('exec-auth-badge');
+      if (b && b.textContent) {
+        const m = b.textContent.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
+        if (m) badgeEmail = m[0].toLowerCase().trim();
+      }
+    } catch (_e) {}
+    const email = (window.currentUserEmail || badgeEmail || localStorage.getItem('magb_exec_user_email') || '').toLowerCase().trim();
+    let liveAdmin = false;
+    let liveRole = '';
+    try { if (typeof isAppAdmin !== 'undefined') liveAdmin = !!isAppAdmin; } catch (_e) {}
+    try { if (typeof serverRole !== 'undefined' && serverRole) liveRole = String(serverRole).toLowerCase(); } catch (_e) {}
+    try { if (!liveRole && typeof currentRole !== 'undefined' && currentRole) liveRole = String(currentRole).toLowerCase(); } catch (_e) {}
+    const isAdmin = !!(liveAdmin || window.isCurrentUserAdmin || email === 'david@maghostbusters.com');
+    const isTreasurer = !!(isAdmin || liveRole === 'treasurer' || window.isCurrentUserTreasurer || ['josh@maghostbusters.com', 'davem@maghostbusters.com'].includes(email));
     return { email, isAdmin, isTreasurer, label: isAdmin ? 'ADMIN' : (isTreasurer ? 'TREASURER' : 'EXEC') };
   }
 
@@ -167,7 +187,7 @@
   }
 
   function getLiveCounts() {
-    const st = window.state || {};
+    const st = getLiveState();
     const intakes = Array.isArray(st.intake) ? st.intake.filter(r => /new|pending|inquiry/i.test(String(r.Stage || r.Status || ''))).length : 0;
     const recruits = Array.isArray(st.members) ? st.members.filter(m => /pending|applicant|recruit/i.test(String(m.Status || '')) && !/^rookie$/i.test(String(m.Status || ''))).length : 0;
     const tasks = Array.isArray(st.tasks) ? st.tasks.filter(t => !/done|complete|closed/i.test(String(t.Status || t.status || ''))).length : 0;
@@ -266,7 +286,7 @@
   }
 
   function renderPendingRecruitsPanel() {
-    const st = window.state || {};
+    const st = getLiveState();
     const recruits = Array.isArray(st.members)
       ? st.members.filter(m => /pending|applicant|recruit/i.test(String(m.Status || '')) && !/^rookie$/i.test(String(m.Status || '')))
       : [];
@@ -307,7 +327,7 @@
 
   function renderJaninePanel() {
     const isKevin = v2.skin === 'atc';
-    const events = Array.isArray((window.state || {}).events) ? window.state.events : [];
+    const events = Array.isArray(getLiveState().events) ? getLiveState().events : [];
     const drop = v2.pendingDrop;
     let confirmHtml = '';
     if (drop) {
@@ -693,8 +713,9 @@
       if (typeof postSheetAction === 'function') {
         const res = await postSheetAction({ action: 'approvePendingRecruit', rowIndex, memberId, fullName });
         if (res && res.ok) {
-          if (window.state && Array.isArray(window.state.members)) {
-            const m = window.state.members.find(x => (memberId && x['Member ID'] === memberId) || x._row === rowIndex);
+          const _st = getLiveState();
+          if (Array.isArray(_st.members)) {
+            const m = _st.members.find(x => (memberId && x['Member ID'] === memberId) || x._row === rowIndex);
             if (m) m.Status = 'Rookie';
           }
           if (typeof showToast === 'function') showToast(`Approved ${fullName} as Rookie!`);
@@ -730,7 +751,7 @@
     reader.onload = () => {
       const promptVal = (document.getElementById('v2-janine-input')?.value || '').toLowerCase();
       const looksLikeReceipt = /receipt|expense|cost|\$|bought|paid|reimburs/.test(promptVal) || /receipt|invoice/.test(file.name.toLowerCase());
-      const events = Array.isArray((window.state || {}).events) ? window.state.events : [];
+      const events = Array.isArray(getLiveState().events) ? getLiveState().events : [];
       // Local text match against upcoming/recent events (zero AI tokens used!)
       let matched = events[0] ? String(events[0]['Event Name'] || events[0].title || 'General') : 'General';
       if (promptVal) {
@@ -757,7 +778,7 @@
       const drop = v2.pendingDrop;
       const base64 = String(drop.dataUrl || '').split(',')[1] || '';
       if (drop.mode === 'photo') {
-        const ev = ((window.state || {}).events || []).find(e => String(e['Event Name'] || e.title) === drop.targetEvent) || {};
+        const ev = (getLiveState().events || []).find(e => String(e['Event Name'] || e.title) === drop.targetEvent) || {};
         const res = await postSheetAction({
           action: 'uploadEventPhoto',
           eventName: drop.targetEvent,
@@ -799,17 +820,52 @@
     v2.janineMessages.push({ role: 'user', text: q });
     renderV2();
     try {
-      const st = window.state || {};
+      const st = getLiveState();
       const counts = getLiveCounts();
-      const nextEvents = (st.events || []).slice(0, 5).map(e => `${e['Event Date'] || ''} ${e['Event Name'] || ''}`).join('; ');
-      const ctx = `Upcoming events: ${nextEvents || 'None listed'}. Open tasks: ${counts.dispatch}. Pending intakes: ${counts.events}. Pending recruits: ${counts.roster}.`;
+      const nextEvents = (st.events || []).slice(0, 8).map(e => `${e['Start Date'] || e['Event Date'] || ''} ${e['Event Name'] || ''}`).join('; ');
+      const invSummary = (st.inventory || []).slice(0, 60).map(item => {
+        const name = item['Item Name'] || item['Name'] || item['Item'] || '';
+        const qty = item['Quantity'] !== undefined ? item['Quantity'] : (item['Qty'] !== undefined ? item['Qty'] : '');
+        const loc = item['Storage Location'] || item['Location'] || '';
+        return name ? `${name}: qty ${qty}${loc ? ' (' + loc + ')' : ''}` : '';
+      }).filter(Boolean).join('; ');
+      const raffleSummary = (st.raffles || []).slice(0, 25).map(r => `${r['Item Name'] || r['Item'] || ''}: qty ${r['Quantity'] ?? r['Qty'] ?? ''}`).filter(Boolean).join('; ');
+      const projSummary = (st.projects || []).slice(0, 15).map(p => `${p['Task'] || p['Project'] || ''} [${p['Status'] || ''}]`).filter(Boolean).join('; ');
+      const ctx = [
+        `Upcoming events: ${nextEvents || 'None listed'}`,
+        `Open tasks: ${counts.dispatch}, Pending intakes: ${counts.events}, Pending recruits: ${counts.roster}`,
+        invSummary ? `Merch Inventory: ${invSummary}` : '',
+        raffleSummary ? `Raffles: ${raffleSummary}` : '',
+        projSummary ? `Workshop Projects: ${projSummary}` : ''
+      ].filter(Boolean).join('\n');
       const res = await postSheetAction({
         action: 'askJanine',
         prompt: q,
         persona: v2.skin === 'atc' ? 'kevin' : 'janine',
         contextSummary: ctx
       });
-      v2.janineMessages.push({ role: 'bot', text: (res && res.ok && res.reply) ? res.reply : 'Janine is on break — check your Gemini API key in Admin Settings.' });
+      const rawReply = res && res.reply;
+      let replyText = '';
+      if (typeof rawReply === 'string' && rawReply.trim()) {
+        replyText = rawReply.trim();
+      } else if (rawReply && typeof rawReply === 'object') {
+        replyText = String(rawReply.text || rawReply.message || rawReply.error || '').trim();
+      }
+      if (!replyText && res && typeof res === 'object') {
+        replyText = String(res.text || res.message || '').trim();
+      }
+      if (!replyText) {
+        if (!res) {
+          replyText = 'Session not ready yet — wait a moment or tap Refresh, then ask again.';
+        } else if (res.error) {
+          replyText = `Janine couldn't reach HQ (${res.error}).`;
+        } else if (res.ok && !('reply' in res)) {
+          replyText = 'MAGB Exec Sync did not return a reply — redeploy MAGB Exec Sync (Deploy → Manage deployments → New version) so Ask Janine is live.';
+        } else {
+          replyText = 'Janine is on break — check your Gemini API key in Admin Settings.';
+        }
+      }
+      v2.janineMessages.push({ role: 'bot', text: replyText });
     } catch (err) {
       v2.janineMessages.push({ role: 'bot', text: 'Connection hiccup: ' + err.message });
     }
@@ -841,13 +897,35 @@
   document.addEventListener('DOMContentLoaded', () => {
     renderV2();
     handleDeepLink();
-    // Refresh badges whenever live data refreshes
+    // Refresh badges & role whenever live data or auth permissions refresh
     if (typeof window.render === 'function' && !window._magbV2RenderWrapped) {
       window._magbV2RenderWrapped = true;
       const origRender = window.render;
       window.render = function wrappedRender() {
         const r = origRender.apply(this, arguments);
-        try { if (!v2.activeTile) renderV2(); else getLiveCounts(); } catch (_e) {}
+        try {
+          if (!v2.activeTile) renderV2();
+          else {
+            getLiveCounts();
+            const badge = document.querySelector('#v2-switchboard-mount .role-pill');
+            if (badge) badge.textContent = getRoleInfo().label;
+          }
+        } catch (_e) {}
+        return r;
+      };
+    }
+    if (typeof window.applyExecRolePermissions === 'function' && !window._magbV2RoleWrapped) {
+      window._magbV2RoleWrapped = true;
+      const origRoleFn = window.applyExecRolePermissions;
+      window.applyExecRolePermissions = function wrappedExecRole() {
+        const r = origRoleFn.apply(this, arguments);
+        try {
+          if (!v2.activeTile) renderV2();
+          else {
+            const badge = document.querySelector('#v2-switchboard-mount .role-pill');
+            if (badge) badge.textContent = getRoleInfo().label;
+          }
+        } catch (_e) {}
         return r;
       };
     }
