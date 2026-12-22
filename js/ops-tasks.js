@@ -175,7 +175,7 @@
         return String(b['Timestamp'] || '').localeCompare(String(a['Timestamp'] || ''));
       });
       if (!filtered.length) {
-        listEl.innerHTML = '<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 text-center text-xs text-slate-400">All quiet at the Firehouse. Click <strong>+ New Bulletin</strong> to post a formatted dispatch.</div>';
+        listEl.innerHTML = '<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 text-center text-xs text-slate-400">All quiet at the Firehouse. Click <strong>+ New Announcement</strong> to post a formatted dispatch.</div>';
         updateCommsCombinedBadge();
         return;
       }
@@ -191,7 +191,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-1.5">
               ${pinned ? '<span class="px-2 py-0.5 text-[10px] font-extrabold bg-lime-400 text-slate-950">📌 PINNED</span>' : ''}
-              ${urgent ? '<span class="px-2 py-0.5 text-[10px] font-bold bg-red-500/20 text-red-300 border border-red-500/40">🚨 CODE RED</span>' : '<span class="px-2 py-0.5 text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40">📋 BULLETIN</span>'}
+              ${urgent ? '<span class="px-2 py-0.5 text-[10px] font-bold bg-red-500/20 text-red-300 border border-red-500/40">🚨 CODE RED</span>' : '<span class="px-2 py-0.5 text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40">📢 ANNOUNCEMENT</span>'}
               <span class="px-2 py-0.5 text-[10px] font-semibold bg-slate-800 text-slate-300">${escapeHtml(aud.toLowerCase().includes('exec') ? 'Command Staff' : aud)}</span>
               ${!active ? '<span class="px-2 py-0.5 text-[10px] font-semibold bg-slate-800 text-slate-400">Archived / Expired</span>' : ''}
             </div>
@@ -218,7 +218,7 @@
         });
         card.querySelector('[data-ann-act="edit"]').addEventListener('click', () => {
           document.getElementById('ann-edit-id').value = String(a['Alert ID'] || '');
-          document.getElementById('ann-form-heading').textContent = '✏️ Edit Bulletin';
+          document.getElementById('ann-form-heading').textContent = '✏️ Edit Announcement';
           document.getElementById('ann-title-input').value = a['Title'] || '';
           document.getElementById('ann-audience-input').value = aud.toLowerCase().includes('exec') ? 'Execs Only' : 'All Crew';
           document.getElementById('ann-priority-input').value = urgent ? 'Urgent' : 'Normal';
@@ -284,7 +284,7 @@
       if (opening) {
         form.reset();
         document.getElementById('ann-edit-id').value = '';
-        document.getElementById('ann-form-heading').textContent = '✍️ Compose Bulletin';
+        document.getElementById('ann-form-heading').textContent = '✍️ Compose Announcement';
         const ed = document.getElementById('ann-rich-editor');
         if (ed) ed.innerHTML = '';
         form.classList.remove('hidden');
@@ -1072,14 +1072,14 @@
       if (textEl && hasAny) {
         const dispatchPrefix = hasUrgentAnn ? '🚨 CODE RED DISPATCH' : 'FIREHOUSE DISPATCH';
         if (unreadAnns.length > 0 && myOpen.length > 0) {
-          textEl.textContent = `${dispatchPrefix}: ${unreadAnns.length} new bulletin${unreadAnns.length === 1 ? '' : 's'} & ${myOpen.length} work order${myOpen.length === 1 ? '' : 's'} waiting${overdueCnt ? ` (${overdueCnt} overdue!)` : ''}!`;
-          if (ctaEl) ctaEl.textContent = 'Read Bulletin →';
+          textEl.textContent = `${dispatchPrefix}: ${unreadAnns.length} new announcement${unreadAnns.length === 1 ? '' : 's'} & ${myOpen.length} work order${myOpen.length === 1 ? '' : 's'} waiting${overdueCnt ? ` (${overdueCnt} overdue!)` : ''}!`;
+          if (ctaEl) ctaEl.textContent = 'Read Announcement →';
         } else if (unreadAnns.length > 0) {
-          const topTitle = String(unreadAnns[0]['Title'] || 'New Bulletin').trim();
+          const topTitle = String(unreadAnns[0]['Title'] || 'New Announcement').trim();
           textEl.textContent = unreadAnns.length === 1
             ? `${dispatchPrefix}: "${topTitle}"`
-            : `${dispatchPrefix}: ${unreadAnns.length} new bulletins on the board!`;
-          if (ctaEl) ctaEl.textContent = 'Read Bulletin →';
+            : `${dispatchPrefix}: ${unreadAnns.length} new announcements on the board!`;
+          if (ctaEl) ctaEl.textContent = 'Read Announcement →';
         } else {
           const n = myOpen.length;
           textEl.textContent = `FIREHOUSE DISPATCH: You have ${n} work order${n === 1 ? '' : 's'} waiting${overdueCnt ? ` (${overdueCnt} overdue!)` : ''}!`;

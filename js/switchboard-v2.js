@@ -40,7 +40,7 @@
 
   const SUBNAV_ICONS = {
     events:   ['15', '58', '20'],
-    dispatch: ['7', '17'],
+    dispatch: ['7', '48', '17'],
     roster:   ['16', '58', '27'],
     merch:    ['21', '12', '49'],
     workshop: ['5', '22']
@@ -50,7 +50,7 @@
     { id:'events',   bank:'field',     title:'Events',    sub:'Calendar & Intake',   subtabs:['Troop Calendar & Details', 'Event Intake & Leads', 'Event Feedback'] },
     { id:'rsvp',     bank:'field',     title:'RSVP',      sub:'In / Maybe / Out',    subtabs:[] },
     { id:'photos',   bank:'field',     title:'Photos',    sub:'Shared Drive',        subtabs:[] },
-    { id:'dispatch', bank:'firehouse', title:'Dispatch',  sub:'Bulletins & Tasks',   subtabs:['Bulletins & Code Red', 'Action Tasks'] },
+    { id:'dispatch', bank:'firehouse', title:'Dispatch',  sub:'Action Center & Alerts', subtabs:['Action Center', 'Announcements', 'Work Orders'] },
     { id:'janine',   bank:'firehouse', title:'Ask Janine',sub:'AI Help & Drop',      subtabs:[] },
     { id:'polls',    bank:'firehouse', title:'Polls',     sub:'Crew Voting',         subtabs:[] },
     { id:'roster',   bank:'firehouse', title:'Roster',    sub:'Crew & Recruits',     subtabs:['Active & Rookies', 'Pending Recruits'] },
@@ -217,7 +217,7 @@
     b.classList.toggle('alerts-backlit', !!v2.backlitOn);
     b.classList.toggle('v2-backlit-off', !v2.backlitOn);
     const isHome = !v2.activeTile;
-    const isCustom = v2.activeTile === 'janine' || v2.activeTile === 'settings' || (v2.activeTile === 'roster' && v2.activeSubTab === 1);
+    const isCustom = v2.activeTile === 'janine' || v2.activeTile === 'settings' || (v2.activeTile === 'roster' && v2.activeSubTab === 1) || (v2.activeTile === 'dispatch' && v2.activeSubTab === 0);
     b.classList.toggle('v2-home-open', isHome);
     b.classList.toggle('v2-tool-open', !isHome && !isCustom);
     b.classList.toggle('v2-custom-panel-open', isCustom);
@@ -287,6 +287,180 @@
           </span>` : ''}
       </button>
     `;
+  }
+
+  function renderActionCenterPanel() {
+    const st = getLiveState();
+    const esc = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const escJs = (v) => String(v == null ? '' : v).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
+    const recruits = Array.isArray(st.members)
+      ? st.members.filter(m => /pending|applicant|recruit/i.test(String(m.Status || '')) && !/^rookie$/i.test(String(m.Status || '')))
+      : [];
+    const intakes = Array.isArray(st.intake)
+      ? st.intake.filter(r => /new|pending|inquiry/i.test(String(r.Stage || r.Status || '')))
+      : [];
+    const tasks = Array.isArray(st.tasks)
+      ? st.tasks.filter(t => !/done|complete|closed/i.test(String(t.Status || t.status || '')))
+      : [];
+    const polls = Array.isArray(st.polls)
+      ? st.polls.filter(p => !/closed|ended/i.test(String(p.Status || '')))
+      : [];
+    const approvals = Array.isArray(st.pendingUpdates) ? st.pendingUpdates : [];
+    const alerts = Array.isArray(st.alerts)
+      ? st.alerts.filter(a => a && !a.expired && !/archived/i.test(String(a.Status || '')))
+      : [];
+
+    const totalItems = recruits.length + intakes.length + tasks.length + polls.length + approvals.length + alerts.length;
+    if (!totalItems) {
+      return `
+        <div class="v2-custom-panel">
+          <div class="v2-card" style="text-align:center;padding:24px 16px;">
+            <div style="font-size:28px;margin-bottom:8px;">✅</div>
+            <h3 style="margin-bottom:6px;">All Clear at the Firehouse</h3>
+            <p style="font-size:12.5px;color:#94a3b8;margin:0 0 14px;">No pending recruits, event intakes, open work orders, polls, or announcements need attention right now.</p>
+            <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+              <button type="button" class="hq-btn" onclick="window.magbV2SelectSubTab(1)">📢 Post Announcement</button>
+              <button type="button" class="hq-btn" onclick="window.magbV2SelectSubTab(2)">📋 New Work Order</button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    const sections = [];
+
+    if (recruits.length) {
+      sections.push(`
+        <div class="v2-card v2-action-card">
+          <div class="v2-action-head">
+            <h3>🆕 Pending Recruits <span class="v2-action-count">${recruits.length}</span></h3>
+            <button type="button" class="hq-btn" onclick="window.magbV2OpenTile('roster', 1)">Open Roster →</button>
+          </div>
+          ${recruits.slice(0, 5).map(r => {
+            const name = esc(r['Full Name'] || 'Applicant');
+            const email = esc(r['Email Address'] || '');
+            const city = esc(r['City/Town'] || r.City || '');
+            const mid = escJs(r['Member ID'] || '');
+            const row = Number(r._row) || 0;
+            return `
+              <div class="v2-recruit-row">
+                <div>
+                  <div style="font-weight:900;font-size:13px;color:#f8fafc;">${name}</div>
+                  <div style="font-size:11px;color:#94a3b8;">${email}${city ? ' • ' + city : ''}</div>
+                </div>
+                <button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;border-color:#000;"
+                  onclick="window.magbV2ApproveRecruit(${row}, '${mid}', '${escJs(r['Full Name'] || 'Applicant')}')">
+                  ✓ Approve → Rookie
+                </button>
+              </div>`;
+          }).join('')}
+        </div>`);
+    }
+
+    if (intakes.length) {
+      sections.push(`
+        <div class="v2-card v2-action-card">
+          <div class="v2-action-head">
+            <h3>📥 New Event Intakes <span class="v2-action-count">${intakes.length}</span></h3>
+            <button type="button" class="hq-btn" onclick="window.magbV2OpenTile('events', 1)">Review Intakes →</button>
+          </div>
+          ${intakes.slice(0, 5).map(r => {
+            const title = esc(r['Event Name'] || r['Organization'] || r['Contact Name'] || 'Event Inquiry');
+            const dt = esc(r['Event Date'] || r['Date'] || r['Preferred Date'] || '');
+            const city = esc(r['City/Town'] || r['Location'] || r['City'] || '');
+            const stage = esc(r['Stage'] || r['Status'] || 'New');
+            return `
+              <div class="v2-recruit-row">
+                <div>
+                  <div style="font-weight:900;font-size:13px;color:#f8fafc;">${title}</div>
+                  <div style="font-size:11px;color:#94a3b8;">${[dt, city, stage].filter(Boolean).join(' • ')}</div>
+                </div>
+                <button type="button" class="hq-btn" onclick="window.magbV2OpenTile('events', 1)">Open →</button>
+              </div>`;
+          }).join('')}
+        </div>`);
+    }
+
+    if (tasks.length) {
+      sections.push(`
+        <div class="v2-card v2-action-card">
+          <div class="v2-action-head">
+            <h3>📋 Open Work Orders <span class="v2-action-count">${tasks.length}</span></h3>
+            <button type="button" class="hq-btn" onclick="window.magbV2SelectSubTab(2)">All Work Orders →</button>
+          </div>
+          ${tasks.slice(0, 5).map(t => {
+            const title = esc(t['Task Title'] || t['Title'] || t.title || 'Work Order');
+            const who = esc(t['Assigned To'] || t['Assignee'] || '');
+            const due = esc(t['Due Date'] || '');
+            return `
+              <div class="v2-recruit-row">
+                <div>
+                  <div style="font-weight:900;font-size:13px;color:#f8fafc;">${title}</div>
+                  <div style="font-size:11px;color:#94a3b8;">${[who, due ? 'Due ' + due : ''].filter(Boolean).join(' • ') || 'Open'}</div>
+                </div>
+                <button type="button" class="hq-btn" onclick="window.magbV2SelectSubTab(2)">Open →</button>
+              </div>`;
+          }).join('')}
+        </div>`);
+    }
+
+    if (approvals.length) {
+      sections.push(`
+        <div class="v2-card v2-action-card">
+          <div class="v2-action-head">
+            <h3>🛡️ Chief Sign-Offs Pending <span class="v2-action-count">${approvals.length}</span></h3>
+            <button type="button" class="hq-btn" onclick="window.magbV2OpenTile('signoff', 0)">Review Sign-Off →</button>
+          </div>
+          <p style="font-size:12px;color:#cbd5e1;margin:0;">${approvals.length} crew submission${approvals.length === 1 ? '' : 's'} waiting for officer sign-off.</p>
+        </div>`);
+    }
+
+    if (polls.length) {
+      sections.push(`
+        <div class="v2-card v2-action-card">
+          <div class="v2-action-head">
+            <h3>🗳️ Open Crew Polls <span class="v2-action-count">${polls.length}</span></h3>
+            <button type="button" class="hq-btn" onclick="window.magbV2OpenTile('polls', 0)">Vote Now →</button>
+          </div>
+          ${polls.slice(0, 4).map(p => {
+            const q = esc(p['Question'] || p['Title'] || 'Crew Poll');
+            const aud = esc(p['Audience'] || 'All Crew');
+            return `
+              <div class="v2-recruit-row">
+                <div>
+                  <div style="font-weight:900;font-size:13px;color:#f8fafc;">${q}</div>
+                  <div style="font-size:11px;color:#94a3b8;">${aud}</div>
+                </div>
+                <button type="button" class="hq-btn" onclick="window.magbV2OpenTile('polls', 0)">Vote →</button>
+              </div>`;
+          }).join('')}
+        </div>`);
+    }
+
+    if (alerts.length) {
+      sections.push(`
+        <div class="v2-card v2-action-card">
+          <div class="v2-action-head">
+            <h3>📢 Active Announcements <span class="v2-action-count">${alerts.length}</span></h3>
+            <button type="button" class="hq-btn" onclick="window.magbV2SelectSubTab(1)">View Board →</button>
+          </div>
+          ${alerts.slice(0, 4).map(a => {
+            const title = esc(a['Title'] || 'Announcement');
+            const pri = /urgent|code red/i.test(String(a['Priority'] || '')) ? '🚨 CODE RED' : '📢 Announcement';
+            const dt = esc(a['Timestamp'] || a['Date'] || '');
+            return `
+              <div class="v2-recruit-row">
+                <div>
+                  <div style="font-weight:900;font-size:13px;color:#f8fafc;">${title}</div>
+                  <div style="font-size:11px;color:#94a3b8;">${[pri, dt].filter(Boolean).join(' • ')}</div>
+                </div>
+                <button type="button" class="hq-btn" onclick="window.magbV2SelectSubTab(1)">Read →</button>
+              </div>`;
+          }).join('')}
+        </div>`);
+    }
+
+    return `<div class="v2-custom-panel">${sections.join('')}</div>`;
   }
 
   function renderPendingRecruitsPanel() {
@@ -491,10 +665,15 @@
       const firehouse = tiles.filter(t => t.bank === 'firehouse');
       const command = tiles.filter(t => t.bank === 'command');
 
-      const alertHeadline = counts.roster > 0
-        ? `${counts.roster} pending recruit${counts.roster > 1 ? 's' : ''} &amp; ${counts.events} intake${counts.events === 1 ? '' : 's'} waiting.`
-        : (counts.dispatch > 0 ? `${counts.dispatch} active dispatch alert${counts.dispatch > 1 ? 's' : ''} / task${counts.dispatch > 1 ? 's' : ''}.`
-          : 'All Firehouse systems nominal — magb-suite live.');
+      const bannerParts = [];
+      if (counts.roster > 0) bannerParts.push(`${counts.roster} pending recruit${counts.roster > 1 ? 's' : ''}`);
+      if (counts.events > 0) bannerParts.push(`${counts.events} event intake${counts.events > 1 ? 's' : ''}`);
+      if (counts.dispatch > 0) bannerParts.push(`${counts.dispatch} work order${counts.dispatch > 1 ? 's' : ''} / alert${counts.dispatch > 1 ? 's' : ''}`);
+      if (counts.signoff > 0) bannerParts.push(`${counts.signoff} sign-off${counts.signoff > 1 ? 's' : ''}`);
+      if (counts.polls > 0) bannerParts.push(`${counts.polls} open poll${counts.polls > 1 ? 's' : ''}`);
+      const alertHeadline = bannerParts.length
+        ? `${bannerParts.join(' • ')} waiting.`
+        : 'All Firehouse systems nominal — magb-suite live.';
 
       mount.innerHTML = `
         ${renderBannerHtml()}
@@ -533,7 +712,7 @@
             </div>
           </div>
           <div class="home-footer-meta">
-            <span>MAGB Executive Portal v2.0.0 • 5 Skins • Native Pixel Scaling</span>
+            <span>MAGB Executive Portal v2.0.4 • 5 Skins • Native Pixel Scaling</span>
             <span>501(c)(3) Nonprofit</span>
           </div>
         </div>
@@ -554,6 +733,7 @@
     if (t.id === 'janine') customBody = renderJaninePanel();
     else if (t.id === 'settings') customBody = renderSettingsPanel();
     else if (t.id === 'roster' && v2.activeSubTab === 1) customBody = renderPendingRecruitsPanel();
+    else if (t.id === 'dispatch' && v2.activeSubTab === 0) customBody = renderActionCenterPanel();
 
     mount.innerHTML = `
       <div class="tool-topbar">
@@ -569,13 +749,14 @@
   function routeUnderlyingLivePanel(tileId, subIdx) {
     if (tileId === 'janine' || tileId === 'settings') return;
     if (tileId === 'roster' && subIdx === 1) return; // native Pending Recruits panel
+    if (tileId === 'dispatch' && subIdx === 0) return; // native Action Center panel
     try {
       if (tileId === 'events' || tileId === 'rsvp' || tileId === 'photos') {
         if (typeof switchTab === 'function') switchTab('events');
         if (tileId === 'events' && subIdx === 1 && typeof switchEventSubTab === 'function') switchEventSubTab('intake');
         else if (typeof switchEventSubTab === 'function') switchEventSubTab('official');
       } else if (tileId === 'dispatch') {
-        if (typeof switchTab === 'function') switchTab(subIdx === 1 ? 'tasks' : 'announcements');
+        if (typeof switchTab === 'function') switchTab(subIdx === 2 ? 'tasks' : 'announcements');
       } else if (tileId === 'polls') {
         if (typeof switchTab === 'function') switchTab('polls');
       } else if (tileId === 'roster') {
@@ -935,13 +1116,13 @@
     try {
       const params = new URLSearchParams(window.location.search);
       const tab = params.get('v2tab');
-      if (tab === 'tasks') window.magbV2OpenTile('dispatch', 1);
+      if (tab === 'tasks') window.magbV2OpenTile('dispatch', 2);
       else if (tab && DEFAULT_TILES.some(t => t.id === tab)) window.magbV2OpenTile(tab, 0);
     } catch (_e) {}
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.addEventListener('message', (ev) => {
         if (ev.data && ev.data.type === 'MAGB_OPEN_TAB') {
-          if (ev.data.tab === 'tasks') window.magbV2OpenTile('dispatch', 1);
+          if (ev.data.tab === 'tasks') window.magbV2OpenTile('dispatch', 2);
           else window.magbV2OpenTile(ev.data.tab || 'dispatch', 0);
         }
       });
@@ -960,7 +1141,7 @@
       window.render = function wrappedRender() {
         const r = origRender.apply(this, arguments);
         try {
-          if (!v2.activeTile) renderV2();
+          if (!v2.activeTile || (v2.activeTile === 'dispatch' && v2.activeSubTab === 0) || (v2.activeTile === 'roster' && v2.activeSubTab === 1)) renderV2();
           else {
             getLiveCounts();
             const badge = document.querySelector('#v2-switchboard-mount .role-pill');
