@@ -43,7 +43,8 @@
     dispatch: ['7', '48', '17'],
     roster:   ['16', '58', '27'],
     merch:    ['21', '12', '49'],
-    workshop: ['5', '22']
+    workshop: ['5', '22'],
+    treasury: ['32', '18', '1']
   };
 
   const DEFAULT_TILES = [
@@ -59,7 +60,7 @@
     { id:'expenses', bank:'firehouse', title:'Expenses',  sub:'Submit Receipt',      subtabs:[] },
     { id:'docs',     bank:'firehouse', title:'Docs',      sub:"Tobin's Guide",       subtabs:[] },
     { id:'settings', bank:'firehouse', title:'Settings',  sub:'Skins & Layout',      subtabs:[] },
-    { id:'treasury', bank:'command',   title:'Treasury',  sub:'Deposits & Charity',  subtabs:[], treasurerOnly:true },
+    { id:'treasury', bank:'command',   title:'Treasury',  sub:'Deposits & Charity',  subtabs:['Overview & Bank', 'Income', 'Charities & Payouts'], treasurerOnly:true },
     { id:'signoff',  bank:'command',   title:'Sign-Off',  sub:'Chief Approvals',     subtabs:[] }
   ];
 
@@ -99,10 +100,11 @@
     janineMessages: [
       { role: 'bot', text: "Ghostbusters, whaddaya want? Ask me about upcoming troops, open tasks, crew stats — or tap 📎 to drop an Event Photo or Expense Receipt and I'll route it for you." }
     ],
-    pendingDrop: null, // { file, dataUrl, mode: 'photo'|'receipt', targetEvent, parsedReceipt, busy }
+    pendingDrop: null,
+    photoSearch: '', // { file, dataUrl, mode: 'photo'|'receipt', targetEvent, parsedReceipt, busy }
     memberTileToggles: {
       events:true, rsvp:true, photos:true, dispatch:true, janine:true, polls:true,
-      roster:true, merch:true, workshop:true, expenses:true, docs:true, settings:true
+      roster:true, merch:true, workshop:true, receipts:true, expenses:true, docs:true, settings:true
     }
   };
 
@@ -217,7 +219,7 @@
     b.classList.toggle('alerts-backlit', !!v2.backlitOn);
     b.classList.toggle('v2-backlit-off', !v2.backlitOn);
     const isHome = !v2.activeTile;
-    const isCustom = v2.activeTile === 'janine' || v2.activeTile === 'settings' || (v2.activeTile === 'roster' && v2.activeSubTab === 1) || (v2.activeTile === 'dispatch' && v2.activeSubTab === 0);
+    const isCustom = v2.activeTile === 'janine' || v2.activeTile === 'settings' || v2.activeTile === 'photos' || (v2.activeTile === 'roster' && v2.activeSubTab === 1) || (v2.activeTile === 'dispatch' && v2.activeSubTab === 0);
     b.classList.toggle('v2-home-open', isHome);
     b.classList.toggle('v2-tool-open', !isHome && !isCustom);
     b.classList.toggle('v2-custom-panel-open', isCustom);
@@ -287,6 +289,53 @@
           </span>` : ''}
       </button>
     `;
+  }
+
+  function renderPhotosPanel() {
+    const st = getLiveState();
+    const esc = (x) => String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const escJs = (x) => String(x == null ? '' : x).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    const q = String(v2.photoSearch || '').trim().toLowerCase();
+    const allEvents = (Array.isArray(st.events) ? st.events.slice() : []).sort((a, b) => {
+      const da = String(a['Date'] || a['Event Date'] || a.date || '');
+      const db = String(b['Date'] || b['Event Date'] || b.date || '');
+      return db.localeCompare(da);
+    });
+    const filtered = allEvents.filter(e => {
+      if (!q) return true;
+      const hay = `${e['Event Name'] || e.title || ''} ${e['Date'] || e['Event Date'] || ''} ${e['City/Town'] || e['Location'] || ''}`.toLowerCase();
+      return hay.includes(q);
+    });
+
+    return `
+      <div class="v2-custom-panel">
+        <div class="v2-card">
+          <div class="v2-action-head">
+            <h3>📸 Event Photos — Shared Drive</h3>
+            <a href="https://drive.google.com/drive/folders/0AHUGJKkScZgBUk9PVA" target="_blank" rel="noopener" class="hq-btn" style="text-decoration:none;background:var(--accent);color:#05060a;border-color:#000;">📁 Open Drive ↗</a>
+          </div>
+          <p style="font-size:12px;color:#94a3b8;margin:4px 0 10px;">Pick any troop below to browse or upload photos straight into its Shared Drive album.</p>
+          <input type="text" value="${esc(v2.photoSearch)}" placeholder="Search events by name, date, or town..."
+            oninput="window.magbV2SetPhotoSearch(this.value)"
+            style="width:100%;box-sizing:border-box;background:#050811;color:#fff;border:1px solid var(--border-soft);padding:8px 10px;font-size:12.5px;margin-bottom:10px;" />
+          <div id="v2-photos-event-list" style="display:flex;flex-direction:column;gap:8px;">
+            ${filtered.length ? filtered.slice(0, 60).map(e => {
+              const name = String(e['Event Name'] || e.title || 'Event').trim();
+              const dt = String(e['Date'] || e['Event Date'] || e.date || '').trim();
+              const loc = String(e['City/Town'] || e['Location'] || '').trim();
+              return `
+                <div class="v2-recruit-row">
+                  <div>
+                    <div style="font-weight:900;font-size:13px;color:#f8fafc;">${esc(name)}</div>
+                    <div style="font-size:11px;color:#94a3b8;">${esc([dt, loc].filter(Boolean).join(' • ') || 'Shared Drive Album')}</div>
+                  </div>
+                  <button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;border-color:#000;white-space:nowrap;"
+                    onclick="window.magbV2OpenEventPhotos('${escJs(name)}', '${escJs(dt)}')">📸 Photos</button>
+                </div>`;
+            }).join('') : '<div style="font-size:12px;color:#94a3b8;padding:12px 0;text-align:center;">No matching events found.</div>'}
+          </div>
+        </div>
+      </div>`;
   }
 
   function renderActionCenterPanel() {
@@ -574,7 +623,7 @@
     const memberToggleKeys = [
       ['events','Events'], ['rsvp','RSVP'], ['photos','Photos'], ['dispatch','Dispatch'],
       ['janine','Ask Janine'], ['polls','Polls'], ['roster','Roster'],
-      ['workshop','Workshop'], ['docs','Docs']
+      ['workshop','Workshop'], ['receipts','Receipts'], ['docs','Docs']
     ];
     return `
       <div class="v2-custom-panel">
@@ -675,6 +724,10 @@
         ? `${bannerParts.join(' • ')} waiting.`
         : 'All Firehouse systems nominal — magb-suite live.';
 
+      const homeSig = JSON.stringify([v2.skin, !!v2.jiggleMode, !!v2.backlitOn, role.label, role.email, !!role.isTreasurer, v2.tileOrder, v2.hiddenTiles, alertHeadline, counts]);
+      if (v2._lastHomeSig === homeSig && mount.querySelector('.bank-grid')) return;
+      v2._lastHomeSig = homeSig;
+
       mount.innerHTML = `
         ${renderBannerHtml()}
         ${v2.jiggleMode ? `
@@ -712,14 +765,15 @@
             </div>
           </div>
           <div class="home-footer-meta">
-            <span>MAGB Executive Portal v2.0.7 • 5 Skins • Native Pixel Scaling</span>
-            <span>501(c)(3) Nonprofit</span>
+            <span>MAGB Executive Portal v2.0.12 • 5 Skins • Native Pixel Scaling</span>
+            <span style="display:inline-flex;align-items:center;gap:8px;"><span>501(c)(3) Nonprofit</span><span style="opacity:0.4;">•</span><button type="button" class="v2-bug-link" onclick="window.magbV2OpenBugModal()" title="Report a bug to the app team"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.1 3.8 1.9 3.8 4"/></svg>Report a bug</button></span>
           </div>
         </div>
       `;
       return;
     }
 
+    v2._lastHomeSig = '';
     const t = DEFAULT_TILES.find(x => x.id === v2.activeTile) || DEFAULT_TILES[0];
     const subnavHtml = t.subtabs.length ? `
       <div class="subnav" data-count="${t.subtabs.length}">
@@ -734,6 +788,7 @@
     else if (t.id === 'settings') customBody = renderSettingsPanel();
     else if (t.id === 'roster' && v2.activeSubTab === 1) customBody = renderPendingRecruitsPanel();
     else if (t.id === 'dispatch' && v2.activeSubTab === 0) customBody = renderActionCenterPanel();
+    else if (t.id === 'photos') customBody = renderPhotosPanel();
 
     mount.innerHTML = `
       <div class="tool-topbar">
@@ -747,14 +802,16 @@
   }
 
   function routeUnderlyingLivePanel(tileId, subIdx) {
-    if (tileId === 'janine' || tileId === 'settings') return;
+    if (tileId === 'janine' || tileId === 'settings' || tileId === 'photos') return;
     if (tileId === 'roster' && subIdx === 1) return; // native Pending Recruits panel
     if (tileId === 'dispatch' && subIdx === 0) return; // native Action Center panel
     try {
-      if (tileId === 'events' || tileId === 'rsvp' || tileId === 'photos') {
+      if (tileId === 'events' || tileId === 'rsvp') {
         if (typeof switchTab === 'function') switchTab('events');
-        if (tileId === 'events' && subIdx === 1 && typeof switchEventSubTab === 'function') switchEventSubTab('intake');
-        else if (typeof switchEventSubTab === 'function') switchEventSubTab('official');
+        if (typeof switchEventSubTab === 'function') {
+          const evSub = tileId === 'events' ? (subIdx === 1 ? 'intake' : (subIdx === 2 ? 'feedback' : 'official')) : 'official';
+          switchEventSubTab(evSub);
+        }
       } else if (tileId === 'dispatch') {
         if (typeof switchTab === 'function') switchTab(subIdx === 2 ? 'tasks' : 'announcements');
       } else if (tileId === 'polls') {
@@ -762,9 +819,14 @@
       } else if (tileId === 'roster') {
         if (typeof switchTab === 'function') switchTab('members');
       } else if (tileId === 'merch') {
-        if (typeof switchTab === 'function') switchTab('inventory');
-        if (typeof switchInventorySubTab === 'function') {
-          switchInventorySubTab(subIdx === 1 ? 'raffles' : (subIdx === 2 ? 'storage' : 'merch'));
+        if (subIdx === 2) {
+          if (typeof switchTab === 'function') switchTab('setsprojects');
+          if (typeof switchSetsProjectsSubTab === 'function') switchSetsProjectsSubTab('storage');
+        } else {
+          if (typeof switchTab === 'function') switchTab('inventory');
+          if (typeof switchInventorySubTab === 'function') {
+            switchInventorySubTab(subIdx === 1 ? 'raffles' : 'all');
+          }
         }
       } else if (tileId === 'workshop') {
         if (typeof switchTab === 'function') switchTab('setsprojects');
@@ -776,7 +838,9 @@
         if (typeof switchFinanceSubTab === 'function') switchFinanceSubTab('expenses');
       } else if (tileId === 'treasury') {
         if (typeof switchTab === 'function') switchTab('finance');
-        if (typeof switchFinanceSubTab === 'function') switchFinanceSubTab('treasury');
+        if (typeof switchFinanceSubTab === 'function') {
+          switchFinanceSubTab(subIdx === 1 ? 'income' : (subIdx === 2 ? 'charities' : 'summary'));
+        }
       } else if (tileId === 'docs') {
         if (typeof switchTab === 'function') switchTab('docs');
       } else if (tileId === 'signoff') {
@@ -1141,7 +1205,7 @@
       window.render = function wrappedRender() {
         const r = origRender.apply(this, arguments);
         try {
-          if (!v2.activeTile || (v2.activeTile === 'dispatch' && v2.activeSubTab === 0) || (v2.activeTile === 'roster' && v2.activeSubTab === 1)) renderV2();
+          if (!v2.activeTile || v2.activeTile === 'photos' || (v2.activeTile === 'dispatch' && v2.activeSubTab === 0) || (v2.activeTile === 'roster' && v2.activeSubTab === 1)) renderV2();
           else {
             getLiveCounts();
             const badge = document.querySelector('#v2-switchboard-mount .role-pill');
@@ -1167,4 +1231,85 @@
       };
     }
   });
+  window.magbV2SetPhotoSearch = (val) => {
+    v2.photoSearch = String(val || '');
+    const list = document.getElementById('v2-photos-event-list');
+    if (!list) { renderV2(); return; }
+    const tmp = document.createElement('div');
+    tmp.innerHTML = renderPhotosPanel();
+    const fresh = tmp.querySelector('#v2-photos-event-list');
+    if (fresh) list.innerHTML = fresh.innerHTML;
+  };
+  window.magbV2OpenEventPhotos = (eventName, eventDate) => {
+    if (typeof openEventPhotosModal === 'function') {
+      openEventPhotosModal(eventName, eventDate);
+    } else {
+      window.open('https://drive.google.com/drive/folders/0AHUGJKkScZgBUk9PVA', '_blank', 'noopener');
+    }
+  };
+
+  // --- Discreet Bug Report Modal (v2.0.12) ---
+  window.magbV2OpenBugModal = () => {
+    const existing = document.getElementById('v2-bug-modal');
+    if (existing) existing.remove();
+    const wrap = document.createElement('div');
+    wrap.id = 'v2-bug-modal';
+    wrap.className = 'v2-bug-backdrop';
+    wrap.onclick = (e) => { if (e.target === wrap) wrap.remove(); };
+    wrap.innerHTML = `
+      <div class="v2-bug-dialog">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <strong style="font-size:13px;letter-spacing:0.04em;text-transform:uppercase;display:inline-flex;align-items:center;gap:6px;">` + BUG_SVG.replace('width="11" height="11"', 'width="14" height="14"') + ` Report a Bug</strong>
+          <button type="button" class="hq-btn" style="padding:3px 8px;font-size:11px;" onclick="document.getElementById('v2-bug-modal')?.remove()">✕</button>
+        </div>
+        <p style="font-size:11.5px;color:#94a3b8;margin:0 0 10px;">Tell us what happened — your app version, skin, and device info are attached automatically.</p>
+        <textarea id="v2-bug-desc" rows="4" placeholder="Describe the issue (what you tapped and what went wrong)..."
+          style="width:100%;box-sizing:border-box;background:#050811;color:#fff;border:1px solid var(--border-soft);padding:8px;font-size:12.5px;margin-bottom:10px;resize:vertical;"></textarea>
+        <div id="v2-bug-status" style="font-size:11.5px;color:#fca5a5;margin-bottom:8px;display:none;"></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" class="hq-btn" onclick="document.getElementById('v2-bug-modal')?.remove()">Cancel</button>
+          <button id="v2-bug-send" type="button" class="hq-btn" style="background:var(--accent);color:#05060a;border-color:#000;" onclick="window.magbV2SendBugReport()">Send Report</button>
+        </div>
+      </div>`;
+    document.body.appendChild(wrap);
+    setTimeout(() => document.getElementById('v2-bug-desc')?.focus(), 30);
+  };
+  window.magbV2SendBugReport = async () => {
+    const ta = document.getElementById('v2-bug-desc');
+    const st = document.getElementById('v2-bug-status');
+    const btn = document.getElementById('v2-bug-send');
+    const desc = (ta && ta.value || '').trim();
+    if (!desc) {
+      if (st) { st.textContent = 'Please enter a short description of the issue.'; st.style.display = 'block'; }
+      return;
+    }
+    if (btn) { btn.disabled = true; btn.textContent = 'Sending...'; }
+    if (st) st.style.display = 'none';
+    try {
+      const role = getRoleInfo();
+      const res = await postSheetAction({
+        action: 'reportAppBug',
+        description: desc,
+        appName: 'MAGB Executive Portal',
+        version: 'v2.0.12',
+        skin: v2.skin,
+        activeTile: v2.activeTile ? `${v2.activeTile} (sub ${v2.activeSubTab})` : 'Home',
+        reporterName: (typeof getSignedInExecName === 'function' ? getSignedInExecName() : '') || role.email || 'Exec User',
+        reporterEmail: role.email || '',
+        screenSize: `${window.innerWidth}x${window.innerHeight}`,
+        userAgent: navigator.userAgent || ''
+      });
+      if (res && res.ok) {
+        document.getElementById('v2-bug-modal')?.remove();
+        if (typeof showToast === 'function') showToast('Bug report sent to app@maghostbusters.com — thank you!');
+      } else {
+        if (st) { st.textContent = (res && res.error) || 'Could not send report — please try again.'; st.style.display = 'block'; }
+        if (btn) { btn.disabled = false; btn.textContent = 'Send Report'; }
+      }
+    } catch (err) {
+      if (st) { st.textContent = 'Connection error: ' + err.message; st.style.display = 'block'; }
+      if (btn) { btn.disabled = false; btn.textContent = 'Send Report'; }
+    }
+  };
+
 })();

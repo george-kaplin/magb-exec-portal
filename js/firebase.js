@@ -365,14 +365,10 @@
         : 'LIVE Mode OFF: reverted to Google Sheets only.', false);
     });
 
-    document.getElementById('btn-fb-load-now')?.addEventListener('click', async () => {
-      if (!window.magbDb) {
-        fbLog('❌ Firestore not initialized yet.', false);
-        return;
-      }
-      const btn = document.getElementById('btn-fb-load-now');
-      btn.disabled = true;
-      btn.textContent = 'Loading...';
+    // === v2.0.12 FIRESTORE-FIRST AUTO-LOADER ===
+    window.magbLoadFromFirestore = async function magbLoadFromFirestore(opts = {}) {
+      if (!window.magbDb || typeof state === 'undefined') return false;
+      const silent = !!opts.silent;
       try {
         const t0 = performance.now();
         const snaps = await Promise.all([
@@ -383,11 +379,16 @@
         for (let i = 0; i < MAGB_FB_COLLECTIONS.length; i++) {
           const colName = MAGB_FB_COLLECTIONS[i];
           const rows = snaps[i].docs.map((d) => d.data());
-          if (rows.length > 0 || Array.isArray(state[colName])) {
+          if (rows.length > 0) {
             state[colName] = rows;
+            if (colName === 'storageLocations') {
+              const locs = rows.map((x) => String(x['Location Name'] || '').trim()).filter((n) => n && n !== '__ADD_NEW__');
+              if (locs.length) state.locations = Array.from(new Set(locs)).sort((a, b) => a.localeCompare(b));
+            }
           }
           total += rows.length;
         }
+        if (total === 0) return false;
         const metaDoc = snaps[MAGB_FB_COLLECTIONS.length];
         if (metaDoc && metaDoc.exists) {
           const meta = metaDoc.data() || {};
@@ -397,17 +398,49 @@
           if (meta.rsvps) state.rsvps = meta.rsvps;
         }
         const ms = Math.round(performance.now() - t0);
+        window.__magbExecLiveHydrated = true;
         if (typeof saveState === 'function') saveState();
-        if (typeof renderAll === 'function') renderAll();
-        fbLog(`⚡ App refreshed directly from Firestore (${total} docs) in ${ms} ms!`, false);
-        if (typeof showToast === 'function') showToast(`⚡ Loaded ${total} records from Firestore in ${ms} ms!`);
+        if (typeof refreshDatalists === 'function') refreshDatalists();
+        if (typeof populateYearSelect === 'function') populateYearSelect();
+        if (typeof render === 'function') render();
+        else if (typeof renderAll === 'function') renderAll();
+        if (!silent) {
+          fbLog(`⚡ App refreshed directly from Firestore (${total} docs) in ${ms} ms!`, false);
+          if (typeof showToast === 'function') showToast(`⚡ Loaded ${total} records from Firestore in ${ms} ms!`);
+        }
+        return true;
       } catch (err) {
-        fbLog(`❌ Load error: ${err && err.message ? err.message : String(err)}`);
+        if (!silent) fbLog(`❌ Load error: ${err && err.message ? err.message : String(err)}`);
+        return false;
+      }
+    };
+
+    document.getElementById('btn-fb-load-now')?.addEventListener('click', async () => {
+      if (!window.magbDb) {
+        fbLog('❌ Firestore not initialized yet.', false);
+        return;
+      }
+      const btn = document.getElementById('btn-fb-load-now');
+      btn.disabled = true;
+      btn.textContent = 'Loading...';
+      try {
+        await window.magbLoadFromFirestore({ silent: false });
       } finally {
         btn.disabled = false;
         btn.textContent = '📥 Load App from Firestore';
       }
     });
+
+    // Auto-hydrate from Firestore on boot (~150-300ms) when signed in & LIVE mode is ON
+    (function autoBootFirestoreExec() {
+      try {
+        if (!window.magbDb || !window.magbFbIsLive()) return;
+        const hasSession = (typeof isAppsScriptHost === 'function' && isAppsScriptHost())
+          || (typeof execIdToken !== 'undefined' && execIdToken && typeof isExecTokenExpired === 'function' && !isExecTokenExpired(execIdToken));
+        if (!hasSession) return;
+        window.magbLoadFromFirestore({ silent: true });
+      } catch (_e) {}
+    })();
   
     // === v1.7.69 RESTORE LAST ACTIVE TAB ON RELOAD ===
     (function restoreExecLastTab() {

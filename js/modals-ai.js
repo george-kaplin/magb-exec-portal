@@ -2632,6 +2632,11 @@
       const p = snap.data;
       if (p.verifiedBank && typeof p.verifiedBank.balance === 'number' && !isNaN(p.verifiedBank.balance)) state.verifiedBank = p.verifiedBank;
       if (p.pipelineTemplates) state.pipelineTemplates = p.pipelineTemplates;
+      if (p.appConfig && typeof p.appConfig === 'object') state.appConfig = p.appConfig;
+      if (p.userEmail) {
+        window.currentUserEmail = String(p.userEmail).trim().toLowerCase();
+        try { localStorage.setItem('magb_exec_user_email', window.currentUserEmail); } catch (_e) {}
+      }
       isAppAdmin = (p.isAdmin === true) || ADMIN_EMAILS_UI.includes(String(p.userEmail || '').trim().toLowerCase());
       serverRole = (p.role === 'treasurer') ? 'treasurer' : 'exec';
       currentRole = serverRole;
@@ -2652,7 +2657,8 @@
       if (Array.isArray(p.disbursements)) state.disbursements = p.disbursements;
       if (Array.isArray(p.charities)) state.charities = p.charities;
       if (Array.isArray(p.polls)) state.polls = p.polls;
-        if (Array.isArray(p.tasks)) state.tasks = p.tasks;
+      if (Array.isArray(p.tasks)) state.tasks = p.tasks;
+      if (Array.isArray(p.alerts)) state.alerts = p.alerts;
       if (Array.isArray(p.pendingUpdates)) state.pendingUpdates = p.pendingUpdates;
       if (Array.isArray(p.members)) state.members = p.members;
       if (Array.isArray(p.feedback)) state.feedback = p.feedback;
@@ -2665,7 +2671,8 @@
       }
       const authBadge = document.getElementById('exec-auth-badge');
       if (authBadge && p.userEmail) {
-        authBadge.textContent = '📡 ' + p.userEmail;
+        const icon = !navigator.onLine ? '📡 ' : (isAppAdmin ? '👑 ' : serverRole === 'treasurer' ? '💰 ' : '🔒 ');
+        authBadge.textContent = icon + p.userEmail;
         authBadge.classList.remove('hidden');
       }
       hideExecLoginGate();
@@ -2718,6 +2725,13 @@
       } else {
         showExecLoginGate('');
       }
+    } else {
+      // v2.0.12: Instant local boot (~30ms) from last IndexedDB snapshot while Firestore/Sheet syncs in background
+      magbIdbGet('exec_snapshot_v1').then((snap) => {
+        if (snap && snap.data && !window.__magbExecLiveHydrated) {
+          applyExecOfflineSnapshot(snap);
+        }
+      }).catch(() => {});
     }
 
     if ('serviceWorker' in navigator && !isAppsScriptHost()) {

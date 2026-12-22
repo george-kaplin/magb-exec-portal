@@ -1,4 +1,4 @@
-    const APP_VERSION = 'v2.0.7';
+    const APP_VERSION = 'v2.0.12';
     const CURRENT_YEAR = String(new Date().getFullYear());
     document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
@@ -511,7 +511,9 @@
               verifiedBank: p.verifiedBank || null,
               pipelineTemplates: p.pipelineTemplates || null,
               role: p.role || 'exec',
+              isAdmin: !!isAppAdmin,
               userEmail: p.userEmail || '',
+              appConfig: state.appConfig || null,
               events: state.events,
               intake: state.intake,
               vendors: state.vendors,
@@ -528,6 +530,7 @@
               disbursements: state.disbursements,
               charities: state.charities,
               polls: state.polls,
+              tasks: state.tasks || [],
               alerts: state.alerts || [],
               pendingUpdates: state.pendingUpdates,
               members: state.members,
@@ -542,6 +545,7 @@
         refreshDatalists();
         populateYearSelect();
         render();
+        window.__magbExecLiveHydrated = true;
         markSyncedNow();
         if (typeof startExecUsageTracking === 'function') startExecUsageTracking();
         if (notify) showToast('Synced live data from Google Sheet!');
@@ -584,7 +588,7 @@
     topBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
     const EXEC_LIVE_ONLY_ACTIONS = new Set(['generateDoc', 'emailDoc', 'scanRocklandEmails', 'setupRocklandTrigger', 'testWeeklyUsageReportNow', 'askJanine', 'scanReceiptWithGemini', 'syncAddToIntake', 'saveMemberTileConfig', 'approvePendingRecruit', 'uploadEventPhoto']);
-    const EXEC_READONLY_ACTIONS = new Set(['askJanine', 'scanReceiptWithGemini', 'listEventPhotos', 'logUsage']);
+    const EXEC_READONLY_ACTIONS = new Set(['askJanine', 'scanReceiptWithGemini', 'listEventPhotos', 'logUsage', 'reportAppBug']);
     let execQueueFlushing = false;
     async function queueExecOfflineAction(body) {
       const q = (await magbIdbGet('exec_queue_v1')) || [];
