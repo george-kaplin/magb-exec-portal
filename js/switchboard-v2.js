@@ -395,8 +395,8 @@
     const tiles = orderedTiles();
     const memberToggleKeys = [
       ['events','Events'], ['rsvp','RSVP'], ['photos','Photos'], ['dispatch','Dispatch'],
-      ['janine','Ask Janine'], ['polls','Polls'], ['roster','Roster'], ['merch','Merch'],
-      ['workshop','Workshop'], ['expenses','Expenses'], ['docs','Docs']
+      ['janine','Ask Janine'], ['polls','Polls'], ['roster','Roster'],
+      ['workshop','Workshop'], ['docs','Docs']
     ];
     return `
       <div class="v2-custom-panel">
@@ -743,28 +743,57 @@
     if (typeof showToast === 'function') showToast(res && res.ok ? `Synced Add-to-Intake (${res.added || 0} new).` : 'Add-to-Intake sync failed.', !(res && res.ok));
   };
 
-  // --- Ask Janine + Quota-Safe Photo & Receipt Drop ---
-  window.magbV2HandleDropFile = (input) => {
+  // --- Ask Janine + Quota-Safe Photo & Receipt Drop (with client-side compression) ---
+  function compressDropImage(file, maxDim, quality) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onerror = () => resolve(null);
+      reader.onload = () => {
+        const rawUrl = reader.result;
+        if (!file.type || !file.type.startsWith('image/') || file.type === 'image/gif') {
+          return resolve({ dataUrl: rawUrl, mimeType: file.type || 'image/jpeg' });
+        }
+        const img = new Image();
+        img.onerror = () => resolve({ dataUrl: rawUrl, mimeType: file.type || 'image/jpeg' });
+        img.onload = () => {
+          try {
+            let w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+              else { w = Math.round(w * (maxDim / h)); h = maxDim; }
+            }
+            const c = document.createElement('canvas');
+            c.width = w; c.height = h;
+            c.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve({ dataUrl: c.toDataURL('image/jpeg', quality), mimeType: 'image/jpeg' });
+          } catch (_e) {
+            resolve({ dataUrl: rawUrl, mimeType: file.type || 'image/jpeg' });
+          }
+        };
+        img.src = rawUrl;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  window.magbV2HandleDropFile = async (input) => {
     const file = input && input.files && input.files[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const promptVal = (document.getElementById('v2-janine-input')?.value || '').toLowerCase();
-      const looksLikeReceipt = /receipt|expense|cost|\$|bought|paid|reimburs/.test(promptVal) || /receipt|invoice/.test(file.name.toLowerCase());
-      const events = Array.isArray(getLiveState().events) ? getLiveState().events : [];
-      // Local text match against upcoming/recent events (zero AI tokens used!)
-      let matched = events[0] ? String(events[0]['Event Name'] || events[0].title || 'General') : 'General';
-      if (promptVal) {
-        const hit = events.find(e => {
-          const n = String(e['Event Name'] || e.title || '').toLowerCase();
-          return n && promptVal.split(/\s+/).some(w => w.length > 3 && n.includes(w));
-        });
-        if (hit) matched = String(hit['Event Name'] || hit.title);
-      }
-      v2.pendingDrop = { file, dataUrl: reader.result, mode: looksLikeReceipt ? 'receipt' : 'photo', targetEvent: matched, busy: false };
-      renderV2();
-    };
-    reader.readAsDataURL(file);
+    const compressed = await compressDropImage(file, 1600, 0.82);
+    if (!compressed || !compressed.dataUrl) return;
+    const promptVal = (document.getElementById('v2-janine-input')?.value || '').toLowerCase();
+    const looksLikeReceipt = /receipt|expense|cost|\$|bought|paid|reimburs/.test(promptVal) || /receipt|invoice/.test(file.name.toLowerCase());
+    const events = Array.isArray(getLiveState().events) ? getLiveState().events : [];
+    let matched = events[0] ? String(events[0]['Event Name'] || events[0].title || 'General') : 'General';
+    if (promptVal) {
+      const hit = events.find(e => {
+        const n = String(e['Event Name'] || e.title || '').toLowerCase();
+        return n && promptVal.split(/\s+/).some(w => w.length > 3 && n.includes(w));
+      });
+      if (hit) matched = String(hit['Event Name'] || hit.title);
+    }
+    v2.pendingDrop = { file, dataUrl: compressed.dataUrl, mimeType: compressed.mimeType, mode: looksLikeReceipt ? 'receipt' : 'photo', targetEvent: matched, busy: false };
+    renderV2();
   };
   window.magbV2SetDropMode = (mode) => { if (v2.pendingDrop) { v2.pendingDrop.mode = mode; renderV2(); } };
   window.magbV2SetDropEvent = (ev) => { if (v2.pendingDrop) v2.pendingDrop.targetEvent = ev; };
@@ -776,26 +805,25 @@
     renderV2();
     try {
       const drop = v2.pendingDrop;
-      const base64 = String(drop.dataUrl || '').split(',')[1] || '';
       if (drop.mode === 'photo') {
         const ev = (getLiveState().events || []).find(e => String(e['Event Name'] || e.title) === drop.targetEvent) || {};
         const res = await postSheetAction({
           action: 'uploadEventPhoto',
           eventName: drop.targetEvent,
-          eventDate: String(ev['Event Date'] || ev.date || new Date().toISOString().slice(0, 10)),
+          eventDate: String(ev['Start Date'] || ev['Event Date'] || ev.date || new Date().toISOString().slice(0, 10)),
           fileName: drop.file.name || ('photo_' + Date.now() + '.jpg'),
-          mimeType: drop.file.type || 'image/jpeg',
-          base64Data: base64
+          mimeType: drop.mimeType || 'image/jpeg',
+          dataUrl: drop.dataUrl
         });
         v2.janineMessages.push({
           role: 'bot',
-          text: res && res.ok ? `Uploaded "${drop.file.name}" straight to Event Photos → ${drop.targetEvent} (zero Gemini quota used!).` : 'Upload failed — check your connection and try again.'
+          text: res && res.ok ? `Uploaded "${drop.file.name}" straight to Event Photos → ${drop.targetEvent} (zero Gemini quota used!).` : (`Upload failed${res && res.error ? ' (' + res.error + ')' : ''} — check your connection and try again.`)
         });
       } else {
         const res = await postSheetAction({
           action: 'scanReceiptWithGemini',
-          mimeType: drop.file.type || 'image/jpeg',
-          base64Data: base64
+          mimeType: drop.mimeType || 'image/jpeg',
+          dataUrl: drop.dataUrl
         });
         const p = (res && (res.parsed || res.data)) || {};
         v2.janineMessages.push({
@@ -822,15 +850,18 @@
     try {
       const st = getLiveState();
       const counts = getLiveCounts();
-      const nextEvents = (st.events || []).slice(0, 8).map(e => `${e['Start Date'] || e['Event Date'] || ''} ${e['Event Name'] || ''}`).join('; ');
-      const invSummary = (st.inventory || []).slice(0, 60).map(item => {
+      const ql = q.toLowerCase();
+      const wantsInv = /patch|pin|shirt|merch|stock|invent|how many|count|qty|quantity|sticker|hat|coin|slime|raffle|prize|storage|bin|tote/.test(ql);
+      const wantsProj = /project|workshop|prop|pack|trap|ecto|build|set|repair/.test(ql);
+      const nextEvents = (st.events || []).slice(0, 6).map(e => `${e['Start Date'] || e['Event Date'] || ''} ${e['Event Name'] || ''}`).join('; ');
+      const invSummary = wantsInv ? (st.inventory || []).slice(0, 60).map(item => {
         const name = item['Item Name'] || item['Name'] || item['Item'] || '';
         const qty = item['Quantity'] !== undefined ? item['Quantity'] : (item['Qty'] !== undefined ? item['Qty'] : '');
         const loc = item['Storage Location'] || item['Location'] || '';
         return name ? `${name}: qty ${qty}${loc ? ' (' + loc + ')' : ''}` : '';
-      }).filter(Boolean).join('; ');
-      const raffleSummary = (st.raffles || []).slice(0, 25).map(r => `${r['Item Name'] || r['Item'] || ''}: qty ${r['Quantity'] ?? r['Qty'] ?? ''}`).filter(Boolean).join('; ');
-      const projSummary = (st.projects || []).slice(0, 15).map(p => `${p['Task'] || p['Project'] || ''} [${p['Status'] || ''}]`).filter(Boolean).join('; ');
+      }).filter(Boolean).join('; ') : '';
+      const raffleSummary = wantsInv ? (st.raffles || []).slice(0, 25).map(r => `${r['Item Name'] || r['Item'] || ''}: qty ${r['Quantity'] ?? r['Qty'] ?? ''}`).filter(Boolean).join('; ') : '';
+      const projSummary = wantsProj ? (st.projects || []).slice(0, 15).map(p => `${p['Task'] || p['Project'] || ''} [${p['Status'] || ''}]`).filter(Boolean).join('; ') : '';
       const ctx = [
         `Upcoming events: ${nextEvents || 'None listed'}`,
         `Open tasks: ${counts.dispatch}, Pending intakes: ${counts.events}, Pending recruits: ${counts.roster}`,

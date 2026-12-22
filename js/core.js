@@ -1,4 +1,4 @@
-    const APP_VERSION = 'v2.0.0';
+    const APP_VERSION = 'v2.0.1';
     const CURRENT_YEAR = String(new Date().getFullYear());
     document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
@@ -579,7 +579,8 @@
     }, { passive: true });
     topBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
-    const EXEC_LIVE_ONLY_ACTIONS = new Set(['generateDoc', 'emailDoc', 'scanRocklandEmails', 'setupRocklandTrigger', 'testWeeklyUsageReportNow']);
+    const EXEC_LIVE_ONLY_ACTIONS = new Set(['generateDoc', 'emailDoc', 'scanRocklandEmails', 'setupRocklandTrigger', 'testWeeklyUsageReportNow', 'askJanine', 'scanReceiptWithGemini', 'syncAddToIntake', 'saveMemberTileConfig', 'approvePendingRecruit', 'uploadEventPhoto']);
+    const EXEC_READONLY_ACTIONS = new Set(['askJanine', 'scanReceiptWithGemini', 'listEventPhotos', 'logUsage']);
     let execQueueFlushing = false;
     async function queueExecOfflineAction(body) {
       const q = (await magbIdbGet('exec_queue_v1')) || [];
@@ -645,7 +646,8 @@
       const lbl = document.getElementById('sync-status-label');
       const btn = document.getElementById('btn-manual-refresh');
       if (btn) btn.classList.remove('hidden');
-      if (lbl) lbl.textContent = 'Saving...';
+      const isReadOnlyAct = Boolean(body && EXEC_READONLY_ACTIONS.has(body.action));
+      if (lbl && !isReadOnlyAct) lbl.textContent = 'Saving...';
       if (body && body.action === 'upsertRow' && body.rowObj && body.rowObj['Photo'] && (String(body.rowObj['Photo']).indexOf('data:image/') === 0 || String(body.rowObj['Photo']).indexOf('data:application/pdf') === 0) && !body.photoFolder) {
         const sn = body.sheetName || '';
         if (sn === 'Expenses') body.photoFolder = 'Receipts';
@@ -674,7 +676,7 @@
         } else {
           window.__lastLocalWriteAt = Date.now();
           if (window.__pendingPostSyncTimer) clearTimeout(window.__pendingPostSyncTimer);
-          if (typeof window.magbFbDualWrite === 'function' && window.magbFbIsLive && window.magbFbIsLive()) {
+          if (!isReadOnlyAct && typeof window.magbFbDualWrite === 'function' && window.magbFbIsLive && window.magbFbIsLive()) {
             try { window.magbFbDualWrite(body); } catch (_fbErr) { console.warn('Firestore dual-write error:', _fbErr); }
           }
           const resp = await fetch(syncUrl, {
@@ -696,7 +698,7 @@
           window.__lastLocalWriteAt = Date.now();
           const isDocGen = Boolean(body && (body.action === 'generateInvoiceDoc' || body.action === 'generateContractDoc'));
           const isFbLiveNow = Boolean(typeof window.magbFbIsLive === 'function' && window.magbFbIsLive());
-          if (!isFbLiveNow || isDocGen) {
+          if (!isReadOnlyAct && (!isFbLiveNow || isDocGen)) {
             const syncDelay = isDocGen ? 6500 : 4500;
             window.__pendingPostSyncTimer = setTimeout(() => {
               if (Date.now() - (window.__lastLocalWriteAt || 0) >= 4000) syncFromSheet(false);

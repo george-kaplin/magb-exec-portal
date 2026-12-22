@@ -1,5 +1,5 @@
 // MAGB Offline Service Worker (magb-exec-v2.0.1)
-const CACHE_NAME = 'magb-exec-v2.0.1';
+const CACHE_NAME = 'magb-exec-v2.0.1-opt';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -12,8 +12,7 @@ const CORE_ASSETS = [
   './js/firebase.js',
   './js/switchboard-v2.js',
   './manifest.webmanifest',
-  'https://lh3.googleusercontent.com/d/1fH560Jes7eGGgUB8eCXS6twuFWHdc7M8=w192',
-  'https://lh3.googleusercontent.com/d/1fH560Jes7eGGgUB8eCXS6twuFWHdc7M8=w512'
+
 ];
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((c) => Promise.allSettled(CORE_ASSETS.map((u) => c.add(u).catch(() => null)))).then(() => self.skipWaiting()));
