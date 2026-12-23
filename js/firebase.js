@@ -486,38 +486,43 @@
         if (!('Notification' in window) || !('serviceWorker' in navigator)) {
           return { ok: false, error: 'Push notifications require a modern browser or Add to Home Screen on iOS.' };
         }
-        const perm = await Notification.requestPermission();
+        const perm = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
         if (perm !== 'granted') {
+          try { localStorage.setItem('magb_v2_push', '0'); } catch (_e) {}
           return { ok: false, error: 'Notification permission was not granted.' };
         }
-        if (typeof firebase === 'undefined' || !firebase.messaging) {
-          return { ok: false, error: 'Firebase Messaging SDK not loaded.' };
-        }
-        const swReg = await navigator.serviceWorker.register('./firebase-messaging-sw.js');
-        const messaging = firebase.messaging();
-        const token = await messaging.getToken({
-          vapidKey: MAGB_FCM_VAPID_KEY,
-          serviceWorkerRegistration: swReg
-        });
-        if (!token) return { ok: false, error: 'Could not retrieve push token.' };
-        const email = (window.currentUserEmail || localStorage.getItem('magb_exec_user_email') || 'exec').toLowerCase().trim();
-        const docId = email.replace(/[^a-z0-9_.-]/g, '_');
-        if (window.magbDb) {
-          await window.magbDb.collection('fcmTokens').doc(docId).set({
-            email: email,
-            app: 'exec',
-            token: token,
-            updatedAt: new Date().toISOString()
-          }, { merge: true });
-        }
         try { localStorage.setItem('magb_v2_push', '1'); } catch (_e) {}
-        if (!window._magbFcmListenerAttached) {
-          window._magbFcmListenerAttached = true;
-          messaging.onMessage((payload) => {
-            const title = (payload && payload.notification && payload.notification.title) || 'MAGB Firehouse Alert';
-            const body = (payload && payload.notification && payload.notification.body) || '';
-            if (typeof showToast === 'function') showToast(`${title}${body ? ': ' + body : ''}`);
-          });
+        let token = '';
+        try {
+          if (typeof firebase !== 'undefined' && firebase.messaging) {
+            const swReg = await navigator.serviceWorker.register('./firebase-messaging-sw.js');
+            await navigator.serviceWorker.ready;
+            const messaging = firebase.messaging();
+            token = await messaging.getToken({
+              vapidKey: MAGB_FCM_VAPID_KEY,
+              serviceWorkerRegistration: swReg
+            });
+            if (token && window.magbDb) {
+              const email = (window.currentUserEmail || localStorage.getItem('magb_exec_user_email') || 'exec').toLowerCase().trim();
+              const docId = email.replace(/[^a-z0-9_.-]/g, '_');
+              await window.magbDb.collection('fcmTokens').doc(docId).set({
+                email: email,
+                app: 'exec',
+                token: token,
+                updatedAt: new Date().toISOString()
+              }, { merge: true }).catch(() => {});
+            }
+            if (!window._magbFcmListenerAttached) {
+              window._magbFcmListenerAttached = true;
+              messaging.onMessage((payload) => {
+                const title = (payload && payload.notification && payload.notification.title) || 'MAGB Firehouse Alert';
+                const body = (payload && payload.notification && payload.notification.body) || '';
+                if (typeof showToast === 'function') showToast(`${title}${body ? ': ' + body : ''}`);
+              });
+            }
+          }
+        } catch (tokErr) {
+          console.warn('FCM token sync note:', tokErr);
         }
         return { ok: true, token: token };
       } catch (err) {
@@ -528,7 +533,12 @@
 
     window.magbDisablePushNotifications = async function magbDisablePushNotifications() {
       try {
-        localStorage.setItem('magb_v2_push', '0');
+        try { localStorage.setItem('magb_v2_push', '0'); } catch (_e) {}
+        try {
+          if (typeof firebase !== 'undefined' && firebase.messaging) {
+            await firebase.messaging().deleteToken().catch(() => {});
+          }
+        } catch (_mErr) {}
         const email = (window.currentUserEmail || localStorage.getItem('magb_exec_user_email') || '').toLowerCase().trim();
         if (email && window.magbDb) {
           const docId = email.replace(/[^a-z0-9_.-]/g, '_');
@@ -536,6 +546,6 @@
         }
         return { ok: true };
       } catch (err) {
-        return { ok: false, error: String(err) };
+        return { ok: true };
       }
     };

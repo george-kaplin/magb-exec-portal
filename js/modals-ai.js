@@ -206,31 +206,64 @@
       if (wlFilter) wlFilter.click();
     }
 
+    function nextUniqueEventId() {
+      let maxNum = 0;
+      const existing = new Set();
+      (state.events || []).forEach((ev) => {
+        const id = String(ev['Event ID'] || '').trim();
+        if (id) existing.add(id.toUpperCase());
+        const m = id.match(/EVT-(\d+)/i);
+        if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10) || 0);
+      });
+      let candidate = '';
+      do {
+        maxNum += 1;
+        candidate = 'EVT-' + String(maxNum).padStart(3, '0');
+      } while (existing.has(candidate));
+      return candidate;
+    }
+
     function openCopyEventModal(index) {
       const src = state.events[index];
       if (!src) return;
       openRecordModal('events', -1);
       document.getElementById('record-modal-title').textContent = 'Copy Event (New Version)';
-      const yrStr = String(src['Year'] || '');
+      const bumpedStart = bumpDateYear(src['Start Date']);
+      const bumpedEnd = bumpDateYear(src['End Date']);
+      const yrStr = String(src['Year'] || (String(src['Start Date'] || '').match(/(\d{4})/) || [])[1] || new Date().getFullYear());
       const nextFy = yrStr.replace(/(\d{4})/g, (y) => String(parseInt(y, 10) + 1));
+      const newEventId = nextUniqueEventId();
+      const origName = String(src['Event Name'] || 'Event').trim();
+      const targetYr = (nextFy.match(/(\d{4})/) || [])[1] || '';
+      const newName = targetYr
+        ? (/\b20\d{2}\b/.test(origName) ? origName.replace(/\b20\d{2}\b/, targetYr) : `${origName} ${targetYr}`)
+        : `${origName} (Copy)`;
       const copyMap = {
         ...src,
-        'Start Date': bumpDateYear(src['Start Date']),
-        'End Date': bumpDateYear(src['End Date']),
+        'Event ID': newEventId,
+        'Event Name': newName,
+        'Start Date': bumpedStart,
+        'End Date': bumpedEnd,
         'Year': nextFy,
         'Status': 'Tentative',
+        'Cashbox': '',
+        'Starting Cash': '0',
+        'Cash Collected': '0',
         'Total Cash': '0',
         'Digital Donations': '0',
         'Appearance Fee': '0',
-        'Appearance Paid?': ''
+        'Appearance Paid?': '',
+        'Checklist': '',
+        'Contract URL': ''
       };
+      delete copyMap._row;
       document.querySelectorAll('#record-fields [data-col]').forEach((el) => {
         const col = el.dataset.col;
         if (copyMap[col] !== undefined) el.value = copyMap[col];
       });
       const feeInp = document.querySelector('#record-fields [data-col="Appearance Fee"]');
       if (feeInp) feeInp.dispatchEvent(new Event('input'));
-      showToast(`Copied "${src['Event Name'] || 'Event'}" — adjust date & click Save Changes!`);
+      showToast(`Copied as "${newName}" (${newEventId}) — adjust date & click Save Changes!`);
     }
 
     function openRecordModal(bucket, index, prefillObj = null) {
@@ -1129,6 +1162,7 @@
     document.getElementById('btn-add-prop').addEventListener('click', () => openRecordModal('props', -1));
     document.getElementById('raffle-search').addEventListener('input', renderRaffles);
     document.getElementById('member-search').addEventListener('input', renderMembers);
+    document.getElementById('member-search').addEventListener('search', renderMembers);
     document.getElementById('member-sort').addEventListener('change', renderMembers);
     document.getElementById('docs-search').addEventListener('input', renderDocs);
 

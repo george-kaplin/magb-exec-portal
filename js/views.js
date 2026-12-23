@@ -1880,26 +1880,39 @@
 
     function renderMembers() {
       updatePatchStockBar();
-      const q = (document.getElementById('member-search').value || '').trim().toLowerCase();
-      const items = state.members.filter((m) => {
-        const memship = (m['Membership'] || '').trim().toLowerCase();
-        const opRole = (m['Operational Role'] || '').trim().toLowerCase();
+      const searchEl = document.getElementById('member-search');
+      const q = String((searchEl && searchEl.value) || '').trim().toLowerCase();
+      const qTokens = q ? q.split(/\s+/).filter(Boolean) : [];
+      const items = (state.members || []).filter((m) => {
+        if (!m || typeof m !== 'object') return false;
+        const memship = String(m['Membership'] ?? '').trim().toLowerCase();
+        const opRole = String(m['Operational Role'] ?? '').trim().toLowerCase();
         if (memSubTab === 'executives') return memship === 'executive' || /executive|treasurer|president|cto|coordinator/.test(opRole);
         if (memSubTab === 'crew') return opRole === 'member' || memship === 'member';
         if (memSubTab === 'family') return memship === 'family' || opRole === 'family member';
         if (memSubTab === 'friends') return memship === 'friends' || opRole === 'friend of magb';
         if (memSubTab === 'onboarding') {
-          const st = (m['Status'] || '').trim().toLowerCase();
-          return ['applicant', 'rookie', 'trial period'].includes(st) || Boolean(String(m['Onboarding'] || '').trim());
+          const st = String(m['Status'] ?? '').trim().toLowerCase();
+          return ['applicant', 'rookie', 'trial period'].includes(st) || Boolean(String(m['Onboarding'] ?? '').trim());
         }
         return true;
-      }).filter((m) =>
-        !q ||
-        (m['Full Name'] || '').toLowerCase().includes(q) ||
-        (m['Discord Name'] || '').toLowerCase().includes(q) ||
-        (m['Town / City'] || '').toLowerCase().includes(q) ||
-        (m['Email Address'] || '').toLowerCase().includes(q) || (m['Secondary Email'] || '').toLowerCase().includes(q)
-      );
+      }).filter((m) => {
+        if (!qTokens.length) return true;
+        const hay = [
+          m['Full Name'],
+          m['Discord Name'],
+          m['Town / City'],
+          m['Email Address'],
+          m['Secondary Email'],
+          m['Phone Number'],
+          m['Operational Role'],
+          m['Membership'],
+          m['Street Address'],
+          m['Equipment & Pack'],
+          m['Notes & Specialization']
+        ].map((v) => String(v ?? '').toLowerCase()).join(' ');
+        return qTokens.every((tok) => hay.includes(tok));
+      });
       const sortBy = document.getElementById('member-sort')?.value || 'role-asc';
       const lastWord = (n) => {
         const parts = String(n || '').trim().split(/\s+/);
@@ -1929,8 +1942,8 @@
         return inactive ? rank + 10 : rank;
       };
       items.sort((a, b) => {
-        const na = (a['Full Name'] || '').trim();
-        const nb = (b['Full Name'] || '').trim();
+        const na = String(a['Full Name'] ?? '').trim();
+        const nb = String(b['Full Name'] ?? '').trim();
         if (sortBy === 'last-asc') return lastWord(na).localeCompare(lastWord(nb)) || na.localeCompare(nb);
         if (sortBy === 'last-desc') return lastWord(nb).localeCompare(lastWord(na)) || nb.localeCompare(na);
         if (sortBy === 'first-asc') return na.localeCompare(nb);
@@ -1939,7 +1952,7 @@
           const ra = memberTierRank(a);
           const rb = memberTierRank(b);
           if (ra !== rb) return ra - rb;
-          return (a['Operational Role'] || a['Membership'] || '').localeCompare(b['Operational Role'] || b['Membership'] || '') || lastWord(na).localeCompare(lastWord(nb)) || na.localeCompare(nb);
+          return String(a['Operational Role'] || a['Membership'] || '').localeCompare(String(b['Operational Role'] || b['Membership'] || '')) || lastWord(na).localeCompare(lastWord(nb)) || na.localeCompare(nb);
         }
         if (sortBy === 'year-asc') return (parseInt(a['Year Joined'] || '9999', 10) || 9999) - (parseInt(b['Year Joined'] || '9999', 10) || 9999) || lastWord(na).localeCompare(lastWord(nb));
         if (sortBy === 'year-desc') return (parseInt(b['Year Joined'] || '0', 10) || 0) - (parseInt(a['Year Joined'] || '0', 10) || 0) || lastWord(na).localeCompare(lastWord(nb));
@@ -1947,6 +1960,10 @@
       });
       const container = document.getElementById('members-list');
       container.innerHTML = '';
+      if (!items.length) {
+        container.innerHTML = `<div class="col-span-full bg-slate-900 border border-slate-800 rounded-xl p-6 text-center text-xs text-slate-400">${q ? `No members found matching "${escapeHtml(q)}".` : 'No members in this group.'}</div>`;
+        return;
+      }
       items.forEach((m) => {
         const idx = state.members.indexOf(m);
         const memYear = getMemberYear();

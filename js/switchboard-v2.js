@@ -296,11 +296,27 @@
 
   function isTaskForExecUser(t, idInfo) {
     if (!t || /done|complete|closed/i.test(String(t.Status || t.status || ''))) return false;
-    const assignee = String(t['Assigned To'] || t.assignedTo || t.Assignee || '').trim().toLowerCase();
-    if (!assignee || /^(all|anyone|unassigned|exec|board|team|everyone)$/i.test(assignee)) return true;
-    if (idInfo.name && idInfo.name !== 'executive' && (assignee.includes(idInfo.name) || idInfo.name.includes(assignee))) return true;
-    if (idInfo.email && assignee.includes(idInfo.email)) return true;
+    const aName = String(t['Assigned To Name'] || t['Assigned To'] || t.assignedTo || t.Assignee || '').trim().toLowerCase();
+    const aEmail = String(t['Assigned To Email'] || t.assignedToEmail || '').trim().toLowerCase();
+    const aSec = String(t['Assigned To Secondary Email'] || t.assignedToSecondaryEmail || '').trim().toLowerCase();
+    if (!aName && !aEmail) return true;
+    if (/^(all|anyone|unassigned|exec|board|team|everyone)$/i.test(aName)) return true;
+    if (idInfo.email && (aEmail === idInfo.email || aSec === idInfo.email || aName.includes(idInfo.email))) return true;
+    if (idInfo.name && idInfo.name !== 'executive' && aName && (aName.includes(idInfo.name) || idInfo.name.includes(aName))) return true;
     return false;
+  }
+
+  function getUserOpenTasks(st, idInfo) {
+    if (!Array.isArray(st.tasks)) return [];
+    const mine = st.tasks.filter(t => isTaskForExecUser(t, idInfo));
+    const seen = new Set();
+    return mine.filter(t => {
+      const grp = String(t['Group ID'] || '').trim();
+      const key = grp ? ('grp:' + grp) : ('t:' + String(t.Title || t.Task || '').trim().toLowerCase() + '|' + String(t['Due Date'] || '').trim());
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
   }
 
   function getLiveCounts() {
@@ -309,7 +325,7 @@
     const readAlerts = getExecReadAlertsSet();
     const intakes = Array.isArray(st.intake) ? st.intake.filter(r => /new|pending|inquiry/i.test(String(r.Stage || r.Status || ''))).length : 0;
     const recruits = Array.isArray(st.members) ? st.members.filter(m => /pending|applicant|recruit/i.test(String(m.Status || '')) && !/^rookie$/i.test(String(m.Status || ''))).length : 0;
-    const tasks = Array.isArray(st.tasks) ? st.tasks.filter(t => isTaskForExecUser(t, idInfo)).length : 0;
+    const tasks = getUserOpenTasks(st, idInfo).length;
     const unreadAlerts = Array.isArray(st.alerts)
       ? st.alerts.filter(a => {
           if (!a || a.expired || /archived/i.test(String(a.Status || ''))) return false;
@@ -531,9 +547,7 @@
       : [];
     const idInfo = getCurrentExecIdentity();
     const readAlerts = getExecReadAlertsSet();
-    const tasks = Array.isArray(st.tasks)
-      ? st.tasks.filter(t => isTaskForExecUser(t, idInfo))
-      : [];
+    const tasks = getUserOpenTasks(st, idInfo);
     const polls = Array.isArray(st.polls)
       ? st.polls.filter(p => !/closed|ended/i.test(String(p.Status || '')) && !hasExecVotedPoll(p, idInfo))
       : [];
@@ -974,7 +988,7 @@
 
   function renderSettingsPanel() {
     const role = getRoleInfo();
-    const pushEnabled = (() => { try { return localStorage.getItem('magb_v2_push') === '1' && Notification.permission === 'granted'; } catch (_e) { return false; } })();
+    const pushEnabled = (() => { try { return typeof Notification !== 'undefined' && Notification.permission === 'granted' && localStorage.getItem('magb_v2_push') !== '0'; } catch (_e) { return false; } })();
     const tiles = orderedTiles();
     const memberToggleKeys = [
       ['events','Events'], ['rsvp','RSVP'], ['photos','Photos'], ['dispatch','Dispatch'],
@@ -1009,8 +1023,8 @@
             <button type="button" class="hq-btn" onclick="window.magbV2Toggle('sfxOn','magb_v2_sfx')">${v2.sfxOn ? 'ON' : 'OFF'}</button>
           </div>
           <div class="toggle-row">
-            <span><strong>Lock-Screen Push Alerts (FCM)</strong> <small style="color:#94a3b8;">(Tasks, Intakes &amp; Recruits)</small></span>
-            <button type="button" class="hq-btn" onclick="window.magbV2TogglePush()">${pushEnabled ? 'ENABLED' : 'ENABLE PUSH'}</button>
+            <span><strong>Lock-Screen Push Alerts (FCM)</strong> <span style="font-size:10px;font-weight:800;padding:1px 6px;border:1px solid ${pushEnabled ? '#22c55e' : '#475569'};color:${pushEnabled ? '#4ade80' : '#94a3b8'};margin-left:4px;">${pushEnabled ? 'ON' : 'OFF'}</span> <small style="color:#94a3b8;">(Tasks, Intakes &amp; Recruits)</small></span>
+            <button type="button" class="hq-btn" ${v2.pushBusy ? 'disabled' : ''} style="${pushEnabled ? 'border-color:#ef4444;color:#fca5a5;' : ''}" onclick="window.magbV2TogglePush()">${v2.pushBusy ? 'WORKING...' : (pushEnabled ? 'DISABLE PUSH' : 'ENABLE PUSH')}</button>
           </div>
         </div>
 
@@ -1122,7 +1136,7 @@
             </div>
           </div>
           <div class="home-footer-meta">
-            <span>MAGB Executive Portal v2.2.7 • 5 Skins • Native Pixel Scaling</span>
+            <span>MAGB Executive Portal v2.2.14 • 5 Skins • Native Pixel Scaling</span>
             <span style="display:inline-flex;align-items:center;gap:8px;"><span>501(c)(3) Nonprofit</span><span style="opacity:0.4;">•</span><button type="button" class="v2-bug-link" onclick="window.magbV2OpenBugModal()" title="Report a bug to the app team"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.3 3.8 1.9 3.8 4"/></svg>Report a bug</button></span>
           </div>
         </div>
@@ -1271,15 +1285,24 @@
   };
 
   window.magbV2TogglePush = async () => {
-    const isOn = (() => { try { return localStorage.getItem('magb_v2_push') === '1' && Notification.permission === 'granted'; } catch (_e) { return false; } })();
-    if (isOn) {
-      await window.magbDisablePushNotifications();
-      if (typeof showToast === 'function') showToast('Lock-screen push notifications disabled.');
-    } else {
-      const res = await window.magbEnablePushNotifications();
-      if (typeof showToast === 'function') showToast(res.ok ? 'Lock-screen push alerts enabled!' : (res.error || 'Could not enable push'), !res.ok);
-    }
+    if (v2.pushBusy) return;
+    const isOn = (() => { try { return typeof Notification !== 'undefined' && Notification.permission === 'granted' && localStorage.getItem('magb_v2_push') !== '0'; } catch (_e) { return false; } })();
+    v2.pushBusy = true;
     renderV2();
+    try {
+      if (isOn) {
+        await window.magbDisablePushNotifications();
+        playSfx('back');
+        if (typeof showToast === 'function') showToast('Lock-screen push notifications disabled.');
+      } else {
+        const res = await window.magbEnablePushNotifications();
+        playSfx(res.ok ? 'confirm' : 'error');
+        if (typeof showToast === 'function') showToast(res.ok ? 'Lock-screen push alerts enabled!' : (res.error || 'Could not enable push'), !res.ok);
+      }
+    } finally {
+      v2.pushBusy = false;
+      renderV2();
+    }
   };
 
   window.magbV2HideTile = (id) => {
@@ -1865,7 +1888,7 @@
     }
   };
 
-  // --- Discreet Bug Report Modal (v2.2.7) ---
+  // --- Discreet Bug Report Modal (v2.2.14) ---
   window.magbV2OpenBugModal = () => {
     const existing = document.getElementById('v2-bug-modal');
     if (existing) existing.remove();
@@ -1876,7 +1899,7 @@
     wrap.innerHTML = `
       <div class="v2-bug-dialog">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-          <strong style="font-size:13px;letter-spacing:0.04em;text-transform:uppercase;display:inline-flex;align-items:center;gap:6px;">` + BUG_SVG.replace('width="11" height="11"', 'width="14" height="14"') + ` Report a Bug</strong>
+          <strong style="font-size:13px;letter-spacing:0.04em;text-transform:uppercase;display:inline-flex;align-items:center;gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.3 3.8 1.9 3.8 4"/></svg> Report a Bug</strong>
           <button type="button" class="hq-btn" style="padding:3px 8px;font-size:11px;" onclick="document.getElementById('v2-bug-modal')?.remove()">✕</button>
         </div>
         <p style="font-size:11.5px;color:#94a3b8;margin:0 0 10px;">Tell us what happened — your app version, skin, and device info are attached automatically.</p>
@@ -1908,7 +1931,7 @@
         action: 'reportAppBug',
         description: desc,
         appName: 'MAGB Executive Portal',
-        version: 'v2.2.7',
+        version: 'v2.2.14',
         skin: v2.skin,
         activeTile: v2.activeTile ? `${v2.activeTile} (sub ${v2.activeSubTab})` : 'Home',
         reporterName: (typeof getSignedInExecName === 'function' ? getSignedInExecName() : '') || role.email || 'Exec User',
