@@ -17,8 +17,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Cinzel:wght@900&family=IBM+Plex+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Bungee&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css" />
-  <link rel="stylesheet" href="./styles-v2.css" />
+  <link rel="stylesheet" href="./styles.css?v=2.1.0" />
+  <link rel="stylesheet" href="./styles-v2.css?v=2.1.0" />
   <!-- Firebase Firestore (Firestore + FCM Push Bridge v2.0.0) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -94,28 +94,6 @@
           <button id="btn-open-settings" type="button" title="Admin Settings" aria-label="Admin Settings" class="hidden inline-flex items-center justify-center w-9 h-9 bg-slate-900 border border-slate-700 text-slate-200 hover:text-lime-300 shrink-0 cursor-pointer"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
         </div>
       </div>
-
-      <!-- Executive Navigation Tabs (Events 1st, Members 2nd, Clean Grid on Mobile/Tablet) -->
-      <nav class="grid grid-cols-2 sm:grid-cols-3 xl:flex xl:items-center xl:justify-start gap-2 xl:gap-1 bg-slate-900 p-2 border-2 border-red-500/40" aria-label="Executive Sections">
-        <button type="button" data-tab="events" class="nav-tab w-full xl:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap bg-lime-400 text-slate-950"><svg class="w-3.5 h-3.5 inline-block mr-1.5 shrink-0" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="1" width="6" height="2" fill="currentColor"/><rect x="3" y="3" width="10" height="2" fill="currentColor"/><rect x="2" y="5" width="12" height="6" fill="currentColor"/><rect x="4" y="6" width="2" height="2" fill="#090d16"/><rect x="10" y="6" width="2" height="2" fill="#090d16"/><rect x="2" y="11" width="3" height="3" fill="currentColor"/><rect x="6" y="11" width="4" height="3" fill="currentColor"/><rect x="11" y="11" width="3" height="3" fill="currentColor"/></svg>Events &amp; RSVP <span id="nav-events-badge" class="hidden ml-1.5 px-1.5 py-0.5 text-[10px] bg-sky-400 text-slate-950 font-bold rounded">0</span></button>
-        <button type="button" data-tab="members" class="nav-tab w-full xl:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300"><svg class="w-3.5 h-3.5 inline-block mr-1.5 shrink-0" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="2" width="6" height="5" fill="currentColor"/><rect x="6" y="4" width="4" height="2" fill="#090d16"/><rect x="3" y="8" width="10" height="6" fill="currentColor"/><rect x="6" y="9" width="4" height="2" fill="#090d16"/></svg>Members <span id="nav-members-badge" class="hidden ml-1.5 px-1.5 py-0.5 text-[10px] bg-amber-400 text-slate-950 font-bold rounded">0</span></button>
-        <button type="button" data-tab="inventory" class="nav-tab w-full xl:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300"><svg class="w-3.5 h-3.5 inline-block mr-1.5 shrink-0" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="4" y="2" width="8" height="2" fill="currentColor"/><rect x="1" y="4" width="14" height="4" fill="currentColor"/><rect x="4" y="8" width="8" height="6" fill="currentColor"/><rect x="6" y="4" width="4" height="2" fill="#090d16"/></svg>Inventory <span id="nav-inventory-badge" class="hidden ml-1.5 px-1.5 py-0.5 text-[10px] bg-pink-400 text-slate-950 font-bold rounded">0</span></button>
-        <button type="button" data-tab="setsprojects" class="nav-tab w-full xl:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300"><svg class="w-3.5 h-3.5 inline-block mr-1.5 shrink-0" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="6" width="12" height="7" fill="currentColor"/><rect x="5" y="3" width="6" height="3" fill="currentColor"/><rect x="6" y="4" width="4" height="2" fill="#090d16"/><rect x="4" y="8" width="8" height="3" fill="#090d16"/><rect x="6" y="9" width="4" height="1" fill="currentColor"/></svg>Sets &amp; Projects</button>
-        <button type="button" data-tab="finance" class="nav-tab w-full xl:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300"><svg class="w-3.5 h-3.5 inline-block mr-1.5 shrink-0" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="3" width="12" height="10" fill="currentColor"/><rect x="4" y="5" width="8" height="6" fill="#090d16"/><rect x="7" y="6" width="2" height="4" fill="currentColor"/><rect x="6" y="7" width="4" height="2" fill="currentColor"/></svg>Finance <span id="nav-finance-badge" class="hidden ml-1.5 px-1.5 py-0.5 text-[10px] bg-lime-400 text-slate-950 font-bold rounded">0</span></button>
-        <button type="button" data-tab="docs" class="nav-tab w-full xl:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300"><svg class="w-3.5 h-3.5 inline-block mr-1.5 shrink-0" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="1" width="8" height="14" fill="currentColor"/><rect x="11" y="3" width="2" height="12" fill="currentColor"/><rect x="5" y="4" width="6" height="2" fill="#090d16"/><rect x="5" y="8" width="6" height="2" fill="#090d16"/><rect x="5" y="11" width="4" height="2" fill="#090d16"/></svg>Docs</button>
-        <button type="button" data-tab="comms" class="nav-tab w-full xl:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-sky-300">📡 Dispatch <span id="nav-comms-badge" class="hidden ml-1.5 px-1.5 py-0.5 text-[10px] bg-amber-400 text-slate-950 font-bold rounded">0</span></button>
-      </nav>
-      <button id="my-tasks-proton-banner" type="button" class="hidden proton-task-banner w-full mt-2 px-4 py-2.5 flex items-center justify-between gap-3 text-left cursor-pointer group">
-        <span class="proton-spark s1" aria-hidden="true"></span>
-        <span class="proton-spark s2" aria-hidden="true"></span>
-        <span class="proton-spark s3" aria-hidden="true"></span>
-        <span class="proton-spark s4" aria-hidden="true"></span>
-        <span class="relative z-10 flex items-center gap-2 text-xs sm:text-sm font-extrabold tracking-wide text-amber-200">
-          <span class="text-base leading-none">⚡</span>
-          <span id="my-tasks-proton-text">FIREHOUSE DISPATCH: You have assigned tasks waiting!</span>
-        </span>
-        <span id="my-tasks-proton-cta" class="relative z-10 shrink-0 px-2.5 py-1 bg-amber-400 group-hover:bg-lime-300 text-slate-950 text-[11px] font-black uppercase tracking-wider">Open Dispatch →</span>
-      </button>
     </header>
 
     <datalist id="member-roster-list"></datalist>
@@ -126,55 +104,6 @@
     <div id="toast" class="hidden fixed bottom-5 right-5 z-[100] max-w-sm px-4 py-3 rounded-xl text-sm font-medium border shadow-2xl backdrop-blur-md pointer-events-none" role="status" aria-live="polite"></div>
 
     <!-- TAB 1: EVENTS & RSVP (All 21 Non-Checklist Columns) -->
-    <!-- Group Sub-Nav Bars -->
-    <div id="subnav-inventory" class="hidden mt-2 flex flex-wrap items-center gap-2 bg-slate-900 border border-slate-800 p-2">
-      <button type="button" data-inv-sub="all" class="px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950 rounded">All</button>
-      <button type="button" data-inv-sub="merchandise" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300 rounded">Merch</button>
-      <button type="button" data-inv-sub="patches" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300 rounded">Patches</button>
-      <button type="button" data-inv-sub="slimelab" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300 rounded">Slime Lab</button>
-      <button type="button" data-inv-sub="lowstock" class="px-3 py-1.5 text-xs font-semibold text-pink-300 hover:text-pink-200 rounded">Low Stock (≤5) <span id="lowstock-count-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] bg-slate-800 text-pink-300 border border-pink-500/40" title="Low stock items">0</span></button>
-      <span class="hidden sm:inline-block h-5 w-px bg-slate-700 mx-0.5" aria-hidden="true"></span>
-      <button type="button" data-inv-sub="raffle-items" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300 rounded">Raffle Items</button>
-      <button type="button" data-inv-sub="raffle-baskets" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300 rounded">Baskets</button>
-      <button type="button" data-inv-sub="auctions" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300 rounded">Auctions</button>
-    </div>
-    <div id="subnav-events" class="mt-2 flex flex-wrap items-center gap-2 bg-slate-900 border border-slate-800 p-2">
-      <button type="button" data-evt-sub="official" class="px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950">Events Overview</button>
-      <button type="button" data-evt-sub="intake" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Intake &amp; Wish List <span id="intake-count-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] bg-slate-800 text-sky-300 border border-slate-700">0</span><span id="outreach-count-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] bg-amber-500/20 text-amber-200 border border-amber-400/50 font-bold" title="Wish List Outreach Due">🔔 0</span></button>
-      <button type="button" data-evt-sub="feedback" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Feedback</button>
-    </div>
-    <div id="subnav-members" class="hidden mt-2 flex flex-wrap items-center gap-2 bg-slate-900 border border-slate-800 p-2">
-      <button type="button" data-mem-sub="all" class="px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950">All Members</button>
-      <button type="button" data-mem-sub="executives" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Executives</button>
-      <button type="button" data-mem-sub="crew" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Members</button>
-      <button type="button" data-mem-sub="family" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Family</button>
-      <button type="button" data-mem-sub="friends" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Friends</button>
-      <button type="button" data-mem-sub="onboarding" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-sky-300">Applicants / Rookies <span id="onboarding-count-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] bg-slate-800 text-amber-300 border border-amber-500/40">0</span></button>
-    </div>
-    <div id="subnav-setsprojects" class="hidden mt-2 flex flex-wrap items-center gap-2 bg-slate-900 border border-slate-800 p-2">
-      <button type="button" data-sp-sub="props" class="px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950">Set &amp; Props</button>
-      <button type="button" data-sp-sub="projects" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Projects</button>
-      <button type="button" data-sp-sub="storage" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Storage Locations</button>
-    </div>
-    <div id="subnav-finance" class="hidden mt-2 flex flex-wrap items-center gap-2 bg-slate-900 border border-slate-800 p-2">
-      <button type="button" data-fin-sub="summary" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Overview &amp; Bank</button>
-      <button type="button" data-fin-sub="income" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Income <span id="dues-count-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] bg-slate-800 text-lime-300 border border-lime-500/40" title="Unmatched dues">0</span></button>
-      <button type="button" data-fin-sub="expenses" class="px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950">Expenses</button>
-      <button type="button" data-fin-sub="charities" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300">Charities &amp; Payouts</button>
-      <select id="finance-year-select" aria-label="Filter finance by year" class="ml-auto bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-lime-300 focus:outline-none focus:border-lime-400">
-        <option value="2025">Year: 2025</option>
-        <option value="2026" selected>Year: 2026</option>
-        <option value="2027">Year: 2027</option>
-        <option value="ALL">All Years</option>
-      </select>
-    </div>
-    <div id="subnav-docs" class="hidden mt-2 flex flex-wrap items-center gap-2 bg-slate-900 border border-slate-800 p-2"></div>
-    <div id="subnav-comms" class="hidden mt-2 flex flex-wrap items-center gap-2 bg-slate-900 border border-slate-800 p-2">
-      <button type="button" data-comms-sub="announcements" class="px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950 cursor-pointer">📢 Announcements <span id="sub-announcements-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] bg-red-500 text-white font-bold rounded">0</span></button>
-      <button type="button" data-comms-sub="polls" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300 cursor-pointer">🗳️ Crew Polls <span id="nav-polls-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] bg-lime-400 text-slate-950 font-bold rounded">0</span></button>
-      <button type="button" data-comms-sub="tasks" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-sky-300 cursor-pointer">📋 Work Orders <span id="nav-tasks-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] bg-sky-400 text-slate-950 font-bold rounded">0</span></button>
-      <button type="button" data-comms-sub="approvals" class="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-amber-300 cursor-pointer">🛡️ Chief Sign-Off <span id="nav-approvals-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] bg-amber-400 text-slate-950 font-bold rounded">0</span></button>
-    </div>
 
     <main id="panel-events" class="mt-4 space-y-4">
       <div id="subpanel-evt-official" class="space-y-4">
@@ -228,6 +157,13 @@
           <div id="pager-bar-merch" data-inline="1" class="hidden flex flex-wrap items-center gap-1.5 text-[11px] bg-slate-900/70 border border-slate-800 rounded-lg px-2 py-0.5"></div>
         </div>
         <div class="flex flex-wrap items-center gap-1.5 shrink-0 w-full xl:w-auto">
+          <select id="v2-merch-cat-filter" aria-label="Filter merchandise category" onchange="if(typeof switchInventorySubTab==='function')switchInventorySubTab(this.value)" class="shrink-0 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-lime-300 font-semibold focus:outline-none focus:border-lime-400">
+            <option value="all" selected>Category: All</option>
+            <option value="merchandise">Merch</option>
+            <option value="patches">Patches</option>
+            <option value="slimelab">Slime Lab</option>
+            <option value="lowstock">Low Stock (≤5)</option>
+          </select>
           <input id="merch-search" type="search" placeholder="Search merch or storage..." class="flex-1 min-w-[140px] sm:w-48 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" />
           <button id="btn-vendors-toggle" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 font-bold text-xs shrink-0" title="Toggle Vendors &amp; Reorder Directory">📦 Vendors</button>
           <button id="btn-merch-report" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-lime-300 border border-slate-700 font-bold text-xs shrink-0">📊 Merch Report</button>
@@ -286,6 +222,13 @@
 
     <!-- TAB 3: RAFFLES (Separate Area, Same Controls + Split Storage) -->
     <section id="panel-raffles" class="hidden mt-4 space-y-4">
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="v2-raffle-view-filter" aria-label="Switch raffle view" onchange="if(typeof switchInventorySubTab==='function')switchInventorySubTab(this.value)" class="shrink-0 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-lime-300 font-semibold focus:outline-none focus:border-lime-400">
+          <option value="raffle-items" selected>View: Raffle Items</option>
+          <option value="raffle-baskets">View: Baskets</option>
+          <option value="auctions">View: Auctions</option>
+        </select>
+      </div>
 
       <!-- Sub-panel: Raffle Items -->
       <div id="subpanel-raffle-items" class="space-y-4">
@@ -357,6 +300,14 @@
 
     <!-- TAB 4B: TREASURY (Bank Deposits, Charity Disbursements, Charities — Treasurer Only) -->
     <section id="panel-treasury" class="hidden mt-4 space-y-4">
+      <div class="flex items-center justify-end">
+        <select id="finance-year-select" aria-label="Filter finance by year" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-lime-300 focus:outline-none focus:border-lime-400">
+          <option value="2025">Year: 2025</option>
+          <option value="2026" selected>Year: 2026</option>
+          <option value="2027">Year: 2027</option>
+          <option value="ALL">All Years</option>
+        </select>
+      </div>
       <div id="subpanel-fin-summary" class="hidden space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
@@ -686,6 +637,14 @@
           <p class="text-xs text-slate-400">Add, edit, or delete members with all spreadsheet columns (address, Discord, email, phone, gear).</p>
         </div>
         <div class="flex flex-wrap gap-2">
+          <select id="v2-member-tier-filter" aria-label="Filter roster group" onchange="if(typeof switchMemberSubTab==='function')switchMemberSubTab(this.value)" class="shrink-0 max-w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-lime-300 font-semibold focus:outline-none focus:border-lime-400">
+            <option value="all" selected>Group: All Members</option>
+            <option value="executives">Executives</option>
+            <option value="crew">Members</option>
+            <option value="family">Family</option>
+            <option value="friends">Friends</option>
+            <option value="onboarding">Applicants / Rookies</option>
+          </select>
           <select id="member-year-select" aria-label="Member chevron & dues year" class="shrink-0 max-w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-lime-300 font-semibold focus:outline-none focus:border-lime-400">
             <option value="2026" selected>Year: 2026</option>
             <option value="2027">Year: 2027</option>
@@ -719,6 +678,9 @@
           <p class="text-xs text-slate-400">Central repository of MAGB procedural documents, guidelines, and executive references.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 shrink-0 w-full lg:w-auto">
+          <select id="v2-docs-cat-filter" aria-label="Filter docs category" onchange="if(typeof window.setDocsSubTab==='function')window.setDocsSubTab(this.value)" class="shrink-0 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-lime-300 font-semibold focus:outline-none focus:border-lime-400">
+            <option value="ALL" selected>Category: All Docs</option>
+          </select>
           <input id="docs-search" type="search" placeholder="Search docs, categories, or roles..." class="flex-1 min-w-[150px] sm:w-52 bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" />
           <button id="btn-add-doc" type="button" class="px-3.5 py-2 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs shrink-0">+ Add Doc</button>
         </div>
@@ -1886,11 +1848,11 @@
     </div>
   </div>
 
-  <script src="./js/core.js"></script>
-  <script src="./js/views.js"></script>
-  <script src="./js/modals-ai.js"></script>
-  <script src="./js/ops-tasks.js"></script>
-  <script src="./js/firebase.js"></script>
-  <script src="./js/switchboard-v2.js"></script>
+  <script src="./js/core.js?v=2.1.0"></script>
+  <script src="./js/views.js?v=2.1.0"></script>
+  <script src="./js/modals-ai.js?v=2.1.0"></script>
+  <script src="./js/ops-tasks.js?v=2.1.0"></script>
+  <script src="./js/firebase.js?v=2.1.0"></script>
+  <script src="./js/switchboard-v2.js?v=2.1.0"></script>
 </body>
 </html>

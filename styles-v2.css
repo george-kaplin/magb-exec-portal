@@ -1297,8 +1297,7 @@ body.v2-active {
   color: #05060a;
 }
 
-    /* v2.0.4: Hide redundant legacy v1 comms sub-nav + Action Center cards */
-    body.v2-active #subnav-comms, body.v2-active #subnav-events, body.v2-active #subnav-finance, body.v2-active #subnav-setsprojects { display: none !important; }
+    /* Action Center cards */
     .v2-action-card { display: flex; flex-direction: column; gap: 8px; }
     .v2-action-head {
       display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
@@ -1311,7 +1310,7 @@ body.v2-active {
       background: var(--accent); color: #05060a; font-size: 11px; font-weight: 900;
     }
 
-    /* v2.0.12: Discreet footer bug report link & lightweight modal */
+    /* v2.1.0: Discreet footer bug report link & lightweight modal */
     .v2-bug-link {
       background: transparent; border: 0; padding: 0; margin: 0;
       color: #64748b; font-size: 10.5px; font-weight: 600; cursor: pointer;
@@ -1329,6 +1328,6 @@ body.v2-active {
       color: #f8fafc; box-shadow: 0 20px 50px rgba(0,0,0,0.6);
     }
 
-    /* v2.0.12: Lock dispatch banner min-height & smooth alert glow transitions */
+    /* v2.1.0: Lock dispatch banner min-height & smooth alert glow transitions */
     .dispatch-banner { min-height: 44px; box-sizing: border-box; }
     .switch-key { transition: box-shadow 0.22s ease, border-color 0.22s ease, background-color 0.22s ease; }

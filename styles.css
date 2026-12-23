@@ -179,22 +179,8 @@
 
 
     /* Nostromo Full Immersion: Logo, Monochromatic Patch, Scanlines, Black Slime, Xenomorph, Tab Glitch */
-body.nostromo-mode .nostromo-scanlines {
-      display: block;
-      background: repeating-linear-gradient(
-        0deg,
-        rgba(0, 0, 0, 0.20) 0px,
-        rgba(0, 0, 0, 0.20) 1px,
-        transparent 1px,
-        transparent 3px
-      );
-    }
-    input[type="date"] { color-scheme: dark; }
-body.nostromo-mode header svg[aria-label="Massachusetts Ghostbusters"] g {
-      filter: none !important;
-    }
-body.nostromo-mode .slimer-sprite { display: none !important; }
-    .xeno-sprite {
+input[type="date"] { color-scheme: dark; }
+.xeno-sprite {
       display: none;
       position: absolute;
       top: 7px;
@@ -218,17 +204,7 @@ body.nostromo-mode .slimer-sprite { display: none !important; }
       background-repeat: repeat-x;
       background-size: 480px 44px;
     }
-body.nostromo-mode .slime-drops span { background: #1e3a28; box-shadow: 0 0 5px rgba(56, 255, 122, 0.35); }
-    body.synthwave-mode .slime-drops { display: none !important; }
-body.nostromo-mode .hazard-bar {
-      background: repeating-linear-gradient(
-        90deg,
-        #ffb000 0px,
-        #ffb000 16px,
-        #040806 16px,
-        #040806 32px
-      ) !important;
-    }
+body.synthwave-mode .slime-drops { display: none !important; }
 .nostromo-glitch {
       animation: nostromoGlitch 240ms steps(4, end);
     }
@@ -524,13 +500,7 @@ body.nostromo-mode .hazard-bar {
       background-color: #0f172a !important;
       color: #f1f5f9 !important;
     }
-body.nostromo-mode select option,
-body.synthwave-mode select {
-      color-scheme: dark;
-      background-color: #140832 !important;
-      color: #fde047 !important;
-    }
-    body.synthwave-mode select option,
+body.synthwave-mode select option,
     body.synthwave-mode select optgroup {
       background-color: #140832 !important;
       color: #f8fafc !important;

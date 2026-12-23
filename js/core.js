@@ -1,4 +1,4 @@
-    const APP_VERSION = 'v2.0.12';
+    const APP_VERSION = 'v2.1.0';
     const CURRENT_YEAR = String(new Date().getFullYear());
     document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
@@ -787,6 +787,10 @@
       });
     }
     function switchInventorySubTab(sub) {
+      const mSel = document.getElementById('v2-merch-cat-filter');
+      if (mSel && ['all','merchandise','patches','slimelab','lowstock'].includes(sub)) mSel.value = sub;
+      const rSel = document.getElementById('v2-raffle-view-filter');
+      if (rSel && ['raffle-items','raffle-baskets','auctions'].includes(sub)) rSel.value = sub;
       const isRaffleGroup = ['raffles', 'raffle-items', 'raffle-baskets', 'auctions'].includes(sub);
       const rMap = { 'raffle-items': 'items', 'raffle-baskets': 'baskets', 'auctions': 'auctions' };
       const rRev = { 'items': 'raffle-items', 'baskets': 'raffle-baskets', 'auctions': 'auctions' };
@@ -915,13 +919,6 @@
       ['events', 'merch', 'props', 'raffles', 'expenses', 'treasury', 'members', 'docs', 'announcements', 'polls', 'tasks', 'approvals', 'projects', 'storage'].forEach((name) => {
         document.getElementById('panel-' + name)?.classList.add('hidden');
       });
-      document.getElementById('subnav-events')?.classList.toggle('hidden', tab !== 'events');
-      document.getElementById('subnav-members')?.classList.toggle('hidden', tab !== 'members');
-      document.getElementById('subnav-inventory')?.classList.toggle('hidden', tab !== 'inventory');
-      document.getElementById('subnav-setsprojects')?.classList.toggle('hidden', tab !== 'setsprojects');
-      document.getElementById('subnav-finance')?.classList.toggle('hidden', tab !== 'finance');
-      document.getElementById('subnav-docs')?.classList.toggle('hidden', tab !== 'docs');
-      document.getElementById('subnav-comms')?.classList.toggle('hidden', tab !== 'comms');
       if (typeof syncProtonTaskAlert === 'function') syncProtonTaskAlert();
       if (tab === 'events') showPanelGlitch(document.getElementById('panel-events'));
       else if (tab === 'members') showPanelGlitch(document.getElementById('panel-members'));

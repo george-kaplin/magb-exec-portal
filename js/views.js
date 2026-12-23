@@ -1387,11 +1387,9 @@
 
     let memSubTab = 'all';
     function switchMemberSubTab(sub) {
-      memSubTab = sub;
-      document.querySelectorAll('[data-mem-sub]').forEach((b) => {
-        const active = b.dataset.memSub === sub;
-        b.className = active ? 'px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950' : 'px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300';
-      });
+      memSubTab = sub || 'all';
+      const sel = document.getElementById('v2-member-tier-filter');
+      if (sel) sel.value = memSubTab;
       renderMembers();
     }
 
@@ -2006,29 +2004,20 @@
     }
 
     let docsSubTab = 'ALL';
+    window.setDocsSubTab = function setDocsSubTab(val) {
+      docsSubTab = val || 'ALL';
+      renderDocs();
+    };
     function renderDocsSubnav() {
-      const bar = document.getElementById('subnav-docs');
-      if (!bar) return;
+      const sel = document.getElementById('v2-docs-cat-filter');
+      if (!sel) return;
       const cats = [];
       (state.docs || []).forEach((d) => {
         const c = String(d['Category'] || d.category || 'General').trim() || 'General';
         if (!cats.includes(c)) cats.push(c);
       });
       if (docsSubTab !== 'ALL' && !cats.includes(docsSubTab)) docsSubTab = 'ALL';
-      const mkBtn = (val, label) => {
-        const active = docsSubTab === val;
-        const cls = active
-          ? 'px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950'
-          : 'px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300';
-        return `<button type="button" data-docs-sub="${escapeHtml(val)}" class="${cls}">${escapeHtml(label)}</button>`;
-      };
-      bar.innerHTML = mkBtn('ALL', 'All Docs') + cats.map((c) => mkBtn(c, c)).join('');
-      bar.querySelectorAll('[data-docs-sub]').forEach((b) => {
-        b.addEventListener('click', () => {
-          docsSubTab = b.dataset.docsSub;
-          renderDocs();
-        });
-      });
+      sel.innerHTML = `<option value="ALL"${docsSubTab === 'ALL' ? ' selected' : ''}>Category: All Docs</option>` + cats.map((c) => `<option value="${escapeHtml(c)}"${docsSubTab === c ? ' selected' : ''}>${escapeHtml(c)}</option>`).join('');
     }
 
     function renderDocs() {
