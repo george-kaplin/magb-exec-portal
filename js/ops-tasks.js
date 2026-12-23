@@ -850,11 +850,11 @@
 
     window.magbRunReport = function(reportKey, format) {
       if (reportKey === 'ai_feedback') {
-        if (typeof openAiFeedbackSummaryModal === 'function') openAiFeedbackSummaryModal();
+        if (typeof openAiFeedbackSummaryModal === 'function') openAiFeedbackSummaryModal(format === 'email');
         return;
       }
       if (reportKey === 'ai_finance') {
-        if (typeof window.magbRunAiFinanceSummary === 'function') window.magbRunAiFinanceSummary();
+        if (typeof window.magbRunAiFinanceSummary === 'function') window.magbRunAiFinanceSummary(format === 'email');
         return;
       }
       let r = null, csvName = '', reportType = reportKey, defaultTo = 'david@maghostbusters.com', bundleReceipts = false;

@@ -1252,7 +1252,50 @@
         modeBar.classList.add('hidden');
         const res = await postSheetAction({ action: 'aiSummarizeBoardReport', kind: aiOutputCtx.kind, itemsSummary: aiOutputCtx.itemsSummary });
         setAiOutputLoader(false);
-        txtEl.value = (res && res.ok) ? res.summary : ((res && res.message) ? res.message : 'Could not generate summary.');
+        const summaryText = (res && res.ok) ? res.summary : ((res && res.message) ? res.message : 'Could not generate summary.');
+        txtEl.value = summaryText;
+        if (res && res.ok && aiOutputCtx.autoEmailTo) {
+          const target = aiOutputCtx.autoEmailTo;
+          aiOutputCtx.autoEmailTo = '';
+          await emailAiOutputText(target);
+        }
+      }
+    }
+    async function emailAiOutputText(presetTo) {
+      if (!syncUrl) { showToast('Sync URL not configured.', true); return; }
+      const txt = (document.getElementById('ai-output-text')?.value || '').trim();
+      if (!txt) { showToast('Generate the summary first before emailing.', true); return; }
+      const fallbackEmail = (window.currentUserEmail || localStorage.getItem('magb_exec_user_email') || 'david@maghostbusters.com').trim();
+      const to = presetTo || prompt('Send AI report to email address:', fallbackEmail);
+      if (!to || !to.trim()) return;
+      const rawTitle = (document.getElementById('ai-output-title')?.textContent || 'MAGB AI Report').replace(/^✨\s*/, '').trim();
+      const escHtml = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const htmlBody = `<div style="font-family:system-ui,-apple-system,sans-serif;max-width:680px;color:#0f172a;line-height:1.55;">
+        <h2 style="margin:0 0 8px 0;color:#0f172a;border-bottom:2px solid #84cc16;padding-bottom:6px;">${escHtml(rawTitle)}</h2>
+        <div style="white-space:pre-wrap;font-size:14px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:14px;">${escHtml(txt)}</div>
+        <p style="font-size:11px;color:#64748b;margin-top:12px;">Sent from the Massachusetts Ghostbusters Executive Portal.</p>
+      </div>`;
+      showToast('Sending AI report email...');
+      try {
+        const res = await fetch(syncUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            idToken: execIdToken || '',
+            action: 'emailReport',
+            reportType: (aiOutputCtx && aiOutputCtx.kind === 'finance') ? 'ai_finance' : 'ai_feedback',
+            year: (document.getElementById('finance-year-select')?.value || CURRENT_YEAR),
+            to: to.trim(),
+            subject: rawTitle,
+            textBody: rawTitle + '\n\n' + txt,
+            htmlBody
+          })
+        });
+        const j = await res.json();
+        if (!j || !j.ok) throw new Error((j && j.error) || 'Email failed');
+        showToast('AI report emailed to ' + to.trim() + '!');
+      } catch (err) {
+        showToast('Could not email report: ' + (err && err.message ? err.message : 'Error'), true);
       }
     }
     function openAiEventDraftModal(evt) {
@@ -1262,17 +1305,31 @@
       document.getElementById('ai-output-modal').classList.remove('hidden');
       runAiOutputModal();
     }
-    function openAiFeedbackSummaryModal() {
+    function openAiFeedbackSummaryModal(autoEmail) {
       if (!syncUrl) { showToast('Connect Apps Script Sync first.', true); return; }
       const lines = (state.feedback || []).slice(0, 60).map((f) => `[${f.event}] (${f.author || 'Member'}): ${f.text}`);
       if (!lines.length) { showToast('No feedback comments yet to summarize.', true); return; }
-      aiOutputCtx = { type: 'boardSummary', kind: 'feedback', itemsSummary: lines.join('\n') };
+      let autoEmailTo = '';
+      if (autoEmail) {
+        const def = (window.currentUserEmail || localStorage.getItem('magb_exec_user_email') || 'david@maghostbusters.com').trim();
+        const entered = prompt('Generate & email AI Event Feedback Summary to:', def);
+        if (!entered || !entered.trim()) return;
+        autoEmailTo = entered.trim();
+      }
+      aiOutputCtx = { type: 'boardSummary', kind: 'feedback', itemsSummary: lines.join('\n'), autoEmailTo };
       document.getElementById('ai-output-title').textContent = '✨ AI Event Feedback Board Summary';
       document.getElementById('ai-output-modal').classList.remove('hidden');
       runAiOutputModal();
     }
-    window.magbRunAiFinanceSummary = function() {
+    window.magbRunAiFinanceSummary = function(autoEmail) {
       if (!syncUrl) { showToast('Connect Apps Script Sync first.', true); return; }
+      let autoEmailTo = '';
+      if (autoEmail) {
+        const def = (window.currentUserEmail || localStorage.getItem('magb_exec_user_email') || 'david@maghostbusters.com').trim();
+        const entered = prompt('Generate & email AI Board Financial Summary to:', def);
+        if (!entered || !entered.trim()) return;
+        autoEmailTo = entered.trim();
+      }
       const fy = typeof getFinanceYear === 'function' ? getFinanceYear() : (document.getElementById('finance-year-select')?.value || CURRENT_YEAR);
       const yrFilter = (d, yrField) => (typeof matchesFinanceYear === 'function' ? matchesFinanceYear(d, yrField) : true);
       const expTotal = (state.expenses || []).filter(r => yrFilter(r['Expense Date'])).reduce((s, r) => s + parseMoney(r['Amount']), 0);
@@ -1291,7 +1348,7 @@
         `Charity Disbursements (${fy}): ${fmtMoney(disbTotal)}`,
         `Dues Collected (${fy}): ${fmtMoney(duesTotal)} (${duesRows.length} payments logged)`
       ];
-      aiOutputCtx = { type: 'boardSummary', kind: 'finance', itemsSummary: lines.join('\n') };
+      aiOutputCtx = { type: 'boardSummary', kind: 'finance', itemsSummary: lines.join('\n'), autoEmailTo };
       document.getElementById('ai-output-title').textContent = `✨ AI Finance Board Summary (${fy})`;
       document.getElementById('ai-output-modal').classList.remove('hidden');
       runAiOutputModal();
@@ -1304,6 +1361,7 @@
       });
     });
     document.getElementById('btn-ai-regenerate')?.addEventListener('click', runAiOutputModal);
+    document.getElementById('btn-ai-email')?.addEventListener('click', () => emailAiOutputText());
     document.getElementById('btn-ai-copy')?.addEventListener('click', async () => {
       const txt = document.getElementById('ai-output-text')?.value || '';
       if (!txt) return;

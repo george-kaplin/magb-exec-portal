@@ -908,20 +908,23 @@
               `Active crew, rookies, and applicants with contact details, roles, Discord handles, and ${curYear} dues status.`,
               curYear,
               `<button type="button" class="hq-btn" onclick="window.magbRunReport('roster','csv')">⬇ CSV</button>
-               <button type="button" class="hq-btn" onclick="window.magbRunReport('roster','pdf')">🖨️ Print / PDF</button>`
+               <button type="button" class="hq-btn" onclick="window.magbRunReport('roster','pdf')">🖨️ Print / PDF</button>
+               <button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;border-color:#000;" onclick="window.magbRunReport('roster','email')">✉️ Email</button>`
             )}
             ${card(
               'Season Events & Attendance',
               `Scheduled and completed ${curYear} troops with venues, event leads, and In / Maybe / Out RSVP headcounts.`,
               curYear,
               `<button type="button" class="hq-btn" onclick="window.magbRunReport('events','csv')">⬇ CSV</button>
-               <button type="button" class="hq-btn" onclick="window.magbRunReport('events','pdf')">🖨️ Print / PDF</button>`
+               <button type="button" class="hq-btn" onclick="window.magbRunReport('events','pdf')">🖨️ Print / PDF</button>
+               <button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;border-color:#000;" onclick="window.magbRunReport('events','email')">✉️ Email</button>`
             )}
             ${card(
               '✨ AI Event Feedback Summary',
               'Synthesizes post-event crew feedback into top wins, recurring friction points, and next-troop action items.',
               'AI Brief',
-              `<button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;border-color:#000;" onclick="window.magbRunReport('ai_feedback')">✨ Generate AI Summary</button>`
+              `<button type="button" class="hq-btn" onclick="window.magbRunReport('ai_feedback')">✨ Generate</button>
+               <button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;border-color:#000;" onclick="window.magbRunReport('ai_feedback','email')">✉️ Email</button>`
             )}
           </div>
         </div>
@@ -950,7 +953,8 @@
               '✨ AI Board Financial Summary',
               `Board-ready executive narrative of ${curYear} cash position, fundraising channels, operating spend, and charity payouts.`,
               'AI Brief',
-              `<button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;border-color:#000;" onclick="window.magbRunReport('ai_finance')">✨ Generate AI Board Brief</button>`
+              `<button type="button" class="hq-btn" onclick="window.magbRunReport('ai_finance')">✨ Generate</button>
+               <button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;border-color:#000;" onclick="window.magbRunReport('ai_finance','email')">✉️ Email</button>`
             )}
           </div>
         </div>` : ''}
@@ -1118,7 +1122,7 @@
             </div>
           </div>
           <div class="home-footer-meta">
-            <span>MAGB Executive Portal v2.2.5 • 5 Skins • Native Pixel Scaling</span>
+            <span>MAGB Executive Portal v2.2.7 • 5 Skins • Native Pixel Scaling</span>
             <span style="display:inline-flex;align-items:center;gap:8px;"><span>501(c)(3) Nonprofit</span><span style="opacity:0.4;">•</span><button type="button" class="v2-bug-link" onclick="window.magbV2OpenBugModal()" title="Report a bug to the app team"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.3 3.8 1.9 3.8 4"/></svg>Report a bug</button></span>
           </div>
         </div>
@@ -1482,6 +1486,260 @@
     renderV2();
   };
 
+  function buildExecJanineContext(q, st, counts) {
+    const MAX_LEN = 3400;
+    const ql = String(q || '').toLowerCase();
+    const stripMoney = (s) => String(s || '').replace(/\$\s?[\d,]+(?:\.\d{1,2})?/g, '[redacted]').trim();
+    const cleanStep = (lbl) => String(lbl || '').replace(/\$\d+\s*/g, '').trim();
+    const DEFAULT_MEMBER_STEPS = [
+      'Application received & receipt confirmed',
+      'Ongoing email follow-up (3-day check)',
+      'Google Meet interview scheduled (2+ Execs)',
+      'Interview conducted & Rookie status approved',
+      'Added to Discord with Rookie role',
+      'Attended first official MAGB event (with buddy)',
+      'Executive Board review completed',
+      'Annual dues collected & Discord role updated',
+      'Official membership patch distributed at 2nd event'
+    ];
+    const DEFAULT_EVENT_STEPS = [
+      'Initial request received & organizer contact logged',
+      'Replied for more details',
+      'Member availability checked',
+      'Event Lead & Backup Board Member assigned',
+      'Contract drafted & sent',
+      'Signed contract received',
+      'Confirmation email sent & Drive/Discord set up',
+      'Post-event closeout (photos & recap)'
+    ];
+    const parseSteps = (raw, defaults) => {
+      const s = String(raw || '').trim();
+      const items = [];
+      if (s && s !== 'NONE') {
+        s.split('|').forEach(part => {
+          const bits = part.split(':');
+          if (bits.length >= 2) {
+            const done = bits.pop() === '1';
+            const label = cleanStep(bits.join(':'));
+            if (label) items.push({ label, done });
+          }
+        });
+      }
+      const list = items.length ? items : defaults.map(l => ({ label: cleanStep(l), done: false }));
+      const done = list.filter(x => x.done);
+      const rem = list.filter(x => !x.done);
+      return {
+        doneCount: done.length,
+        total: list.length,
+        nextStep: rem.length ? rem[0].label : 'All steps complete!',
+        remaining: rem.slice(0, 3).map(x => x.label)
+      };
+    };
+    const parseEvDate = (e) => {
+      const s = String(e['Start Date'] || e['Event Date'] || e['Proposed Date'] || '').trim();
+      if (!s) return 99999999;
+      const m1 = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (m1) return (+m1[1]) * 10000 + (+m1[2]) * 100 + (+m1[3]);
+      const m2 = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+      if (m2) { const y = m2[3].length === 2 ? 2000 + (+m2[3]) : (+m2[3]); return y * 10000 + (+m2[1]) * 100 + (+m2[2]); }
+      const d = new Date(s);
+      return isNaN(d.getTime()) ? 99999999 : (d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate());
+    };
+    const STOP = new Set(['the','and','for','with','what','when','where','who','how','many','next','step','steps','status','event','events','merch','time','date','check','checklist','list','tell','about','have','does','from','into','that','this','are','our','all','any','get','give','show','can','you','janine','kevin','recruit','recruits','member','members','coordinator','location','total','totals']);
+    const qTokens = ql.replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(w => w.length >= 3 && !STOP.has(w));
+    const matchesQuery = (text) => {
+      const tl = String(text || '').toLowerCase();
+      if (!tl) return false;
+      return qTokens.some(tok => tl.includes(tok));
+    };
+
+    const events = Array.isArray(st.events) ? st.events : [];
+    const members = Array.isArray(st.members) ? st.members : [];
+    const intake = Array.isArray(st.intake) ? st.intake : [];
+    const inventory = Array.isArray(st.inventory) ? st.inventory : [];
+    const raffles = Array.isArray(st.raffles) ? st.raffles : [];
+    const tasks = Array.isArray(st.tasks) ? st.tasks : [];
+    const polls = Array.isArray(st.polls) ? st.polls : [];
+    const alerts = Array.isArray(st.alerts) ? st.alerts : [];
+    const projects = Array.isArray(st.projects) ? st.projects : [];
+    const props = Array.isArray(st.props) ? st.props : [];
+    const docs = Array.isArray(st.docs) ? st.docs : [];
+    const rsvpsObj = (st.rsvps && typeof st.rsvps === 'object') ? st.rsvps : {};
+
+    const getEventRsvps = (ev) => {
+      const id = ev['Event ID'] || ev['Event Name'] || '';
+      const bucket = rsvpsObj[id] || rsvpsObj[ev['Event Name']] || null;
+      const yes = [], maybe = [];
+      if (bucket && typeof bucket === 'object') {
+        Object.entries(bucket).forEach(([who, val]) => {
+          const v = String(typeof val === 'object' ? (val.status || val.rsvp || '') : val).toLowerCase();
+          if (v === 'in' || v === 'yes' || v === 'going' || v === 'attending') yes.push(who);
+          else if (v === 'maybe' || v === 'tentative') maybe.push(who);
+        });
+      }
+      return { yes, maybe };
+    };
+
+    const fmtEvent = (e, full) => {
+      const name = e['Event Name'] || 'Untitled';
+      const dt = e['Start Date'] || e['Event Date'] || 'TBD';
+      const endDt = e['End Date'] && e['End Date'] !== dt ? ` to ${e['End Date']}` : '';
+      const status = e['Status'] || '';
+      const lead = e['Lead Coordinator'] || 'Unassigned';
+      const co = e['Co-Coordinator'] ? `, Co: ${e['Co-Coordinator']}` : '';
+      const locParts = [e['Venue'], e['Street Address'], e['City'], e['State']].filter(Boolean);
+      const loc = locParts.length ? locParts.join(', ') : (e['Location'] || 'TBD');
+      const r = getEventRsvps(e);
+      const info = stripMoney([e['Additional Information'], e['Notes']].filter(Boolean).join(' | ')).slice(0, full ? 140 : 65);
+      const chk = parseSteps(e['Checklist'], DEFAULT_EVENT_STEPS);
+      if (full) {
+        return `${name} (${dt}${endDt}) [${status}] | Loc: ${loc} | Lead: ${lead}${co}${e['Charity'] ? ' | Charity: ' + e['Charity'] : ''} | RSVPs In(${r.yes.length}): ${r.yes.slice(0, 10).join(', ') || 'none'}${r.maybe.length ? ' Maybe(' + r.maybe.length + ')' : ''} | Checklist ${chk.doneCount}/${chk.total}, NEXT: ${chk.nextStep}${info ? ' | Info: ' + info : ''}`;
+      }
+      return `${dt} ${name} [${status}] @ ${loc} | Lead: ${lead}${co} | In:${r.yes.length}${info ? ' | ' + info : ''}`;
+    };
+
+    const fmtMember = (m, full) => {
+      const name = m['Full Name'] || 'Unknown';
+      const status = m['Status'] || 'Unknown';
+      const role = m['Operational Role'] || '';
+      const ob = parseSteps(m['Onboarding'], DEFAULT_MEMBER_STEPS);
+      if (full) {
+        const extra = [
+          role ? `Role: ${role}` : '',
+          m['Town / City'] ? `Town: ${m['Town / City']}${m['State'] ? ', ' + m['State'] : ''}` : '',
+          m['Discord Name'] ? `Discord: ${m['Discord Name']}` : '',
+          m['Equipment & Pack'] ? `Gear: ${m['Equipment & Pack']}` : '',
+          m['Sponsoring Member'] ? `Sponsor: ${m['Sponsoring Member']}` : '',
+          m['Notes & Specialization'] ? `Notes: ${stripMoney(m['Notes & Specialization']).slice(0, 90)}` : ''
+        ].filter(Boolean).join(' | ');
+        return `${name} [${status}]${extra ? ' | ' + extra : ''} | Onboarding ${ob.doneCount}/${ob.total} | NEXT STEP: ${ob.nextStep}${ob.remaining.length > 1 ? ' | Remaining: ' + ob.remaining.slice(1).join('; ') : ''}`;
+      }
+      return `${name} [${status}] (${ob.doneCount}/${ob.total}, NEXT: ${ob.nextStep})`;
+    };
+
+    const sections = [];
+    const today = new Date().toISOString().slice(0, 10);
+    sections.push(`NO-MONEY RULE: Financial/money data is intentionally excluded. Never quote or guess dollar amounts, bank balances, expenses, donations, dues amounts, or prices; if asked about money, direct the user to Treasury or Reports.\nToday: ${today}`);
+
+    // Priority 1: Direct entity matches (People / Events / Intake / Specific Merch)
+    if (qTokens.length) {
+      const matchedMembers = members.filter(m => matchesQuery(`${m['Full Name'] || ''} ${m['Discord Name'] || ''}`)).slice(0, 4);
+      if (matchedMembers.length) {
+        sections.push('MATCHED CREW/RECRUITS:\n' + matchedMembers.map(m => '- ' + fmtMember(m, true)).join('\n'));
+      }
+      const matchedEvents = events.filter(e => matchesQuery(`${e['Event Name'] || ''} ${e['Venue'] || ''} ${e['City'] || ''}`)).slice(0, 4);
+      if (matchedEvents.length) {
+        sections.push('MATCHED EVENTS:\n' + matchedEvents.map(e => '- ' + fmtEvent(e, true)).join('\n'));
+      }
+      const matchedIntake = intake.filter(r => matchesQuery(`${r['Event Name'] || ''} ${r['Organizer'] || ''} ${r['Location'] || ''}`)).slice(0, 3);
+      if (matchedIntake.length) {
+        sections.push('MATCHED INTAKE LEADS:\n' + matchedIntake.map(r => {
+          const stp = parseSteps(r['Checklist'], DEFAULT_EVENT_STEPS);
+          return `- ${r['Event Name'] || 'Lead'} (${r['Proposed Date'] || 'TBD'}) [Stage: ${r['Stage'] || 'New'}] @ ${r['Location'] || 'TBD'} | NEXT: ${stp.nextStep}`;
+        }).join('\n'));
+      }
+      const matchedInv = inventory.filter(i => matchesQuery(`${i['Item Name'] || ''} ${i['Category'] || ''} ${i['Storage Location'] || ''}`)).slice(0, 12);
+      if (matchedInv.length) {
+        sections.push('MATCHED MERCH STOCK (Qty Only):\n' + matchedInv.map(i => {
+          const qty = i['Quantity in Stock'] ?? i['Quantity'] ?? i['Qty'] ?? 0;
+          return `- ${i['Item Name'] || i['Name']}: qty ${qty}${i['Stock Status'] ? ' [' + i['Stock Status'] + ']' : ''}${i['Storage Location'] ? ' @ ' + i['Storage Location'] : ''}`;
+        }).join('\n'));
+      }
+    }
+
+    // Priority 2: Topic-targeted operational sections (NO MONEY)
+    const wantsRecruit = /recruit|onboard|applicant|rookie|checklist|member|roster|crew|buddy|interview|patch|discord|next step|pipeline/.test(ql);
+    const wantsEvents = /event|troop|parade|con|comic|when|where|time|start|address|venue|location|coordinator|lead|status|rsvp|going|upcoming|schedule|calendar|intake/.test(ql);
+    const wantsInv = /patch|pin|shirt|merch|stock|invent|how many|total|count|qty|quantity|sticker|hat|coin|slime|raffle|prize|basket|storage|bin|tote|low stock|restock|vendor/.test(ql);
+    const wantsTasks = /task|work order|dispatch|alert|announce|todo|to-do|assigned/.test(ql);
+    const wantsProj = /project|workshop|prop|pack|trap|ecto|build|set|repair|poll|vote|doc|guide|manual|tobin|bylaw/.test(ql);
+
+    const sortedEvents = events.slice().sort((a, b) => parseEvDate(a) - parseEvDate(b));
+    const todayNum = Number(today.replace(/-/g, ''));
+    const upcomingEvents = sortedEvents.filter(e => parseEvDate(e) >= todayNum && !/cancel|declined|archived/i.test(String(e['Status'] || '')));
+    const evList = upcomingEvents.length ? upcomingEvents : sortedEvents;
+
+    if (wantsRecruit) {
+      const recruits = members.filter(m => {
+        const s = String(m['Status'] || '').toLowerCase();
+        const ob = parseSteps(m['Onboarding'], DEFAULT_MEMBER_STEPS);
+        return /applicant|pending|rookie|prospect|recruit/.test(s) || (s !== 'inactive' && s !== 'alumni' && ob.doneCount < ob.total);
+      });
+      if (recruits.length) {
+        sections.push(`RECRUITS & ONBOARDING (${recruits.length}):\n` + recruits.slice(0, 10).map(m => '- ' + fmtMember(m, false)).join('\n'));
+      }
+    }
+
+    if (wantsInv) {
+      let totalUnits = 0;
+      const lowStock = [];
+      inventory.forEach(i => {
+        const qn = Number(i['Quantity in Stock'] ?? i['Quantity'] ?? i['Qty'] ?? 0) || 0;
+        totalUnits += qn;
+        if (qn <= 5 || /low|out/i.test(String(i['Stock Status'] || ''))) lowStock.push(`${i['Item Name'] || i['Name']}: ${qn}`);
+      });
+      const raffleUnits = raffles.reduce((s, r) => s + (Number(r['Quantity'] ?? r['Qty'] ?? 0) || 0), 0);
+      const topInv = inventory.slice(0, 18).map(i => `${i['Item Name'] || i['Name']}: ${i['Quantity in Stock'] ?? i['Quantity'] ?? 0}${i['Storage Location'] ? ' @ ' + i['Storage Location'] : ''}`).join('; ');
+      sections.push(`MERCH & RAFFLE TOTALS (Non-Financial):\n- Merch SKUs: ${inventory.length}, Total Units in Stock: ${totalUnits}${lowStock.length ? ' | Low/Out: ' + lowStock.slice(0, 8).join(', ') : ''}\n- Stock List: ${topInv}\n- Raffle Items: ${raffles.length} (${raffleUnits} total units)`);
+    }
+
+    if (wantsEvents) {
+      sections.push(`UPCOMING EVENTS (${evList.length}):\n` + evList.slice(0, 8).map(e => '- ' + fmtEvent(e, false)).join('\n'));
+      const openIntake = intake.filter(r => !/archived|declined|confirmed|booked/i.test(String(r['Stage'] || '')));
+      if (openIntake.length) {
+        sections.push(`PENDING EVENT INTAKES (${openIntake.length}):\n` + openIntake.slice(0, 6).map(r => `- ${r['Proposed Date'] || 'TBD'} ${r['Event Name'] || 'Lead'} [${r['Stage'] || 'New'}]`).join('\n'));
+      }
+    }
+
+    if (wantsTasks) {
+      const openTasks = tasks.filter(t => !/done|complete|closed/i.test(String(t['Status'] || t.status || '')));
+      if (openTasks.length) {
+        sections.push(`OPEN TASKS (${openTasks.length}):\n` + openTasks.slice(0, 8).map(t => `- ${t['Task'] || t['Title'] || t.title || 'Task'} [${t['Status'] || 'Open'}] Assignee: ${t['Assigned To'] || t['Assignee'] || 'Unassigned'}${t['Due Date'] ? ' Due: ' + t['Due Date'] : ''}`).join('\n'));
+      }
+      if (alerts.length) {
+        sections.push(`ALERTS (${alerts.length}):\n` + alerts.slice(0, 4).map(a => `- ${a['Title'] || a.title || ''}: ${stripMoney(a['Message'] || a.message || '').slice(0, 90)}`).join('\n'));
+      }
+    }
+
+    if (wantsProj) {
+      if (projects.length) {
+        sections.push(`WORKSHOP PROJECTS (${projects.length}):\n` + projects.slice(0, 8).map(p => `- ${p['Task'] || p['Project'] || p['Name'] || ''} [${p['Status'] || ''}]${p['Assigned To'] ? ' (' + p['Assigned To'] + ')' : ''}`).join('\n'));
+      }
+      if (props.length) {
+        sections.push(`PROPS (${props.length}):\n` + props.slice(0, 8).map(p => `- ${p['Prop Name'] || p['Name'] || ''} [${p['Status'] || ''}]${p['Storage Location'] ? ' @ ' + p['Storage Location'] : ''}`).join('\n'));
+      }
+      const openPolls = polls.filter(p => !/closed|archived/i.test(String(p['Status'] || '')));
+      if (openPolls.length) {
+        sections.push(`OPEN POLLS (${openPolls.length}):\n` + openPolls.slice(0, 5).map(p => `- ${p['Question'] || ''} [${p['Status'] || 'Open'}]`).join('\n'));
+      }
+      if (docs.length) {
+        sections.push(`TOBIN'S GUIDE DOCS (${docs.length}): ` + docs.slice(0, 12).map(d => d['Title'] || d['Document Title'] || d.title || '').filter(Boolean).join('; '));
+      }
+    }
+
+    // Priority 3: Compact always-on HQ overview
+    const totalMerchUnits = inventory.reduce((s, i) => s + (Number(i['Quantity in Stock'] ?? i['Quantity'] ?? i['Qty'] ?? 0) || 0), 0);
+    const activeCrew = members.filter(m => /active/i.test(String(m['Status'] || ''))).length;
+    sections.push(`HQ COUNTS: Crew ${members.length} (${activeCrew} Active), Pending Recruits: ${counts.roster}, Upcoming Events: ${evList.length}, Pending Intakes: ${counts.events}, Open Tasks: ${counts.dispatch}, Merch: ${inventory.length} SKUs / ${totalMerchUnits} units`);
+    if (!wantsEvents && evList.length) {
+      sections.push('NEXT EVENTS:\n' + evList.slice(0, 5).map(e => '- ' + fmtEvent(e, false)).join('\n'));
+    }
+
+    let out = '';
+    for (const sec of sections) {
+      if (!sec) continue;
+      const next = out ? out + '\n\n' + sec : sec;
+      if (next.length <= MAX_LEN) {
+        out = next;
+      } else {
+        const rem = MAX_LEN - out.length - 4;
+        if (rem > 120) out += '\n\n' + sec.slice(0, rem) + '...';
+        break;
+      }
+    }
+    return out;
+  }
+
   window.magbV2SendJanine = async () => {
     if (v2.janineThinking) return;
     const inp = document.getElementById('v2-janine-input');
@@ -1496,25 +1754,7 @@
     try {
       const st = getLiveState();
       const counts = getLiveCounts();
-      const ql = q.toLowerCase();
-      const wantsInv = /patch|pin|shirt|merch|stock|invent|how many|count|qty|quantity|sticker|hat|coin|slime|raffle|prize|storage|bin|tote/.test(ql);
-      const wantsProj = /project|workshop|prop|pack|trap|ecto|build|set|repair/.test(ql);
-      const nextEvents = (st.events || []).slice(0, 6).map(e => `${e['Start Date'] || e['Event Date'] || ''} ${e['Event Name'] || ''}`).join('; ');
-      const invSummary = wantsInv ? (st.inventory || []).slice(0, 60).map(item => {
-        const name = item['Item Name'] || item['Name'] || item['Item'] || '';
-        const qty = item['Quantity'] !== undefined ? item['Quantity'] : (item['Qty'] !== undefined ? item['Qty'] : '');
-        const loc = item['Storage Location'] || item['Location'] || '';
-        return name ? `${name}: qty ${qty}${loc ? ' (' + loc + ')' : ''}` : '';
-      }).filter(Boolean).join('; ') : '';
-      const raffleSummary = wantsInv ? (st.raffles || []).slice(0, 25).map(r => `${r['Item Name'] || r['Item'] || ''}: qty ${r['Quantity'] ?? r['Qty'] ?? ''}`).filter(Boolean).join('; ') : '';
-      const projSummary = wantsProj ? (st.projects || []).slice(0, 15).map(p => `${p['Task'] || p['Project'] || ''} [${p['Status'] || ''}]`).filter(Boolean).join('; ') : '';
-      const ctx = [
-        `Upcoming events: ${nextEvents || 'None listed'}`,
-        `Open tasks: ${counts.dispatch}, Pending intakes: ${counts.events}, Pending recruits: ${counts.roster}`,
-        invSummary ? `Merch Inventory: ${invSummary}` : '',
-        raffleSummary ? `Raffles: ${raffleSummary}` : '',
-        projSummary ? `Workshop Projects: ${projSummary}` : ''
-      ].filter(Boolean).join('\n');
+      const ctx = buildExecJanineContext(q, st, counts);
       const res = await postSheetAction({
         action: 'askJanine',
         prompt: q,
@@ -1625,7 +1865,7 @@
     }
   };
 
-  // --- Discreet Bug Report Modal (v2.2.5) ---
+  // --- Discreet Bug Report Modal (v2.2.7) ---
   window.magbV2OpenBugModal = () => {
     const existing = document.getElementById('v2-bug-modal');
     if (existing) existing.remove();
@@ -1668,7 +1908,7 @@
         action: 'reportAppBug',
         description: desc,
         appName: 'MAGB Executive Portal',
-        version: 'v2.2.5',
+        version: 'v2.2.7',
         skin: v2.skin,
         activeTile: v2.activeTile ? `${v2.activeTile} (sub ${v2.activeSubTab})` : 'Home',
         reporterName: (typeof getSignedInExecName === 'function' ? getSignedInExecName() : '') || role.email || 'Exec User',
