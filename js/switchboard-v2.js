@@ -43,7 +43,7 @@
     dispatch: ['7', '48', '17'],
     roster:   ['16', '58', '27'],
     merch:    ['21', '12', '49'],
-    workshop: ['5', '22'],
+    workshop: ['5', '22', '49'],
     treasury: ['32', '18', '1']
   };
 
@@ -56,13 +56,13 @@
     { id:'polls',    bank:'firehouse', title:'Polls',     sub:'Crew Voting',         subtabs:[] },
     { id:'roster',   bank:'firehouse', title:'Roster',    sub:'Crew & Recruits',     subtabs:['Active & Rookies', 'Pending Recruits'] },
     { id:'merch',    bank:'firehouse', title:'Merch',     sub:'Stock & Raffles',     subtabs:['Merch Inventory & Sales', 'Raffles & Prize Draws', 'Storage Locations'] },
-    { id:'workshop', bank:'firehouse', title:'Workshop',  sub:'Sets & Builds',       subtabs:['Sets & Props', 'Workshop Builds'] },
+    { id:'workshop', bank:'firehouse', title:'Workshop',  sub:'Sets & Builds',       subtabs:['Sets & Props', 'Workshop Builds', 'Storage Locations'] },
     { id:'expenses', bank:'firehouse', title:'Expenses',  sub:'Submit Receipt',      subtabs:[] },
     { id:'docs',     bank:'firehouse', title:'Docs',      sub:"Tobin's Guide",       subtabs:[] },
     { id:'settings', bank:'firehouse', title:'Settings',  sub:'Skins & Layout',      subtabs:[] },
     { id:'treasury', bank:'command',   title:'Treasury',  sub:'Deposits & Charity',  subtabs:['Overview & Bank', 'Income', 'Charities & Payouts'], treasurerOnly:true },
     { id:'signoff',  bank:'command',   title:'Sign-Off',  sub:'Chief Approvals',     subtabs:[] },
-    { id:'reports',  bank:'command',   title:'Reports',   sub:'Exports & AI Summaries', subtabs:[] }
+    { id:'reports',  bank:'command',   title:'Data & Reports', sub:'Imports, Exports & AI', subtabs:[] }
   ];
 
   const SUMERIAN_LABELS = {
@@ -106,6 +106,7 @@
     photoCounts: (() => { try { return JSON.parse(localStorage.getItem('magb_v2_photo_counts') || '{}') || {}; } catch (_e) { return {}; } })(),
     photoCountsLoading: false,
     photoCountsLoaded: false,
+    expensesListOpen: false,
     janineThinking: false, // { file, dataUrl, mode: 'photo'|'receipt', targetEvent, parsedReceipt, busy }
     memberTileToggles: {
       events:true, rsvp:true, photos:true, dispatch:true, janine:true, polls:true,
@@ -360,7 +361,7 @@
     b.classList.toggle('alerts-backlit', !!v2.backlitOn);
     b.classList.toggle('v2-backlit-off', !v2.backlitOn);
     const isHome = !v2.activeTile;
-    const isCustom = v2.activeTile === 'janine' || v2.activeTile === 'settings' || v2.activeTile === 'photos' || v2.activeTile === 'reports' || (v2.activeTile === 'roster' && v2.activeSubTab === 1) || (v2.activeTile === 'dispatch' && v2.activeSubTab === 0);
+    const isCustom = v2.activeTile === 'janine' || v2.activeTile === 'settings' || v2.activeTile === 'photos' || v2.activeTile === 'reports' || v2.activeTile === 'expenses' || (v2.activeTile === 'roster' && v2.activeSubTab === 1) || (v2.activeTile === 'dispatch' && v2.activeSubTab === 0);
     b.classList.toggle('v2-home-open', isHome);
     b.classList.toggle('v2-tool-open', !isHome && !isCustom);
     b.classList.toggle('v2-custom-panel-open', isCustom);
@@ -863,40 +864,32 @@
 
   function renderReportsPanel() {
     const role = getRoleInfo();
-    const esc = (x) => String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    const curYear = (() => {
-      const sel = document.getElementById('finance-year-select');
-      return sel && sel.value ? sel.value : String(new Date().getFullYear());
-    })();
-    const yearOpts = (() => {
-      const sel = document.getElementById('finance-year-select');
-      if (sel && sel.options && sel.options.length) {
-        return Array.from(sel.options).map(o => `<option value="${esc(o.value)}" ${o.value === curYear ? 'selected' : ''}>${esc(o.textContent)}</option>`).join('');
-      }
-      const y = new Date().getFullYear();
-      return [y, y - 1, y - 2, 'ALL'].map(v => `<option value="${v}" ${String(v) === curYear ? 'selected' : ''}>${v === 'ALL' ? 'All Years' : v}</option>`).join('');
-    })();
-
-    const card = (title, desc, badge, buttonsHtml) => `
-      <div style="background:rgba(2,6,23,0.68);border:2px solid var(--border);padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+    const st = getLiveState();
+    const finSel = document.getElementById('finance-year-select');
+    const curYear = (finSel && finSel.value) ? finSel.value : '2026';
+    const yearOpts = ['2025', '2026', '2027', 'ALL'].map(y =>
+      `<option value="${y}" ${curYear === y ? 'selected' : ''}>${y === 'ALL' ? 'All Years' : y}</option>`
+    ).join('');
+    const syncMeta = (st && st.financeSyncMeta) || {};
+    const zeffyBadge = syncMeta.triggerActive ? '🟢 Hourly Sync ON' : '⚪ Manual Sync';
+    const card = (title, desc, badge, btns) => `
+      <div style="background:#090d16;border:1px solid var(--border-soft);padding:12px;display:flex;flex-direction:column;gap:8px;justify-content:space-between;">
         <div>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
-            <strong style="font-size:13px;color:var(--text-main);">${title}</strong>
-            ${badge ? `<span style="font-size:10px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;padding:2px 6px;border:1px solid var(--accent);color:var(--accent);">${badge}</span>` : ''}
+            <strong style="font-size:13px;color:#fff;">${title}</strong>
+            <span style="font-size:10px;padding:2px 6px;border:1px solid var(--border-soft);color:var(--accent);text-transform:uppercase;letter-spacing:0.06em;">${badge}</span>
           </div>
-          <p style="font-size:11.5px;color:#94a3b8;line-height:1.45;margin:0;">${desc}</p>
+          <p style="font-size:11.5px;color:#94a3b8;margin:0;line-height:1.45;">${desc}</p>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:6px;">
-          ${buttonsHtml}
-        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">${btns}</div>
       </div>`;
 
     return `
       <div class="v2-custom-panel">
         <div class="v2-card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
           <div>
-            <h3 style="margin:0 0 2px 0;">${v2.skin === 'sumerian' ? 'Chronicles & Exports' : 'Reports & Exports Hub'}</h3>
-            <p style="font-size:11.5px;color:#94a3b8;margin:0;">Every CSV, printable PDF, emailed packet, and AI executive summary in one clean place.</p>
+            <h3 style="margin:0 0 2px 0;">${v2.skin === 'sumerian' ? 'Chronicles & Data Vault' : 'Data & Reports Hub'}</h3>
+            <p style="font-size:11.5px;color:#94a3b8;margin:0;">All bulk importers, auto-sync tools, CSV/PDF exports, emailed packets, and AI summaries in one place.</p>
           </div>
           <label style="display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;">
             <span>Report Year:</span>
@@ -906,9 +899,40 @@
           </label>
         </div>
 
-        <div class="v2-card">
-          <h3>Operations &amp; Crew Reports</h3>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;">
+        <details class="v2-card" style="padding:12px;">
+          <summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);">
+            <span>📥 Bulk Importers &amp; Auto-Sync (${role.isTreasurer ? '3' : '1'})</span>
+            <span style="font-size:11px;color:#94a3b8;font-weight:600;text-transform:none;">Tap to expand ▾</span>
+          </summary>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:12px;">
+            ${card(
+              'Etsy Orders & Monthly Report Importer',
+              'Import Etsy CSVs, PDFs, or order reports (with optional AI parsing) to log Etsy sales and deduct merch stock.',
+              'CSV / AI',
+              `<button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;border-color:#000;" onclick="document.getElementById('btn-open-etsy-import')?.click()">📥 Import Etsy / ✨ AI</button>`
+            )}
+            ${role.isTreasurer ? card(
+              'Rockland Trust & Zeffy Statement Scanner',
+              'Upload a monthly Rockland Trust bank statement or Zeffy payout report (PDF, CSV, or image) to bulk-import entries with AI.',
+              'Treasurer',
+              `<button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;border-color:#000;" onclick="document.getElementById('btn-open-ai-statement')?.click()">📄 Scan Statement</button>`
+            ) : ''}
+            ${role.isTreasurer ? card(
+              'Zeffy Gmail Sync & Hourly Auto-Sync',
+              'Pull recent Zeffy donation & membership dues confirmation emails from Gmail, or enable hourly background auto-sync.',
+              zeffyBadge,
+              `<button type="button" class="hq-btn" onclick="document.getElementById('btn-scan-rockland-emails')?.click()">🔄 Sync Zeffy Now</button>
+               <button type="button" class="hq-btn" onclick="document.getElementById('btn-install-rockland-trigger')?.click()">${syncMeta.triggerActive ? '✓ Hourly Sync Active' : '⚡ Enable Hourly Sync'}</button>`
+            ) : ''}
+          </div>
+        </details>
+
+        <details class="v2-card" style="padding:12px;">
+          <summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);">
+            <span>📊 Operations &amp; Crew Reports (4)</span>
+            <span style="font-size:11px;color:#94a3b8;font-weight:600;text-transform:none;">Tap to expand ▾</span>
+          </summary>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:12px;">
             ${card(
               'Merchandise & Inventory Valuation',
               'Full catalog stock, SKUs, storage locations, unit cost, retail value totals, and low-stock count.',
@@ -941,12 +965,15 @@
                <button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;border-color:#000;" onclick="window.magbRunReport('ai_feedback','email')">✉️ Email</button>`
             )}
           </div>
-        </div>
+        </details>
 
         ${role.isTreasurer ? `
-        <div class="v2-card" style="border-color:var(--accent);">
-          <h3>Treasury &amp; 501(c)(3) Financial Reports</h3>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;">
+        <details class="v2-card" style="padding:12px;border-color:var(--accent);">
+          <summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);">
+            <span>🏛️ Treasury &amp; 501(c)(3) Financial Reports (3)</span>
+            <span style="font-size:11px;color:#94a3b8;font-weight:600;text-transform:none;">Tap to expand ▾</span>
+          </summary>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:12px;">
             ${card(
               'Expenses & Receipts Packet',
               `Itemized ${curYear} expenses with vendor, category, payment method, and receipt links. Emailing bundles all receipts into a read-only Drive folder.`,
@@ -971,7 +998,7 @@
                <button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;border-color:#000;" onclick="window.magbRunReport('ai_finance','email')">✉️ Email</button>`
             )}
           </div>
-        </div>` : ''}
+        </details>` : ''}
       </div>
     `;
   }
@@ -986,9 +1013,114 @@
     renderV2();
   };
 
+  function parseExpenseDateMs(val) {
+    const s = String(val == null ? '' : val).trim();
+    if (!s) return 0;
+    const iso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (iso) return Date.UTC(+iso[1], +iso[2] - 1, +iso[3]);
+    const us = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+    if (us) {
+      let y = +us[3];
+      if (y < 100) y += 2000;
+      return Date.UTC(y, +us[1] - 1, +us[2]);
+    }
+    const t = Date.parse(s);
+    return isNaN(t) ? 0 : t;
+  }
+
+  function renderExpensesPanel() {
+    const st = getLiveState();
+    const esc = (x) => String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const raw = Array.isArray(st.expenses) ? st.expenses : [];
+    const sorted = raw.map((e, origIdx) => ({ e, origIdx })).sort((a, b) => {
+      const da = parseExpenseDateMs(a.e['Expense Date']);
+      const db = parseExpenseDateMs(b.e['Expense Date']);
+      if (db !== da) return db - da;
+      const ra = Number(a.e._row) || a.origIdx;
+      const rb = Number(b.e._row) || b.origIdx;
+      return rb - ra;
+    });
+    const fmtAmt = (val) => {
+      const n = parseFloat(String(val == null ? '0' : val).replace(/[^0-9.-]/g, ''));
+      return isNaN(n) ? '$0.00' : '$' + n.toFixed(2);
+    };
+    const isOpen = !!v2.expensesListOpen;
+    const listHtml = isOpen
+      ? (sorted.length
+          ? `<div style="display:flex;flex-direction:column;gap:8px;margin-top:12px;">
+              ${sorted.map(({ e, origIdx }) => {
+                const vendor = e['Vendor / Payee'] || 'Expense';
+                const cat = e['Category'] || '';
+                const dt = String(e['Expense Date'] || '').split('T')[0];
+                const desc = e['Purpose / Event Description'] || '';
+                const photoUrl = String(e['Photo'] || '').trim();
+                const hasReceiptLink = /^https?:\/\//i.test(photoUrl);
+                const hasDataReceipt = /^data:/i.test(photoUrl);
+                return `
+                  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:10px 12px;background:#090d16;border:1px solid var(--border-soft);flex-wrap:wrap;">
+                    <div style="min-width:0;flex:1;">
+                      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <strong style="font-size:13px;color:#fff;">${esc(vendor)}</strong>
+                        <span style="font-size:12px;font-weight:800;color:var(--accent);">${esc(fmtAmt(e['Amount']))}</span>
+                      </div>
+                      <div style="font-size:11.5px;color:#94a3b8;margin-top:2px;">
+                        ${esc(dt || 'No date')}${cat ? ' • ' + esc(cat) : ''}${desc ? ' — ' + esc(desc) : ''}
+                      </div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                      ${hasReceiptLink
+                        ? `<a href="${esc(photoUrl)}" target="_blank" rel="noopener noreferrer" class="hq-btn" style="font-size:11px;padding:5px 9px;text-decoration:none;">🧾 Receipt</a>`
+                        : (hasDataReceipt ? `<span style="font-size:10.5px;color:#86efac;padding:4px 7px;border:1px solid rgba(134,239,172,0.35);">🧾 Attached</span>` : '')}
+                      <button type="button" class="hq-btn" style="font-size:11px;padding:5px 9px;" onclick="if(typeof openRecordModal==='function')openRecordModal('expenses',${origIdx})">Edit</button>
+                    </div>
+                  </div>`;
+              }).join('')}
+            </div>`
+          : `<p style="font-size:12px;color:#94a3b8;margin:12px 0 0;">No expenses logged yet.</p>`)
+      : '';
+
+    return `
+      <div class="v2-custom-panel">
+        <div class="v2-card">
+          <h3 style="margin-bottom:6px;">🧾 Submit a Receipt</h3>
+          <p style="font-size:12px;color:#94a3b8;margin:0 0 14px;">Log a MAGB expense manually or scan a receipt photo/PDF with AI. All Execs can submit receipts here.</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;">
+            <button type="button" class="hq-btn" style="padding:12px 14px;font-size:12.5px;font-weight:800;background:var(--accent);color:#05060a;border-color:#000;" onclick="window.magbV2AiScanReceipt()">✨ AI Scan Receipt</button>
+            <button type="button" class="hq-btn" style="padding:12px 14px;font-size:12.5px;font-weight:800;" onclick="window.magbV2AddManualReceipt()">+ Manual Add Receipt</button>
+          </div>
+        </div>
+        <div class="v2-card">
+          <button type="button" onclick="window.magbV2ToggleExpensesList()" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;background:transparent;border:0;padding:0;color:inherit;cursor:pointer;text-align:left;">
+            <span style="font-size:12.5px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);">📋 Recent Expenses (${sorted.length})</span>
+            <span class="hq-btn" style="font-size:11px;padding:4px 10px;pointer-events:none;">${isOpen ? 'Hide ▴' : 'Show ▾'}</span>
+          </button>
+          ${listHtml}
+        </div>
+      </div>`;
+  }
+
+  window.magbV2AddManualReceipt = () => {
+    playSfx('nav');
+    if (typeof openRecordModal === 'function') openRecordModal('expenses', -1);
+  };
+  window.magbV2AiScanReceipt = () => {
+    playSfx('nav');
+    if (typeof openRecordModal === 'function') {
+      openRecordModal('expenses', -1);
+      const fileInp = document.querySelector('#record-fields [data-photo-file]');
+      if (fileInp) fileInp.click();
+    }
+  };
+  window.magbV2ToggleExpensesList = () => {
+    v2.expensesListOpen = !v2.expensesListOpen;
+    playSfx('toggle');
+    renderV2();
+  };
+
   function renderSettingsPanel() {
     const role = getRoleInfo();
     const pushEnabled = (() => { try { return typeof Notification !== 'undefined' && Notification.permission === 'granted' && localStorage.getItem('magb_v2_push') !== '0'; } catch (_e) { return false; } })();
+    const curSkinObj = SKINS.find(s => s.id === v2.skin) || SKINS[0];
     const tiles = orderedTiles();
     const memberToggleKeys = [
       ['events','Events'], ['rsvp','RSVP'], ['photos','Photos'], ['dispatch','Dispatch'],
@@ -997,79 +1129,97 @@
     ];
     return `
       <div class="v2-custom-panel">
-        <div class="v2-card">
-          <h3>5 Playable Skins</h3>
-          <div class="skin-grid">
+        <details class="v2-card" style="padding:12px;">
+          <summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);">
+            <span>🎨 5 Playable Skins</span>
+            <span style="font-size:11px;color:#94a3b8;font-weight:600;text-transform:none;">${curSkinObj.name} ▾</span>
+          </summary>
+          <div class="skin-grid" style="margin-top:12px;">
             ${SKINS.map(s => `
               <button type="button" class="skin-card ${v2.skin === s.id ? 'active' : ''}" onclick="window.magbV2SetSkin('${s.id}')">
                 <strong style="font-size:12px;">${s.name}</strong><br/>
                 <span style="font-size:10.5px;color:#94a3b8;">${s.badge}</span>
               </button>`).join('')}
           </div>
-        </div>
+        </details>
 
-        <div class="v2-card">
-          <h3>Display, Alerts &amp; Push Notifications</h3>
-          <div class="toggle-row">
-            <span><strong>Backlit Alert Tiles</strong> <small style="color:#94a3b8;">(ON by default)</small></span>
-            <button type="button" class="hq-btn" onclick="window.magbV2Toggle('backlitOn','magb_v2_backlit')">${v2.backlitOn ? 'ON' : 'OFF'}</button>
+        <details class="v2-card" style="padding:12px;">
+          <summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);">
+            <span>🔔 Display, Alerts &amp; Push Notifications</span>
+            <span style="font-size:11px;color:${pushEnabled ? '#4ade80' : '#94a3b8'};font-weight:700;text-transform:none;">Push: ${pushEnabled ? 'ON' : 'OFF'} ▾</span>
+          </summary>
+          <div style="margin-top:10px;">
+            <div class="toggle-row">
+              <span><strong>Backlit Alert Tiles</strong> <small style="color:#94a3b8;">(ON by default)</small></span>
+              <button type="button" class="hq-btn" onclick="window.magbV2Toggle('backlitOn','magb_v2_backlit')">${v2.backlitOn ? 'ON' : 'OFF'}</button>
+            </div>
+            <div class="toggle-row">
+              <span><strong>CRT Scanlines</strong> <small style="color:#94a3b8;">(ON by default)</small></span>
+              <button type="button" class="hq-btn" onclick="window.magbV2Toggle('crtOn','magb_v2_crt')">${v2.crtOn ? 'ON' : 'OFF'}</button>
+            </div>
+            <div class="toggle-row">
+              <span><strong>8-Bit Chiptune SFX</strong> <small style="color:#94a3b8;">(OFF by default)</small></span>
+              <button type="button" class="hq-btn" onclick="window.magbV2Toggle('sfxOn','magb_v2_sfx')">${v2.sfxOn ? 'ON' : 'OFF'}</button>
+            </div>
+            <div class="toggle-row">
+              <span><strong>Lock-Screen Push Alerts (FCM)</strong> <span style="font-size:10px;font-weight:800;padding:1px 6px;border:1px solid ${pushEnabled ? '#22c55e' : '#475569'};color:${pushEnabled ? '#4ade80' : '#94a3b8'};margin-left:4px;">${pushEnabled ? 'ON' : 'OFF'}</span> <small style="color:#94a3b8;">(Tasks, Intakes &amp; Recruits)</small></span>
+              <button type="button" class="hq-btn" ${v2.pushBusy ? 'disabled' : ''} style="${pushEnabled ? 'border-color:#ef4444;color:#fca5a5;' : ''}" onclick="window.magbV2TogglePush()">${v2.pushBusy ? 'WORKING...' : (pushEnabled ? 'DISABLE PUSH' : 'ENABLE PUSH')}</button>
+            </div>
           </div>
-          <div class="toggle-row">
-            <span><strong>CRT Scanlines</strong> <small style="color:#94a3b8;">(ON by default)</small></span>
-            <button type="button" class="hq-btn" onclick="window.magbV2Toggle('crtOn','magb_v2_crt')">${v2.crtOn ? 'ON' : 'OFF'}</button>
-          </div>
-          <div class="toggle-row">
-            <span><strong>8-Bit Chiptune SFX</strong> <small style="color:#94a3b8;">(OFF by default)</small></span>
-            <button type="button" class="hq-btn" onclick="window.magbV2Toggle('sfxOn','magb_v2_sfx')">${v2.sfxOn ? 'ON' : 'OFF'}</button>
-          </div>
-          <div class="toggle-row">
-            <span><strong>Lock-Screen Push Alerts (FCM)</strong> <span style="font-size:10px;font-weight:800;padding:1px 6px;border:1px solid ${pushEnabled ? '#22c55e' : '#475569'};color:${pushEnabled ? '#4ade80' : '#94a3b8'};margin-left:4px;">${pushEnabled ? 'ON' : 'OFF'}</span> <small style="color:#94a3b8;">(Tasks, Intakes &amp; Recruits)</small></span>
-            <button type="button" class="hq-btn" ${v2.pushBusy ? 'disabled' : ''} style="${pushEnabled ? 'border-color:#ef4444;color:#fca5a5;' : ''}" onclick="window.magbV2TogglePush()">${v2.pushBusy ? 'WORKING...' : (pushEnabled ? 'DISABLE PUSH' : 'ENABLE PUSH')}</button>
-          </div>
-        </div>
+        </details>
 
-        <div class="v2-card">
-          <h3>Switchboard Layout Personalization</h3>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-            <button type="button" class="hq-btn" onclick="window.magbV2StartJiggle()">✋ Enter Jiggle Mode</button>
-            <button type="button" class="hq-btn" onclick="window.magbV2ResetLayout()">↺ Reset Default Layout</button>
+        <details class="v2-card" style="padding:12px;">
+          <summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);">
+            <span>🧩 Switchboard Layout Personalization</span>
+            <span style="font-size:11px;color:#94a3b8;font-weight:600;text-transform:none;">${tiles.length} tiles ▾</span>
+          </summary>
+          <div style="margin-top:10px;">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+              <button type="button" class="hq-btn" onclick="window.magbV2StartJiggle()">✋ Enter Jiggle Mode</button>
+              <button type="button" class="hq-btn" onclick="window.magbV2ResetLayout()">↺ Reset Default Layout</button>
+            </div>
+            ${tiles.map((t, i) => {
+              const hidden = v2.hiddenTiles.includes(t.id);
+              return `
+                <div class="toggle-row">
+                  <span style="display:inline-flex;align-items:center;gap:8px;">
+                    <img src="${iconSrc(t.id)}" alt="" style="width:24px;height:24px;image-rendering:pixelated;" />
+                    <strong>${tileLabel(t)}</strong>
+                  </span>
+                  <div style="display:flex;gap:4px;">
+                    <button type="button" class="hq-btn" onclick="window.magbV2MoveTile('${t.id}', -1)" ${i === 0 ? 'disabled' : ''}>▲</button>
+                    <button type="button" class="hq-btn" onclick="window.magbV2MoveTile('${t.id}', 1)" ${i === tiles.length - 1 ? 'disabled' : ''}>▼</button>
+                    <button type="button" class="hq-btn" onclick="window.magbV2ToggleTileVisibility('${t.id}')">${hidden ? 'HIDDEN' : 'SHOWN'}</button>
+                  </div>
+                </div>`;
+            }).join('')}
           </div>
-          ${tiles.map((t, i) => {
-            const hidden = v2.hiddenTiles.includes(t.id);
-            return `
-              <div class="toggle-row">
-                <span style="display:inline-flex;align-items:center;gap:8px;">
-                  <img src="${iconSrc(t.id)}" alt="" style="width:24px;height:24px;image-rendering:pixelated;" />
-                  <strong>${tileLabel(t)}</strong>
-                </span>
-                <div style="display:flex;gap:4px;">
-                  <button type="button" class="hq-btn" onclick="window.magbV2MoveTile('${t.id}', -1)" ${i === 0 ? 'disabled' : ''}>▲</button>
-                  <button type="button" class="hq-btn" onclick="window.magbV2MoveTile('${t.id}', 1)" ${i === tiles.length - 1 ? 'disabled' : ''}>▼</button>
-                  <button type="button" class="hq-btn" onclick="window.magbV2ToggleTileVisibility('${t.id}')">${hidden ? 'HIDDEN' : 'SHOWN'}</button>
-                </div>
-              </div>`;
-          }).join('')}
-        </div>
+        </details>
 
         ${role.isAdmin ? `
-        <div class="v2-card" style="border-color:var(--accent);">
-          <h3>Admin Controls (david@maghostbusters.com)</h3>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-            <button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;border-color:#000;" onclick="window.magbOpenBackendSettings && window.magbOpenBackendSettings()">⚙ Backend Admin Settings (API Keys / Sync / Triggers)</button>
-            <button type="button" class="hq-btn" onclick="window.magbLoadFromFirestore && window.magbLoadFromFirestore({ silent: false })">🔄 Reload Firestore</button>
-            <button type="button" class="hq-btn" onclick="document.getElementById('btn-fb-push')?.click()">☁️ Push Sheet → Firestore</button>
-            <button type="button" class="hq-btn" onclick="window.magbV2RunAddToIntake()">📥 Sync Add-to-Intake Gmail Now</button>
+        <details class="v2-card" style="padding:12px;border-color:var(--accent);">
+          <summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);">
+            <span>🛡️ Admin Controls (david@maghostbusters.com)</span>
+            <span style="font-size:11px;color:#94a3b8;font-weight:600;text-transform:none;">Tap to expand ▾</span>
+          </summary>
+          <div style="margin-top:12px;">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+              <button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;border-color:#000;" onclick="window.magbOpenBackendSettings && window.magbOpenBackendSettings()">⚙ Backend Admin Settings (API Keys / Sync / Triggers)</button>
+              <button type="button" class="hq-btn" onclick="window.magbLoadFromFirestore && window.magbLoadFromFirestore({ silent: false })">🔄 Reload Firestore</button>
+              <button type="button" class="hq-btn" onclick="document.getElementById('btn-fb-push')?.click()">☁️ Push Sheet → Firestore</button>
+              <button type="button" class="hq-btn" onclick="window.magbV2RunAddToIntake()">📥 Sync Add-to-Intake Gmail Now</button>
+            </div>
+            <div style="font-size:11.5px;color:#cbd5e1;margin-bottom:8px;"><strong>Global Member Hub Tile Toggles</strong> (Treasury &amp; Admin Settings are permanently hard-locked out):</div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-bottom:10px;">
+              ${memberToggleKeys.map(([k, lbl]) => `
+                <label style="display:flex;align-items:center;gap:6px;padding:6px 8px;background:rgba(0,0,0,0.3);border:1px solid var(--border-soft);font-size:11.5px;cursor:pointer;">
+                  <input type="checkbox" ${v2.memberTileToggles[k] !== false ? 'checked' : ''} onchange="window.magbV2SetMemberToggle('${k}', this.checked)" />
+                  <span>${lbl}</span>
+                </label>`).join('')}
+            </div>
+            <button type="button" class="hq-btn" onclick="window.magbV2SaveMemberToggles()">💾 Save Member Hub Tile Toggles</button>
           </div>
-          <div style="font-size:11.5px;color:#cbd5e1;margin-bottom:8px;"><strong>Global Member Hub Tile Toggles</strong> (Treasury &amp; Admin Settings are permanently hard-locked out):</div>
-          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-bottom:10px;">
-            ${memberToggleKeys.map(([k, lbl]) => `
-              <label style="display:flex;align-items:center;gap:6px;padding:6px 8px;background:rgba(0,0,0,0.3);border:1px solid var(--border-soft);font-size:11.5px;cursor:pointer;">
-                <input type="checkbox" ${v2.memberTileToggles[k] !== false ? 'checked' : ''} onchange="window.magbV2SetMemberToggle('${k}', this.checked)" />
-                <span>${lbl}</span>
-              </label>`).join('')}
-          </div>
-          <button type="button" class="hq-btn" onclick="window.magbV2SaveMemberToggles()">💾 Save Member Hub Tile Toggles</button>
-        </div>` : ''}
+        </details>` : ''}
       </div>`;
   }
 
@@ -1136,7 +1286,7 @@
             </div>
           </div>
           <div class="home-footer-meta">
-            <span>MAGB Executive Portal v2.2.14 • 5 Skins • Native Pixel Scaling</span>
+            <span>MAGB Executive Portal v2.2.18 • 5 Skins • Native Pixel Scaling</span>
             <span style="display:inline-flex;align-items:center;gap:8px;"><span>501(c)(3) Nonprofit</span><span style="opacity:0.4;">•</span><button type="button" class="v2-bug-link" onclick="window.magbV2OpenBugModal()" title="Report a bug to the app team"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.3 3.8 1.9 3.8 4"/></svg>Report a bug</button></span>
           </div>
         </div>
@@ -1161,6 +1311,7 @@
     else if (t.id === 'dispatch' && v2.activeSubTab === 0) customBody = renderActionCenterPanel();
     else if (t.id === 'photos') customBody = renderPhotosPanel();
     else if (t.id === 'reports') customBody = renderReportsPanel();
+    else if (t.id === 'expenses') customBody = renderExpensesPanel();
 
     mount.innerHTML = `
       <div class="tool-topbar">
@@ -1175,7 +1326,7 @@
 
   function routeUnderlyingLivePanel(tileId, subIdx) {
     if (tileId === 'photos') { loadExecPhotoCounts(); return; }
-    if (tileId === 'janine' || tileId === 'settings' || tileId === 'reports') return;
+    if (tileId === 'janine' || tileId === 'settings' || tileId === 'reports' || tileId === 'expenses') return;
     if (tileId === 'roster' && subIdx === 1) return; // native Pending Recruits panel
     if (tileId === 'dispatch' && subIdx === 0) return; // native Action Center panel
     try {
@@ -1205,16 +1356,16 @@
       } else if (tileId === 'workshop') {
         if (typeof switchTab === 'function') switchTab('setsprojects');
         if (typeof switchSetsProjectsSubTab === 'function') {
-          switchSetsProjectsSubTab(subIdx === 1 ? 'projects' : 'props');
+          switchSetsProjectsSubTab(subIdx === 2 ? 'storage' : (subIdx === 1 ? 'projects' : 'props'));
         }
       } else if (tileId === 'expenses') {
         if (typeof switchTab === 'function') switchTab('finance');
         if (typeof switchFinanceSubTab === 'function') switchFinanceSubTab('expenses');
       } else if (tileId === 'treasury') {
+        const targetSub = subIdx === 1 ? 'income' : (subIdx === 2 ? 'charities' : 'summary');
+        if (typeof finSubTab !== 'undefined') finSubTab = targetSub;
         if (typeof switchTab === 'function') switchTab('finance');
-        if (typeof switchFinanceSubTab === 'function') {
-          switchFinanceSubTab(subIdx === 1 ? 'income' : (subIdx === 2 ? 'charities' : 'summary'));
-        }
+        else if (typeof switchFinanceSubTab === 'function') switchFinanceSubTab(targetSub);
       } else if (tileId === 'docs') {
         if (typeof switchTab === 'function') switchTab('docs');
       } else if (tileId === 'signoff') {
@@ -1845,7 +1996,7 @@
       window.render = function wrappedRender() {
         const r = origRender.apply(this, arguments);
         try {
-          if (!v2.activeTile || v2.activeTile === 'photos' || (v2.activeTile === 'dispatch' && v2.activeSubTab === 0) || (v2.activeTile === 'roster' && v2.activeSubTab === 1)) renderV2();
+          if (!v2.activeTile || v2.activeTile === 'photos' || v2.activeTile === 'expenses' || (v2.activeTile === 'dispatch' && v2.activeSubTab === 0) || (v2.activeTile === 'roster' && v2.activeSubTab === 1)) renderV2();
           else {
             getLiveCounts();
             const badge = document.querySelector('#v2-switchboard-mount .role-pill');
@@ -1888,7 +2039,7 @@
     }
   };
 
-  // --- Discreet Bug Report Modal (v2.2.14) ---
+  // --- Discreet Bug Report Modal (v2.2.18) ---
   window.magbV2OpenBugModal = () => {
     const existing = document.getElementById('v2-bug-modal');
     if (existing) existing.remove();
@@ -1931,7 +2082,7 @@
         action: 'reportAppBug',
         description: desc,
         appName: 'MAGB Executive Portal',
-        version: 'v2.2.14',
+        version: 'v2.2.18',
         skin: v2.skin,
         activeTile: v2.activeTile ? `${v2.activeTile} (sub ${v2.activeSubTab})` : 'Home',
         reporterName: (typeof getSignedInExecName === 'function' ? getSignedInExecName() : '') || role.email || 'Exec User',

@@ -847,37 +847,30 @@
       if (['donations', 'dues', 'invoices', 'etsy'].includes(sub)) {
         incomeSubPill = sub;
         sub = 'income';
-      } else if (sub === 'deposits') {
+      } else if (sub === 'deposits' || sub === 'expenses' || sub === 'budgets') {
         sub = 'summary';
       } else if (sub === 'disbursements') {
         sub = 'charities';
-      } else if (sub === 'budgets') {
-        sub = 'expenses';
       }
+      if (!['summary', 'income', 'charities'].includes(sub)) sub = 'summary';
       finSubTab = sub;
       try { localStorage.setItem('magb_exec_fin_sub', sub); } catch (_e) {}
-      document.getElementById('exp-sort-select')?.addEventListener('change', () => renderExpenses());
-      document.getElementById('donations-type-filter')?.addEventListener('change', () => { if (listPagerState.donations) listPagerState.donations.page = 1; renderTreasury(); });
-      document.getElementById('donations-search')?.addEventListener('input', () => { if (listPagerState.donations) listPagerState.donations.page = 1; renderTreasury(); });
-      document.querySelectorAll('[data-exp-filter]').forEach((b) => b.addEventListener('click', () => setExpenseFilter(b.dataset.expFilter)));
+      if (!window._finSubListenersBound) {
+        window._finSubListenersBound = true;
+        document.getElementById('exp-sort-select')?.addEventListener('change', () => renderExpenses());
+        document.getElementById('donations-type-filter')?.addEventListener('change', () => { if (listPagerState.donations) listPagerState.donations.page = 1; renderTreasury(); });
+        document.getElementById('donations-search')?.addEventListener('input', () => { if (listPagerState.donations) listPagerState.donations.page = 1; renderTreasury(); });
+        document.querySelectorAll('[data-exp-filter]').forEach((b) => b.addEventListener('click', () => setExpenseFilter(b.dataset.expFilter)));
+      }
       document.querySelectorAll('[data-fin-sub]').forEach((b) => {
         const active = b.dataset.finSub === sub;
         b.className = active ? 'px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950' : 'px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300';
       });
-      const isExp = sub === 'expenses';
-      document.getElementById('panel-expenses').classList.toggle('hidden', !isExp);
-      document.getElementById('panel-treasury').classList.toggle('hidden', isExp);
-      const incomeBar = document.getElementById('income-pills-bar');
-      if (incomeBar) incomeBar.classList.toggle('hidden', sub !== 'income');
+      document.getElementById('panel-expenses')?.classList.add('hidden');
+      document.getElementById('panel-treasury')?.classList.remove('hidden');
+      switchTreasurySubTab(sub);
       if (sub === 'summary') renderExpenses();
-      if (isExp) {
-        renderExpenses();
-      } else if (sub === 'income') {
-        switchIncomePill(incomeSubPill);
-      } else {
-        switchTreasurySubTab(sub);
-        renderTreasury();
-      }
+      renderTreasury();
     }
 
     function switchCommsSubTab(sub) {
@@ -1084,6 +1077,8 @@
       document.getElementById('stat-inv-paid').textContent = fmtMoney(paid);
       document.getElementById('stat-inv-outstanding').textContent = fmtMoney(Math.max(0, outstanding));
       document.getElementById('stat-inv-count').textContent = String(items.length);
+      const invHdr = document.getElementById('tr-hdr-invoices');
+      if (invHdr) invHdr.textContent = `${items.length} ${items.length === 1 ? 'invoice' : 'invoices'} • ${fmtMoney(total)}`;
       listEl.innerHTML = '';
       if (!items.length) {
         listEl.innerHTML = '<div class="bg-slate-900 border border-slate-800 p-4 text-xs text-slate-400">No invoices logged yet for this year. Click "+ New Invoice" or "+ Invoice" on an event card to create one.</div>';

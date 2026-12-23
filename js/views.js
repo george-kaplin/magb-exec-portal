@@ -110,6 +110,20 @@
         container.innerHTML = '<p class="text-xs text-slate-400 italic">No event requests in the intake pipeline yet. Click + New Request to log one.</p>';
         return;
       }
+      let closedIntakeList = null;
+      let closedIntakeCount = 0;
+      const getClosedIntakeParent = () => {
+        if (!closedIntakeList) {
+          const det = document.createElement('details');
+          det.className = 'col-span-full bg-slate-900/70 border border-slate-800 rounded-xl p-3 mt-2';
+          det.innerHTML = `<summary class="cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-bold text-slate-300"><span>📁 Promoted &amp; Declined Leads (<span data-closed-cnt>0</span>)</span><span class="text-[11px] font-normal text-slate-400">Tap to expand</span></summary><div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3" data-closed-body></div>`;
+          closedIntakeList = det;
+        }
+        closedIntakeCount++;
+        const cntEl = closedIntakeList.querySelector('[data-closed-cnt]');
+        if (cntEl) cntEl.textContent = String(closedIntakeCount);
+        return closedIntakeList.querySelector('[data-closed-body]');
+      };
       items.forEach((r) => {
         const idx = state.intake.indexOf(r);
         const stage = r['Stage'] || 'New Request';
@@ -170,8 +184,13 @@
         });
         card.querySelector('[data-action="edit"]').addEventListener('click', () => openRecordModal('intake', idx));
         card.querySelector('[data-action="delete"]').addEventListener('click', () => requestDelete('intake', idx, r['Event Name'] || 'Event Request'));
-        container.appendChild(card);
+        if (intakeFilter !== 'archived' && (isPromoted || isDeclined)) {
+          getClosedIntakeParent().appendChild(card);
+        } else {
+          container.appendChild(card);
+        }
       });
+      if (closedIntakeList) container.appendChild(closedIntakeList);
     }
 
     function promoteIntakeToEvent(idx) {
@@ -1019,6 +1038,25 @@
         targetParent.appendChild(card);
       };
 
+      let pastDrawer = null;
+      let pastCount = 0;
+      const getPastParent = (nAdd = 1) => {
+        if (!pastDrawer) {
+          const det = document.createElement('details');
+          det.className = 'bg-slate-900/70 border border-slate-800 rounded-xl p-3 mt-2';
+          det.innerHTML = `<summary class="cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-bold text-slate-300"><span>📁 Past / Completed Events (<span data-past-cnt>0</span>)</span><span class="text-[11px] font-normal text-slate-400">Tap to expand</span></summary><div class="space-y-3 mt-3" data-past-body></div>`;
+          pastDrawer = det;
+        }
+        pastCount += nAdd;
+        const cntEl = pastDrawer.querySelector('[data-past-cnt]');
+        if (cntEl) cntEl.textContent = String(pastCount);
+        return pastDrawer.querySelector('[data-past-body]');
+      };
+      const isEvtPast = (e) => {
+        const ed = normIsoDate(e['End Date'] || e['Start Date']);
+        return Boolean(ed && ed < TODAY_ISO);
+      };
+
       list.forEach((evt) => {
         const gn = getGroupName(evt);
         if (gn && groupCounts[gn] > 1) {
@@ -1046,11 +1084,14 @@
           `;
           const inner = box.querySelector('[data-group-cards]');
           groupEvts.forEach((ge) => renderEventCard(ge, inner));
-          container.appendChild(box);
+          const allPast = !q && evtSubTab !== 'feedback' && groupEvts.every(isEvtPast);
+          (allPast ? getPastParent(groupEvts.length) : container).appendChild(box);
         } else {
-          renderEventCard(evt, container);
+          const goPast = !q && evtSubTab !== 'feedback' && isEvtPast(evt);
+          renderEventCard(evt, goPast ? getPastParent(1) : container);
         }
       });
+      if (pastDrawer) container.appendChild(pastDrawer);
     }
 
 
@@ -1371,18 +1412,23 @@
 
     let trSubTab = 'summary';
     function switchTreasurySubTab(sub) {
-      trSubTab = sub;
-      document.getElementById('subpanel-fin-summary')?.classList.toggle('hidden', sub !== 'summary');
-      document.getElementById('finance-rockland-card')?.classList.toggle('hidden', sub !== 'summary');
-      document.getElementById('subpanel-tr-deposits').classList.toggle('hidden', sub !== 'summary');
-      document.getElementById('subpanel-tr-dues').classList.toggle('hidden', sub !== 'dues');
-      document.getElementById('subpanel-tr-invoices').classList.toggle('hidden', sub !== 'invoices');
-      document.getElementById('subpanel-tr-donations').classList.toggle('hidden', sub !== 'donations');
-      document.getElementById('subpanel-tr-etsy')?.classList.toggle('hidden', sub !== 'etsy');
-      document.getElementById('subpanel-tr-disbursements').classList.toggle('hidden', sub !== 'charities');
-      document.getElementById('subpanel-tr-charities').classList.toggle('hidden', sub !== 'charities');
+      const mode = ['donations', 'dues', 'invoices', 'etsy'].includes(sub) ? 'income' : (sub || 'summary');
+      trSubTab = mode;
+      const isSummary = mode === 'summary';
+      const isIncome = mode === 'income';
+      const isCharities = mode === 'charities';
+      document.getElementById('subpanel-fin-summary')?.classList.toggle('hidden', !isSummary);
+      document.getElementById('finance-rockland-card')?.classList.toggle('hidden', !isSummary);
+      document.getElementById('subpanel-tr-deposits')?.classList.toggle('hidden', !isSummary);
+      document.getElementById('subpanel-tr-all-expenses')?.classList.toggle('hidden', !isSummary);
+      document.getElementById('subpanel-tr-donations')?.classList.toggle('hidden', !isIncome);
+      document.getElementById('subpanel-tr-dues')?.classList.toggle('hidden', !isIncome);
+      document.getElementById('subpanel-tr-invoices')?.classList.toggle('hidden', !isIncome);
+      document.getElementById('subpanel-tr-etsy')?.classList.toggle('hidden', !isIncome);
+      document.getElementById('subpanel-tr-disbursements')?.classList.toggle('hidden', !isCharities);
+      document.getElementById('subpanel-tr-charities')?.classList.toggle('hidden', !isCharities);
       const sortEl = document.getElementById('treasury-sort');
-      if (sortEl) sortEl.classList.toggle('hidden', sub === 'charities');
+      if (sortEl) sortEl.classList.toggle('hidden', isCharities);
     }
 
     let memSubTab = 'all';
@@ -1696,8 +1742,12 @@
     function renderExpenses() {
       const yearRows = (state.expenses || []).filter((e) => matchesFinanceYear(e['Expense Date']));
       const total = yearRows.reduce((sum, e) => sum + parseFloat(String(e['Amount'] || 0).replace(/[^0-9.-]/g, '') || 0), 0);
-      document.getElementById('stat-exp-total').textContent = fmtMoney(total);
-      document.getElementById('stat-exp-count').textContent = yearRows.length;
+      const expTotEl = document.getElementById('stat-exp-total');
+      if (expTotEl) expTotEl.textContent = fmtMoney(total);
+      const expCntEl = document.getElementById('stat-exp-count');
+      if (expCntEl) expCntEl.textContent = yearRows.length;
+      const expHdrEl = document.getElementById('tr-hdr-expenses');
+      if (expHdrEl) expHdrEl.textContent = fmtMoney(total);
 
       let expRows = yearRows;
       if (expFilterMode === 'untagged') {
@@ -2154,6 +2204,12 @@
       document.getElementById('stat-tr-donations').textContent = fmtMoney(donTotal);
       document.getElementById('stat-tr-disbursed').textContent = fmtMoney(disbTotal);
       document.getElementById('stat-tr-charities').textContent = validCharities.length;
+      const depHdr = document.getElementById('tr-hdr-deposits');
+      if (depHdr) depHdr.textContent = `${yrDeposits.length} ${yrDeposits.length === 1 ? 'entry' : 'entries'} • ${fmtMoney(depTotal)}`;
+      const donCntHdr = document.getElementById('tr-hdr-donations-cnt');
+      if (donCntHdr) donCntHdr.textContent = String(yrDonations.length);
+      const disbHdr = document.getElementById('tr-hdr-disbursements');
+      if (disbHdr) disbHdr.textContent = `${yrDisbursements.length} ${yrDisbursements.length === 1 ? 'payout' : 'payouts'} • ${fmtMoney(disbTotal)}`;
 
       const expCatEl = document.getElementById('fin-exp-by-cat');
       const expTagEl = document.getElementById('fin-exp-by-tag');
@@ -2266,15 +2322,21 @@
       if (trigBtn) {
         trigBtn.textContent = syncMeta.triggerActive ? '✓ Hourly Zeffy Sync Active' : '⚡ Enable Hourly Zeffy Sync';
       }
+      const verTopEl = document.getElementById('stat-bank-verified-top');
+      const bankHdrEl = document.getElementById('tr-hdr-bank');
       if (savedBank && !isNaN(parseFloat(savedBank.balance))) {
         const bal = parseFloat(savedBank.balance);
         if (verEl) verEl.textContent = fmtMoney(bal);
+        if (verTopEl) verTopEl.textContent = fmtMoney(bal);
+        if (bankHdrEl) bankHdrEl.textContent = fmtMoney(bal);
         if (asOfEl) asOfEl.textContent = savedBank.asOf ? 'As of ' + savedBank.asOf : '';
         if (availEl) availEl.textContent = fmtMoney(bal - projAllocatedTotal);
         const inp = document.getElementById('verified-bank-input');
         if (inp && !inp.value) inp.value = bal.toFixed(2);
       } else {
         if (verEl) verEl.textContent = 'Not set';
+        if (verTopEl) verTopEl.textContent = 'Not set';
+        if (bankHdrEl) bankHdrEl.textContent = 'Not set';
         if (asOfEl) asOfEl.textContent = '';
         if (availEl) availEl.textContent = '—';
       }
@@ -2303,6 +2365,8 @@
       if (document.getElementById('stat-dues-paid')) document.getElementById('stat-dues-paid').textContent = duesPaidMembers.length;
       if (document.getElementById('stat-dues-unpaid')) document.getElementById('stat-dues-unpaid').textContent = duesUnpaidMembers.length;
       if (document.getElementById('stat-dues-unmatched')) document.getElementById('stat-dues-unmatched').textContent = unmatchedDues.length;
+      const duesHdr = document.getElementById('tr-hdr-dues');
+      if (duesHdr) duesHdr.textContent = `${duesPaidMembers.length} paid / ${duesUnpaidMembers.length} unpaid • ${fmtMoney(duesTotal)}`;
 
       const umBox = document.getElementById('dues-unmatched-box');
       const umList = document.getElementById('dues-unmatched-list');
@@ -2509,6 +2573,7 @@
         const revEl = document.getElementById('etsy-stat-rev'); if (revEl) revEl.textContent = fmtMoney(totalEtsyRev);
         const ordEl = document.getElementById('etsy-stat-orders'); if (ordEl) ordEl.textContent = String(filteredEtsy.length);
         const avgEl = document.getElementById('etsy-stat-avg'); if (avgEl) avgEl.textContent = fmtMoney(avgEtsy);
+        const etsyHdr = document.getElementById('tr-hdr-etsy'); if (etsyHdr) etsyHdr.textContent = `${filteredEtsy.length} ${filteredEtsy.length === 1 ? 'order' : 'orders'} • ${fmtMoney(totalEtsyRev)}`;
 
         const itemCounts = new Map();
         filteredEtsy.forEach((d) => {
@@ -2926,6 +2991,20 @@
       });
       const container = document.getElementById('projects-list');
       container.innerHTML = '';
+      let doneProjDrawer = null;
+      let doneProjCnt = 0;
+      const getDoneProjParent = () => {
+        if (!doneProjDrawer) {
+          const det = document.createElement('details');
+          det.className = 'col-span-full bg-slate-900/70 border border-slate-800 rounded-xl p-3 mt-2';
+          det.innerHTML = `<summary class="cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-bold text-lime-300"><span>✅ Completed Builds (<span data-done-cnt>0</span>)</span><span class="text-[11px] font-normal text-slate-400">Tap to expand</span></summary><div class="space-y-3 mt-3" data-done-body></div>`;
+          doneProjDrawer = det;
+        }
+        doneProjCnt++;
+        const cntEl = doneProjDrawer.querySelector('[data-done-cnt]');
+        if (cntEl) cntEl.textContent = String(doneProjCnt);
+        return doneProjDrawer.querySelector('[data-done-body]');
+      };
       list.forEach((p) => {
         const idx = state.projects.indexOf(p);
         const needsHelp = (p['Help Wanted'] || '').toLowerCase().includes('yes');
@@ -2977,8 +3056,10 @@
             showToast(`${name} is already volunteering here.`, true);
           }
         });
-        container.appendChild(card);
+        if (isDone) getDoneProjParent().appendChild(card);
+        else container.appendChild(card);
       });
+      if (doneProjDrawer) container.appendChild(doneProjDrawer);
     }
 
     const SHEET_MAP = {
