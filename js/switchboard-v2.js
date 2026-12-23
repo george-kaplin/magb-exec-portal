@@ -17,7 +17,7 @@
   const ECTO_SPRITES = {
     gb1984:    './icons/ecto_1984_clean.png',
     synthwave: 'https://lh3.googleusercontent.com/d/11O-DU2708l5xjrfOF6-fzeY3hb_Z0g0w',
-    rgb:       './icons/ecto_rgb.png',
+    rgb:       './icons/ecto_rgb.png?v=2.2.3',
     atc:       './icons/ecto_2016.png',
     sumerian:  './icons/ecto_gozer_clean.png'
   };
@@ -31,11 +31,11 @@
   ];
 
   const SKIN_ICONS = {
-    gb1984:    { events:'15', rsvp:'2', photos:'20', dispatch:'7', janine:'44', polls:'9', roster:'16', merch:'21', workshop:'5', expenses:'18', docs:'48', settings:'45', treasury:'32', signoff:'1' },
-    synthwave: { events:'synth_ferrari', rsvp:'sw_2', photos:'sw_20', dispatch:'sw_7', janine:'sw_44', polls:'sw_9', roster:'sw_16', merch:'sw_merch', workshop:'sw_5', expenses:'sw_18', docs:'sw_48', settings:'sw_45', treasury:'sw_32', signoff:'sw_1' },
-    rgb:       { events:'rgb_ecto', rsvp:'42', photos:'rgb_egon', dispatch:'rgb_dispatch', janine:'30', polls:'rgb_polls', roster:'27', merch:'rgb_merch', workshop:'23', expenses:'rgb_expenses', docs:'rgb_docs', settings:'46', treasury:'rgb_treasury', signoff:'41' },
-    atc:       { events:'28', rsvp:'43', photos:'atc_kevin_sax', dispatch:'atc_dispatch', janine:'31', polls:'atc_polls', roster:'24', merch:'atc_merch', workshop:'22', expenses:'atc_expenses', docs:'atc_docs', settings:'47', treasury:'atc_treasury', signoff:'29' },
-    sumerian:  { events:'gozer_ecto', rsvp:'40', photos:'39', dispatch:'33', janine:'25', polls:'37', roster:'8', merch:'35', workshop:'13', expenses:'sumerian_expenses', docs:'53', settings:'36', treasury:'38', signoff:'14' }
+    gb1984:    { events:'15', rsvp:'2', photos:'20', dispatch:'7', janine:'44', polls:'9', roster:'16', merch:'21', workshop:'5', expenses:'18', docs:'48', settings:'45', treasury:'32', signoff:'1', reports:'reports_gb' },
+    synthwave: { events:'synth_ferrari', rsvp:'sw_2', photos:'sw_20', dispatch:'sw_7', janine:'sw_44', polls:'sw_9', roster:'sw_16', merch:'sw_merch', workshop:'sw_5', expenses:'sw_18', docs:'sw_48', settings:'sw_45', treasury:'sw_32', signoff:'sw_1', reports:'reports_sw' },
+    rgb:       { events:'rgb_ecto', rsvp:'42', photos:'rgb_egon', dispatch:'rgb_dispatch', janine:'30', polls:'rgb_polls', roster:'27', merch:'rgb_merch', workshop:'23', expenses:'rgb_expenses', docs:'rgb_docs', settings:'46', treasury:'rgb_treasury', signoff:'41', reports:'reports_rgb' },
+    atc:       { events:'28', rsvp:'43', photos:'atc_kevin_sax', dispatch:'atc_dispatch', janine:'31', polls:'atc_polls', roster:'24', merch:'atc_merch', workshop:'22', expenses:'atc_expenses', docs:'atc_docs', settings:'47', treasury:'atc_treasury', signoff:'29', reports:'reports_atc' },
+    sumerian:  { events:'gozer_ecto', rsvp:'40', photos:'39', dispatch:'33', janine:'25', polls:'37', roster:'8', merch:'35', workshop:'13', expenses:'sumerian_expenses', docs:'53', settings:'36', treasury:'38', signoff:'14', reports:'reports_sumerian' }
   };
 
   const SUBNAV_ICONS = {
@@ -61,14 +61,15 @@
     { id:'docs',     bank:'firehouse', title:'Docs',      sub:"Tobin's Guide",       subtabs:[] },
     { id:'settings', bank:'firehouse', title:'Settings',  sub:'Skins & Layout',      subtabs:[] },
     { id:'treasury', bank:'command',   title:'Treasury',  sub:'Deposits & Charity',  subtabs:['Overview & Bank', 'Income', 'Charities & Payouts'], treasurerOnly:true },
-    { id:'signoff',  bank:'command',   title:'Sign-Off',  sub:'Chief Approvals',     subtabs:[] }
+    { id:'signoff',  bank:'command',   title:'Sign-Off',  sub:'Chief Approvals',     subtabs:[] },
+    { id:'reports',  bank:'command',   title:'Reports',   sub:'Exports & AI Summaries', subtabs:[] }
   ];
 
   const SUMERIAN_LABELS = {
     events:'Portals', rsvp:'Summons', photos:'Visions', dispatch:'Screams',
     janine:'Oracle', polls:'Omens', roster:'Acolytes', merch:'Relics',
     workshop:'Forge', expenses:'Tithes', docs:'Scrolls', settings:'Rituals',
-    treasury:'Vault', signoff:'Decrees'
+    treasury:'Vault', signoff:'Decrees', reports:'Chronicles'
   };
 
   const v2 = {
@@ -101,7 +102,11 @@
       { role: 'bot', text: "Ghostbusters, whaddaya want? Ask me about upcoming troops, open tasks, crew stats — or tap 📎 to drop an Event Photo or Expense Receipt and I'll route it for you." }
     ],
     pendingDrop: null,
-    photoSearch: '', // { file, dataUrl, mode: 'photo'|'receipt', targetEvent, parsedReceipt, busy }
+    photoSearch: '',
+    photoCounts: (() => { try { return JSON.parse(localStorage.getItem('magb_v2_photo_counts') || '{}') || {}; } catch (_e) { return {}; } })(),
+    photoCountsLoading: false,
+    photoCountsLoaded: false,
+    janineThinking: false, // { file, dataUrl, mode: 'photo'|'receipt', targetEvent, parsedReceipt, busy }
     memberTileToggles: {
       events:true, rsvp:true, photos:true, dispatch:true, janine:true, polls:true,
       roster:true, merch:true, workshop:true, receipts:true, expenses:true, docs:true, settings:true
@@ -112,6 +117,11 @@
 
   // --- Lightweight Web Audio 8-Bit Chiptune SFX (OFF by default) ---
   let audioCtx = null;
+  function syncLegacySfxFlag() {
+    try { if (typeof window.magbSetSfxEnabled === 'function') window.magbSetSfxEnabled(!!v2.sfxOn); } catch (_e) {}
+  }
+  syncLegacySfxFlag();
+
   function playSfx(type) {
     if (!v2.sfxOn) return;
     try {
@@ -120,25 +130,69 @@
       if (!audioCtx) audioCtx = new AC();
       if (audioCtx.state === 'suspended') audioCtx.resume();
       const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'square';
+      const tone = (freq, startOff, dur, wave, vol) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = wave || 'square';
+        osc.frequency.setValueAtTime(freq, now + startOff);
+        gain.gain.setValueAtTime(vol || 0.05, now + startOff);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + startOff + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + startOff);
+        osc.stop(now + startOff + dur + 0.01);
+      };
       if (type === 'open') {
-        osc.frequency.setValueAtTime(523.25, now);
-        osc.frequency.setValueAtTime(783.99, now + 0.05);
+        // PKE dual-chirp
+        tone(523.25, 0.00, 0.055, 'square', 0.045);
+        tone(783.99, 0.045, 0.065, 'square', 0.05);
+        tone(1046.5, 0.095, 0.08, 'triangle', 0.055);
       } else if (type === 'back') {
-        osc.frequency.setValueAtTime(440, now);
-        osc.frequency.setValueAtTime(329.63, now + 0.05);
+        // Descending power-down
+        tone(493.88, 0.00, 0.05, 'square', 0.045);
+        tone(329.63, 0.045, 0.06, 'square', 0.045);
+        tone(220.0, 0.095, 0.08, 'triangle', 0.04);
+      } else if (type === 'confirm') {
+        // 3-note Proton Power-Up arpeggio
+        tone(523.25, 0.00, 0.05, 'square', 0.045);
+        tone(659.25, 0.045, 0.05, 'square', 0.045);
+        tone(783.99, 0.09, 0.055, 'square', 0.05);
+        tone(1046.5, 0.135, 0.10, 'triangle', 0.06);
+      } else if (type === 'delete') {
+        // Low ghost-trap thud
+        tone(220.0, 0.00, 0.07, 'sawtooth', 0.05);
+        tone(123.47, 0.06, 0.11, 'sawtooth', 0.05);
+      } else if (type === 'toggle') {
+        // Crisp mechanical switch clack
+        tone(740.0, 0.00, 0.035, 'triangle', 0.05);
+        tone(587.33, 0.03, 0.045, 'square', 0.035);
+      } else if (type === 'tab' || type === 'subtab') {
+        // Quick arcade subtab tick
+        tone(659.25, 0.00, 0.04, 'square', 0.04);
+        tone(880.0, 0.035, 0.05, 'triangle', 0.045);
       } else {
-        osc.frequency.setValueAtTime(660, now);
+        // Subtle UI button tap
+        tone(540.0, 0.00, 0.04, 'triangle', 0.045);
       }
-      gain.gain.setValueAtTime(0.06, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.13);
     } catch (_e) {}
+  }
+
+  if (!window.__magbV2SfxDelegated) {
+    window.__magbV2SfxDelegated = true;
+    document.addEventListener('click', (e) => {
+      if (!v2.sfxOn) return;
+      const btn = e.target && e.target.closest ? e.target.closest('button, [role="button"], a.hq-btn') : null;
+      if (!btn || btn.disabled) return;
+      const oc = String(btn.getAttribute('onclick') || '');
+      if (btn.classList.contains('switch-key') || btn.classList.contains('subtab') || btn.classList.contains('skin-card') ||
+          /magbV2(OpenTile|GoHome|SelectSubTab|SetSkin|Toggle)\b/.test(oc)) return;
+      const txt = (btn.textContent || btn.getAttribute('aria-label') || '').toLowerCase();
+      if (/delete|remove|trash|clear|revoke|sign out/.test(txt)) playSfx('delete');
+      else if (/save|approve|submit|send|export|csv|pdf|email|ai|push|confirm|add |create/.test(txt)) playSfx('confirm');
+      else if (/cancel|close|back|←|✕|×/.test(txt)) playSfx('back');
+      else if (/toggle|on|off|shown|hidden/.test(txt)) playSfx('toggle');
+      else playSfx('tap');
+    }, true);
   }
 
   function getLiveState() {
@@ -188,19 +242,90 @@
     return `./icons/${key}.png`;
   }
 
+  function getCurrentExecIdentity() {
+    let name = '';
+    try { if (typeof getSignedInExecName === 'function') name = String(getSignedInExecName() || '').trim(); } catch (_e) {}
+    const email = getRoleInfo().email || '';
+    return { name: name.toLowerCase(), email: email.toLowerCase() };
+  }
+
+  function hasExecVotedPoll(p, idInfo) {
+    if (!p) return false;
+    const me = idInfo.name;
+    const myEmail = idInfo.email;
+    const matchesMe = (s) => {
+      const v = String(s || '').trim().toLowerCase();
+      if (!v) return false;
+      if (me && me !== 'executive' && (v === me || v.includes(me) || me.includes(v))) return true;
+      if (myEmail && v === myEmail) return true;
+      return false;
+    };
+    const isMc = String(p['Poll Type'] || '').trim() === 'Multiple Choice';
+    if (isMc) {
+      try {
+        const raw = p['Options'];
+        const obj = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        const votes = (obj && obj.votes && typeof obj.votes === 'object') ? obj.votes : {};
+        if (Object.keys(votes).some(matchesMe)) return true;
+      } catch (_e) {}
+    } else {
+      const yeas = String(p['Yea'] || '').split(',').map(s => s.trim()).filter(Boolean);
+      const nays = String(p['Nay'] || '').split(',').map(s => s.trim()).filter(Boolean);
+      if ([...yeas, ...nays].some(matchesMe)) return true;
+    }
+    return false;
+  }
+
+  function getExecReadAlertsSet() {
+    try { return new Set(JSON.parse(localStorage.getItem('magb_exec_read_alerts_v1') || '[]').map(String)); } catch (_e) { return new Set(); }
+  }
+
+  function markExecAlertsRead() {
+    const st = getLiveState();
+    const alerts = Array.isArray(st.alerts) ? st.alerts : [];
+    const readSet = getExecReadAlertsSet();
+    let changed = false;
+    alerts.forEach(a => {
+      const k = String(a && (a['Alert ID'] || a._row) || '');
+      if (k && !readSet.has(k)) { readSet.add(k); changed = true; }
+    });
+    if (changed) {
+      try { localStorage.setItem('magb_exec_read_alerts_v1', JSON.stringify(Array.from(readSet).slice(-200))); } catch (_e) {}
+    }
+  }
+
+  function isTaskForExecUser(t, idInfo) {
+    if (!t || /done|complete|closed/i.test(String(t.Status || t.status || ''))) return false;
+    const assignee = String(t['Assigned To'] || t.assignedTo || t.Assignee || '').trim().toLowerCase();
+    if (!assignee || /^(all|anyone|unassigned|exec|board|team|everyone)$/i.test(assignee)) return true;
+    if (idInfo.name && idInfo.name !== 'executive' && (assignee.includes(idInfo.name) || idInfo.name.includes(assignee))) return true;
+    if (idInfo.email && assignee.includes(idInfo.email)) return true;
+    return false;
+  }
+
   function getLiveCounts() {
     const st = getLiveState();
+    const idInfo = getCurrentExecIdentity();
+    const readAlerts = getExecReadAlertsSet();
     const intakes = Array.isArray(st.intake) ? st.intake.filter(r => /new|pending|inquiry/i.test(String(r.Stage || r.Status || ''))).length : 0;
     const recruits = Array.isArray(st.members) ? st.members.filter(m => /pending|applicant|recruit/i.test(String(m.Status || '')) && !/^rookie$/i.test(String(m.Status || ''))).length : 0;
-    const tasks = Array.isArray(st.tasks) ? st.tasks.filter(t => !/done|complete|closed/i.test(String(t.Status || t.status || ''))).length : 0;
-    const alerts = Array.isArray(st.alerts) ? st.alerts.filter(a => a && !a.expired).length : 0;
-    const polls = Array.isArray(st.polls) ? st.polls.filter(p => !/closed|ended/i.test(String(p.Status || ''))).length : 0;
-    const approvals = Array.isArray(st.pendingUpdates) ? st.pendingUpdates.length : 0;
-    const total = intakes + recruits + tasks + approvals;
+    const tasks = Array.isArray(st.tasks) ? st.tasks.filter(t => isTaskForExecUser(t, idInfo)).length : 0;
+    const unreadAlerts = Array.isArray(st.alerts)
+      ? st.alerts.filter(a => {
+          if (!a || a.expired || /archived/i.test(String(a.Status || ''))) return false;
+          const k = String(a['Alert ID'] || a._row || '');
+          return !k || !readAlerts.has(k);
+        }).length
+      : 0;
+    const polls = Array.isArray(st.polls)
+      ? st.polls.filter(p => !/closed|ended/i.test(String(p.Status || '')) && !hasExecVotedPoll(p, idInfo)).length
+      : 0;
+    const approvals = Array.isArray(st.pendingUpdates) ? st.pendingUpdates.filter(x => String(x.Status || 'Pending').trim().toLowerCase() === 'pending').length : 0;
+    const total = intakes + recruits + tasks + unreadAlerts + polls + approvals;
     if (typeof window.magbUpdateAppBadge === 'function') window.magbUpdateAppBadge(total);
     return {
       events: intakes,
-      dispatch: tasks + (alerts > 0 ? 1 : 0),
+      dispatch: tasks + unreadAlerts,
       polls,
       roster: recruits,
       signoff: approvals,
@@ -291,16 +416,59 @@
     `;
   }
 
+  function normalizePhotoKey(name, dt) {
+    return String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  }
+  function lookupPhotoCount(name, dt) {
+    const key = normalizePhotoKey(name, dt);
+    if (!key) return null;
+    if (typeof v2.photoCounts[key] === 'number') return v2.photoCounts[key];
+    for (const [k, val] of Object.entries(v2.photoCounts || {})) {
+      if (typeof val !== 'number') continue;
+      const nk = normalizePhotoKey(k);
+      if (nk === key || (key.length >= 4 && nk.includes(key))) return val;
+    }
+    return v2.photoCountsLoaded ? 0 : null;
+  }
+  window.magbV2RecordPhotoCount = (name, dt, count) => {
+    const key = normalizePhotoKey(name, dt);
+    if (!key) return;
+    v2.photoCounts[key] = Number(count) || 0;
+    try { localStorage.setItem('magb_v2_photo_counts', JSON.stringify(v2.photoCounts)); } catch (_e) {}
+    if (v2.activeTile === 'photos') renderV2();
+  };
+  async function loadExecPhotoCounts() {
+    if (v2.photoCountsLoading || v2.photoCountsLoaded) return;
+    if (typeof postSheetAction !== 'function') return;
+    v2.photoCountsLoading = true;
+    if (v2.activeTile === 'photos') renderV2();
+    try {
+      const res = await postSheetAction({ action: 'listEventPhotoCounts' });
+      if (res && res.ok && res.counts && typeof res.counts === 'object') {
+        const next = { ...v2.photoCounts };
+        for (const [fname, cnt] of Object.entries(res.counts)) {
+          next[normalizePhotoKey(fname)] = Number(cnt) || 0;
+        }
+        v2.photoCounts = next;
+        v2.photoCountsLoaded = true;
+        try { localStorage.setItem('magb_v2_photo_counts', JSON.stringify(v2.photoCounts)); } catch (_e) {}
+      }
+    } catch (_e) {}
+    v2.photoCountsLoading = false;
+    if (v2.activeTile === 'photos') renderV2();
+  }
+
   function renderPhotosPanel() {
     const st = getLiveState();
     const esc = (x) => String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     const escJs = (x) => String(x == null ? '' : x).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
     const q = String(v2.photoSearch || '').trim().toLowerCase();
-    const allEvents = (Array.isArray(st.events) ? st.events.slice() : []).sort((a, b) => {
-      const da = String(a['Date'] || a['Event Date'] || a.date || '');
-      const db = String(b['Date'] || b['Event Date'] || b.date || '');
-      return db.localeCompare(da);
-    });
+    const toIso = (ev) => {
+      const raw = String(ev['Start Date'] || ev['Date'] || ev['Event Date'] || ev.date || '').trim();
+      if (typeof normIsoDate === 'function') return normIsoDate(raw) || '9999-12-31';
+      return raw || '9999-12-31';
+    };
+    const allEvents = (Array.isArray(st.events) ? st.events.slice() : []).sort((a, b) => toIso(a).localeCompare(toIso(b)));
     const filtered = allEvents.filter(e => {
       if (!q) return true;
       const hay = `${e['Event Name'] || e.title || ''} ${e['Date'] || e['Event Date'] || ''} ${e['City/Town'] || e['Location'] || ''}`.toLowerCase();
@@ -318,19 +486,31 @@
           <input type="text" value="${esc(v2.photoSearch)}" placeholder="Search events by name, date, or town..."
             oninput="window.magbV2SetPhotoSearch(this.value)"
             style="width:100%;box-sizing:border-box;background:#050811;color:#fff;border:1px solid var(--border-soft);padding:8px 10px;font-size:12.5px;margin-bottom:10px;" />
+          ${v2.photoCountsLoading ? `<div style="margin-bottom:10px;padding:7px 10px;border:1px solid var(--border-soft);background:rgba(5,8,18,0.65);font-size:11px;color:#cbd5e1;text-align:center;">📡 Checking album photo counts<span class="v2-thinking-dots"><span></span><span></span><span></span></span><div class="v2-pke-bar"></div></div>` : ''}
           <div id="v2-photos-event-list" style="display:flex;flex-direction:column;gap:8px;">
             ${filtered.length ? filtered.slice(0, 60).map(e => {
               const name = String(e['Event Name'] || e.title || 'Event').trim();
               const dt = String(e['Date'] || e['Event Date'] || e.date || '').trim();
               const loc = String(e['City/Town'] || e['Location'] || '').trim();
+              const cnt = lookupPhotoCount(name, dt);
+              const badgeHtml = cnt === null
+                ? (v2.photoCountsLoading
+                    ? `<span class="v2-album-badge">Scanning<span class="v2-thinking-dots"><span></span><span></span><span></span></span></span>`
+                    : `<span class="v2-album-badge">Tap to check</span>`)
+                : (cnt > 0
+                    ? `<span class="v2-album-badge has-photos">📸 ${cnt} ${cnt === 1 ? 'photo' : 'photos'}</span>`
+                    : `<span class="v2-album-badge">0 photos • Empty</span>`);
               return `
-                <div class="v2-recruit-row">
+                <div class="v2-photo-event-card">
                   <div>
                     <div style="font-weight:900;font-size:13px;color:#f8fafc;">${esc(name)}</div>
-                    <div style="font-size:11px;color:#94a3b8;">${esc([dt, loc].filter(Boolean).join(' • ') || 'Shared Drive Album')}</div>
+                    <div style="font-size:11px;color:#94a3b8;margin-top:2px;">${esc([dt, loc].filter(Boolean).join(' • ') || 'Shared Drive Album')}</div>
                   </div>
-                  <button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;border-color:#000;white-space:nowrap;"
-                    onclick="window.magbV2OpenEventPhotos('${escJs(name)}', '${escJs(dt)}')">📸 Photos</button>
+                  <div class="v2-photo-event-foot">
+                    ${badgeHtml}
+                    <button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;border-color:#000;white-space:nowrap;margin-left:auto;"
+                      onclick="window.magbV2OpenEventPhotos('${escJs(name)}', '${escJs(dt)}')">📸 Photos</button>
+                  </div>
                 </div>`;
             }).join('') : '<div style="font-size:12px;color:#94a3b8;padding:12px 0;text-align:center;">No matching events found.</div>'}
           </div>
@@ -349,15 +529,21 @@
     const intakes = Array.isArray(st.intake)
       ? st.intake.filter(r => /new|pending|inquiry/i.test(String(r.Stage || r.Status || '')))
       : [];
+    const idInfo = getCurrentExecIdentity();
+    const readAlerts = getExecReadAlertsSet();
     const tasks = Array.isArray(st.tasks)
-      ? st.tasks.filter(t => !/done|complete|closed/i.test(String(t.Status || t.status || '')))
+      ? st.tasks.filter(t => isTaskForExecUser(t, idInfo))
       : [];
     const polls = Array.isArray(st.polls)
-      ? st.polls.filter(p => !/closed|ended/i.test(String(p.Status || '')))
+      ? st.polls.filter(p => !/closed|ended/i.test(String(p.Status || '')) && !hasExecVotedPoll(p, idInfo))
       : [];
-    const approvals = Array.isArray(st.pendingUpdates) ? st.pendingUpdates : [];
+    const approvals = Array.isArray(st.pendingUpdates) ? st.pendingUpdates.filter(x => String(x.Status || 'Pending').trim().toLowerCase() === 'pending') : [];
     const alerts = Array.isArray(st.alerts)
-      ? st.alerts.filter(a => a && !a.expired && !/archived/i.test(String(a.Status || '')))
+      ? st.alerts.filter(a => {
+          if (!a || a.expired || /archived/i.test(String(a.Status || ''))) return false;
+          const k = String(a['Alert ID'] || a._row || '');
+          return !k || !readAlerts.has(k);
+        })
       : [];
 
     const totalItems = recruits.length + intakes.length + tasks.length + polls.length + approvals.length + alerts.length;
@@ -514,9 +700,10 @@
 
   function renderPendingRecruitsPanel() {
     const st = getLiveState();
-    const recruits = Array.isArray(st.members)
-      ? st.members.filter(m => /pending|applicant|recruit/i.test(String(m.Status || '')) && !/^rookie$/i.test(String(m.Status || '')))
-      : [];
+    const allMembers = Array.isArray(st.members) ? st.members : [];
+    const recruits = allMembers
+      .map((m, idx) => ({ m, idx }))
+      .filter(({ m }) => /pending|applicant|recruit/i.test(String(m.Status || '')) && !/^rookie$/i.test(String(m.Status || '')));
     if (!recruits.length) {
       return `
         <div class="v2-custom-panel">
@@ -526,26 +713,51 @@
           </div>
         </div>`;
     }
+    const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     return `
       <div class="v2-custom-panel">
         <div class="v2-card">
-          <h3>Pending Recruits (${recruits.length}) — 1-Click Approve to Rookie</h3>
-          ${recruits.map(r => {
-            const name = String(r['Full Name'] || 'Applicant').replace(/</g, '&lt;');
-            const email = String(r['Email Address'] || '').replace(/</g, '&lt;');
-            const city = String(r['City/Town'] || r.City || '').replace(/</g, '&lt;');
+          <h3>Pending Recruits (${recruits.length}) — Review, Approve, or Delete</h3>
+          ${recruits.map(({ m: r, idx }) => {
+            const rawName = String(r['Full Name'] || 'Applicant');
+            const name = esc(rawName);
+            const email = esc(r['Email Address'] || '');
+            const phone = esc(r['Phone Number'] || r.Phone || '');
+            const city = esc(r['City/Town'] || r.City || '');
+            const stCode = esc(r['State'] || '');
+            const loc = [city, stCode].filter(Boolean).join(', ');
+            const discord = esc(r['Discord Handle'] || r.Discord || '');
+            const gear = esc(r['Gear / Equipment'] || r['Gear / Props'] || r.Gear || '');
+            const notes = esc(r['Notes'] || r['Application Notes'] || '');
             const mid = String(r['Member ID'] || '').replace(/'/g, '');
             const row = Number(r._row) || 0;
+            const safeJsName = rawName.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+            const metaLine = [email, phone, loc].filter(Boolean).join(' • ');
+            const extraBits = [];
+            if (discord) extraBits.push(`Discord: ${discord}`);
+            if (gear) extraBits.push(`Gear: ${gear}`);
+            if (notes) extraBits.push(notes);
             return `
-              <div class="v2-recruit-row">
-                <div>
+              <div class="v2-recruit-row" style="flex-direction:column;align-items:stretch;gap:8px;">
+                <div style="min-width:0;">
                   <div style="font-weight:900;font-size:13.5px;color:#f8fafc;">${name}</div>
-                  <div style="font-size:11.5px;color:#94a3b8;">${email}${city ? ' • ' + city : ''}</div>
+                  ${metaLine ? `<div style="font-size:11.5px;color:#94a3b8;margin-top:2px;overflow-wrap:anywhere;">${metaLine}</div>` : ''}
+                  ${extraBits.length ? `<div style="font-size:11px;color:#cbd5e1;margin-top:4px;line-height:1.35;overflow-wrap:anywhere;">${extraBits.join(' • ')}</div>` : ''}
                 </div>
-                <button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;border-color:#000;"
-                  onclick="window.magbV2ApproveRecruit(${row}, '${mid}', '${name.replace(/'/g, "\\'")}')">
-                  ✓ Approve → Rookie
-                </button>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+                  <button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;border-color:#000;"
+                    onclick="window.magbV2ApproveRecruit(${row}, '${mid}', '${safeJsName}')">
+                    ✓ Approve → Rookie
+                  </button>
+                  <button type="button" class="hq-btn"
+                    onclick="window.magbV2ViewRecruit(${idx})">
+                    👁 View / Edit
+                  </button>
+                  <button type="button" class="hq-btn" style="color:#fca5a5;border-color:rgba(248,113,113,0.55);"
+                    onclick="window.magbV2DeleteRecruit(${idx}, '${safeJsName}')">
+                    🗑 Delete
+                  </button>
+                </div>
               </div>`;
           }).join('')}
         </div>
@@ -595,26 +807,165 @@
           </div>
         </div>`;
     }
+    const repIcon = iconSrc('janine');
+    const repName = isKevin ? 'Ask Kevin' : 'Ask Janine';
     return `
       <div class="v2-custom-panel">
-        <div class="v2-card">
-          <h3>${isKevin ? 'Ask Kevin — HQ Receptionist & Photo/Receipt Drop' : 'Ask Janine — HQ Receptionist & Photo/Receipt Drop'}</h3>
+        <div class="v2-card v2-janine-card">
+          <div class="v2-janine-head">
+            <img class="v2-janine-avatar" src="${repIcon}" alt="${repName}" />
+            <div class="v2-janine-head-text">
+              <h3>${repName}</h3>
+              <p>HQ Receptionist • Photo &amp; Receipt Drop</p>
+            </div>
+          </div>
           <div class="v2-janine-log" id="v2-janine-log">
-            ${v2.janineMessages.map(m => `<div class="v2-msg ${m.role}">${String(m.text).replace(/</g, '&lt;').replace(/\n/g, '<br/>')}</div>`).join('')}
+            ${v2.janineMessages.map(m => m.role === 'bot'
+              ? `<div class="v2-msg-row bot"><img class="v2-msg-avatar" src="${repIcon}" alt="" /><div class="v2-msg bot">${String(m.text).replace(/</g, '&lt;').replace(/\n/g, '<br/>')}</div></div>`
+              : `<div class="v2-msg user">${String(m.text).replace(/</g, '&lt;').replace(/\n/g, '<br/>')}</div>`
+            ).join('')}
+            ${v2.janineThinking ? `
+              <div class="v2-msg-row bot">
+                <img class="v2-msg-avatar" src="${repIcon}" alt="" />
+                <div class="v2-msg bot" style="min-width:170px;">
+                  <span>${isKevin ? 'Kevin is looking into it' : 'Janine is checking HQ'}</span><span class="v2-thinking-dots"><span></span><span></span><span></span></span>
+                  <div class="v2-pke-bar" style="margin:6px 0 0;max-width:160px;"></div>
+                </div>
+              </div>` : ''}
           </div>
           <div class="v2-janine-composer">
-            <label class="hq-btn" title="Drop Event Photo or Expense Receipt" style="cursor:pointer;">
+            <label class="hq-btn v2-janine-clip" title="Drop Event Photo or Expense Receipt" style="cursor:pointer;">
               📎
               <input type="file" accept="image/*" style="display:none;" onchange="window.magbV2HandleDropFile(this)" />
             </label>
-            <input id="v2-janine-input" type="text" placeholder="${isKevin ? 'Ask Kevin or drop a photo/receipt...' : 'Ask Janine or drop a photo/receipt...'}"
+            <input id="v2-janine-input" type="text" placeholder="${isKevin ? 'Ask Kevin or drop a photo...' : 'Ask Janine or drop a photo...'}"
               onkeydown="if(event.key==='Enter'){window.magbV2SendJanine();}" />
-            <button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;border-color:#000;" onclick="window.magbV2SendJanine()">Send</button>
+            <button type="button" class="hq-btn v2-janine-send" style="background:var(--accent);color:#05060a;border-color:#000;" ${v2.janineThinking ? 'disabled' : ''} onclick="window.magbV2SendJanine()">${v2.janineThinking ? '...' : 'Send'}</button>
           </div>
           ${confirmHtml}
         </div>
       </div>`;
   }
+
+  function renderReportsPanel() {
+    const role = getRoleInfo();
+    const curYear = (() => {
+      const sel = document.getElementById('finance-year-select');
+      return sel && sel.value ? sel.value : String(new Date().getFullYear());
+    })();
+    const yearOpts = (() => {
+      const sel = document.getElementById('finance-year-select');
+      if (sel && sel.options && sel.options.length) {
+        return Array.from(sel.options).map(o => `<option value="${esc(o.value)}" ${o.value === curYear ? 'selected' : ''}>${esc(o.textContent)}</option>`).join('');
+      }
+      const y = new Date().getFullYear();
+      return [y, y - 1, y - 2, 'ALL'].map(v => `<option value="${v}" ${String(v) === curYear ? 'selected' : ''}>${v === 'ALL' ? 'All Years' : v}</option>`).join('');
+    })();
+
+    const card = (title, desc, badge, buttonsHtml) => `
+      <div style="background:rgba(2,6,23,0.68);border:2px solid var(--border);padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+        <div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+            <strong style="font-size:13px;color:var(--text-main);">${title}</strong>
+            ${badge ? `<span style="font-size:10px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;padding:2px 6px;border:1px solid var(--accent);color:var(--accent);">${badge}</span>` : ''}
+          </div>
+          <p style="font-size:11.5px;color:#94a3b8;line-height:1.45;margin:0;">${desc}</p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          ${buttonsHtml}
+        </div>
+      </div>`;
+
+    return `
+      <div class="v2-custom-panel">
+        <div class="v2-card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+          <div>
+            <h3 style="margin:0 0 2px 0;">${v2.skin === 'sumerian' ? 'Chronicles & Exports' : 'Reports & Exports Hub'}</h3>
+            <p style="font-size:11.5px;color:#94a3b8;margin:0;">Every CSV, printable PDF, emailed packet, and AI executive summary in one clean place.</p>
+          </div>
+          <label style="display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;">
+            <span>Report Year:</span>
+            <select class="hq-btn" style="padding:6px 10px;" onchange="window.magbV2SetReportYear(this.value)">
+              ${yearOpts}
+            </select>
+          </label>
+        </div>
+
+        <div class="v2-card">
+          <h3>Operations &amp; Crew Reports</h3>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;">
+            ${card(
+              'Merchandise & Inventory Valuation',
+              'Full catalog stock, SKUs, storage locations, unit cost, retail value totals, and low-stock count.',
+              'Live Stock',
+              `<button type="button" class="hq-btn" onclick="window.magbRunReport('merch','csv')">⬇ CSV</button>
+               <button type="button" class="hq-btn" onclick="window.magbRunReport('merch','pdf')">🖨️ Print / PDF</button>
+               <button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;border-color:#000;" onclick="window.magbRunReport('merch','email')">✉️ Email</button>`
+            )}
+            ${card(
+              'Active Roster & Dues Directory',
+              `Active crew, rookies, and applicants with contact details, roles, Discord handles, and ${curYear} dues status.`,
+              curYear,
+              `<button type="button" class="hq-btn" onclick="window.magbRunReport('roster','csv')">⬇ CSV</button>
+               <button type="button" class="hq-btn" onclick="window.magbRunReport('roster','pdf')">🖨️ Print / PDF</button>`
+            )}
+            ${card(
+              'Season Events & Attendance',
+              `Scheduled and completed ${curYear} troops with venues, event leads, and In / Maybe / Out RSVP headcounts.`,
+              curYear,
+              `<button type="button" class="hq-btn" onclick="window.magbRunReport('events','csv')">⬇ CSV</button>
+               <button type="button" class="hq-btn" onclick="window.magbRunReport('events','pdf')">🖨️ Print / PDF</button>`
+            )}
+            ${card(
+              '✨ AI Event Feedback Summary',
+              'Synthesizes post-event crew feedback into top wins, recurring friction points, and next-troop action items.',
+              'AI Brief',
+              `<button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;border-color:#000;" onclick="window.magbRunReport('ai_feedback')">✨ Generate AI Summary</button>`
+            )}
+          </div>
+        </div>
+
+        ${role.isTreasurer ? `
+        <div class="v2-card" style="border-color:var(--accent);">
+          <h3>Treasury &amp; 501(c)(3) Financial Reports</h3>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;">
+            ${card(
+              'Expenses & Receipts Packet',
+              `Itemized ${curYear} expenses with vendor, category, payment method, and receipt links. Emailing bundles all receipts into a read-only Drive folder.`,
+              'Treasurer',
+              `<button type="button" class="hq-btn" onclick="window.magbRunReport('expenses','csv')">⬇ CSV</button>
+               <button type="button" class="hq-btn" onclick="window.magbRunReport('expenses','pdf')">🖨️ Print / PDF</button>
+               <button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;border-color:#000;" onclick="window.magbRunReport('expenses','email')">✉️ Email + Receipts</button>`
+            )}
+            ${card(
+              'Year-End 501(c)(3) Financial Summary',
+              `Consolidated ${curYear} bank deposits, direct donations, membership dues, operating expenses, and charity disbursements.`,
+              '501(c)(3)',
+              `<button type="button" class="hq-btn" onclick="window.magbRunReport('yearend','csv')">⬇ CSV</button>
+               <button type="button" class="hq-btn" onclick="window.magbRunReport('yearend','pdf')">🖨️ Print / PDF</button>
+               <button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;border-color:#000;" onclick="window.magbRunReport('yearend','email')">✉️ Email Summary</button>`
+            )}
+            ${card(
+              '✨ AI Board Financial Summary',
+              `Board-ready executive narrative of ${curYear} cash position, fundraising channels, operating spend, and charity payouts.`,
+              'AI Brief',
+              `<button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;border-color:#000;" onclick="window.magbRunReport('ai_finance')">✨ Generate AI Board Brief</button>`
+            )}
+          </div>
+        </div>` : ''}
+      </div>
+    `;
+  }
+
+  window.magbV2SetReportYear = (yr) => {
+    const sel = document.getElementById('finance-year-select');
+    if (sel) {
+      sel.value = yr;
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    playSfx('toggle');
+    renderV2();
+  };
 
   function renderSettingsPanel() {
     const role = getRoleInfo();
@@ -685,7 +1036,9 @@
         <div class="v2-card" style="border-color:var(--accent);">
           <h3>Admin Controls (david@maghostbusters.com)</h3>
           <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-            <button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;border-color:#000;" onclick="document.getElementById('btn-open-settings')?.click()">⚙ Backend Admin Settings (API Keys / Sync / Triggers)</button>
+            <button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;border-color:#000;" onclick="window.magbOpenBackendSettings && window.magbOpenBackendSettings()">⚙ Backend Admin Settings (API Keys / Sync / Triggers)</button>
+            <button type="button" class="hq-btn" onclick="window.magbLoadFromFirestore && window.magbLoadFromFirestore({ silent: false })">🔄 Reload Firestore</button>
+            <button type="button" class="hq-btn" onclick="document.getElementById('btn-fb-push')?.click()">☁️ Push Sheet → Firestore</button>
             <button type="button" class="hq-btn" onclick="window.magbV2RunAddToIntake()">📥 Sync Add-to-Intake Gmail Now</button>
           </div>
           <div style="font-size:11.5px;color:#cbd5e1;margin-bottom:8px;"><strong>Global Member Hub Tile Toggles</strong> (Treasury &amp; Admin Settings are permanently hard-locked out):</div>
@@ -758,15 +1111,14 @@
           <div class="home-footer-controls">
             <span class="role-badge">${role.isAdmin ? '👑 ' : ''}${role.label}${role.email ? ' • ' + role.email : ''}</span>
             <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-              <button type="button" class="hq-btn" onclick="window.magbV2OpenTile('settings')">⚙ Customize</button>
-              <button type="button" class="hq-btn" onclick="document.getElementById('btn-header-guide')?.click()">📖 Manual</button>
-              <button type="button" class="hq-btn" onclick="document.getElementById('btn-exec-signout-header')?.click()">Sign Out</button>
+              <button type="button" class="hq-btn" onclick="document.getElementById('guide-modal')?.classList.remove('hidden')">📖 Manual</button>
+              <button type="button" class="hq-btn" onclick="if(typeof doExecSignOut==='function')doExecSignOut()">Sign Out</button>
               <span class="chip ok">magb-suite • LIVE</span>
             </div>
           </div>
           <div class="home-footer-meta">
-            <span>MAGB Executive Portal v2.1.0 • 5 Skins • Native Pixel Scaling</span>
-            <span style="display:inline-flex;align-items:center;gap:8px;"><span>501(c)(3) Nonprofit</span><span style="opacity:0.4;">•</span><button type="button" class="v2-bug-link" onclick="window.magbV2OpenBugModal()" title="Report a bug to the app team"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.1 3.8 1.9 3.8 4"/></svg>Report a bug</button></span>
+            <span>MAGB Executive Portal v2.2.4 • 5 Skins • Native Pixel Scaling</span>
+            <span style="display:inline-flex;align-items:center;gap:8px;"><span>501(c)(3) Nonprofit</span><span style="opacity:0.4;">•</span><button type="button" class="v2-bug-link" onclick="window.magbV2OpenBugModal()" title="Report a bug to the app team"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.3 3.8 1.9 3.8 4"/></svg>Report a bug</button></span>
           </div>
         </div>
       `;
@@ -789,6 +1141,7 @@
     else if (t.id === 'roster' && v2.activeSubTab === 1) customBody = renderPendingRecruitsPanel();
     else if (t.id === 'dispatch' && v2.activeSubTab === 0) customBody = renderActionCenterPanel();
     else if (t.id === 'photos') customBody = renderPhotosPanel();
+    else if (t.id === 'reports') customBody = renderReportsPanel();
 
     mount.innerHTML = `
       <div class="tool-topbar">
@@ -802,7 +1155,8 @@
   }
 
   function routeUnderlyingLivePanel(tileId, subIdx) {
-    if (tileId === 'janine' || tileId === 'settings' || tileId === 'photos') return;
+    if (tileId === 'photos') { loadExecPhotoCounts(); return; }
+    if (tileId === 'janine' || tileId === 'settings' || tileId === 'reports') return;
     if (tileId === 'roster' && subIdx === 1) return; // native Pending Recruits panel
     if (tileId === 'dispatch' && subIdx === 0) return; // native Action Center panel
     try {
@@ -813,6 +1167,7 @@
           switchEventSubTab(evSub);
         }
       } else if (tileId === 'dispatch') {
+        if (subIdx === 1) markExecAlertsRead();
         if (typeof switchTab === 'function') switchTab(subIdx === 2 ? 'tasks' : 'announcements');
       } else if (tileId === 'polls') {
         if (typeof switchTab === 'function') switchTab('polls');
@@ -905,7 +1260,8 @@
   window.magbV2Toggle = (prop, storageKey) => {
     v2[prop] = !v2[prop];
     try { localStorage.setItem(storageKey, v2[prop] ? '1' : '0'); } catch (_e) {}
-    playSfx('tab');
+    if (prop === 'sfxOn') syncLegacySfxFlag();
+    playSfx(prop === 'sfxOn' && v2.sfxOn ? 'confirm' : 'toggle');
     renderV2();
   };
 
@@ -996,6 +1352,21 @@
       if (typeof showToast === 'function') showToast('Could not approve recruit — check sync connection.', true);
     } catch (e) {
       if (typeof showToast === 'function') showToast('Approve error: ' + e.message, true);
+    }
+  };
+
+  window.magbV2ViewRecruit = (memberIdx) => {
+    if (typeof openRecordModal === 'function') {
+      openRecordModal('members', memberIdx);
+    } else if (typeof showToast === 'function') {
+      showToast('Member editor unavailable — try refreshing.', true);
+    }
+  };
+  window.magbV2DeleteRecruit = (memberIdx, fullName) => {
+    if (typeof requestDelete === 'function') {
+      requestDelete('members', memberIdx, fullName || 'Applicant');
+    } else if (typeof showToast === 'function') {
+      showToast('Delete action unavailable — try refreshing.', true);
     }
   };
 
@@ -1111,12 +1482,16 @@
   };
 
   window.magbV2SendJanine = async () => {
+    if (v2.janineThinking) return;
     const inp = document.getElementById('v2-janine-input');
     const q = (inp && inp.value || '').trim();
     if (!q) return;
     inp.value = '';
     v2.janineMessages.push({ role: 'user', text: q });
+    v2.janineThinking = true;
     renderV2();
+    const logPre = document.getElementById('v2-janine-log');
+    if (logPre) logPre.scrollTop = logPre.scrollHeight;
     try {
       const st = getLiveState();
       const counts = getLiveCounts();
@@ -1170,6 +1545,7 @@
     } catch (err) {
       v2.janineMessages.push({ role: 'bot', text: 'Connection hiccup: ' + err.message });
     }
+    v2.janineThinking = false;
     renderV2();
     const log = document.getElementById('v2-janine-log');
     if (log) log.scrollTop = log.scrollHeight;
@@ -1248,7 +1624,7 @@
     }
   };
 
-  // --- Discreet Bug Report Modal (v2.1.0) ---
+  // --- Discreet Bug Report Modal (v2.2.4) ---
   window.magbV2OpenBugModal = () => {
     const existing = document.getElementById('v2-bug-modal');
     if (existing) existing.remove();
@@ -1291,7 +1667,7 @@
         action: 'reportAppBug',
         description: desc,
         appName: 'MAGB Executive Portal',
-        version: 'v2.1.0',
+        version: 'v2.2.4',
         skin: v2.skin,
         activeTile: v2.activeTile ? `${v2.activeTile} (sub ${v2.activeSubTab})` : 'Home',
         reporterName: (typeof getSignedInExecName === 'function' ? getSignedInExecName() : '') || role.email || 'Exec User',

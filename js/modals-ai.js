@@ -1212,11 +1212,29 @@
 
     // === v1.7.69 AI ASSISTANT HANDLERS ===
     let aiOutputCtx = null;
+    function setAiOutputLoader(active, label) {
+      const txtEl = document.getElementById('ai-output-text');
+      if (!txtEl || !txtEl.parentElement) return;
+      let bar = document.getElementById('ai-output-loader-bar');
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.id = 'ai-output-loader-bar';
+        bar.style.cssText = 'padding:10px 12px;margin-bottom:8px;border:1px solid var(--accent, #84cc16);background:rgba(15,23,42,0.85);text-align:center;font-size:12px;font-weight:800;color:#e2e8f0;letter-spacing:0.05em;text-transform:uppercase;';
+        txtEl.parentElement.insertBefore(bar, txtEl);
+      }
+      if (active) {
+        bar.innerHTML = `<div>✨ ${label || 'Gemini is analyzing'}<span class="v2-thinking-dots"><span></span><span></span><span></span></span></div><div class="v2-pke-bar"></div>`;
+        bar.style.display = 'block';
+      } else {
+        bar.style.display = 'none';
+      }
+    }
     async function runAiOutputModal() {
       if (!aiOutputCtx) return;
       const txtEl = document.getElementById('ai-output-text');
       const modeBar = document.getElementById('ai-draft-mode-bar');
-      txtEl.value = '✨ Thinking with Gemini...';
+      txtEl.value = '';
+      setAiOutputLoader(true, aiOutputCtx.type === 'eventDraft' ? 'Drafting post with Gemini' : 'Generating executive summary');
       if (aiOutputCtx.type === 'eventDraft') {
         modeBar.classList.remove('hidden');
         modeBar.querySelectorAll('[data-ai-mode]').forEach((b) => {
@@ -1228,10 +1246,12 @@
         const rsvpNames = (state.rsvps || []).filter((r) => String(r['Event Name'] || '').trim().toLowerCase() === title.trim().toLowerCase() && String(r['Response'] || '').toLowerCase() === 'yes').map((r) => r['Member Name']);
         const propNames = String(evt['Checklist'] || '').split('|').map((s) => s.split(':')[0].trim()).filter(Boolean);
         const res = await postSheetAction({ action: 'aiDraftEventPost', mode: aiOutputCtx.mode, eventObj: evt, rsvpNames, propNames });
+        setAiOutputLoader(false);
         txtEl.value = (res && res.ok) ? res.draft : ((res && res.message) ? res.message : 'Could not generate draft.');
       } else if (aiOutputCtx.type === 'boardSummary') {
         modeBar.classList.add('hidden');
         const res = await postSheetAction({ action: 'aiSummarizeBoardReport', kind: aiOutputCtx.kind, itemsSummary: aiOutputCtx.itemsSummary });
+        setAiOutputLoader(false);
         txtEl.value = (res && res.ok) ? res.summary : ((res && res.message) ? res.message : 'Could not generate summary.');
       }
     }
@@ -1251,22 +1271,31 @@
       document.getElementById('ai-output-modal').classList.remove('hidden');
       runAiOutputModal();
     }
-    document.getElementById('btn-ai-fin-summary')?.addEventListener('click', () => {
+    window.magbRunAiFinanceSummary = function() {
       if (!syncUrl) { showToast('Connect Apps Script Sync first.', true); return; }
+      const fy = typeof getFinanceYear === 'function' ? getFinanceYear() : (document.getElementById('finance-year-select')?.value || CURRENT_YEAR);
+      const yrFilter = (d, yrField) => (typeof matchesFinanceYear === 'function' ? matchesFinanceYear(d, yrField) : true);
+      const expTotal = (state.expenses || []).filter(r => yrFilter(r['Expense Date'])).reduce((s, r) => s + parseMoney(r['Amount']), 0);
+      const depTotal = (state.deposits || []).filter(r => yrFilter(r['Date'])).reduce((s, r) => s + parseMoney(r['Amount']), 0);
+      const donTotal = (state.donations || []).filter(r => yrFilter(r['Donation Date'])).reduce((s, r) => s + parseMoney(r['Amount']), 0);
+      const disbTotal = (state.disbursements || []).filter(r => yrFilter(r['Date'])).reduce((s, r) => s + parseMoney(r['Amount']), 0);
+      const duesRows = (state.dues || []).filter(r => yrFilter(r['Payment Date'], r['Dues Year']));
+      const duesTotal = duesRows.reduce((s, r) => s + parseMoney(r['Amount']), 0);
+      const bankBal = document.getElementById('stat-bank-verified')?.textContent || 'Not set';
       const lines = [
-        `Finance Year Filter: ${document.getElementById('finance-year-select')?.value || CURRENT_YEAR}`,
-        `Verified Bank Balance: ${document.getElementById('stat-bank-verified')?.textContent || 'Not set'}`,
-        `Total Expenses: ${document.getElementById('stat-exp-total')?.textContent || '$0.00'}`,
-        `Bank Deposits: ${fmtMoney((state.deposits || []).reduce((s, r) => s + parseMoney(r['Amount']), 0))}`,
-        `Direct Donations: ${fmtMoney((state.donations || []).reduce((s, r) => s + parseMoney(r['Amount']), 0))}`,
-        `Charity Disbursements: ${fmtMoney((state.disbursements || []).reduce((s, r) => s + parseMoney(r['Amount']), 0))}`,
-        `Dues Collected: ${document.getElementById('stat-dues-total')?.textContent || '$0.00'} (${document.getElementById('stat-dues-paid')?.textContent || '0'} paid, ${document.getElementById('stat-dues-unpaid')?.textContent || '0'} unpaid)`
+        `Finance Year Filter: ${fy}`,
+        `Verified Bank Balance: ${bankBal}`,
+        `Total Expenses (${fy}): ${fmtMoney(expTotal)}`,
+        `Bank Deposits (${fy}): ${fmtMoney(depTotal)}`,
+        `Direct Donations (${fy}): ${fmtMoney(donTotal)}`,
+        `Charity Disbursements (${fy}): ${fmtMoney(disbTotal)}`,
+        `Dues Collected (${fy}): ${fmtMoney(duesTotal)} (${duesRows.length} payments logged)`
       ];
       aiOutputCtx = { type: 'boardSummary', kind: 'finance', itemsSummary: lines.join('\n') };
-      document.getElementById('ai-output-title').textContent = '✨ AI Finance Board Summary';
+      document.getElementById('ai-output-title').textContent = `✨ AI Finance Board Summary (${fy})`;
       document.getElementById('ai-output-modal').classList.remove('hidden');
       runAiOutputModal();
-    });
+    };
     document.querySelectorAll('#ai-draft-mode-bar [data-ai-mode]').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (!aiOutputCtx || aiOutputCtx.type !== 'eventDraft') return;
@@ -1457,11 +1486,11 @@
     document.getElementById('btn-cancel-split').addEventListener('click', () => document.getElementById('split-modal').classList.add('hidden'));
 
     const THEME_KEY = 'magb_theme_v1';
-    const SFX_KEY = 'magb_sfx_v1';
+    const SFX_KEY = 'magb_v2_sfx';
     const GLITCH_KEY = 'magb_glitch_v1';
     try {
       const savedSfx = localStorage.getItem(SFX_KEY);
-      if (savedSfx !== null) sfxEnabled = savedSfx === '1';
+      sfxEnabled = savedSfx === '1';
       const savedGlitch = localStorage.getItem(GLITCH_KEY);
       if (savedGlitch !== null) glitchEnabled = savedGlitch === '1';
     } catch (e) {}
@@ -1511,7 +1540,7 @@
     document.getElementById('btn-header-guide')?.addEventListener('click', () => {
       document.getElementById('guide-modal')?.classList.remove('hidden');
     });
-    document.getElementById('btn-open-settings').addEventListener('click', () => {
+    window.magbOpenBackendSettings = function() {
       if (!isAppAdmin) return;
       const gemBox = document.getElementById('settings-gemini-box');
       const gemStat = document.getElementById('gemini-key-status');
@@ -1521,8 +1550,10 @@
       }
       updateSfxButton();
       updateGlitchButton();
-      document.getElementById('settings-modal').classList.remove('hidden');
-    });
+      if (typeof renderNotificationSettings === 'function') renderNotificationSettings();
+      document.getElementById('settings-modal')?.classList.remove('hidden');
+    };
+    document.getElementById('btn-open-settings')?.addEventListener('click', window.magbOpenBackendSettings);
     document.getElementById('btn-open-guide').addEventListener('click', () => {
       document.getElementById('settings-modal').classList.add('hidden');
       document.getElementById('guide-modal').classList.remove('hidden');

@@ -196,7 +196,7 @@
         'Notes': r['Notes'] || ''
       };
       state.events.push(newEvt);
-      state.events.sort((a, b) => (normIsoDate(b['Start Date']) || '0000-00-00').localeCompare(normIsoDate(a['Start Date']) || '0000-00-00'));
+      state.events.sort((a, b) => (normIsoDate(a['Start Date']) || '9999-12-31').localeCompare(normIsoDate(b['Start Date']) || '9999-12-31'));
       r['Stage'] = 'Promoted';
       r['Target Event ID'] = evtId;
       saveState();
@@ -640,7 +640,7 @@
           (e['Venue'] || e['Location'] || '').toLowerCase().includes(q)
         );
       }
-      const evSort = document.getElementById('event-sort-select')?.value || 'date-desc';
+      const evSort = document.getElementById('event-sort-select')?.value || 'date-asc';
       list = [...list].sort((a, b) => {
         const na = String(a['Event Name'] || '').trim();
         const nb = String(b['Event Name'] || '').trim();

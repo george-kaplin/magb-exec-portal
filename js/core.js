@@ -1,4 +1,4 @@
-    const APP_VERSION = 'v2.1.0';
+    const APP_VERSION = 'v2.1.3';
     const CURRENT_YEAR = String(new Date().getFullYear());
     document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
@@ -168,7 +168,8 @@
     }
 
 
-    let sfxEnabled = true;
+    let sfxEnabled = (() => { try { return localStorage.getItem('magb_v2_sfx') === '1'; } catch (_e) { return false; } })();
+    window.magbSetSfxEnabled = (on) => { sfxEnabled = !!on; };
     let audioCtx = null;
     function getAudioCtx() {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -453,7 +454,7 @@
         serverRole = (p.role === 'treasurer') ? 'treasurer' : 'exec';
         currentRole = serverRole;
         applyExecRolePermissions();
-        if (Array.isArray(p.events)) state.events = p.events.sort((a, b) => (normIsoDate(b['Start Date']) || '0000-00-00').localeCompare(normIsoDate(a['Start Date']) || '0000-00-00'));
+        if (Array.isArray(p.events)) state.events = p.events.sort((a, b) => (normIsoDate(a['Start Date']) || '9999-12-31').localeCompare(normIsoDate(b['Start Date']) || '9999-12-31'));
         if (Array.isArray(p.intake)) state.intake = p.intake;
         if (Array.isArray(p.rsvpRows)) {
           state.rsvpRows = p.rsvpRows;

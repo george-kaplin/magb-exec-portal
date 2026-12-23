@@ -429,6 +429,12 @@
     function renderApprovals() {
       const items = Array.isArray(state.pendingUpdates) ? state.pendingUpdates : [];
       const pendingCount = items.filter((x) => String(x['Status'] || 'Pending').trim().toLowerCase() === 'pending').length;
+      const resolvedItems = items.filter((x) => String(x['Status'] || 'Pending').trim().toLowerCase() !== 'pending' && Number(x._row) >= 2);
+      const clearBtn = document.getElementById('btn-clear-old-approvals');
+      if (clearBtn) {
+        clearBtn.classList.toggle('hidden', resolvedItems.length === 0);
+        clearBtn.textContent = `🗑 Clear Old (${resolvedItems.length})`;
+      }
       const badge = document.getElementById('nav-approvals-badge');
       if (badge) {
         badge.textContent = String(pendingCount);
@@ -472,7 +478,8 @@
               <button type="button" data-approval-id="${escapeHtml(subId)}" data-approval-decision="approve" class="btn-review-approval flex-1 px-3 py-2 bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs">✓ Approve &amp; Apply</button>
               <button type="button" data-approval-id="${escapeHtml(subId)}" data-approval-decision="reject" class="btn-review-approval px-3 py-2 bg-red-600 hover:bg-red-500 text-white font-bold text-xs">✕ Reject</button>
             ` : `
-              <p class="text-[11px] text-slate-500">${escapeHtml(status)} by ${escapeHtml(item['Reviewed By'] || 'officer')} ${item['Reviewed At'] ? ('on ' + escapeHtml(item['Reviewed At'])) : ''}</p>
+              <p class="text-[11px] text-slate-500 flex-1 min-w-0">${escapeHtml(status)} by ${escapeHtml(item['Reviewed By'] || 'officer')} ${item['Reviewed At'] ? ('on ' + escapeHtml(item['Reviewed At'])) : ''}</p>
+              ${Number(item._row) >= 2 ? `<button type="button" data-approval-row="${Number(item._row)}" data-approval-target="${escapeHtml(item['Target'] || 'Submission')}" class="btn-delete-approval shrink-0 px-2.5 py-1.5 bg-red-950/80 hover:bg-red-800 text-red-200 border border-red-500/50 font-bold text-[11px] cursor-pointer">🗑 Delete</button>` : ''}
             `}
           </div>
         </article>`;
@@ -512,10 +519,78 @@
           }
         });
       });
+
+      listEl.querySelectorAll('.btn-delete-approval').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const rowNum = Number(btn.dataset.approvalRow);
+          const target = btn.dataset.approvalTarget || 'this submission';
+          if (!rowNum || rowNum < 2) return;
+          requestConfirm({
+            title: 'Delete Old Approval?',
+            message: `Permanently delete the resolved approval record for "${target}" from the Pending Updates log?`,
+            confirmLabel: 'Yes, Delete',
+            tone: 'danger',
+            onConfirm: async () => {
+              btn.disabled = true;
+              btn.textContent = 'Deleting...';
+              try {
+                const res = await postSheetAction({ action: 'deleteRow', sheetName: 'Pending Updates', rowIndex: rowNum });
+                if (res && res.ok === false) {
+                  showToast(res.message || 'Could not delete approval.', true);
+                  btn.disabled = false;
+                  btn.textContent = '🗑 Delete';
+                } else {
+                  state.pendingUpdates = (state.pendingUpdates || []).filter((x) => Number(x._row) !== rowNum);
+                  renderApprovals();
+                  if (typeof window.magbV2Refresh === 'function') window.magbV2Refresh();
+                  showToast('Old approval deleted.');
+                  setTimeout(() => syncFromSheet(false), 500);
+                }
+              } catch (err) {
+                showToast('Failed to delete approval.', true);
+                btn.disabled = false;
+                btn.textContent = '🗑 Delete';
+              }
+            }
+          });
+        });
+      });
     }
 
     document.getElementById('approvals-status-filter')?.addEventListener('change', renderApprovals);
     document.getElementById('btn-refresh-approvals')?.addEventListener('click', () => syncFromSheet(true));
+    document.getElementById('btn-clear-old-approvals')?.addEventListener('click', () => {
+      const resolved = (state.pendingUpdates || [])
+        .filter((x) => String(x['Status'] || 'Pending').trim().toLowerCase() !== 'pending' && Number(x._row) >= 2)
+        .sort((a, b) => Number(b._row) - Number(a._row)); // descending row order so indices never shift
+      if (!resolved.length) return;
+      requestConfirm({
+        title: `Clear ${resolved.length} Old Approval${resolved.length === 1 ? '' : 's'}?`,
+        message: `Permanently delete all ${resolved.length} Approved/Rejected entries from the log? Pending items waiting for review will not be touched.`,
+        confirmLabel: 'Yes, Clear Old',
+        tone: 'danger',
+        onConfirm: async () => {
+          const btn = document.getElementById('btn-clear-old-approvals');
+          if (btn) { btn.disabled = true; btn.textContent = 'Clearing...'; }
+          let deleted = 0;
+          try {
+            for (const item of resolved) {
+              const res = await postSheetAction({ action: 'deleteRow', sheetName: 'Pending Updates', rowIndex: Number(item._row) });
+              if (!res || res.ok !== false) deleted++;
+            }
+            state.pendingUpdates = (state.pendingUpdates || []).filter((x) => String(x['Status'] || 'Pending').trim().toLowerCase() === 'pending');
+            renderApprovals();
+            if (typeof window.magbV2Refresh === 'function') window.magbV2Refresh();
+            showToast(`Cleared ${deleted} old approval${deleted === 1 ? '' : 's'}!`);
+            setTimeout(() => syncFromSheet(false), 500);
+          } catch (err) {
+            showToast('Some approvals could not be cleared.', true);
+          } finally {
+            if (btn) btn.disabled = false;
+          }
+        }
+      });
+    });
 
 
     // === BUILT-IN REPORTS & EMAIL EXPORTS ===
@@ -694,47 +769,120 @@
       if (opening) renderVendors();
       document.getElementById('btn-vendors-toggle')?.classList.toggle('border-sky-400', opening);
     });
-    document.getElementById('btn-merch-report')?.addEventListener('click', () => {
-      document.getElementById('merch-report-bar')?.classList.toggle('hidden');
-    });
-    document.getElementById('btn-merch-csv')?.addEventListener('click', () => {
-      const r = getMerchReportData();
-      downloadCsvFile(`MAGB_Merch_Inventory_${TODAY_ISO}.csv`, r.headers, r.rows);
-    });
-    document.getElementById('btn-merch-pdf')?.addEventListener('click', () => {
-      const r = getMerchReportData();
-      openPrintableReport(r.title, r.subtitle, r.kpis, r.headers, r.rows);
-    });
-    document.getElementById('btn-merch-email')?.addEventListener('click', () => {
-      const r = getMerchReportData();
-      emailReportViaBackend({ reportType: 'merch', ...r, defaultTo: 'david@maghostbusters.com' });
-    });
+    function getRosterReportData() {
+      const fy = getFinanceYear();
+      const members = (state.members || []).filter((m) => {
+        const st = String(m['Status'] || 'Active').toLowerCase();
+        return !st.includes('inactive') && !st.includes('alumni') && !st.includes('declined');
+      });
+      const paidSet = new Set(
+        (state.dues || [])
+          .filter((d) => matchesFinanceYear(d['Payment Date'], d['Dues Year']))
+          .map((d) => String(d['Member Name'] || '').trim().toLowerCase())
+      );
+      let activeCnt = 0, rookieCnt = 0, paidCnt = 0;
+      const headers = ['Member Name', 'Status', 'Role / Title', 'Email', 'Phone', 'City / State', 'Discord', `Dues (${fy})`];
+      const rows = members.map((m) => {
+        const name = String(m['Member Name'] || m['Name'] || '').trim();
+        const st = String(m['Status'] || 'Active').trim();
+        if (st.toLowerCase().includes('rookie')) rookieCnt++;
+        else if (st.toLowerCase().includes('active')) activeCnt++;
+        const isPaid = paidSet.has(name.toLowerCase()) || String(m['Dues Paid'] || '').toLowerCase() === 'yes';
+        if (isPaid) paidCnt++;
+        const loc = [m['City'] || '', m['State'] || ''].filter(Boolean).join(', ');
+        return [
+          name, st, m['Role'] || m['Executive Role'] || 'Member',
+          m['Email'] || '', m['Phone'] || '', loc, m['Discord'] || m['Discord Handle'] || '',
+          isPaid ? 'Paid' : 'Unpaid'
+        ];
+      });
+      return {
+        title: `MAGB Active Roster & Dues Directory — ${fy}`,
+        subtitle: `${members.length} active, rookie, and applicant members`,
+        year: fy,
+        kpis: [
+          { label: 'Total Listed', value: String(members.length) },
+          { label: 'Active Crew', value: String(activeCnt) },
+          { label: 'Rookies', value: String(rookieCnt) },
+          { label: `Dues Paid (${fy})`, value: String(paidCnt) }
+        ],
+        headers,
+        rows
+      };
+    }
 
-    document.getElementById('btn-exp-csv')?.addEventListener('click', () => {
-      const r = getExpensesReportData();
-      downloadCsvFile(`MAGB_Expenses_${r.year}_${TODAY_ISO}.csv`, r.headers, r.rows);
-    });
-    document.getElementById('btn-exp-pdf')?.addEventListener('click', () => {
-      const r = getExpensesReportData();
-      openPrintableReport(r.title, r.subtitle, r.kpis, r.headers, r.rows);
-    });
-    document.getElementById('btn-exp-email')?.addEventListener('click', () => {
-      const r = getExpensesReportData();
-      emailReportViaBackend({ reportType: 'expenses', ...r, bundleReceipts: true, defaultTo: 'josh@maghostbusters.com' });
-    });
+    function getEventsReportData() {
+      const fy = getFinanceYear();
+      const events = (state.events || []).filter((e) => matchesFinanceYear(e['Event Date'] || e['Date']));
+      const rsvps = state.rsvps || [];
+      let totalIn = 0, completedCnt = 0;
+      const headers = ['Date', 'Event Name', 'Location', 'Status', 'Event Lead', 'In', 'Maybe', 'Out', 'Notes'];
+      const rows = events.map((ev) => {
+        const eid = String(ev['Event ID'] || ev['ID'] || '').trim();
+        const ename = String(ev['Event Name'] || '').trim();
+        const evRsvps = rsvps.filter((r) => (eid && String(r['Event ID'] || '').trim() === eid) || String(r['Event Name'] || '').trim() === ename);
+        const cntIn = evRsvps.filter((r) => /^(in|yes|attending|going)/i.test(String(r['Status'] || r['RSVP'] || ''))).length;
+        const cntMaybe = evRsvps.filter((r) => /^maybe/i.test(String(r['Status'] || r['RSVP'] || ''))).length;
+        const cntOut = evRsvps.filter((r) => /^(out|no|declined)/i.test(String(r['Status'] || r['RSVP'] || ''))).length;
+        totalIn += cntIn;
+        const st = String(ev['Status'] || 'Scheduled').trim();
+        if (/complete|done|past/i.test(st)) completedCnt++;
+        return [
+          ev['Event Date'] || ev['Date'] || '', ename, ev['Location'] || ev['Venue'] || '',
+          st, ev['Event Lead'] || ev['Lead'] || '', String(cntIn), String(cntMaybe), String(cntOut),
+          String(ev['Notes'] || ev['Charity'] || '').slice(0, 120)
+        ];
+      });
+      return {
+        title: `MAGB Season Events & Attendance — ${fy}`,
+        subtitle: `${events.length} scheduled & completed troops in ${fy}`,
+        year: fy,
+        kpis: [
+          { label: 'Season Year', value: String(fy) },
+          { label: 'Total Events', value: String(events.length) },
+          { label: 'Completed', value: String(completedCnt) },
+          { label: 'Total Crew RSVPs (In)', value: String(totalIn) }
+        ],
+        headers,
+        rows
+      };
+    }
 
-    document.getElementById('btn-yearend-csv')?.addEventListener('click', () => {
-      const r = getYearEndReportData();
-      downloadCsvFile(`MAGB_YearEnd_Summary_${r.year}_${TODAY_ISO}.csv`, r.headers, r.rows);
-    });
-    document.getElementById('btn-yearend-pdf')?.addEventListener('click', () => {
-      const r = getYearEndReportData();
-      openPrintableReport(r.title, r.subtitle, r.kpis, r.headers, r.rows);
-    });
-    document.getElementById('btn-yearend-email')?.addEventListener('click', () => {
-      const r = getYearEndReportData();
-      emailReportViaBackend({ reportType: 'yearEnd', ...r, defaultTo: 'josh@maghostbusters.com' });
-    });
+    window.magbRunReport = function(reportKey, format) {
+      if (reportKey === 'ai_feedback') {
+        if (typeof openAiFeedbackSummaryModal === 'function') openAiFeedbackSummaryModal();
+        return;
+      }
+      if (reportKey === 'ai_finance') {
+        if (typeof window.magbRunAiFinanceSummary === 'function') window.magbRunAiFinanceSummary();
+        return;
+      }
+      let r = null, csvName = '', reportType = reportKey, defaultTo = 'david@maghostbusters.com', bundleReceipts = false;
+      if (reportKey === 'merch') {
+        r = getMerchReportData();
+        csvName = `MAGB_Merch_Inventory_${TODAY_ISO}.csv`;
+      } else if (reportKey === 'roster') {
+        r = getRosterReportData();
+        csvName = `MAGB_Roster_Dues_${r.year}_${TODAY_ISO}.csv`;
+      } else if (reportKey === 'events') {
+        r = getEventsReportData();
+        csvName = `MAGB_Events_Attendance_${r.year}_${TODAY_ISO}.csv`;
+      } else if (reportKey === 'expenses') {
+        r = getExpensesReportData();
+        csvName = `MAGB_Expenses_${r.year}_${TODAY_ISO}.csv`;
+        defaultTo = 'josh@maghostbusters.com';
+        bundleReceipts = true;
+      } else if (reportKey === 'yearend') {
+        r = getYearEndReportData();
+        csvName = `MAGB_YearEnd_Summary_${r.year}_${TODAY_ISO}.csv`;
+        reportType = 'yearEnd';
+        defaultTo = 'josh@maghostbusters.com';
+      }
+      if (!r) return;
+      if (format === 'csv') downloadCsvFile(csvName, r.headers, r.rows);
+      else if (format === 'pdf') openPrintableReport(r.title, r.subtitle, r.kpis, r.headers, r.rows);
+      else if (format === 'email') emailReportViaBackend({ reportType, ...r, bundleReceipts, defaultTo });
+    };
 
     // === SILENT USAGE TELEMETRY (No UI — logs to Usage Log tab for weekly email digest) ===
     const execUsageSessionId = 'exec-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
@@ -1956,6 +2104,9 @@
       const link = document.getElementById('link-event-photos-drive');
       const sub = document.getElementById('event-photos-subtitle');
       if (link && _epState.folderUrl) link.href = _epState.folderUrl;
+      if (typeof window.magbV2RecordPhotoCount === 'function') {
+        window.magbV2RecordPhotoCount(_epState.eventName, _epState.eventDate, _epState.photos.length);
+      }
       if (sub) {
         sub.textContent = _epState.photos.length
           ? `${_epState.photos.length} photo${_epState.photos.length === 1 ? '' : 's'} in Google Drive • Click any shot to enlarge`
@@ -1966,16 +2117,28 @@
         grid.innerHTML = '<div class="col-span-full bg-slate-950 border border-slate-800 rounded-xl p-8 text-center text-xs text-slate-400">📸 All quiet in this album! Click <strong>⬆️ Upload Photos</strong> above to auto-create this show\'s folder in your Event Photos Shared Drive.</div>';
         return;
       }
-      grid.innerHTML = _epState.photos.map((p, i) => `
-        <button type="button" data-photo-idx="${i}" class="group relative aspect-square bg-slate-950 border border-slate-800 hover:border-lime-400 rounded-xl overflow-hidden text-left cursor-pointer">
-          <img src="${escapeHtml(p.thumbUrl)}" alt="${escapeHtml(p.name)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" />
+      const limit = _epState.visibleCount || 24;
+      const slice = _epState.photos.slice(0, limit);
+      const remaining = _epState.photos.length - slice.length;
+      grid.innerHTML = slice.map((p, i) => `
+        <button type="button" data-photo-idx="${i}" class="group relative aspect-square v2-photo-shimmer border border-slate-800 hover:border-lime-400 rounded-xl overflow-hidden text-left cursor-pointer">
+          <img src="${escapeHtml(p.thumbUrl)}" alt="${escapeHtml(p.name)}" loading="lazy" decoding="async" onload="this.parentElement.classList.remove('v2-photo-shimmer')" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" />
           <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent px-2 py-1.5">
             <p class="text-[10px] text-slate-200 truncate">${escapeHtml(p.uploader || p.name)}</p>
           </div>
         </button>
-      `).join('');
+      `).join('') + (remaining > 0 ? `
+        <div class="col-span-full flex justify-center pt-2">
+          <button type="button" id="btn-ep-load-more" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 border border-lime-400/60 text-lime-300 text-xs font-bold uppercase tracking-wider cursor-pointer">
+            ⬇ Load ${Math.min(24, remaining)} More Photos (${remaining} remaining)
+          </button>
+        </div>` : '');
       grid.querySelectorAll('[data-photo-idx]').forEach((btn) => {
         btn.addEventListener('click', () => openEventPhotoLightbox(Number(btn.dataset.photoIdx)));
+      });
+      document.getElementById('btn-ep-load-more')?.addEventListener('click', () => {
+        _epState.visibleCount = (_epState.visibleCount || 24) + 24;
+        renderEventPhotosGrid();
       });
     }
 
@@ -1995,7 +2158,7 @@
     async function loadEventPhotosList() {
       const grid = document.getElementById('event-photos-grid');
       const status = document.getElementById('event-photos-status');
-      if (grid) grid.innerHTML = '<div class="col-span-full py-10 text-center text-xs text-slate-400">Scanning Event Photos Shared Drive...</div>';
+      if (grid) grid.innerHTML = '<div class="col-span-full py-10 text-center text-xs text-slate-300"><div style="font-weight:800;letter-spacing:0.06em;text-transform:uppercase;">📡 Scanning Event Photos Shared Drive<span class="v2-thinking-dots"><span></span><span></span><span></span></span></div><div class="v2-pke-bar"></div></div>';
       if (status) status.textContent = '';
       try {
         const res = await postSheetAction({ action: 'listEventPhotos', eventName: _epState.eventName, eventDate: _epState.eventDate });
@@ -2012,7 +2175,7 @@
     }
 
     function openEventPhotosModal(eventName, eventDate) {
-      _epState = { eventName: String(eventName || 'Event'), eventDate: String(eventDate || ''), photos: [], folderUrl: 'https://drive.google.com/drive/folders/0AHUGJKkScZgBUk9PVA', idx: 0 };
+      _epState = { eventName: String(eventName || 'Event'), eventDate: String(eventDate || ''), photos: [], folderUrl: 'https://drive.google.com/drive/folders/0AHUGJKkScZgBUk9PVA', idx: 0, visibleCount: 24 };
       const titleEl = document.getElementById('event-photos-title');
       if (titleEl) titleEl.textContent = `📸 ${_epState.eventName}${_epState.eventDate ? ' (' + _epState.eventDate + ')' : ''}`;
       document.getElementById('event-photos-modal')?.classList.remove('hidden');

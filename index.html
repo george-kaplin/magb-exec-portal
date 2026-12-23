@@ -17,8 +17,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Cinzel:wght@900&family=IBM+Plex+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Bungee&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=2.1.0" />
-  <link rel="stylesheet" href="./styles-v2.css?v=2.1.0" />
+  <link rel="stylesheet" href="./styles.css?v=2.2.4" />
+  <link rel="stylesheet" href="./styles-v2.css?v=2.2.4" />
   <!-- Firebase Firestore (Firestore + FCM Push Bridge v2.0.0) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -53,50 +53,8 @@
     <div class="console-frame">
       <div id="v2-switchboard-mount"></div>
       <div id="v1-panels-wrap">
-    <!-- Legacy Header (hidden in v2.0; preserves modal/signout button hooks) -->
-    <header id="v1-legacy-header" class="pb-3 border-b-2 border-red-500/70 space-y-2.5">
-      <div id="exec-logo-block" class="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
-        <div class="flex flex-col items-start gap-0.5">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="-15 -10 950 230" role="img" aria-label="Massachusetts Ghostbusters" class="h-[65px] sm:h-[85px] w-auto max-w-full overflow-visible">
-            <defs>
-              <filter id="containmentBlueGlow" x="-25%" y="-35%" width="150%" height="170%">
-                <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur1" />
-                <feGaussianBlur in="SourceGraphic" stdDeviation="14" result="blur2" />
-                <feColorMatrix in="blur1" type="matrix"
-                  values="0 0 0 0 0.30
-                          0 0 0 0 0.64
-                          0 0 0 0 1.00
-                          0 0 0 0.95 0" result="glow1" />
-                <feColorMatrix in="blur2" type="matrix"
-                  values="0 0 0 0 0.20
-                          0 0 0 0 0.55
-                          0 0 0 0 1.00
-                          0 0 0 0.65 0" result="glow2" />
-                <feMerge>
-                  <feMergeNode in="glow2" />
-                  <feMergeNode in="glow1" />
-                  <feMergeNode in="SourceGraphic" />
-                </feMerge>
-              </filter>
-            </defs>
-            <g filter="url(#containmentBlueGlow)" font-family="Cinzel, Georgia, 'Times New Roman', serif" font-weight="900">
-              <text x="38" y="76" font-size="44" letter-spacing="9" fill="#05070B" stroke="#4DA3FF" stroke-width="2.2" paint-order="stroke fill">MASSACHUSETTS</text>
-              <text x="34" y="168" font-size="88" letter-spacing="4" fill="#05070B" stroke="#4DA3FF" stroke-width="3.2" paint-order="stroke fill">GHOSTBUSTERS</text>
-            </g>
-          </svg>
 
-        </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button id="btn-header-scan-expense" type="button" title="Scan Receipt or Log Expense" class="hidden inline-flex items-center justify-center gap-1.5 h-9 px-2.5 bg-sky-400 hover:bg-sky-300 border border-sky-300 text-slate-950 text-xs font-bold rounded whitespace-nowrap cursor-pointer">✨ <span>Scan Receipt</span></button>
-          <button id="btn-exec-signout-header" type="button" title="Sign Out of Executive Portal" class="hidden inline-flex items-center justify-center gap-1.5 h-9 px-2.5 bg-slate-900 hover:bg-red-950 border border-slate-700 text-amber-300 text-xs font-bold whitespace-nowrap cursor-pointer">Sign Out</button>
-          <button id="btn-open-alerts" type="button" title="Firehouse Dispatch — View Announcements" aria-label="Alerts" class="relative inline-flex items-center justify-center w-9 h-9 shrink-0 bg-slate-900 border border-slate-700 text-slate-200 hover:text-amber-300 whitespace-nowrap"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg><span id="alerts-unread-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 bg-red-500 text-white text-[10px] font-bold leading-[18px] text-center">0</span></button>
-          <button id="btn-header-guide" type="button" title="Executive Quick Manual" aria-label="Quick Manual" class="inline-flex items-center justify-center w-9 h-9 bg-slate-900 border border-slate-700 text-slate-200 hover:text-sky-300 shrink-0 cursor-pointer">📖</button>
-          <button id="btn-open-settings" type="button" title="Admin Settings" aria-label="Admin Settings" class="hidden inline-flex items-center justify-center w-9 h-9 bg-slate-900 border border-slate-700 text-slate-200 hover:text-lime-300 shrink-0 cursor-pointer"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
-        </div>
-      </div>
-    </header>
-
-    <datalist id="member-roster-list"></datalist>
+<datalist id="member-roster-list"></datalist>
     <datalist id="core-member-roster-list"></datalist>
     <datalist id="storage-locations-list"></datalist>
 
@@ -114,7 +72,7 @@
             <button id="filter-all" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-md text-slate-400 hover:text-white whitespace-nowrap">All Events</button>
           </div>
           <select id="event-year-select" aria-label="Filter by year" class="shrink-0 max-w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-lime-300 focus:outline-none focus:border-lime-400"></select>
-          <select id="event-sort-select" aria-label="Sort events" class="shrink-0 max-w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-lime-300 focus:outline-none focus:border-lime-400"><option value="date-desc" selected>Sort: Date (Newest First)</option><option value="date-asc">Sort: Date (Oldest First)</option><option value="name-asc">Sort: Name (A–Z)</option><option value="name-desc">Sort: Name (Z–A)</option></select>
+          <select id="event-sort-select" aria-label="Sort events" class="shrink-0 max-w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-lime-300 focus:outline-none focus:border-lime-400"><option value="date-asc" selected>Sort: Calendar Order</option><option value="name-asc">Sort: Name (A–Z)</option><option value="name-desc">Sort: Name (Z–A)</option></select>
           <span id="events-count-label" class="text-xs text-slate-400 whitespace-nowrap"></span>
         </div>
         <div class="flex flex-wrap items-center gap-2 shrink-0 w-full lg:w-auto">
@@ -166,8 +124,7 @@
           </select>
           <input id="merch-search" type="search" placeholder="Search merch or storage..." class="flex-1 min-w-[140px] sm:w-48 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" />
           <button id="btn-vendors-toggle" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 font-bold text-xs shrink-0" title="Toggle Vendors &amp; Reorder Directory">📦 Vendors</button>
-          <button id="btn-merch-report" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-lime-300 border border-slate-700 font-bold text-xs shrink-0">📊 Merch Report</button>
-          <button id="btn-open-etsy-import" type="button" class="px-2.5 py-1.5 rounded-lg bg-orange-400 hover:bg-orange-300 text-slate-950 font-bold text-xs shrink-0">📥 Import Etsy / ✨ AI</button>
+<button id="btn-open-etsy-import" type="button" class="px-2.5 py-1.5 rounded-lg bg-orange-400 hover:bg-orange-300 text-slate-950 font-bold text-xs shrink-0">📥 Import Etsy / ✨ AI</button>
           <button id="btn-add-merch" type="button" class="px-3 py-1.5 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs shrink-0">+ Add Merch</button>
         </div>
       </div>
@@ -184,15 +141,7 @@
         </div>
         <div id="vendors-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch"></div>
       </div>
-      <div id="merch-report-bar" class="hidden bg-slate-900 border border-lime-400/40 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
-        <div class="text-xs text-slate-200"><strong class="text-lime-300">Merchandise &amp; Inventory Valuation Report</strong> <span class="text-slate-400">— Export full stock, SKUs, storage locations, cost &amp; retail totals.</span></div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="btn-merch-csv" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 text-xs font-semibold">⬇ Download CSV</button>
-          <button id="btn-merch-pdf" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 text-xs font-semibold">🖨️ Print / Save PDF</button>
-          <button id="btn-merch-email" type="button" class="px-3 py-1.5 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 text-xs font-bold">✉️ Email Report</button>
-        </div>
-      </div>
-      <div id="merch-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch"></div>
+<div id="merch-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch"></div>
     </section>
 
 
@@ -314,8 +263,7 @@
             <h2 class="text-base font-bold text-white">Finance Summary</h2>
             <p class="text-xs text-slate-400">Operations visibility across Rockland Bank cash, Zeffy donations, dues, and charity payouts.</p>
           </div>
-          <button id="btn-ai-fin-summary" type="button" class="px-3 py-1.5 rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-xs shrink-0">✨ AI Board Summary</button>
-        </div>
+</div>
         <div class="bg-sky-950/35 border border-sky-500/40 rounded-lg px-3 py-2 text-[11px] text-sky-100">
           <strong>Bank Cash vs. Show Breakdown:</strong> <strong>Rockland Trust</strong> tracks actual cash in the bank (including lump-sum Zeffy payouts). <strong>Zeffy + Cash Box</strong> track itemized event &amp; dues attribution—keep them separate so dollars aren’t counted twice.
         </div>
@@ -373,32 +321,6 @@
             <div class="space-y-1.5">
               <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">By Project / Show</p>
               <div id="fin-exp-by-tag" class="space-y-1.5"></div>
-            </div>
-          </div>
-        </div>
-        <div id="fin-reports-card" class="bg-slate-900 border border-lime-400/30 rounded-xl p-4 space-y-3">
-          <div>
-            <h3 class="text-sm font-bold text-white">Reports &amp; Year-End Exports</h3>
-            <p class="text-[11px] text-slate-400">Generate CSV, printable PDF, or emailed summaries (filtered by the selected Finance Year) without sharing backend Drive folders.</p>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div class="bg-slate-950/70 border border-slate-800 rounded-lg p-3 space-y-2">
-              <p class="text-xs font-bold text-amber-300">Expenses &amp; Receipts Packet</p>
-              <p class="text-[11px] text-slate-400">Itemized expenses with vendor, category, amount, and receipt links. Emailing can bundle all year receipt files into a read-only folder for Josh.</p>
-              <div class="flex flex-wrap gap-1.5 pt-1">
-                <button id="btn-exp-csv" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 text-xs font-semibold">⬇ CSV</button>
-                <button id="btn-exp-pdf" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 text-xs font-semibold">🖨️ Print / PDF</button>
-                <button id="btn-exp-email" type="button" class="px-2.5 py-1.5 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 text-xs font-bold">✉️ Email + Receipt Folder</button>
-              </div>
-            </div>
-            <div class="bg-slate-950/70 border border-slate-800 rounded-lg p-3 space-y-2">
-              <p class="text-xs font-bold text-lime-300">Year-End 501(c)(3) Financial Summary</p>
-              <p class="text-[11px] text-slate-400">Income by channel, operating expenses, charity disbursements, membership dues, and ending cash snapshot.</p>
-              <div class="flex flex-wrap gap-1.5 pt-1">
-                <button id="btn-yearend-csv" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 text-xs font-semibold">⬇ CSV</button>
-                <button id="btn-yearend-pdf" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 text-xs font-semibold">🖨️ Print / PDF</button>
-                <button id="btn-yearend-email" type="button" class="px-2.5 py-1.5 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 text-xs font-bold">✉️ Email Summary</button>
-              </div>
             </div>
           </div>
         </div>
@@ -863,6 +785,7 @@
             <option value="all">All Submissions</option>
           </select>
           <button id="btn-refresh-approvals" type="button" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-lime-300 font-bold text-xs border border-slate-700">⟳ Refresh Queue</button>
+          <button id="btn-clear-old-approvals" type="button" class="hidden px-3.5 py-2 rounded-lg bg-red-950/80 hover:bg-red-900 text-red-200 font-bold text-xs border border-red-500/50">🗑 Clear Old</button>
         </div>
       </div>
       <div id="approvals-list" class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch"></div>
@@ -1848,11 +1771,11 @@
     </div>
   </div>
 
-  <script src="./js/core.js?v=2.1.0"></script>
-  <script src="./js/views.js?v=2.1.0"></script>
-  <script src="./js/modals-ai.js?v=2.1.0"></script>
-  <script src="./js/ops-tasks.js?v=2.1.0"></script>
-  <script src="./js/firebase.js?v=2.1.0"></script>
-  <script src="./js/switchboard-v2.js?v=2.1.0"></script>
+  <script src="./js/core.js?v=2.2.4"></script>
+  <script src="./js/views.js?v=2.2.4"></script>
+  <script src="./js/modals-ai.js?v=2.2.4"></script>
+  <script src="./js/ops-tasks.js?v=2.2.4"></script>
+  <script src="./js/firebase.js?v=2.2.4"></script>
+  <script src="./js/switchboard-v2.js?v=2.2.4"></script>
 </body>
 </html>
