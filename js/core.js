@@ -844,15 +844,13 @@
     }
 
     function switchFinanceSubTab(sub) {
-      if (['donations', 'dues', 'invoices', 'etsy'].includes(sub)) {
-        incomeSubPill = sub;
-        sub = 'income';
-      } else if (sub === 'deposits' || sub === 'expenses' || sub === 'budgets') {
-        sub = 'summary';
-      } else if (sub === 'disbursements') {
+      if (sub === 'bank' || sub === 'deposits') {
+        sub = 'bank';
+      } else if (sub === 'charities' || sub === 'disbursements') {
         sub = 'charities';
+      } else {
+        sub = 'donations';
       }
-      if (!['summary', 'income', 'charities'].includes(sub)) sub = 'summary';
       finSubTab = sub;
       try { localStorage.setItem('magb_exec_fin_sub', sub); } catch (_e) {}
       if (!window._finSubListenersBound) {
