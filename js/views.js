@@ -758,7 +758,18 @@
           <div class="min-w-0">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="text-base font-bold text-white break-words">${escapeHtml(title)}</h3>
-              <span class="px-2 py-0.5 text-[11px] font-semibold shrink-0 ${evt['Status'] === 'Cancelled' ? 'bg-red-500/20 text-red-300 border border-red-500/50' : (['Tentative','Postponed'].includes(evt['Status']) ? 'bg-yellow-400/15 text-yellow-300 border border-yellow-400/40' : 'bg-lime-400/15 text-lime-300 border border-lime-400/30')}">${escapeHtml(evt['Status'] || 'Booked')}</span>
+              <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                ${(() => {
+                  const needed = parseInt(String(evt['Crew Needed'] || '').trim(), 10) || 0;
+                  if (needed <= 0) return '';
+                  const yesCnt = entries.filter((r) => r.status === 'Yes').length;
+                  const full = yesCnt >= needed;
+                  return full
+                    ? `<span class="px-2 py-0.5 text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/35">✓ Crew: ${yesCnt}/${needed}</span>`
+                    : `<span class="px-2 py-0.5 text-[11px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-400/35">Crew: ${yesCnt}/${needed} (Needs ${needed - yesCnt})</span>`;
+                })()}
+                <span class="px-2 py-0.5 text-[11px] font-semibold ${evt['Status'] === 'Cancelled' ? 'bg-red-500/20 text-red-300 border border-red-500/50' : (['Tentative','Postponed'].includes(evt['Status']) ? 'bg-yellow-400/15 text-yellow-300 border border-yellow-400/40' : 'bg-lime-400/15 text-lime-300 border border-lime-400/30')}">${escapeHtml(evt['Status'] || 'Booked')}</span>
+              </div>
             </div>
             <p class="text-xs text-slate-300 mt-1">${escapeHtml(dateRange)} • ${escapeHtml(loc)}</p>
             <div class="flex flex-wrap items-center gap-3 mt-1 text-xs">

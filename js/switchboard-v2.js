@@ -361,7 +361,7 @@
     b.classList.toggle('alerts-backlit', !!v2.backlitOn);
     b.classList.toggle('v2-backlit-off', !v2.backlitOn);
     const isHome = !v2.activeTile;
-    const isCustom = v2.activeTile === 'janine' || v2.activeTile === 'settings' || v2.activeTile === 'photos' || v2.activeTile === 'reports' || v2.activeTile === 'expenses' || (v2.activeTile === 'roster' && v2.activeSubTab === 1) || (v2.activeTile === 'dispatch' && v2.activeSubTab === 0);
+    const isCustom = v2.activeTile === 'janine' || v2.activeTile === 'settings' || v2.activeTile === 'photos' || v2.activeTile === 'reports' || v2.activeTile === 'expenses' || v2.activeTile === 'rsvp' || (v2.activeTile === 'roster' && v2.activeSubTab === 1) || (v2.activeTile === 'dispatch' && v2.activeSubTab === 0);
     b.classList.toggle('v2-home-open', isHome);
     b.classList.toggle('v2-tool-open', !isHome && !isCustom);
     b.classList.toggle('v2-custom-panel-open', isCustom);
@@ -1109,6 +1109,163 @@
     return isNaN(t) ? 0 : t;
   }
 
+  function renderRsvpPanel() {
+    const esc = (x) => String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const escJs = (x) => String(x == null ? '' : x).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    const st = getLiveState();
+    const role = getRoleInfo();
+    const members = Array.isArray(st.members) ? st.members : [];
+    const activeNames = members
+      .filter((m) => String(m['Status'] || '').toLowerCase() === 'active' || String(m['Status'] || '').toLowerCase() === 'rookie')
+      .map((m) => String(m['Full Name'] || '').trim())
+      .filter(Boolean)
+      .sort((a, b) => a.localeCompare(b));
+
+    // Resolve default RSVP identity from signed-in email or saved choice
+    let rsvpAs = '';
+    try { rsvpAs = localStorage.getItem('magb_exec_rsvp_as') || ''; } catch (e) {}
+    if (!rsvpAs && role.email) {
+      const em = role.email.toLowerCase();
+      const match = members.find((m) => String(m['Email Address'] || '').toLowerCase() === em || String(m['Secondary Email'] || '').toLowerCase() === em);
+      if (match && match['Full Name']) rsvpAs = String(match['Full Name']).trim();
+    }
+    if (!rsvpAs && activeNames.length) rsvpAs = activeNames[0];
+
+    const todayIso = new Date().toISOString().slice(0, 10);
+    const allEvs = (Array.isArray(st.events) ? st.events : []).filter((e) => String(e['Status'] || '').toLowerCase() !== 'cancelled');
+    const parseIso = (s) => {
+      const str = String(s || '').trim();
+      if (/^\d{4}-\d{2}-\d{2}/.test(str)) return str.slice(0, 10);
+      const t = Date.parse(str);
+      return isNaN(t) ? '9999-12-31' : new Date(t).toISOString().slice(0, 10);
+    };
+    const sortedEvs = allEvs.slice().sort((a, b) => parseIso(a['Start Date']).localeCompare(parseIso(b['Start Date'])));
+    const upcoming = sortedEvs.filter((e) => {
+      const endIso = parseIso(e['End Date'] || e['Start Date']);
+      return endIso >= todayIso && String(e['Status'] || '').toLowerCase() !== 'completed';
+    });
+    const past = sortedEvs.filter((e) => !upcoming.includes(e)).reverse();
+
+    const buildCard = (evt) => {
+      const title = String(evt['Event Name'] || 'Untitled Event').trim();
+      const dt = typeof formatDate === 'function' ? formatDate(evt['Start Date']) : String(evt['Start Date'] || 'Date TBD');
+      const loc = [evt['Venue'], evt['City']].filter(Boolean).join(' • ') || String(evt['Location'] || 'Location TBD');
+      const needed = parseInt(String(evt['Crew Needed'] || '').trim(), 10) || 0;
+      const entries = (st.rsvps && st.rsvps[title]) ? st.rsvps[title] : [];
+      const yesList = entries.filter((r) => r.status === 'Yes');
+      const maybeList = entries.filter((r) => r.status === 'Tentative');
+      const noList = entries.filter((r) => r.status === 'No');
+      const myEntry = rsvpAs ? entries.find((r) => String(r.name || '').trim().toLowerCase() === rsvpAs.toLowerCase()) : null;
+      const myStatus = myEntry ? myEntry.status : '';
+
+      // Bold Red / Green card styling ONLY when Crew Needed is set (> 0)
+      let cardStyle = 'border:1px solid var(--border-soft);background:rgba(10,16,32,0.92);';
+      let staffBadge = '';
+      if (needed > 0) {
+        const isFull = yesList.length >= needed;
+        if (isFull) {
+          cardStyle = 'border:2px solid #22c55e;background:linear-gradient(180deg, rgba(20,83,45,0.48), rgba(7,24,16,0.94));box-shadow:0 0 14px rgba(34,197,94,0.22);';
+          staffBadge = `<span style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:900;background:rgba(34,197,94,0.22);color:#86efac;border:1px solid #4ade80;">✓ FULLY STAFFED (${yesList.length} / ${needed})</span>`;
+        } else {
+          const shortBy = needed - yesList.length;
+          cardStyle = 'border:2px solid #ef4444;background:linear-gradient(180deg, rgba(127,29,29,0.52), rgba(28,10,16,0.94));box-shadow:0 0 14px rgba(239,68,68,0.25);';
+          staffBadge = `<span style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:900;background:rgba(239,68,68,0.25);color:#fca5a5;border:1px solid #f87171;">⚠ NEEDS ${shortBy} MORE (${yesList.length} / ${needed})</span>`;
+        }
+      }
+
+      const btnStyle = (active, bg, fg, bd) => active
+        ? `background:${bg};color:${fg};border:1px solid ${bd};font-weight:900;`
+        : `background:rgba(15,23,42,0.85);color:#cbd5e1;border:1px solid rgba(148,163,184,0.28);font-weight:700;`;
+
+      const rosterSummary = needed > 0
+        ? `👥 Who's Going (${yesList.length} / ${needed}${maybeList.length ? ' • ' + maybeList.length + ' Maybe' : ''})`
+        : `👥 Who's Going (${yesList.length}${maybeList.length ? ' • ' + maybeList.length + ' Maybe' : ''})`;
+
+      return `
+        <div style="${cardStyle}border-radius:12px;padding:13px;display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px;">
+            <div style="min-width:0;flex:1;">
+              <div style="font-size:14.5px;font-weight:900;color:#fff;line-height:1.25;">${esc(title)}</div>
+              <div style="font-size:11.5px;color:#cbd5e1;margin-top:3px;">${esc(dt)} • ${esc(loc)}</div>
+            </div>
+            ${staffBadge}
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+            <button type="button" onclick="window.magbV2QuickRsvp('${escJs(title)}','Yes')" style="padding:8px 6px;border-radius:8px;font-size:12px;cursor:pointer;${btnStyle(myStatus === 'Yes', '#22c55e', '#052e16', '#4ade80')}">✓ Going</button>
+            <button type="button" onclick="window.magbV2QuickRsvp('${escJs(title)}','Tentative')" style="padding:8px 6px;border-radius:8px;font-size:12px;cursor:pointer;${btnStyle(myStatus === 'Tentative', '#f59e0b', '#451a03', '#fbbf24')}">? Maybe</button>
+            <button type="button" onclick="window.magbV2QuickRsvp('${escJs(title)}','No')" style="padding:8px 6px;border-radius:8px;font-size:12px;cursor:pointer;${btnStyle(myStatus === 'No', '#ef4444', '#fff', '#f87171')}">✕ Out</button>
+          </div>
+
+          <details style="background:rgba(2,6,23,0.45);border:1px solid rgba(148,163,184,0.2);border-radius:8px;padding:7px 10px;">
+            <summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;font-size:11.5px;font-weight:800;color:#e2e8f0;">
+              <span>${rosterSummary}</span>
+              <span style="font-size:10.5px;color:#94a3b8;">Tap ▾</span>
+            </summary>
+            <div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(148,163,184,0.15);display:flex;flex-direction:column;gap:6px;font-size:11.5px;">
+              <div><strong style="color:#86efac;">Going (${yesList.length}):</strong> <span style="color:#e2e8f0;">${yesList.length ? yesList.map((r) => esc(r.name)).join(', ') : '<em style="color:#64748b;">None yet</em>'}</span></div>
+              ${maybeList.length ? `<div><strong style="color:#fcd34d;">Maybe (${maybeList.length}):</strong> <span style="color:#e2e8f0;">${maybeList.map((r) => esc(r.name)).join(', ')}</span></div>` : ''}
+              ${noList.length ? `<div><strong style="color:#fca5a5;">Out (${noList.length}):</strong> <span style="color:#94a3b8;">${noList.map((r) => esc(r.name)).join(', ')}</span></div>` : ''}
+            </div>
+          </details>
+        </div>`;
+    };
+
+    const nameOpts = activeNames.map((n) => `<option value="${esc(n)}" ${n.toLowerCase() === rsvpAs.toLowerCase() ? 'selected' : ''}>${esc(n)}</option>`).join('');
+    return `
+      <div class="v2-custom-panel" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="v2-card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;">
+          <div>
+            <div style="font-size:13px;font-weight:900;color:#fff;">Quick Event RSVP</div>
+            <div style="font-size:11px;color:#94a3b8;">Red = needs crew • Green = fully staffed</div>
+          </div>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;color:#cbd5e1;">
+            <span>RSVP as:</span>
+            <select id="v2-rsvp-as-select" class="hq-btn" style="padding:5px 8px;" onchange="window.magbV2SetRsvpAs(this.value)">
+              ${nameOpts || `<option value="${esc(rsvpAs)}">${esc(rsvpAs || 'Select Name')}</option>`}
+            </select>
+          </label>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:10px;">
+          ${upcoming.length ? upcoming.map(buildCard).join('') : '<div class="v2-card" style="font-size:12px;color:#94a3b8;">No upcoming events scheduled.</div>'}
+        </div>
+
+        ${past.length ? `
+        <details class="v2-card" style="padding:10px 12px;">
+          <summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:800;color:#94a3b8;">
+            <span>📁 Past / Completed Events (${past.length})</span>
+            <span style="font-size:11px;">Tap to expand ▾</span>
+          </summary>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:10px;margin-top:10px;">
+            ${past.map(buildCard).join('')}
+          </div>
+        </details>` : ''}
+      </div>`;
+  }
+
+  window.magbV2SetRsvpAs = (val) => {
+    try { localStorage.setItem('magb_exec_rsvp_as', String(val || '').trim()); } catch (e) {}
+    renderV2();
+  };
+
+  window.magbV2QuickRsvp = (eventTitle, status) => {
+    const sel = document.getElementById('v2-rsvp-as-select');
+    let who = sel ? String(sel.value || '').trim() : '';
+    if (!who) {
+      try { who = localStorage.getItem('magb_exec_rsvp_as') || ''; } catch (e) {}
+    }
+    if (!who) {
+      if (typeof showToast === 'function') showToast('Pick your name in "RSVP as" first.', true);
+      return;
+    }
+    if (typeof upsertRsvp === 'function') {
+      upsertRsvp(eventTitle, who, status);
+    }
+    playSfx('toggle');
+    renderV2();
+  };
+
   function renderExpensesPanel() {
     const st = getLiveState();
     const esc = (x) => String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -1367,7 +1524,7 @@
             </div>
           </div>
           <div class="home-footer-meta">
-            <span>MAGB Executive Portal v2.2.23 • 5 Skins • Native Pixel Scaling</span>
+            <span>MAGB Executive Portal v2.2.24 • 5 Skins • Native Pixel Scaling</span>
             <span style="display:inline-flex;align-items:center;gap:8px;"><span>501(c)(3) Nonprofit</span><span style="opacity:0.4;">•</span><button type="button" class="v2-bug-link" onclick="window.magbV2OpenBugModal()" title="Report a bug to the app team"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.3 3.8 1.9 3.8 4"/></svg>Report a bug</button></span>
           </div>
         </div>
@@ -1393,6 +1550,7 @@
     else if (t.id === 'photos') customBody = renderPhotosPanel();
     else if (t.id === 'reports') customBody = renderReportsPanel();
     else if (t.id === 'expenses') customBody = renderExpensesPanel();
+    else if (t.id === 'rsvp') customBody = renderRsvpPanel();
 
     mount.innerHTML = `
       <div class="tool-topbar">
@@ -1407,7 +1565,7 @@
 
   function routeUnderlyingLivePanel(tileId, subIdx) {
     if (tileId === 'photos') { loadExecPhotoCounts(); return; }
-    if (tileId === 'janine' || tileId === 'settings' || tileId === 'reports' || tileId === 'expenses') return;
+    if (tileId === 'janine' || tileId === 'settings' || tileId === 'reports' || tileId === 'expenses' || tileId === 'rsvp') return;
     if (tileId === 'roster' && subIdx === 1) return; // native Pending Recruits panel
     if (tileId === 'dispatch' && subIdx === 0) return; // native Action Center panel
     try {
@@ -2120,7 +2278,7 @@
     }
   };
 
-  // --- Discreet Bug Report Modal (v2.2.23) ---
+  // --- Discreet Bug Report Modal (v2.2.24) ---
   window.magbV2OpenBugModal = () => {
     const existing = document.getElementById('v2-bug-modal');
     if (existing) existing.remove();
@@ -2163,7 +2321,7 @@
         action: 'reportAppBug',
         description: desc,
         appName: 'MAGB Executive Portal',
-        version: 'v2.2.23',
+        version: 'v2.2.24',
         skin: v2.skin,
         activeTile: v2.activeTile ? `${v2.activeTile} (sub ${v2.activeSubTab})` : 'Home',
         reporterName: (typeof getSignedInExecName === 'function' ? getSignedInExecName() : '') || role.email || 'Exec User',

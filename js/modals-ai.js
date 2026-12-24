@@ -267,6 +267,16 @@
     }
 
     function openRecordModal(bucket, index, prefillObj = null) {
+      if (bucket === 'events') {
+        const existingCols = Array.isArray(state.headers.events) ? state.headers.events : [];
+        if (!existingCols.includes('Crew Needed')) {
+          const copy = existingCols.slice();
+          const stIdx = copy.indexOf('Status');
+          if (stIdx >= 0) copy.splice(stIdx + 1, 0, 'Crew Needed');
+          else copy.push('Crew Needed');
+          state.headers.events = copy;
+        }
+      }
       if (bucket === 'storageLocations') {
         const base = ['Location ID', 'Location Name', 'Address', 'Contact / Handler', 'Notes'];
         const existingCols = Array.isArray(state.headers.storageLocations) ? state.headers.storageLocations : [];
