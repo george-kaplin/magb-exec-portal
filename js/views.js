@@ -147,7 +147,7 @@
           </div>
           <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-800/80">
             ${stage.toLowerCase() === 'wish list' ? `<button type="button" data-action="start-outreach" class="px-2.5 py-1.5 rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 text-xs font-bold">Start Outreach</button>` : ''}
-            ${!isPromoted ? `<button type="button" data-action="promote" class="px-2.5 py-1.5 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 text-xs font-bold">Promote to Official Event</button>` : `<span class="text-xs text-lime-300 font-semibold self-center">✓ Promoted${r['Target Event ID'] ? ' (' + escapeHtml(r['Target Event ID']) + ')' : ''}</span><button type="button" data-action="unpromote" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-xs font-semibold border border-amber-400/40">Demote to Request</button>`}
+            ${!isPromoted ? `<button type="button" data-action="promote" class="px-2.5 py-1.5 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 text-xs font-bold">Promote to Official Event</button>` : `<span class="text-xs text-lime-300 font-semibold self-center">✓ Promoted</span><button type="button" data-action="unpromote" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-xs font-semibold border border-amber-400/40">Demote to Request</button>`}
             <button type="button" data-action="edit" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-lime-300 text-xs font-semibold border border-slate-700">Edit</button>
             <button type="button" data-action="delete" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-red-950 text-red-400 text-xs font-medium border border-slate-700">Delete</button>
           </div>
@@ -1410,23 +1410,26 @@
       renderMerch();
     }
 
-    let trSubTab = 'summary';
+    let trSubTab = 'income';
     function switchTreasurySubTab(sub) {
-      const mode = ['donations', 'dues', 'invoices', 'etsy'].includes(sub) ? 'income' : (sub || 'summary');
+      const raw = sub || 'income';
+      const mode = (raw === 'charities' || raw === 'disbursements')
+        ? 'charities'
+        : ((raw === 'dues' || raw === 'invoices') ? 'dues' : 'income');
       trSubTab = mode;
-      const isSummary = mode === 'summary';
       const isIncome = mode === 'income';
       const isCharities = mode === 'charities';
-      document.getElementById('subpanel-fin-summary')?.classList.toggle('hidden', !isSummary);
-      document.getElementById('finance-rockland-card')?.classList.toggle('hidden', !isSummary);
-      document.getElementById('subpanel-tr-deposits')?.classList.toggle('hidden', !isSummary);
-      document.getElementById('subpanel-tr-all-expenses')?.classList.toggle('hidden', !isSummary);
+      const isDues = mode === 'dues';
+      document.getElementById('subpanel-tr-money-in-actions')?.classList.toggle('hidden', !isIncome);
+      document.getElementById('subpanel-tr-shows')?.classList.toggle('hidden', !isIncome);
       document.getElementById('subpanel-tr-donations')?.classList.toggle('hidden', !isIncome);
-      document.getElementById('subpanel-tr-dues')?.classList.toggle('hidden', !isIncome);
-      document.getElementById('subpanel-tr-invoices')?.classList.toggle('hidden', !isIncome);
       document.getElementById('subpanel-tr-etsy')?.classList.toggle('hidden', !isIncome);
+      document.getElementById('subpanel-tr-deposits')?.classList.toggle('hidden', !isIncome);
+      document.getElementById('subpanel-tr-charities-actions')?.classList.toggle('hidden', !isCharities);
       document.getElementById('subpanel-tr-disbursements')?.classList.toggle('hidden', !isCharities);
       document.getElementById('subpanel-tr-charities')?.classList.toggle('hidden', !isCharities);
+      document.getElementById('subpanel-tr-dues')?.classList.toggle('hidden', !isDues);
+      document.getElementById('subpanel-tr-invoices')?.classList.toggle('hidden', !isDues);
       const sortEl = document.getElementById('treasury-sort');
       if (sortEl) sortEl.classList.toggle('hidden', isCharities);
     }
@@ -2191,6 +2194,7 @@
 
 
     function renderTreasury() {
+      const numVal = (v) => parseFloat(String(v || 0).replace(/[^0-9.-]/g, '')) || 0;
       const finYr = getFinanceYear();
       const validCharities = (state.charities || []).filter((c) => (c['Charity Name'] || '').trim() !== '');
       const yrDeposits = (state.deposits || []).filter((d) => matchesFinanceYear(d['Date']));
@@ -2200,10 +2204,10 @@
       const depTotal = yrDeposits.reduce((sum, d) => sum + parseFloat(String(d['Amount'] || 0).replace(/[^0-9.-]/g, '')), 0);
       const donTotal = yrDonations.reduce((sum, d) => sum + parseFloat(String(d['Amount'] || 0).replace(/[^0-9.-]/g, '')), 0);
       const disbTotal = yrDisbursements.reduce((sum, d) => sum + parseFloat(String(d['Amount'] || 0).replace(/[^0-9.-]/g, '')), 0);
-      document.getElementById('stat-tr-deposits').textContent = fmtMoney(depTotal);
-      document.getElementById('stat-tr-donations').textContent = fmtMoney(donTotal);
-      document.getElementById('stat-tr-disbursed').textContent = fmtMoney(disbTotal);
-      document.getElementById('stat-tr-charities').textContent = validCharities.length;
+      if (document.getElementById('stat-tr-deposits')) document.getElementById('stat-tr-deposits').textContent = fmtMoney(depTotal);
+      if (document.getElementById('stat-tr-donations')) document.getElementById('stat-tr-donations').textContent = fmtMoney(donTotal);
+      if (document.getElementById('stat-tr-disbursed')) document.getElementById('stat-tr-disbursed').textContent = fmtMoney(disbTotal);
+      if (document.getElementById('stat-tr-charities')) document.getElementById('stat-tr-charities').textContent = validCharities.length;
       const depHdr = document.getElementById('tr-hdr-deposits');
       if (depHdr) depHdr.textContent = `${yrDeposits.length} ${yrDeposits.length === 1 ? 'entry' : 'entries'} • ${fmtMoney(depTotal)}`;
       const donCntHdr = document.getElementById('tr-hdr-donations-cnt');
@@ -2574,6 +2578,56 @@
         const ordEl = document.getElementById('etsy-stat-orders'); if (ordEl) ordEl.textContent = String(filteredEtsy.length);
         const avgEl = document.getElementById('etsy-stat-avg'); if (avgEl) avgEl.textContent = fmtMoney(avgEtsy);
         const etsyHdr = document.getElementById('tr-hdr-etsy'); if (etsyHdr) etsyHdr.textContent = `${filteredEtsy.length} ${filteredEtsy.length === 1 ? 'order' : 'orders'} • ${fmtMoney(totalEtsyRev)}`;
+        const etsyTopEl = document.getElementById('stat-tr-etsy-top');
+        if (etsyTopEl) etsyTopEl.textContent = fmtMoney(etsyRows.reduce((s, d) => s + numVal(d['Amount']), 0));
+
+        // Render Show Earnings (Cash + Online/Zeffy linked to a Show/Event)
+        const isShowRow = (d) => {
+          if (isEtsyRow(d)) return false;
+          const ev = String(d['Associated Event'] || '').trim();
+          const des = String(d['Designation'] || '').trim().toLowerCase();
+          return Boolean(ev) || des.includes('show') || des.includes('event');
+        };
+        const showRows = sortEntries(yrDonations.filter(isShowRow));
+        const totalShowsRev = showRows.reduce((s, d) => s + numVal(d['Amount']), 0);
+        const showsTopEl = document.getElementById('stat-tr-shows');
+        if (showsTopEl) showsTopEl.textContent = fmtMoney(totalShowsRev);
+        const showsHdr = document.getElementById('tr-hdr-shows');
+        if (showsHdr) showsHdr.textContent = `${showRows.length} ${showRows.length === 1 ? 'entry' : 'entries'} • ${fmtMoney(totalShowsRev)}`;
+        const showsEl = document.getElementById('shows-earnings-list');
+        if (showsEl) {
+          showsEl.innerHTML = '';
+          if (!showRows.length) {
+            showsEl.innerHTML = '<div class="bg-slate-900 border border-slate-800 p-4 text-xs text-slate-400 col-span-full">No show earnings logged yet for this year. Tap <strong class="text-lime-300">+ Log Show Money</strong> above to log Cash or Zeffy from a show.</div>';
+          } else {
+            paginateItems('shows', showRows, showsEl, renderTreasury).forEach((d) => {
+              const idx = state.donations.indexOf(d);
+              const meth = String(d['Donation Method'] || '').trim() || 'Show';
+              const isZeffy = /zeffy|online/i.test(meth);
+              const card = document.createElement('div');
+              card.className = 'bg-slate-900 border border-slate-800 p-4 flex flex-col justify-between h-full gap-3';
+              card.innerHTML = `
+                <div>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <p class="text-sm font-bold text-white">${escapeHtml(d['Associated Event'] || d['Donor Name'] || 'Show Earnings')}</p>
+                    <span class="px-1.5 py-0.5 text-[10px] font-bold rounded border ${isZeffy ? 'bg-sky-400/15 text-sky-300 border-sky-400/35' : 'bg-emerald-400/15 text-emerald-300 border-emerald-400/35'}">${escapeHtml(meth)}</span>
+                  </div>
+                  <p class="text-xs text-slate-400 mt-0.5">${escapeHtml(d['Donation Date'] || '')}${d['Donor Name'] && d['Donor Name'] !== d['Associated Event'] ? ' • ' + escapeHtml(d['Donor Name']) : ''}${d['Notes'] ? ' • ' + escapeHtml(d['Notes']) : ''}</p>
+                </div>
+                <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+                  <span class="text-base font-bold text-lime-300">${fmtMoney(d['Amount'])}</span>
+                  <div class="flex items-center gap-2">
+                    <button type="button" data-action="edit" class="px-2.5 py-1 bg-slate-800 text-lime-300 text-xs font-semibold border border-slate-700">Edit</button>
+                    <button type="button" data-action="delete" class="px-2.5 py-1 bg-slate-800 text-red-400 text-xs font-medium border border-slate-700">Delete</button>
+                  </div>
+                </div>
+              `;
+              card.querySelector('[data-action="edit"]').addEventListener('click', () => openRecordModal('donations', idx));
+              card.querySelector('[data-action="delete"]').addEventListener('click', () => requestDelete('donations', idx, `${d['Associated Event'] || 'Show Money'} (${fmtMoney(d['Amount'])})`));
+              showsEl.appendChild(card);
+            });
+          }
+        }
 
         const itemCounts = new Map();
         filteredEtsy.forEach((d) => {
@@ -2663,7 +2717,7 @@
         disbEl.appendChild(card);
       });
 
-      const q = (document.getElementById('charities-search').value || '').trim().toLowerCase();
+      const q = (document.getElementById('charities-search')?.value || '').trim().toLowerCase();
       const chEl = document.getElementById('charities-list');
       chEl.innerHTML = '';
       validCharities.filter((c) => !q || (c['Charity Name'] || '').toLowerCase().includes(q) || (c['Location'] || '').toLowerCase().includes(q)).slice(0, 30).forEach((c) => {

@@ -1443,19 +1443,42 @@
       aiStmtEndBal = res.endingBalance || '';
       aiStmtAsOf = res.asOfDate || '';
       document.getElementById('ai-stmt-bal-note').textContent = aiStmtEndBal ? `Ending Balance: ${fmtMoney(aiStmtEndBal)}${aiStmtAsOf ? ' (' + aiStmtAsOf + ')' : ''}` : '';
+      const _pAmt = (v) => Math.abs(parseFloat(String(v || 0).replace(/[^0-9.-]/g, '')) || 0);
+      const _pDay = (s) => { const t = Date.parse(String(s || '').trim()); return isNaN(t) ? null : t; };
+      const _existingPool = [
+        ...(state.deposits || []).map((r) => ({ dt: _pDay(r['Date']), amt: _pAmt(r['Amount']) })),
+        ...(state.expenses || []).map((r) => ({ dt: _pDay(r['Date']), amt: _pAmt(r['Amount']) })),
+        ...(state.donations || []).map((r) => ({ dt: _pDay(r['Donation Date'] || r['Date']), amt: _pAmt(r['Amount']) })),
+        ...(state.disbursements || []).map((r) => ({ dt: _pDay(r['Date']), amt: _pAmt(r['Amount']) }))
+      ];
+      const _isAlreadyLogged = (tx) => {
+        const amt = _pAmt(tx.amount);
+        if (!amt) return false;
+        const dt = _pDay(tx.date);
+        return _existingPool.some((ex) => Math.abs(ex.amt - amt) <= 0.02 && (dt === null || ex.dt === null || Math.abs(ex.dt - dt) <= 4 * 86400000));
+      };
+      let _missingCnt = 0, _loggedCnt = 0;
+      const _annotated = aiStmtParsed.map((tx, i) => {
+        const logged = _isAlreadyLogged(tx);
+        if (logged) _loggedCnt++; else _missingCnt++;
+        return { tx, i, logged };
+      });
       const listEl = document.getElementById('ai-stmt-list');
-      listEl.innerHTML = aiStmtParsed.length ? aiStmtParsed.map((tx, i) => `
-        <label class="flex items-start gap-2.5 p-2 bg-slate-950 border border-slate-800 rounded-lg text-xs cursor-pointer">
-          <input type="checkbox" data-stmt-idx="${i}" checked class="mt-0.5 w-4 h-4 accent-lime-400 shrink-0" />
+      const _summaryBanner = aiStmtParsed.length
+        ? `<div class="p-2 mb-2 rounded-lg border border-sky-400/35 bg-sky-500/10 text-[11px] text-slate-200">Reconciled <strong>${aiStmtParsed.length}</strong> lines: <strong class="text-lime-300">${_missingCnt} missing (pre-checked)</strong> • <strong class="text-slate-400">${_loggedCnt} already logged (unchecked)</strong></div>`
+        : '';
+      listEl.innerHTML = aiStmtParsed.length ? (_summaryBanner + _annotated.map(({ tx, i, logged }) => `
+        <label class="flex items-start gap-2.5 p-2 bg-slate-950 border ${logged ? 'border-slate-800/70 opacity-60' : 'border-lime-400/40'} rounded-lg text-xs cursor-pointer">
+          <input type="checkbox" data-stmt-idx="${i}" ${logged ? '' : 'checked'} class="mt-0.5 w-4 h-4 accent-lime-400 shrink-0" />
           <div class="flex-1 min-w-0">
             <div class="flex flex-wrap items-center justify-between gap-1">
-              <span class="font-bold text-white">${escapeHtml(tx.name || 'Transaction')}</span>
+              <span class="font-bold text-white">${escapeHtml(tx.name || 'Transaction')} ${logged ? '<span class="ml-1 px-1.5 py-0.5 text-[10px] rounded bg-slate-800 text-slate-300 border border-slate-700">✓ Already Logged</span>' : '<span class="ml-1 px-1.5 py-0.5 text-[10px] rounded bg-amber-500/20 text-amber-300 border border-amber-400/40">⚠ Missing</span>'}</span>
               <span class="font-bold ${tx.type === 'expense' ? 'text-amber-300' : 'text-lime-300'}">${tx.type === 'expense' ? '-' : '+'}${fmtMoney(tx.amount || 0)}</span>
             </div>
             <p class="text-[11px] text-slate-400">${escapeHtml(tx.date || '')} • <span class="uppercase">${escapeHtml(tx.type || '')}</span> • ${escapeHtml(tx.category || '')}</p>
           </div>
         </label>
-      `).join('') : '<p class="text-xs text-slate-400 italic">No transactions detected.</p>';
+      `).join('')) : '<p class="text-xs text-slate-400 italic">No transactions detected.</p>';
       document.getElementById('ai-stmt-results').classList.remove('hidden');
       document.getElementById('btn-ai-stmt-import').classList.toggle('hidden', aiStmtParsed.length === 0);
     });
@@ -2862,3 +2885,72 @@
     }
 
 
+
+
+    // Quick Modal: Log Show Money (Cash + Online/Zeffy)
+    document.getElementById('btn-log-show-money')?.addEventListener('click', () => {
+      const sel = document.getElementById('sm-event');
+      if (sel) {
+        const evNames = (state.events || [])
+          .map((e) => String(e['Event Name'] || '').trim())
+          .filter(Boolean);
+        const uniq = Array.from(new Set(evNames));
+        sel.innerHTML = '<option value="">Select Show / Event...</option>'
+          + uniq.map((n) => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('')
+          + '<option value="General Show / Appearance">General Show / Appearance</option>';
+      }
+      const dtEl = document.getElementById('sm-date');
+      if (dtEl) dtEl.value = new Date().toISOString().slice(0, 10);
+      if (document.getElementById('sm-cash')) document.getElementById('sm-cash').value = '';
+      if (document.getElementById('sm-zeffy')) document.getElementById('sm-zeffy').value = '';
+      if (document.getElementById('sm-notes')) document.getElementById('sm-notes').value = '';
+      document.getElementById('show-money-modal')?.classList.remove('hidden');
+    });
+    ['btn-close-show-money', 'btn-cancel-show-money'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('click', () => document.getElementById('show-money-modal')?.classList.add('hidden'));
+    });
+    document.getElementById('btn-save-show-money')?.addEventListener('click', () => {
+      const evName = (document.getElementById('sm-event')?.value || '').trim();
+      const dt = (document.getElementById('sm-date')?.value || new Date().toISOString().slice(0, 10)).trim();
+      const cashAmt = parseFloat(document.getElementById('sm-cash')?.value || '0') || 0;
+      const zeffyAmt = parseFloat(document.getElementById('sm-zeffy')?.value || '0') || 0;
+      const notes = (document.getElementById('sm-notes')?.value || '').trim();
+      if (!evName) { showToast('Pick a Show / Event first.', true); return; }
+      if (cashAmt <= 0 && zeffyAmt <= 0) { showToast('Enter a Cash or Online (Zeffy) amount.', true); return; }
+      const added = [];
+      if (cashAmt > 0) {
+        const rec = {
+          'Donation ID': 'DON-' + Date.now().toString().slice(-5) + 'C',
+          'Donation Date': dt,
+          'Donor Name': evName + ' (Cash)',
+          'Amount': cashAmt.toFixed(2),
+          'Donation Method': 'Cash',
+          'Associated Event': evName,
+          'Designation': 'Show / Event',
+          'Notes': notes || 'Show cash logged from Treasury'
+        };
+        state.donations.unshift(rec);
+        postSheetAction({ action: 'upsertRow', sheetName: 'Donations', rowIndex: null, rowObj: rec });
+        added.push(`Cash ${fmtMoney(cashAmt)}`);
+      }
+      if (zeffyAmt > 0) {
+        const rec = {
+          'Donation ID': 'DON-' + Date.now().toString().slice(-5) + 'Z',
+          'Donation Date': dt,
+          'Donor Name': evName + ' (Zeffy)',
+          'Amount': zeffyAmt.toFixed(2),
+          'Donation Method': 'Zeffy',
+          'Associated Event': evName,
+          'Designation': 'Show / Event',
+          'Notes': notes || 'Show online/Zeffy logged from Treasury'
+        };
+        state.donations.unshift(rec);
+        postSheetAction({ action: 'upsertRow', sheetName: 'Donations', rowIndex: null, rowObj: rec });
+        added.push(`Zeffy ${fmtMoney(zeffyAmt)}`);
+      }
+      saveState();
+      if (typeof playProtonPowerUp === 'function') playProtonPowerUp();
+      document.getElementById('show-money-modal')?.classList.add('hidden');
+      renderTreasury();
+      showToast(`Logged ${evName}: ${added.join(' + ')}`);
+    });

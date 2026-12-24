@@ -1899,7 +1899,7 @@
               <div class="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <h3 class="text-sm font-bold text-white">📍 ${escapeHtml(name)}</h3>
-                  ${locId ? `<span class="text-[10px] font-mono text-slate-400">${escapeHtml(locId)}</span>` : ''}
+                  
                 </div>
                 <div class="flex flex-wrap gap-1">
                   <span class="px-2 py-0.5 text-[10px] font-semibold bg-sky-500/15 border border-sky-400/35 text-sky-200">${invCount} Merch</span>

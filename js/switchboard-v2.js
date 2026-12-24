@@ -60,7 +60,7 @@
     { id:'expenses', bank:'firehouse', title:'Expenses',  sub:'Submit Receipt',      subtabs:[] },
     { id:'docs',     bank:'firehouse', title:'Docs',      sub:"Tobin's Guide",       subtabs:[] },
     { id:'settings', bank:'firehouse', title:'Settings',  sub:'Skins & Layout',      subtabs:[] },
-    { id:'treasury', bank:'command',   title:'Treasury',  sub:'Deposits & Charity',  subtabs:['Overview & Bank', 'Income', 'Charities & Payouts'], treasurerOnly:true },
+    { id:'treasury', bank:'command',   title:'Treasury',  sub:'Money In & Charity',  subtabs:['Money In', 'Charities', 'Dues & Invoices'], treasurerOnly:true },
     { id:'signoff',  bank:'command',   title:'Sign-Off',  sub:'Chief Approvals',     subtabs:[] },
     { id:'reports',  bank:'command',   title:'Data & Reports', sub:'Imports, Exports & AI', subtabs:[] }
   ];
@@ -871,6 +871,28 @@
       `<option value="${y}" ${curYear === y ? 'selected' : ''}>${y === 'ALL' ? 'All Years' : y}</option>`
     ).join('');
     const syncMeta = (st && st.financeSyncMeta) || {};
+    const _num = (v) => parseFloat(String(v || 0).replace(/[^0-9.-]/g, '')) || 0;
+    const _yrMatch = (dt, yrField) => {
+      if (curYear === 'ALL') return true;
+      const y = String(yrField || '').trim() || String(dt || '').trim().slice(0, 4);
+      return y === String(curYear);
+    };
+    const _money = (n) => '$' + (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const _chanMap = new Map();
+    (st.donations || []).filter((d) => _yrMatch(d['Donation Date'] || d['Date'])).forEach((d) => {
+      const k = String(d['Donation Method'] || d['Donation Type'] || 'Other').trim() || 'Other';
+      _chanMap.set(k, (_chanMap.get(k) || 0) + _num(d['Amount']));
+    });
+    const _duesSum = (st.dues || []).filter((d) => _yrMatch(d['Payment Date'], d['Dues Year'])).reduce((s, d) => s + _num(d['Amount']), 0);
+    if (_duesSum > 0) _chanMap.set('Membership Dues', (_chanMap.get('Membership Dues') || 0) + _duesSum);
+    const _chanRows = Array.from(_chanMap.entries()).sort((a, b) => b[1] - a[1]);
+    const _expCatMap = new Map();
+    (st.expenses || []).filter((e) => _yrMatch(e['Date'])).forEach((e) => {
+      const k = String(e['Category'] || 'Uncategorized').trim() || 'Uncategorized';
+      _expCatMap.set(k, (_expCatMap.get(k) || 0) + _num(e['Amount']));
+    });
+    const _expCatRows = Array.from(_expCatMap.entries()).sort((a, b) => b[1] - a[1]);
+
     const zeffyBadge = syncMeta.triggerActive ? '🟢 Hourly Sync ON' : '⚪ Manual Sync';
     const card = (title, desc, badge, btns) => `
       <div style="background:#090d16;border:1px solid var(--border-soft);padding:12px;display:flex;flex-direction:column;gap:8px;justify-content:space-between;">
@@ -912,10 +934,10 @@
               `<button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;border-color:#000;" onclick="document.getElementById('btn-open-etsy-import')?.click()">📥 Import Etsy / ✨ AI</button>`
             )}
             ${role.isTreasurer ? card(
-              'Rockland Trust & Zeffy Statement Scanner',
-              'Upload a monthly Rockland Trust bank statement or Zeffy payout report (PDF, CSV, or image) to bulk-import entries with AI.',
-              'Treasurer',
-              `<button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;border-color:#000;" onclick="document.getElementById('btn-open-ai-statement')?.click()">📄 Scan Statement</button>`
+              'Bank Statement PDF Reconciler (Monthly / Year-End)',
+              'Upload a Rockland Trust PDF statement at month-end or year-end. Already-logged entries are auto-unchecked so you only import what is missing.',
+              'Reconciler',
+              `<button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;border-color:#000;" onclick="document.getElementById('btn-open-ai-statement')?.click()">📄 Upload &amp; Reconcile PDF</button>`
             ) : ''}
             ${role.isTreasurer ? card(
               'Zeffy Gmail Sync & Hourly Auto-Sync',
@@ -997,6 +1019,22 @@
               `<button type="button" class="hq-btn" onclick="window.magbRunReport('ai_finance')">✨ Generate</button>
                <button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;border-color:#000;" onclick="window.magbRunReport('ai_finance','email')">✉️ Email</button>`
             )}
+          </div>
+        </details>
+        <details class="v2-card" style="padding:12px;">
+          <summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);">
+            <span>📈 Income by Channel &amp; Expenses by Category (${curYear})</span>
+            <span style="font-size:11px;color:#94a3b8;font-weight:600;text-transform:none;">Tap to expand ▾</span>
+          </summary>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:12px;">
+            <div style="background:rgba(2,6,23,0.55);border:1px solid var(--border-soft);border-radius:8px;padding:10px;">
+              <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:#a3e635;margin-bottom:8px;">Income by Channel</div>
+              ${_chanRows.length ? _chanRows.map(([k, v]) => `<div style="display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:1px solid rgba(148,163,184,0.12);"><span style="color:#e2e8f0;">${esc(k)}</span><strong style="color:#a3e635;">${_money(v)}</strong></div>`).join('') : '<div style="font-size:11.5px;color:#94a3b8;">No income logged for this year.</div>'}
+            </div>
+            <div style="background:rgba(2,6,23,0.55);border:1px solid var(--border-soft);border-radius:8px;padding:10px;">
+              <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:#fbbf24;margin-bottom:8px;">Expenses by Category</div>
+              ${_expCatRows.length ? _expCatRows.map(([k, v]) => `<div style="display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:1px solid rgba(148,163,184,0.12);"><span style="color:#e2e8f0;">${esc(k)}</span><strong style="color:#fbbf24;">${_money(v)}</strong></div>`).join('') : '<div style="font-size:11.5px;color:#94a3b8;">No expenses logged for this year.</div>'}
+            </div>
           </div>
         </details>` : ''}
       </div>
@@ -1286,7 +1324,7 @@
             </div>
           </div>
           <div class="home-footer-meta">
-            <span>MAGB Executive Portal v2.2.18 • 5 Skins • Native Pixel Scaling</span>
+            <span>MAGB Executive Portal v2.2.19 • 5 Skins • Native Pixel Scaling</span>
             <span style="display:inline-flex;align-items:center;gap:8px;"><span>501(c)(3) Nonprofit</span><span style="opacity:0.4;">•</span><button type="button" class="v2-bug-link" onclick="window.magbV2OpenBugModal()" title="Report a bug to the app team"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.3 3.8 1.9 3.8 4"/></svg>Report a bug</button></span>
           </div>
         </div>
@@ -1362,7 +1400,7 @@
         if (typeof switchTab === 'function') switchTab('finance');
         if (typeof switchFinanceSubTab === 'function') switchFinanceSubTab('expenses');
       } else if (tileId === 'treasury') {
-        const targetSub = subIdx === 1 ? 'income' : (subIdx === 2 ? 'charities' : 'summary');
+        const targetSub = subIdx === 1 ? 'charities' : (subIdx === 2 ? 'dues' : 'income');
         if (typeof finSubTab !== 'undefined') finSubTab = targetSub;
         if (typeof switchTab === 'function') switchTab('finance');
         else if (typeof switchFinanceSubTab === 'function') switchFinanceSubTab(targetSub);
@@ -2039,7 +2077,7 @@
     }
   };
 
-  // --- Discreet Bug Report Modal (v2.2.18) ---
+  // --- Discreet Bug Report Modal (v2.2.19) ---
   window.magbV2OpenBugModal = () => {
     const existing = document.getElementById('v2-bug-modal');
     if (existing) existing.remove();
@@ -2082,7 +2120,7 @@
         action: 'reportAppBug',
         description: desc,
         appName: 'MAGB Executive Portal',
-        version: 'v2.2.18',
+        version: 'v2.2.19',
         skin: v2.skin,
         activeTile: v2.activeTile ? `${v2.activeTile} (sub ${v2.activeSubTab})` : 'Home',
         reporterName: (typeof getSignedInExecName === 'function' ? getSignedInExecName() : '') || role.email || 'Exec User',
