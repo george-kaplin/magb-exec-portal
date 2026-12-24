@@ -922,20 +922,22 @@
       render();
     }
 
-    function upsertRsvp(eventTitle, rawName, status) {
-      const name = rawName.trim();
+    function upsertRsvp(eventTitle, rawName, status, customNote) {
+      const name = String(rawName || '').trim();
       if (!name) { showToast('Pick or enter a name first.', true); return; }
       if (!state.rsvps[eventTitle]) state.rsvps[eventTitle] = [];
       const list = state.rsvps[eventTitle];
       const existing = list.find((r) => r.name.toLowerCase() === name.toLowerCase());
       const isGuest = !isRosterMember(name);
+      const note = customNote || (isGuest ? 'Guest' : 'Exec RSVP');
       if (existing) {
         existing.status = status;
+        if (customNote) existing.note = customNote;
       } else {
-        list.push({ name, status });
+        list.push({ name, status, note });
       }
       saveState();
-      postSheetAction({ action: 'upsertRsvp', eventName: eventTitle, memberName: name, status, note: isGuest ? 'Guest' : 'Exec RSVP' });
+      postSheetAction({ action: 'upsertRsvp', eventName: eventTitle, memberName: name, status, note });
       showToast(`Saved ${name}${isGuest ? ' (Guest)' : ''} (${status}) for ${eventTitle}!`);
       renderEvents();
       if (typeof window.magbRenderV2 === 'function') window.magbRenderV2();
