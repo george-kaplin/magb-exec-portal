@@ -17,8 +17,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Cinzel:wght@900&family=IBM+Plex+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Bungee&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=2.2.18" />
-  <link rel="stylesheet" href="./styles-v2.css?v=2.2.18" />
+  <link rel="stylesheet" href="./styles.css?v=2.2.21" />
+  <link rel="stylesheet" href="./styles-v2.css?v=2.2.21" />
   <!-- Firebase Firestore (Firestore + FCM Push Bridge v2.0.0) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -267,59 +267,32 @@
         </div>
       </div>
 
-      <!-- Slim 1-Line Bank Balance Strip -->
-      <details id="finance-rockland-card" class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2">
-        <summary class="cursor-pointer select-none flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-200">
-          <span>🏦 Bank Balance: <span id="stat-bank-verified-top" class="text-lime-300">Not set</span> <span id="stat-bank-asof" class="text-[11px] font-normal text-slate-400 ml-1"></span></span>
-          <span class="text-[11px] font-semibold text-sky-300">Edit ▾</span>
-        </summary>
-        <div class="mt-2.5 pt-2.5 border-t border-slate-800 flex flex-wrap items-center gap-2">
-          <input id="verified-bank-input" type="number" step="0.01" placeholder="Current bank balance ($)" class="w-44 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
-          <button id="btn-save-bank-bal" type="button" class="px-3 py-1.5 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs">Save Balance</button>
-          <span class="text-[11px] text-slate-400">Need to reconcile a monthly PDF? Open <strong class="text-sky-300">Data &amp; Reports</strong>.</span>
-        </div>
-      </details>
-
-      <!-- TAB 0: MONEY IN (Quick Action Buttons + 4 Collapsible Lists) -->
-      <div id="subpanel-tr-money-in-actions" class="flex flex-wrap items-center gap-2">
-        <button id="btn-log-show-money" type="button" class="px-3.5 py-2 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs">+ Log Show Money</button>
-        <button id="btn-add-donation" type="button" class="px-3.5 py-2 rounded-lg bg-pink-500/20 hover:bg-pink-500/30 border border-pink-400/50 text-pink-200 font-bold text-xs">+ Log Donation</button>
-        <button id="btn-add-deposit" type="button" class="px-3.5 py-2 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 font-bold text-xs">+ Log Bank Deposit</button>
+      <!-- TAB 0: DONATIONS (1 Button -> Cash/Check vs Online/Zeffy + Collapsible Lists) -->
+      <div id="subpanel-tr-donations-actions" class="flex flex-wrap items-center gap-2">
+        <button id="btn-log-donation-v2" type="button" class="w-full sm:w-auto px-4 py-2.5 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs">+ Log Donation (Cash / Check or Zeffy)</button>
+        <input id="donations-search" type="search" placeholder="Search donations..." class="flex-1 min-w-[160px] bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
       </div>
 
-      <div id="subpanel-tr-shows">
+      <div id="subpanel-tr-cash">
         <details class="bg-slate-900 border border-slate-800 rounded-xl p-3">
           <summary class="cursor-pointer select-none flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-white">
-            <span>🎪 Show Earnings (Cash &amp; Zeffy)</span>
-            <span id="tr-hdr-shows" class="text-xs font-bold text-lime-300">0 entries • $0.00</span>
+            <span>💵 Cash &amp; Check Donations</span>
+            <span id="tr-hdr-cash" class="text-xs font-bold text-emerald-300">0 entries • $0.00</span>
           </summary>
           <div class="mt-3 pt-3 border-t border-slate-800 space-y-3">
-            <div id="shows-earnings-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch"></div>
+            <div id="cash-donations-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch"></div>
           </div>
         </details>
       </div>
 
-      <div id="subpanel-tr-donations">
+      <div id="subpanel-tr-zeffy">
         <details class="bg-slate-900 border border-slate-800 rounded-xl p-3">
           <summary class="cursor-pointer select-none flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-white">
-            <span>❤️ Donations (<span id="tr-hdr-donations-cnt">0</span>)</span>
-            <span id="stat-tr-donations" class="text-xs font-bold text-pink-300">$0.00</span>
+            <span>📱 Online / Zeffy Donations</span>
+            <span id="tr-hdr-zeffy" class="text-xs font-bold text-sky-300">0 entries • $0.00</span>
           </summary>
           <div class="mt-3 pt-3 border-t border-slate-800 space-y-3">
-            <div class="flex flex-wrap items-center gap-2">
-              <select id="donations-type-filter" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200">
-                <option value="ALL">All Types</option>
-                <option value="Zeffy">Zeffy</option>
-                <option value="Cash">Cash</option>
-                <option value="Check">Check</option>
-                <option value="Website Donation">Website Donation</option>
-                <option value="PayPal / Zelle">PayPal / Zelle</option>
-                <option value="Benevity / Corporate Match">Corporate Match</option>
-                <option value="Appearance Fee">Appearance Fee</option>
-              </select>
-              <input id="donations-search" type="search" placeholder="Search donor, show, or notes..." class="w-52 bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white" />
-            </div>
-            <div id="donations-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch"></div>
+            <div id="zeffy-donations-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch"></div>
           </div>
         </details>
       </div>
@@ -340,53 +313,9 @@
         </details>
       </div>
 
-      <div id="subpanel-tr-deposits">
+      <div id="subpanel-tr-dues-invoices" class="space-y-3">
         <details class="bg-slate-900 border border-slate-800 rounded-xl p-3">
-          <summary class="cursor-pointer select-none flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-white">
-            <span>🏦 Bank Deposits</span>
-            <span id="tr-hdr-deposits" class="text-xs font-bold text-emerald-300">0 entries • $0.00</span>
-          </summary>
-          <div class="mt-3 pt-3 border-t border-slate-800 space-y-3">
-            <div id="deposits-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch"></div>
-          </div>
-        </details>
-      </div>
-
-      <!-- TAB 1: CHARITIES & DISBURSEMENTS -->
-      <div id="subpanel-tr-charities-actions" class="hidden flex flex-wrap items-center gap-2">
-        <button id="btn-add-disbursement" type="button" class="px-3.5 py-2 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs">+ Log Charity Disbursement</button>
-        <button id="btn-add-charity" type="button" class="px-3.5 py-2 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-200 font-bold text-xs">+ Add Charity</button>
-      </div>
-
-      <div id="subpanel-tr-disbursements" class="hidden">
-        <details id="disbursements-drawer" open class="bg-slate-900 border border-slate-800 rounded-xl p-3">
-          <summary class="cursor-pointer select-none flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-white">
-            <span>🎁 Charity Disbursements</span>
-            <span id="tr-hdr-disbursements" class="text-xs font-bold text-sky-400">0 payouts • $0.00</span>
-          </summary>
-          <div class="mt-3 pt-3 border-t border-slate-800 space-y-3">
-            <div id="disbursements-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch"></div>
-          </div>
-        </details>
-      </div>
-
-      <div id="subpanel-tr-charities" class="hidden">
-        <details id="charities-drawer" class="bg-slate-900 border border-slate-800 rounded-xl p-3">
-          <summary class="cursor-pointer select-none flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-lime-300">
-            <span>🎗️ Saved Charities Directory</span>
-            <span class="text-xs font-bold text-slate-300"><span id="stat-tr-charities">0</span> charities</span>
-          </summary>
-          <div class="mt-3 pt-3 border-t border-slate-800 space-y-3">
-            <input id="charities-search" type="search" placeholder="Search charities..." class="w-52 bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white" />
-            <div id="charities-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch"></div>
-          </div>
-        </details>
-      </div>
-
-      <!-- TAB 2: DUES & INVOICES -->
-      <div id="subpanel-tr-dues" class="hidden">
-        <details class="bg-slate-900 border border-slate-800 rounded-xl p-3">
-          <summary class="cursor-pointer select-none flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-white">
+          <summary class="cursor-pointer select-none flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-300">
             <span>🎟️ Membership Dues</span>
             <span id="tr-hdr-dues" class="text-xs font-bold text-lime-300">$0.00</span>
           </summary>
@@ -414,11 +343,9 @@
             </details>
           </div>
         </details>
-      </div>
 
-      <div id="subpanel-tr-invoices" class="hidden">
         <details class="bg-slate-900 border border-slate-800 rounded-xl p-3">
-          <summary class="cursor-pointer select-none flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-white">
+          <summary class="cursor-pointer select-none flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-300">
             <span>📄 Appearance &amp; Sponsor Invoices</span>
             <span id="tr-hdr-invoices" class="text-xs font-bold text-sky-300">0 invoices • $0.00</span>
           </summary>
@@ -437,51 +364,134 @@
         </details>
       </div>
 
-      <!-- Hidden legacy expense triggers for Expenses v2 panel compatibility -->
+      <!-- TAB 1: BANK (Slim Balance Strip + 1 Button + Bank Deposits List) -->
+      <details id="finance-rockland-card" class="hidden bg-slate-900 border border-slate-800 rounded-xl px-3 py-2.5">
+        <summary class="cursor-pointer select-none flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-200">
+          <span>🏦 Rockland Trust Balance: <span id="stat-bank-verified-top" class="text-lime-300">Not set</span> <span id="stat-bank-asof" class="text-[11px] font-normal text-slate-400 ml-1"></span></span>
+          <span class="text-[11px] font-semibold text-sky-300">Edit ▾</span>
+        </summary>
+        <div class="mt-2.5 pt-2.5 border-t border-slate-800 flex flex-wrap items-center gap-2">
+          <input id="verified-bank-input" type="number" step="0.01" placeholder="Current bank balance ($)" class="w-44 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+          <button id="btn-save-bank-bal" type="button" class="px-3 py-1.5 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs">Save Balance</button>
+          <span class="text-[11px] text-slate-400">Upload a monthly/year-end PDF statement in <strong class="text-sky-300">Data &amp; Reports</strong>.</span>
+        </div>
+      </details>
+
+      <div id="subpanel-tr-bank-actions" class="hidden flex flex-wrap items-center gap-2">
+        <button id="btn-add-deposit" type="button" class="w-full sm:w-auto px-4 py-2.5 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs">+ Log Bank Transaction</button>
+      </div>
+
+      <div id="subpanel-tr-deposits" class="hidden">
+        <details open class="bg-slate-900 border border-slate-800 rounded-xl p-3">
+          <summary class="cursor-pointer select-none flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-white">
+            <span>🏦 Bank Deposits &amp; Transactions</span>
+            <span id="tr-hdr-deposits" class="text-xs font-bold text-emerald-300">0 entries • $0.00</span>
+          </summary>
+          <div class="mt-3 pt-3 border-t border-slate-800 space-y-3">
+            <div id="deposits-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch"></div>
+          </div>
+        </details>
+      </div>
+
+      <!-- TAB 2: CHARITY (1 Main Button with built-in + New Charity + Collapsible Lists) -->
+      <div id="subpanel-tr-charities-actions" class="hidden flex flex-wrap items-center gap-2">
+        <button id="btn-add-disbursement" type="button" class="w-full sm:w-auto px-4 py-2.5 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs">+ Log Charity Disbursement</button>
+      </div>
+
+      <div id="subpanel-tr-disbursements" class="hidden">
+        <details id="disbursements-drawer" open class="bg-slate-900 border border-slate-800 rounded-xl p-3">
+          <summary class="cursor-pointer select-none flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-white">
+            <span>🎁 Charity Disbursements</span>
+            <span id="tr-hdr-disbursements" class="text-xs font-bold text-sky-400">0 payouts • $0.00</span>
+          </summary>
+          <div class="mt-3 pt-3 border-t border-slate-800 space-y-3">
+            <div id="disbursements-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch"></div>
+          </div>
+        </details>
+      </div>
+
+      <div id="subpanel-tr-charities" class="hidden">
+        <details id="charities-drawer" class="bg-slate-900 border border-slate-800 rounded-xl p-3">
+          <summary class="cursor-pointer select-none flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-lime-300">
+            <span>🎗️ Saved Charities Directory</span>
+            <span class="text-xs font-bold text-slate-300"><span id="stat-tr-charities">0</span> charities</span>
+          </summary>
+          <div class="mt-3 pt-3 border-t border-slate-800 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <input id="charities-search" type="search" placeholder="Search charities..." class="w-52 bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white" />
+              <button id="btn-add-charity" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-lime-300 font-bold text-xs">+ Add Charity</button>
+            </div>
+            <div id="charities-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch"></div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Hidden legacy triggers for Expenses v2 & compatibility -->
       <div class="hidden" aria-hidden="true">
         <button id="btn-scan-expense" type="button"></button>
         <button id="btn-add-expense" type="button"></button>
+        <button id="btn-add-donation" type="button"></button>
         <span id="stat-exp-total"></span>
         <span id="stat-exp-count"></span>
+        <span id="stat-tr-donations"></span>
+        <span id="tr-hdr-donations-cnt"></span>
         <div id="expenses-list"></div>
       </div>
     </section>
 
-    <!-- Quick Modal: Log Show Money (Cash + Online/Zeffy) -->
-    <div id="show-money-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <!-- Quick Modal: Log Donation (Cash / Check vs Online / Zeffy) -->
+    <div id="quick-donation-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
       <div class="bg-slate-900 border border-lime-400/50 rounded-xl w-full max-w-md p-4 space-y-3 shadow-2xl">
         <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-          <h3 class="text-sm font-bold text-lime-300">🎪 Log Show Money</h3>
-          <button id="btn-close-show-money" type="button" class="text-slate-400 hover:text-white text-sm font-bold px-2">✕</button>
+          <h3 class="text-sm font-bold text-lime-300">❤️ Log Donation</h3>
+          <button id="btn-close-qd" type="button" class="text-slate-400 hover:text-white text-sm font-bold px-2">✕</button>
         </div>
-        <p class="text-[11px] text-slate-400">Enter Cash and/or Online (Zeffy) money collected at a show. Both log straight to your 2026 Sheet &amp; Treasury.</p>
+
+        <!-- 2-Way Channel Toggle: Cash/Check vs Online/Zeffy -->
+        <div class="grid grid-cols-2 gap-2">
+          <button id="qd-tab-cash" type="button" class="py-2 rounded-lg text-xs font-bold border border-lime-400 bg-lime-400 text-slate-950">💵 Cash / Check</button>
+          <button id="qd-tab-zeffy" type="button" class="py-2 rounded-lg text-xs font-bold border border-slate-700 bg-slate-950 text-slate-300">📱 Online / Zeffy</button>
+        </div>
+
         <div class="space-y-2.5 text-xs">
-          <div>
-            <label class="block text-slate-300 font-semibold mb-1">Show / Event</label>
-            <select id="sm-event" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-white"></select>
-          </div>
-          <div>
-            <label class="block text-slate-300 font-semibold mb-1">Date</label>
-            <input id="sm-date" type="date" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-white" />
-          </div>
           <div class="grid grid-cols-2 gap-2.5">
             <div>
-              <label class="block text-emerald-300 font-semibold mb-1">💵 Cash ($)</label>
-              <input id="sm-cash" type="number" step="0.01" min="0" placeholder="0.00" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-white" />
+              <label class="block text-slate-300 font-semibold mb-1">Amount ($)</label>
+              <input id="qd-amount" type="number" step="0.01" min="0" placeholder="0.00" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-white font-bold" />
             </div>
             <div>
-              <label class="block text-sky-300 font-semibold mb-1">📱 Online / Zeffy ($)</label>
-              <input id="sm-zeffy" type="number" step="0.01" min="0" placeholder="0.00" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-white" />
+              <label class="block text-slate-300 font-semibold mb-1">Date</label>
+              <input id="qd-date" type="date" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-white" />
             </div>
           </div>
+
+          <div id="qd-submethod-wrap">
+            <label class="block text-slate-300 font-semibold mb-1">Type</label>
+            <select id="qd-method" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-white">
+              <option value="Cash">Cash</option>
+              <option value="Physical Check">Physical Check</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-slate-300 font-semibold mb-1">Show / Event (leave blank for website or general)</label>
+            <select id="qd-event" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-white"></select>
+          </div>
+
+          <div>
+            <label class="block text-slate-300 font-semibold mb-1">Donor / Source (optional)</label>
+            <input id="qd-donor" type="text" placeholder="e.g., Booth Cash Box, Website Donor, Sponsor name" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-white" />
+          </div>
+
           <div>
             <label class="block text-slate-300 font-semibold mb-1">Notes (optional)</label>
-            <input id="sm-notes" type="text" placeholder="e.g., Table donations + raffle cash" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-white" />
+            <input id="qd-notes" type="text" placeholder="Optional details..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-white" />
           </div>
         </div>
+
         <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
-          <button id="btn-cancel-show-money" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-semibold">Cancel</button>
-          <button id="btn-save-show-money" type="button" class="px-4 py-1.5 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 text-xs font-bold">Save Show Money</button>
+          <button id="btn-cancel-qd" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-semibold">Cancel</button>
+          <button id="btn-save-qd" type="button" class="px-4 py-1.5 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 text-xs font-bold">Save Donation</button>
         </div>
       </div>
     </div>
@@ -1713,11 +1723,11 @@
     </div>
   </div>
 
-  <script src="./js/core.js?v=2.2.18"></script>
-  <script src="./js/views.js?v=2.2.18"></script>
-  <script src="./js/modals-ai.js?v=2.2.18"></script>
-  <script src="./js/ops-tasks.js?v=2.2.18"></script>
-  <script src="./js/firebase.js?v=2.2.18"></script>
-  <script src="./js/switchboard-v2.js?v=2.2.18"></script>
+  <script src="./js/core.js?v=2.2.21"></script>
+  <script src="./js/views.js?v=2.2.21"></script>
+  <script src="./js/modals-ai.js?v=2.2.21"></script>
+  <script src="./js/ops-tasks.js?v=2.2.21"></script>
+  <script src="./js/firebase.js?v=2.2.21"></script>
+  <script src="./js/switchboard-v2.js?v=2.2.21"></script>
 </body>
 </html>

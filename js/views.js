@@ -1410,26 +1410,27 @@
       renderMerch();
     }
 
-    let trSubTab = 'income';
+    let trSubTab = 'donations';
     function switchTreasurySubTab(sub) {
-      const raw = sub || 'income';
-      const mode = (raw === 'charities' || raw === 'disbursements')
-        ? 'charities'
-        : ((raw === 'dues' || raw === 'invoices') ? 'dues' : 'income');
+      const raw = sub || 'donations';
+      const mode = (raw === 'bank' || raw === 'deposits')
+        ? 'bank'
+        : ((raw === 'charities' || raw === 'disbursements') ? 'charities' : 'donations');
       trSubTab = mode;
-      const isIncome = mode === 'income';
+      const isDonations = mode === 'donations';
+      const isBank = mode === 'bank';
       const isCharities = mode === 'charities';
-      const isDues = mode === 'dues';
-      document.getElementById('subpanel-tr-money-in-actions')?.classList.toggle('hidden', !isIncome);
-      document.getElementById('subpanel-tr-shows')?.classList.toggle('hidden', !isIncome);
-      document.getElementById('subpanel-tr-donations')?.classList.toggle('hidden', !isIncome);
-      document.getElementById('subpanel-tr-etsy')?.classList.toggle('hidden', !isIncome);
-      document.getElementById('subpanel-tr-deposits')?.classList.toggle('hidden', !isIncome);
+      document.getElementById('subpanel-tr-donations-actions')?.classList.toggle('hidden', !isDonations);
+      document.getElementById('subpanel-tr-cash')?.classList.toggle('hidden', !isDonations);
+      document.getElementById('subpanel-tr-zeffy')?.classList.toggle('hidden', !isDonations);
+      document.getElementById('subpanel-tr-etsy')?.classList.toggle('hidden', !isDonations);
+      document.getElementById('subpanel-tr-dues-invoices')?.classList.toggle('hidden', !isDonations);
+      document.getElementById('finance-rockland-card')?.classList.toggle('hidden', !isBank);
+      document.getElementById('subpanel-tr-bank-actions')?.classList.toggle('hidden', !isBank);
+      document.getElementById('subpanel-tr-deposits')?.classList.toggle('hidden', !isBank);
       document.getElementById('subpanel-tr-charities-actions')?.classList.toggle('hidden', !isCharities);
       document.getElementById('subpanel-tr-disbursements')?.classList.toggle('hidden', !isCharities);
       document.getElementById('subpanel-tr-charities')?.classList.toggle('hidden', !isCharities);
-      document.getElementById('subpanel-tr-dues')?.classList.toggle('hidden', !isDues);
-      document.getElementById('subpanel-tr-invoices')?.classList.toggle('hidden', !isDues);
       const sortEl = document.getElementById('treasury-sort');
       if (sortEl) sortEl.classList.toggle('hidden', isCharities);
     }
@@ -2592,6 +2593,55 @@
         const totalShowsRev = showRows.reduce((s, d) => s + numVal(d['Amount']), 0);
         const showsTopEl = document.getElementById('stat-tr-shows');
         if (showsTopEl) showsTopEl.textContent = fmtMoney(totalShowsRev);
+
+        // Render Cash & Check vs Online / Zeffy donation buckets (non-Etsy)
+        const dSearchQ = (document.getElementById('donations-search')?.value || '').trim().toLowerCase();
+        const nonEtsyDons = sortEntries(yrDonations.filter((d) => !isEtsyRow(d))).filter((d) => {
+          if (!dSearchQ) return true;
+          return `${d['Donor Name'] || ''} ${d['Associated Event'] || ''} ${d['Donation Method'] || ''} ${d['Designation'] || ''} ${d['Notes'] || ''}`.toLowerCase().includes(dSearchQ);
+        });
+        const isOnlineMethod = (d) => /zeffy|online|website|paypal|zelle|benevity|corporate|stripe|venmo|square/i.test(String(d['Donation Method'] || ''));
+        const cashRows = nonEtsyDons.filter((d) => !isOnlineMethod(d));
+        const zeffyRows = nonEtsyDons.filter((d) => isOnlineMethod(d));
+        const renderDonBucket = (listId, pagerKey, hdrId, rows, emptyMsg, accentCls) => {
+          const sum = rows.reduce((s, d) => s + numVal(d['Amount']), 0);
+          const hdrEl = document.getElementById(hdrId);
+          if (hdrEl) hdrEl.textContent = `${rows.length} ${rows.length === 1 ? 'entry' : 'entries'} • ${fmtMoney(sum)}`;
+          const box = document.getElementById(listId);
+          if (!box) return;
+          box.innerHTML = '';
+          if (!rows.length) {
+            box.innerHTML = `<div class="bg-slate-900 border border-slate-800 p-4 text-xs text-slate-400 col-span-full">${emptyMsg}</div>`;
+            return;
+          }
+          paginateItems(pagerKey, rows, box, renderTreasury).forEach((d) => {
+            const idx = state.donations.indexOf(d);
+            const card = document.createElement('div');
+            card.className = 'bg-slate-900 border border-slate-800 p-4 flex flex-col justify-between h-full gap-3';
+            card.innerHTML = `
+              <div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <p class="text-sm font-bold text-white">${escapeHtml(d['Donor Name'] || d['Associated Event'] || 'Donation')}</p>
+                  ${d['Donation Method'] ? `<span class="px-1.5 py-0.5 text-[10px] font-bold bg-sky-400/15 text-sky-300 border border-sky-400/35 rounded">${escapeHtml(d['Donation Method'])}</span>` : ''}
+                  ${d['Associated Event'] ? `<span class="px-1.5 py-0.5 text-[10px] font-semibold bg-lime-400/15 text-lime-300 border border-lime-400/30 rounded">${escapeHtml(d['Associated Event'])}</span>` : ''}
+                </div>
+                <p class="text-xs text-slate-400 mt-0.5">${escapeHtml(d['Donation Date'] || '')}${d['Notes'] ? ' • ' + escapeHtml(d['Notes']) : ''}</p>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+                <span class="text-base font-bold ${accentCls}">${fmtMoney(d['Amount'])}</span>
+                <div class="flex items-center gap-2">
+                  <button type="button" data-action="edit" class="px-2.5 py-1 bg-slate-800 text-lime-300 text-xs font-semibold border border-slate-700">Edit</button>
+                  <button type="button" data-action="delete" class="px-2.5 py-1 bg-slate-800 text-red-400 text-xs font-medium border border-slate-700">Delete</button>
+                </div>
+              </div>
+            `;
+            card.querySelector('[data-action="edit"]').addEventListener('click', () => openRecordModal('donations', idx));
+            card.querySelector('[data-action="delete"]').addEventListener('click', () => requestDelete('donations', idx, `${d['Donor Name'] || 'Donation'} (${fmtMoney(d['Amount'])})`));
+            box.appendChild(card);
+          });
+        };
+        renderDonBucket('cash-donations-list', 'cashDonations', 'tr-hdr-cash', cashRows, 'No cash or check donations logged for this filter.', 'text-emerald-300');
+        renderDonBucket('zeffy-donations-list', 'zeffyDonations', 'tr-hdr-zeffy', zeffyRows, 'No online or Zeffy donations logged for this filter.', 'text-sky-300');
         const showsHdr = document.getElementById('tr-hdr-shows');
         if (showsHdr) showsHdr.textContent = `${showRows.length} ${showRows.length === 1 ? 'entry' : 'entries'} • ${fmtMoney(totalShowsRev)}`;
         const showsEl = document.getElementById('shows-earnings-list');

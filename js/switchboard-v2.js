@@ -60,9 +60,9 @@
     { id:'expenses', bank:'firehouse', title:'Expenses',  sub:'Submit Receipt',      subtabs:[] },
     { id:'docs',     bank:'firehouse', title:'Docs',      sub:"Tobin's Guide",       subtabs:[] },
     { id:'settings', bank:'firehouse', title:'Settings',  sub:'Skins & Layout',      subtabs:[] },
-    { id:'treasury', bank:'command',   title:'Treasury',  sub:'Money In & Charity',  subtabs:['Money In', 'Charities', 'Dues & Invoices'], treasurerOnly:true },
+    { id:'treasury', bank:'command',   title:'Treasury',  sub:'Donations, Bank & Charity',  subtabs:['Donations', 'Bank', 'Charity'], treasurerOnly:true },
     { id:'signoff',  bank:'command',   title:'Sign-Off',  sub:'Chief Approvals',     subtabs:[] },
-    { id:'reports',  bank:'command',   title:'Data & Reports', sub:'Imports, Exports & AI', subtabs:[] }
+    { id:'reports',  bank:'command',   title:'Data & Reports', sub:'Imports, Exports & AI', subtabs:[], treasurerOnly:true }
   ];
 
   const SUMERIAN_LABELS = {
@@ -864,6 +864,9 @@
 
   function renderReportsPanel() {
     const role = getRoleInfo();
+    if (!role.isTreasurer) {
+      return '<div class="v2-custom-panel"><div class="v2-card"><h3 style="margin:0 0 6px 0;">Data &amp; Reports</h3><p style="font-size:12px;color:#94a3b8;margin:0;">This hub is restricted to Treasurer / Admin access.</p></div></div>';
+    }
     const st = getLiveState();
     const finSel = document.getElementById('finance-year-select');
     const curYear = (finSel && finSel.value) ? finSel.value : '2026';
@@ -943,8 +946,8 @@
               'Zeffy Gmail Sync & Hourly Auto-Sync',
               'Pull recent Zeffy donation & membership dues confirmation emails from Gmail, or enable hourly background auto-sync.',
               zeffyBadge,
-              `<button type="button" class="hq-btn" onclick="document.getElementById('btn-scan-rockland-emails')?.click()">🔄 Sync Zeffy Now</button>
-               <button type="button" class="hq-btn" onclick="document.getElementById('btn-install-rockland-trigger')?.click()">${syncMeta.triggerActive ? '✓ Hourly Sync Active' : '⚡ Enable Hourly Sync'}</button>`
+              `<button type="button" class="hq-btn" onclick="window.magbTriggerZeffySync(this, false)">🔄 Sync Zeffy Now</button>
+               <button type="button" class="hq-btn" onclick="window.magbTriggerZeffySync(this, true)">${syncMeta.triggerActive ? '✓ Hourly Sync Active' : '⚡ Enable Hourly Sync'}</button>`
             ) : ''}
           </div>
         </details>
@@ -1041,6 +1044,44 @@
     `;
   }
 
+  window.magbTriggerZeffySync = async (btn, installTrigger) => {
+    if (typeof syncUrl === 'undefined' || !syncUrl) {
+      if (typeof showToast === 'function') showToast('Connect Apps Script Sync first.', true);
+      return;
+    }
+    const orig = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = installTrigger ? '⏳ Enabling...' : '⏳ Syncing...'; }
+    if (typeof showToast === 'function') showToast(installTrigger ? 'Enabling hourly Zeffy Gmail sync...' : 'Scanning Zeffy emails in david@maghostbusters.com...');
+    try {
+      const payload = installTrigger ? { action: 'installFinanceTrigger' } : { action: 'syncFinanceAlerts', daysBack: 30 };
+      const res = await postSheetAction(payload);
+      if (installTrigger) {
+        if (res && res.ok) {
+          if (!state.financeSyncMeta) state.financeSyncMeta = {};
+          state.financeSyncMeta.triggerActive = true;
+          if (typeof saveState === 'function') saveState();
+          if (typeof showToast === 'function') showToast(res.message || 'Hourly Zeffy email auto-sync enabled!');
+          renderV2();
+        } else {
+          const msg = (res && (res.message || res.error)) ? String(res.message || res.error) : 'Could not enable trigger — verify you are signed in as Admin/Treasurer.';
+          if (typeof showToast === 'function') showToast(msg, true);
+          if (btn) { btn.disabled = false; btn.textContent = orig; }
+        }
+      } else {
+        if (res && typeof res.addedDonations === 'number') {
+          if (typeof showToast === 'function') showToast(`Zeffy sync complete: +${res.addedDonations} donations, +${res.addedDues || 0} dues (${res.skipped || 0} skipped).`);
+          if (typeof loadSheetData === 'function') loadSheetData();
+        } else {
+          if (typeof showToast === 'function') showToast((res && res.message) ? res.message : 'Zeffy email sync triggered — refreshing sheet...');
+        }
+        if (btn) { btn.disabled = false; btn.textContent = orig; }
+      }
+    } catch (err) {
+      if (typeof showToast === 'function') showToast('Zeffy sync error: ' + (err && err.message ? err.message : 'Network error'), true);
+      if (btn) { btn.disabled = false; btn.textContent = orig; }
+    }
+  };
+
   window.magbV2SetReportYear = (yr) => {
     const sel = document.getElementById('finance-year-select');
     if (sel) {
@@ -1048,7 +1089,8 @@
       sel.dispatchEvent(new Event('change', { bubbles: true }));
     }
     playSfx('toggle');
-    renderV2();
+    window.magbRenderV2 = renderV2;
+  renderV2();
   };
 
   function parseExpenseDateMs(val) {
@@ -1324,7 +1366,7 @@
             </div>
           </div>
           <div class="home-footer-meta">
-            <span>MAGB Executive Portal v2.2.19 • 5 Skins • Native Pixel Scaling</span>
+            <span>MAGB Executive Portal v2.2.21 • 5 Skins • Native Pixel Scaling</span>
             <span style="display:inline-flex;align-items:center;gap:8px;"><span>501(c)(3) Nonprofit</span><span style="opacity:0.4;">•</span><button type="button" class="v2-bug-link" onclick="window.magbV2OpenBugModal()" title="Report a bug to the app team"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.3 3.8 1.9 3.8 4"/></svg>Report a bug</button></span>
           </div>
         </div>
@@ -1400,7 +1442,7 @@
         if (typeof switchTab === 'function') switchTab('finance');
         if (typeof switchFinanceSubTab === 'function') switchFinanceSubTab('expenses');
       } else if (tileId === 'treasury') {
-        const targetSub = subIdx === 1 ? 'charities' : (subIdx === 2 ? 'dues' : 'income');
+        const targetSub = subIdx === 1 ? 'bank' : (subIdx === 2 ? 'charities' : 'donations');
         if (typeof finSubTab !== 'undefined') finSubTab = targetSub;
         if (typeof switchTab === 'function') switchTab('finance');
         else if (typeof switchFinanceSubTab === 'function') switchFinanceSubTab(targetSub);
@@ -2077,7 +2119,7 @@
     }
   };
 
-  // --- Discreet Bug Report Modal (v2.2.19) ---
+  // --- Discreet Bug Report Modal (v2.2.21) ---
   window.magbV2OpenBugModal = () => {
     const existing = document.getElementById('v2-bug-modal');
     if (existing) existing.remove();
@@ -2120,7 +2162,7 @@
         action: 'reportAppBug',
         description: desc,
         appName: 'MAGB Executive Portal',
-        version: 'v2.2.19',
+        version: 'v2.2.21',
         skin: v2.skin,
         activeTile: v2.activeTile ? `${v2.activeTile} (sub ${v2.activeSubTab})` : 'Home',
         reporterName: (typeof getSignedInExecName === 'function' ? getSignedInExecName() : '') || role.email || 'Exec User',

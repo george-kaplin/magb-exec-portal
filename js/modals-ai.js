@@ -2887,70 +2887,143 @@
 
 
 
-    // Quick Modal: Log Show Money (Cash + Online/Zeffy)
-    document.getElementById('btn-log-show-money')?.addEventListener('click', () => {
-      const sel = document.getElementById('sm-event');
+
+    // Quick Modal: Log Donation (Cash / Check vs Online / Zeffy)
+    let qdChannel = 'cash';
+    const setQdChannel = (ch) => {
+      qdChannel = ch === 'zeffy' ? 'zeffy' : 'cash';
+      const cBtn = document.getElementById('qd-tab-cash');
+      const zBtn = document.getElementById('qd-tab-zeffy');
+      if (cBtn && zBtn) {
+        if (qdChannel === 'cash') {
+          cBtn.className = 'py-2 rounded-lg text-xs font-bold border border-lime-400 bg-lime-400 text-slate-950';
+          zBtn.className = 'py-2 rounded-lg text-xs font-bold border border-slate-700 bg-slate-950 text-slate-300';
+        } else {
+          zBtn.className = 'py-2 rounded-lg text-xs font-bold border border-sky-400 bg-sky-400 text-slate-950';
+          cBtn.className = 'py-2 rounded-lg text-xs font-bold border border-slate-700 bg-slate-950 text-slate-300';
+        }
+      }
+      const mSel = document.getElementById('qd-method');
+      if (mSel) {
+        mSel.innerHTML = qdChannel === 'cash'
+          ? '<option value="Cash">Cash</option><option value="Physical Check">Physical Check</option>'
+          : '<option value="Zeffy">Zeffy</option><option value="Website Donation">Website Donation</option><option value="PayPal / Zelle">PayPal / Zelle</option><option value="Benevity / Corporate Match">Corporate Match</option>';
+      }
+    };
+    document.getElementById('qd-tab-cash')?.addEventListener('click', () => setQdChannel('cash'));
+    document.getElementById('qd-tab-zeffy')?.addEventListener('click', () => setQdChannel('zeffy'));
+
+    document.getElementById('btn-log-donation-v2')?.addEventListener('click', () => {
+      setQdChannel('cash');
+      const sel = document.getElementById('qd-event');
       if (sel) {
-        const evNames = (state.events || [])
-          .map((e) => String(e['Event Name'] || '').trim())
-          .filter(Boolean);
-        const uniq = Array.from(new Set(evNames));
-        sel.innerHTML = '<option value="">Select Show / Event...</option>'
-          + uniq.map((n) => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('')
-          + '<option value="General Show / Appearance">General Show / Appearance</option>';
+        const uniq = Array.from(new Set((state.events || []).map((e) => String(e['Event Name'] || '').trim()).filter(Boolean)));
+        sel.innerHTML = '<option value="">None (Website / Random Cash or Check)</option>'
+          + uniq.map((n) => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
       }
-      const dtEl = document.getElementById('sm-date');
-      if (dtEl) dtEl.value = new Date().toISOString().slice(0, 10);
-      if (document.getElementById('sm-cash')) document.getElementById('sm-cash').value = '';
-      if (document.getElementById('sm-zeffy')) document.getElementById('sm-zeffy').value = '';
-      if (document.getElementById('sm-notes')) document.getElementById('sm-notes').value = '';
-      document.getElementById('show-money-modal')?.classList.remove('hidden');
+      if (document.getElementById('qd-date')) document.getElementById('qd-date').value = new Date().toISOString().slice(0, 10);
+      if (document.getElementById('qd-amount')) document.getElementById('qd-amount').value = '';
+      if (document.getElementById('qd-donor')) document.getElementById('qd-donor').value = '';
+      if (document.getElementById('qd-notes')) document.getElementById('qd-notes').value = '';
+      document.getElementById('quick-donation-modal')?.classList.remove('hidden');
     });
-    ['btn-close-show-money', 'btn-cancel-show-money'].forEach((id) => {
-      document.getElementById(id)?.addEventListener('click', () => document.getElementById('show-money-modal')?.classList.add('hidden'));
+    ['btn-close-qd', 'btn-cancel-qd'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('click', () => document.getElementById('quick-donation-modal')?.classList.add('hidden'));
     });
-    document.getElementById('btn-save-show-money')?.addEventListener('click', () => {
-      const evName = (document.getElementById('sm-event')?.value || '').trim();
-      const dt = (document.getElementById('sm-date')?.value || new Date().toISOString().slice(0, 10)).trim();
-      const cashAmt = parseFloat(document.getElementById('sm-cash')?.value || '0') || 0;
-      const zeffyAmt = parseFloat(document.getElementById('sm-zeffy')?.value || '0') || 0;
-      const notes = (document.getElementById('sm-notes')?.value || '').trim();
-      if (!evName) { showToast('Pick a Show / Event first.', true); return; }
-      if (cashAmt <= 0 && zeffyAmt <= 0) { showToast('Enter a Cash or Online (Zeffy) amount.', true); return; }
-      const added = [];
-      if (cashAmt > 0) {
-        const rec = {
-          'Donation ID': 'DON-' + Date.now().toString().slice(-5) + 'C',
-          'Donation Date': dt,
-          'Donor Name': evName + ' (Cash)',
-          'Amount': cashAmt.toFixed(2),
-          'Donation Method': 'Cash',
-          'Associated Event': evName,
-          'Designation': 'Show / Event',
-          'Notes': notes || 'Show cash logged from Treasury'
-        };
-        state.donations.unshift(rec);
-        postSheetAction({ action: 'upsertRow', sheetName: 'Donations', rowIndex: null, rowObj: rec });
-        added.push(`Cash ${fmtMoney(cashAmt)}`);
-      }
-      if (zeffyAmt > 0) {
-        const rec = {
-          'Donation ID': 'DON-' + Date.now().toString().slice(-5) + 'Z',
-          'Donation Date': dt,
-          'Donor Name': evName + ' (Zeffy)',
-          'Amount': zeffyAmt.toFixed(2),
-          'Donation Method': 'Zeffy',
-          'Associated Event': evName,
-          'Designation': 'Show / Event',
-          'Notes': notes || 'Show online/Zeffy logged from Treasury'
-        };
-        state.donations.unshift(rec);
-        postSheetAction({ action: 'upsertRow', sheetName: 'Donations', rowIndex: null, rowObj: rec });
-        added.push(`Zeffy ${fmtMoney(zeffyAmt)}`);
-      }
+    document.getElementById('btn-save-qd')?.addEventListener('click', () => {
+      const amt = parseFloat(document.getElementById('qd-amount')?.value || '0') || 0;
+      const dt = (document.getElementById('qd-date')?.value || new Date().toISOString().slice(0, 10)).trim();
+      const method = (document.getElementById('qd-method')?.value || (qdChannel === 'zeffy' ? 'Zeffy' : 'Cash')).trim();
+      const evName = (document.getElementById('qd-event')?.value || '').trim();
+      const donorInput = (document.getElementById('qd-donor')?.value || '').trim();
+      const notes = (document.getElementById('qd-notes')?.value || '').trim();
+      if (amt <= 0) { showToast('Enter a donation amount.', true); return; }
+      const donorName = donorInput || (evName ? `${evName} (${method})` : `${method} Donation`);
+      const rec = {
+        'Donation ID': 'DON-' + Date.now().toString().slice(-5),
+        'Donation Date': dt,
+        'Donor Name': donorName,
+        'Amount': amt.toFixed(2),
+        'Donation Method': method,
+        'Associated Event': evName,
+        'Designation': evName ? 'Show / Event' : 'General Fund',
+        'Notes': notes
+      };
+      state.donations.unshift(rec);
       saveState();
+      postSheetAction({ action: 'upsertRow', sheetName: 'Donations', rowIndex: null, rowObj: rec });
       if (typeof playProtonPowerUp === 'function') playProtonPowerUp();
-      document.getElementById('show-money-modal')?.classList.add('hidden');
+      document.getElementById('quick-donation-modal')?.classList.add('hidden');
       renderTreasury();
-      showToast(`Logged ${evName}: ${added.join(' + ')}`);
+      showToast(`Logged ${fmtMoney(amt)} (${method})`);
+    });
+
+    // Inline "+ Add New Charity" directly inside Disbursement modal (zero extra navigation!)
+    document.getElementById('btn-add-disbursement')?.addEventListener('click', () => {
+      setTimeout(() => {
+        const fields = document.getElementById('record-fields');
+        if (!fields || fields.querySelector('#inline-add-charity-wrap')) return;
+        const chInput = fields.querySelector('[data-col="Charity Recipient"]');
+        if (!chInput || !chInput.parentElement) return;
+        const wrap = document.createElement('div');
+        wrap.id = 'inline-add-charity-wrap';
+        wrap.className = 'mt-1.5';
+        wrap.innerHTML = `
+          <button type="button" id="btn-toggle-inline-charity" class="text-[11px] font-bold text-sky-300 hover:text-lime-300 underline">+ Add New Charity</button>
+          <div id="inline-charity-form" class="hidden mt-2 p-2.5 rounded-lg bg-slate-950 border border-sky-400/40 space-y-2">
+            <p class="text-[11px] font-bold text-lime-300">Quick-Add Charity</p>
+            <input id="ic-name" type="text" placeholder="Charity Name (required)" class="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-white" />
+            <div class="grid grid-cols-2 gap-2">
+              <input id="ic-loc" type="text" placeholder="City / State (optional)" class="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-white" />
+              <select id="ic-method" class="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-white">
+                <option value="Check">Check</option>
+                <option value="Online / Portal">Online / Portal</option>
+                <option value="ACH / Wire">ACH / Wire</option>
+                <option value="Cash">Cash</option>
+              </select>
+            </div>
+            <div class="flex justify-end gap-2">
+              <button type="button" id="ic-cancel" class="px-2.5 py-1 rounded bg-slate-800 text-slate-300 text-[11px]">Cancel</button>
+              <button type="button" id="ic-save" class="px-3 py-1 rounded bg-lime-400 text-slate-950 font-bold text-[11px]">Save &amp; Select</button>
+            </div>
+          </div>
+        `;
+        chInput.parentElement.appendChild(wrap);
+        wrap.querySelector('#btn-toggle-inline-charity').addEventListener('click', () => {
+          wrap.querySelector('#inline-charity-form').classList.toggle('hidden');
+        });
+        wrap.querySelector('#ic-cancel').addEventListener('click', () => {
+          wrap.querySelector('#inline-charity-form').classList.add('hidden');
+        });
+        wrap.querySelector('#ic-save').addEventListener('click', () => {
+          const nm = (wrap.querySelector('#ic-name').value || '').trim();
+          if (!nm) { showToast('Enter a charity name.', true); return; }
+          const loc = (wrap.querySelector('#ic-loc').value || '').trim();
+          const meth = (wrap.querySelector('#ic-method').value || 'Check').trim();
+          const newCh = {
+            'Charity Name': nm,
+            'Legal Status': '501(c)(3)',
+            'Primary Contact': '',
+            'Contact Email': '',
+            'Website': '',
+            'Location': loc,
+            'Default Disbursement Method': meth,
+            'Notes': 'Added from Disbursement form',
+            'SONY Approved': 'Pending'
+          };
+          if (!Array.isArray(state.charities)) state.charities = [];
+          state.charities.push(newCh);
+          saveState();
+          postSheetAction({ action: 'upsertRow', sheetName: 'Charities', rowIndex: null, rowObj: newCh });
+          if (chInput.tagName === 'SELECT') {
+            const opt = document.createElement('option');
+            opt.value = nm;
+            opt.textContent = nm;
+            chInput.appendChild(opt);
+          }
+          chInput.value = nm;
+          wrap.querySelector('#inline-charity-form').classList.add('hidden');
+          showToast(`Added "${nm}" to Charities and selected it!`);
+        });
+      }, 30);
     });
