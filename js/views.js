@@ -724,13 +724,15 @@
       const renderEventCard = (evt, targetParent) => {
         const title = evt['Event Name'] || 'Untitled Event';
         const addrParts = [evt['Street Address'], evt['City'], evt['State']].filter(Boolean).join(', ');
-        const loc = [evt['Venue'], addrParts || evt['Location']].filter(Boolean).join(' • ') || 'Location TBD';
+        const cityState = [evt['City'], evt['State']].filter(Boolean).join(', ');
+        const loc = [evt['Venue'], cityState || evt['Location']].filter(Boolean).join(' • ') || 'Location TBD';
+        const fullLoc = [evt['Venue'], addrParts || evt['Location']].filter(Boolean).join(', ') || 'Location TBD';
         const mapLoc = [evt['Venue'], addrParts || evt['Location']].filter(Boolean).join(', ') || 'Massachusetts';
         const entries = state.rsvps[title] || [];
         const going = entries.filter((r) => r.status === 'Yes' || r.status === 'Tentative');
 
         const card = document.createElement('article');
-        card.className = 'bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3';
+        card.className = 'bg-slate-900 border border-slate-800 rounded-2xl p-3.5 sm:p-4 space-y-2.5';
         const chkItems = parseEventChecklist(evt['Checklist']);
         const chkPacked = chkItems.filter((x) => x.packed).length;
         const appFee = parseFloat(String(evt['Appearance Fee'] || '0').replace(/[^0-9.-]/g, '')) || 0;
@@ -750,32 +752,35 @@
           const m = String(d['Donation Method'] || '').toLowerCase();
           return !m.includes('cash') && !m.includes('appearance');
         }).reduce((s, d) => s + donNum(d), 0);
-        const cashVal = fmtMoney(linkedCash > 0 ? linkedCash : (evt['Total Cash'] || 0));
-        const zeffyVal = fmtMoney(linkedOnline > 0 ? linkedOnline : (evt['Zeffy Donations'] ?? evt['Digital Donations'] ?? 0));
+        const cashNum = linkedCash > 0 ? linkedCash : (parseFloat(String(evt['Total Cash'] || 0).replace(/[^0-9.-]/g, '')) || 0);
+        const zeffyNum = linkedOnline > 0 ? linkedOnline : (parseFloat(String(evt['Zeffy Donations'] ?? evt['Digital Donations'] ?? 0).replace(/[^0-9.-]/g, '')) || 0);
+        const cashVal = fmtMoney(cashNum);
+        const zeffyVal = fmtMoney(zeffyNum);
         const feePaid = linkedAppFee > 0 || ['yes','true'].includes(String(evt['Appearance Paid?'] || '').toLowerCase());
+        const hasMoney = cashNum > 0 || zeffyNum > 0 || appFee > 0 || feePaid;
 
         const baseHeader = `
           <div class="min-w-0">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="text-base font-bold text-white break-words">${escapeHtml(title)}</h3>
-              <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            <div class="flex flex-wrap items-start justify-between gap-1.5">
+              <h3 class="text-[15px] font-bold text-white leading-snug break-words">${escapeHtml(title)}</h3>
+              <div class="flex flex-wrap items-center gap-1 shrink-0">
                 ${(() => {
                   const needed = parseInt(String(evt['Crew Needed'] || '').trim(), 10) || 0;
                   if (needed <= 0) return '';
                   const yesCnt = entries.filter((r) => r.status === 'Yes').length;
                   const full = yesCnt >= needed;
                   return full
-                    ? `<span class="px-2 py-0.5 text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/35">✓ Crew: ${yesCnt}/${needed}</span>`
-                    : `<span class="px-2 py-0.5 text-[11px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-400/35">Crew: ${yesCnt}/${needed} (Needs ${needed - yesCnt})</span>`;
+                    ? `<span class="px-1.5 py-0.5 text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/35">✓ ${yesCnt}/${needed}</span>`
+                    : `<span class="px-1.5 py-0.5 text-[10px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-400/35">Crew ${yesCnt}/${needed}</span>`;
                 })()}
-                <span class="px-2 py-0.5 text-[11px] font-semibold ${evt['Status'] === 'Cancelled' ? 'bg-red-500/20 text-red-300 border border-red-500/50' : (['Tentative','Postponed'].includes(evt['Status']) ? 'bg-yellow-400/15 text-yellow-300 border border-yellow-400/40' : 'bg-lime-400/15 text-lime-300 border border-lime-400/30')}">${escapeHtml(evt['Status'] || 'Booked')}</span>
+                <span class="px-2 py-0.5 text-[10px] font-semibold ${evt['Status'] === 'Cancelled' ? 'bg-red-500/20 text-red-300 border border-red-500/50' : (['Tentative','Postponed'].includes(evt['Status']) ? 'bg-yellow-400/15 text-yellow-300 border border-yellow-400/40' : 'bg-lime-400/15 text-lime-300 border border-lime-400/30')}">${escapeHtml(evt['Status'] || 'Booked')}</span>
               </div>
             </div>
-            <p class="text-xs text-slate-300 mt-1">${escapeHtml(dateRange)} • ${escapeHtml(loc)}</p>
-            <div class="flex flex-wrap items-center gap-3 mt-1 text-xs">
-              <a href="${buildCalUrl(title, evt['Start Date'], mapLoc)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-lime-300 hover:underline">+ Calendar</a>
-              <a href="${buildMapUrl(mapLoc)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-sky-300 hover:underline">Map</a>
-              ${evt['Event Type'] ? `<span class="text-slate-400">${escapeHtml(evt['Event Type'])}</span>` : ''}
+            <p class="text-xs text-slate-300 mt-0.5 leading-snug">${escapeHtml(dateRange)} • ${escapeHtml(loc)}</p>
+            <div class="flex flex-wrap items-center gap-1.5 mt-1.5 text-[11px]">
+              <a href="${buildCalUrl(title, evt['Start Date'], mapLoc)}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 bg-lime-400/10 border border-lime-400/30 font-semibold text-lime-300 hover:bg-lime-400/20 rounded">+ Cal</a>
+              <a href="${buildMapUrl(mapLoc)}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 bg-sky-400/10 border border-sky-400/30 font-semibold text-sky-300 hover:bg-sky-400/20 rounded">Map</a>
+              ${evt['Event Type'] ? `<span class="px-2 py-0.5 bg-slate-800/70 text-slate-300 rounded">${escapeHtml(evt['Event Type'])}</span>` : ''}
             </div>
           </div>
         `;
@@ -810,123 +815,121 @@
             </div>
           `;
         } else {
-          const hasInfo = Boolean((evt['Additional Information'] || '').trim() || evt['Event Contact Name'] || evt['Event Contact Email'] || evt['Event Contact Phone']);
           const linkedComms = getEventCommsRecord(evt);
           const rawComms = linkedComms ? linkedComms['Approval Checklist'] : (evt['Comms Checklist'] || '');
           const commsItems = parsePipelineSteps(rawComms, getPipelineDefaults('event'));
-          const coordName = String(evt['Lead Coordinator'] || '').trim() || 'None';
-          const coCoordName = String(evt['Co-Coordinator'] || '').trim() || 'None';
+          const coordName = String(evt['Lead Coordinator'] || '').trim();
+          const coCoordName = String(evt['Co-Coordinator'] || '').trim();
+          const showCoCoord = Boolean(coCoordName && coCoordName.toLowerCase() !== 'none');
+          const hasInfo = Boolean(addrParts || (evt['Additional Information'] || '').trim() || evt['Event Contact Name'] || evt['Event Contact Email'] || evt['Event Contact Phone']);
+          const moneyPills = hasMoney ? [
+            cashNum > 0 ? `<span class="px-2 py-0.5 rounded bg-lime-400/10 text-lime-300 border border-lime-400/25">Cash <strong>${cashVal}</strong></span>` : '',
+            zeffyNum > 0 ? `<span class="px-2 py-0.5 rounded bg-sky-400/10 text-sky-300 border border-sky-400/25">Zeffy <strong>${zeffyVal}</strong></span>` : '',
+            appFee > 0 ? `<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700">Fee <strong>${fmtMoney(appFee)}</strong></span>` : '',
+            (appFee > 0 || feePaid) ? (feePaid ? '<span class="px-1.5 py-0.5 text-[10px] font-bold bg-emerald-400/15 text-emerald-300 border border-emerald-400/40 rounded">✓ Paid</span>' : '<span class="px-1.5 py-0.5 text-[10px] font-bold bg-amber-400/15 text-amber-300 border border-amber-400/40 rounded">Unpaid</span>') : ''
+          ].filter(Boolean).join('') : '';
+
           bodyHtml = `
-            <div class="pt-2.5 border-t border-slate-800/80 space-y-2.5">
-              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-300">
-                <span>Coordinator: <strong class="text-white">${escapeHtml(coordName)}</strong></span>
-                <span>Co-Coordinator: <strong class="text-slate-200">${escapeHtml(coCoordName)}</strong></span>
-              </div>
-              <p class="text-xs text-slate-400 flex flex-wrap items-center gap-1.5"><span>Cash: <strong class="text-lime-300">${cashVal}</strong></span> • <span>Online / Zeffy: <strong class="text-sky-400">${zeffyVal}</strong></span> • <span>Est. Fee: <strong class="text-white">${fmtMoney(appFee)}</strong></span>${(appFee > 0 || feePaid) ? (feePaid ? '<span class="px-1.5 py-0.5 text-[10px] font-bold bg-emerald-400/15 text-emerald-300 border border-emerald-400/40 rounded">✓ Paid</span>' : '<span class="px-1.5 py-0.5 text-[10px] font-bold bg-amber-400/15 text-amber-300 border border-amber-400/40 rounded">Unpaid</span>') : ''}</p>
-              <div class="flex flex-wrap items-center gap-2 text-xs text-slate-300">
-                <button type="button" data-open-section="rsvps" class="hover:underline text-left">Attending: <strong class="text-pink-300">${going.length}</strong></button>
-                <span>•</span>
-                <button type="button" data-open-section="sets" class="hover:underline text-left">Props: <strong class="text-sky-300">${chkPacked}/${chkItems.length}</strong></button>
-                <span>•</span>
-                <button type="button" data-open-section="comms" class="hover:underline text-left">Comms: <strong data-comms-count class="text-lime-300">${cp.done}/${cp.total}</strong></button>
-                <span>•</span>
-                <button type="button" data-goto-sub="feedback" class="hover:underline text-left">Feedback: <strong class="text-amber-300">${fbList.length}</strong></button>
-              </div>
+            <div class="pt-2 border-t border-slate-800/80 space-y-2">
+              ${(coordName || showCoCoord || moneyPills) ? `
+              <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-slate-300">
+                ${coordName ? `<span>Lead: <strong class="text-white">${escapeHtml(coordName)}</strong></span>` : ''}
+                ${showCoCoord ? `<span>Co: <strong class="text-slate-200">${escapeHtml(coCoordName)}</strong></span>` : ''}
+                ${moneyPills}
+              </div>` : ''}
 
-              <div class="space-y-1.5 pt-1">
-                ${hasInfo ? `
-                <details data-sec="info" class="bg-slate-950/70 border border-slate-800 rounded-lg px-3 py-2">
-                  <summary class="text-xs font-semibold text-sky-300 cursor-pointer select-none">Event Info &amp; Parking Notes</summary>
-                  <div class="mt-2 pt-2 border-t border-slate-800/80 space-y-1.5 text-xs text-slate-200">
-                    ${(evt['Event Contact Name'] || evt['Event Contact Email'] || evt['Event Contact Phone']) ? `<p class="text-slate-400">Organizer: ${escapeHtml([evt['Event Contact Name'], evt['Event Contact Email'], evt['Event Contact Phone']].filter(Boolean).join(' • '))}</p>` : ''}
-                    ${(evt['Additional Information'] || '').trim() ? `<p class="whitespace-pre-line leading-relaxed">${escapeHtml(evt['Additional Information'])}</p>` : ''}
-                  </div>
-                </details>` : ''}
-
-                <details data-sec="comms" class="bg-slate-950/70 border border-slate-800 rounded-lg px-3 py-2">
-                  <summary data-comms-summary class="text-xs font-semibold text-lime-300 cursor-pointer select-none">Communications (${cp.done}/${cp.total} complete)</summary>
-                  <div class="mt-2 pt-2 border-t border-slate-800/80 space-y-2">
-                    <div class="space-y-1.5">
-                      ${commsItems.length ? commsItems.map((it, i) => `
-                        <label class="flex items-start gap-2.5 p-2 bg-slate-900/80 border border-slate-800 rounded-lg cursor-pointer hover:border-slate-600">
-                          <input type="checkbox" data-comms-chk="${i}" ${it.done ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-lime-400 shrink-0" />
-                          <span class="text-xs break-words ${it.done ? 'text-lime-300 line-through' : 'text-slate-200'}">${i + 1}. ${escapeHtml(it.label)}</span>
-                        </label>
-                      `).join('') : '<p class="text-xs text-slate-500 italic">No communication steps yet.</p>'}
-                    </div>
-                    <button type="button" data-action="comms-evt" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-semibold border border-sky-500/40">✏️ Edit Procedure</button>
-                  </div>
-                </details>
-
-                <details data-sec="rsvps" class="bg-slate-950/70 border border-slate-800 rounded-lg px-3 py-2">
-                  <summary class="text-xs font-semibold text-pink-300 cursor-pointer select-none">RSVPs (${going.length} attending)</summary>
-                  <div class="mt-2 pt-2 border-t border-slate-800/80 space-y-2.5">
-                    <div class="flex flex-wrap gap-1.5">
-                      ${entries.length ? entries.map((r) => {
-                        const isGuest = !isRosterMember(r.name);
-                        const att = String(r.attendance || '').trim().toLowerCase();
-                        const cls = att === 'no-show'
-                          ? 'bg-red-950/70 text-red-200 border-red-500 font-semibold'
-                          : (att === 'attended'
-                            ? 'bg-lime-500/15 text-lime-200 border-lime-400/50'
-                            : (att === 'excused'
-                              ? 'bg-amber-500/15 text-amber-200 border-amber-400/50'
-                              : (r.status === 'No'
-                                ? 'bg-red-950/50 text-red-300 border-red-500/40 line-through'
-                                : (isGuest ? 'bg-amber-950/50 text-amber-200 border-amber-400/60' : 'bg-slate-800 text-slate-200 border-slate-700'))));
-                        const attPrefix = att === 'attended' ? '✓ ' : (att === 'no-show' ? '✗ ' : (att === 'excused' ? '~ ' : (r.status === 'Tentative' ? '? ' : '')));
-                        const gTag = isGuest ? ' <span class="px-1 py-0.5 text-[10px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/50">GUEST</span>' : '';
-                        const tip = r.attendanceNote ? ` title="${escapeHtml(r.attendanceNote)}"` : '';
-                        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 text-xs border ${cls}"${tip}>${attPrefix}${escapeHtml(r.name)}${gTag}</span>`;
-                      }).join('') : '<span class="text-xs text-slate-500 italic">No RSVPs yet</span>'}
-                    </div>
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                      ${(() => {
-                        const attDone = entries.filter((r) => r.attendance).length;
-                        const noShowCnt = entries.filter((r) => String(r.attendance || '').toLowerCase() === 'no-show').length;
-                        const label = noShowCnt > 0
-                          ? `⚠ Reconcile (${noShowCnt} No-Show${noShowCnt === 1 ? '' : 's'})`
-                          : (attDone > 0 ? `✓ Attendance (${attDone}/${entries.length})` : '📋 Reconcile Attendance');
-                        const bCls = noShowCnt > 0
-                          ? 'bg-red-500/20 hover:bg-red-500/35 text-red-200 border-red-400/60'
-                          : (attDone > 0 ? 'bg-lime-500/15 hover:bg-lime-500/25 text-lime-200 border-lime-400/40' : 'bg-slate-800 hover:bg-sky-500/25 text-sky-200 border-sky-400/40');
-                        return `<button type="button" data-action="reconcile-evt" class="px-2.5 py-1 text-[11px] font-bold border ${bCls} cursor-pointer">${label}</button>`;
-                      })()}
-                    </div>
-                    <form data-rsvp-form class="flex flex-wrap gap-2">
-                      <input type="text" list="member-roster-list" placeholder="Member name..." class="flex-1 min-w-[140px] bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" />
-                      <select class="bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white shrink-0">
-                        <option value="Yes">Yes</option>
-                        <option value="Tentative">Tentative</option>
-                        <option value="No">No</option>
-                      </select>
-                      <button type="submit" class="px-3.5 py-1.5 bg-lime-400 hover:bg-lime-300 text-slate-950 text-xs font-bold shrink-0">Save RSVP</button>
-                    </form>
-                  </div>
-                </details>
-
-                <details data-sec="sets" class="bg-slate-950/70 border border-slate-800 rounded-lg px-3 py-2">
-                  <summary class="text-xs font-semibold text-sky-300 cursor-pointer select-none">Sets Checklist (${chkPacked}/${chkItems.length} Packed)</summary>
-                  <div class="mt-2 pt-2 border-t border-slate-800/80 space-y-2.5">
-                    <div class="flex flex-wrap gap-1.5">
-                      ${chkItems.length ? chkItems.map((c) => `
-                        <span class="px-2 py-0.5 text-xs border ${c.packed ? 'bg-lime-400/15 text-lime-300 border-lime-400/30' : 'bg-slate-950 text-slate-300 border-slate-700'}">${c.packed ? '✓' : '☐'} ${escapeHtml(c.name)}</span>
-                      `).join('') : '<span class="text-xs text-slate-500 italic">No set pieces or props assigned yet.</span>'}
-                    </div>
-                    <button type="button" data-action="checklist-evt" class="px-2.5 py-1 bg-lime-400 hover:bg-lime-300 text-slate-950 text-xs font-bold">${chkItems.length ? 'Edit Set &amp; Props' : '+ Add Set &amp; Props'}</button>
-                  </div>
-                </details>
+              <div class="grid grid-cols-4 gap-1">
+                <button type="button" data-sec-pill="info" class="px-1.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-950/80 hover:bg-slate-800 text-sky-300 border border-slate-700/80 text-center leading-tight">Info</button>
+                <button type="button" data-sec-pill="comms" class="px-1.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-950/80 hover:bg-slate-800 text-lime-300 border border-slate-700/80 text-center leading-tight">Comms <span data-comms-count>${cp.done}/${cp.total}</span></button>
+                <button type="button" data-sec-pill="rsvps" class="px-1.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-950/80 hover:bg-slate-800 text-pink-300 border border-slate-700/80 text-center leading-tight">RSVP ${going.length}</button>
+                <button type="button" data-sec-pill="sets" class="px-1.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-950/80 hover:bg-slate-800 text-amber-300 border border-slate-700/80 text-center leading-tight">Sets ${chkPacked}/${chkItems.length}</button>
               </div>
 
-              <div class="flex flex-wrap items-center gap-1.5 pt-1">
+              <div class="space-y-1.5">
+                <div data-sec-panel="info" class="hidden bg-slate-950/75 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 space-y-1.5">
+                  ${fullLoc !== 'Location TBD' ? `<p class="text-slate-300"><strong class="text-slate-400">Address:</strong> ${escapeHtml(fullLoc)}</p>` : ''}
+                  ${(evt['Event Contact Name'] || evt['Event Contact Email'] || evt['Event Contact Phone']) ? `<p class="text-slate-300"><strong class="text-slate-400">Organizer:</strong> ${escapeHtml([evt['Event Contact Name'], evt['Event Contact Email'], evt['Event Contact Phone']].filter(Boolean).join(' • '))}</p>` : ''}
+                  ${(evt['Additional Information'] || '').trim() ? `<p class="whitespace-pre-line leading-relaxed">${escapeHtml(evt['Additional Information'])}</p>` : (!hasInfo ? '<p class="text-slate-500 italic">No extra info or notes yet.</p>' : '')}
+                  ${fbList.length ? `<button type="button" data-goto-sub="feedback" class="text-[11px] font-semibold text-amber-300 hover:underline">View ${fbList.length} feedback comment${fbList.length === 1 ? '' : 's'} →</button>` : ''}
+                </div>
+
+                <div data-sec-panel="comms" class="hidden bg-slate-950/75 border border-slate-800 rounded-lg px-3 py-2 space-y-2">
+                  <div class="text-[11px] font-semibold text-lime-300" data-comms-summary>Communications (${cp.done}/${cp.total} complete)</div>
+                  <div class="space-y-1.5">
+                    ${commsItems.length ? commsItems.map((it, i) => `
+                      <label class="flex items-start gap-2.5 p-2 bg-slate-900/80 border border-slate-800 rounded-lg cursor-pointer hover:border-slate-600">
+                        <input type="checkbox" data-comms-chk="${i}" ${it.done ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-lime-400 shrink-0" />
+                        <span class="text-xs break-words ${it.done ? 'text-lime-300 line-through' : 'text-slate-200'}">${i + 1}. ${escapeHtml(it.label)}</span>
+                      </label>
+                    `).join('') : '<p class="text-xs text-slate-500 italic">No communication steps yet.</p>'}
+                  </div>
+                  <button type="button" data-action="comms-evt" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-semibold border border-sky-500/40">✏️ Edit Procedure</button>
+                </div>
+
+                <div data-sec-panel="rsvps" class="hidden bg-slate-950/75 border border-slate-800 rounded-lg px-3 py-2 space-y-2.5">
+                  <div class="flex flex-wrap gap-1.5">
+                    ${entries.length ? entries.map((r) => {
+                      const isGuest = !isRosterMember(r.name);
+                      const att = String(r.attendance || '').trim().toLowerCase();
+                      const cls = att === 'no-show'
+                        ? 'bg-red-950/70 text-red-200 border-red-500 font-semibold'
+                        : (att === 'attended'
+                          ? 'bg-lime-500/15 text-lime-200 border-lime-400/50'
+                          : (att === 'excused'
+                            ? 'bg-amber-500/15 text-amber-200 border-amber-400/50'
+                            : (r.status === 'No'
+                              ? 'bg-red-950/50 text-red-300 border-red-500/40 line-through'
+                              : (isGuest ? 'bg-amber-950/50 text-amber-200 border-amber-400/60' : 'bg-slate-800 text-slate-200 border-slate-700'))));
+                      const attPrefix = att === 'attended' ? '✓ ' : (att === 'no-show' ? '✗ ' : (att === 'excused' ? '~ ' : (r.status === 'Tentative' ? '? ' : '')));
+                      const gTag = isGuest ? ' <span class="px-1 py-0.5 text-[10px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/50">GUEST</span>' : '';
+                      const tip = r.attendanceNote ? ` title="${escapeHtml(r.attendanceNote)}"` : '';
+                      return `<span class="inline-flex items-center gap-1 px-2 py-0.5 text-xs border ${cls}"${tip}>${attPrefix}${escapeHtml(r.name)}${gTag}</span>`;
+                    }).join('') : '<span class="text-xs text-slate-500 italic">No RSVPs yet</span>'}
+                  </div>
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    ${(() => {
+                      const attDone = entries.filter((r) => r.attendance).length;
+                      const noShowCnt = entries.filter((r) => String(r.attendance || '').toLowerCase() === 'no-show').length;
+                      const label = noShowCnt > 0
+                        ? `⚠ Reconcile (${noShowCnt} No-Show${noShowCnt === 1 ? '' : 's'})`
+                        : (attDone > 0 ? `✓ Attendance (${attDone}/${entries.length})` : '📋 Reconcile Attendance');
+                      const bCls = noShowCnt > 0
+                        ? 'bg-red-500/20 hover:bg-red-500/35 text-red-200 border-red-400/60'
+                        : (attDone > 0 ? 'bg-lime-500/15 hover:bg-lime-500/25 text-lime-200 border-lime-400/40' : 'bg-slate-800 hover:bg-sky-500/25 text-sky-200 border-sky-400/40');
+                      return `<button type="button" data-action="reconcile-evt" class="px-2.5 py-1 text-[11px] font-bold border ${bCls} cursor-pointer">${label}</button>`;
+                    })()}
+                  </div>
+                  <form data-rsvp-form class="flex flex-wrap gap-2">
+                    <input type="text" list="member-roster-list" placeholder="Member name..." class="flex-1 min-w-[140px] bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" />
+                    <select class="bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white shrink-0">
+                      <option value="Yes">Yes</option>
+                      <option value="Tentative">Tentative</option>
+                      <option value="No">No</option>
+                    </select>
+                    <button type="submit" class="px-3.5 py-1.5 bg-lime-400 hover:bg-lime-300 text-slate-950 text-xs font-bold shrink-0">Save RSVP</button>
+                  </form>
+                </div>
+
+                <div data-sec-panel="sets" class="hidden bg-slate-950/75 border border-slate-800 rounded-lg px-3 py-2 space-y-2.5">
+                  <div class="flex flex-wrap gap-1.5">
+                    ${chkItems.length ? chkItems.map((c) => `
+                      <span class="px-2 py-0.5 text-xs border ${c.packed ? 'bg-lime-400/15 text-lime-300 border-lime-400/30' : 'bg-slate-950 text-slate-300 border-slate-700'}">${c.packed ? '✓' : '☐'} ${escapeHtml(c.name)}</span>
+                    `).join('') : '<span class="text-xs text-slate-500 italic">No set pieces or props assigned yet.</span>'}
+                  </div>
+                  <button type="button" data-action="checklist-evt" class="px-2.5 py-1 bg-lime-400 hover:bg-lime-300 text-slate-950 text-xs font-bold">${chkItems.length ? 'Edit Set &amp; Props' : '+ Add Set &amp; Props'}</button>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
                 <button type="button" data-action="edit-evt" class="px-3 py-1 bg-lime-400 hover:bg-lime-300 text-slate-950 text-xs font-bold">Edit</button>
-                <button type="button" data-action="ai-draft-evt" class="px-2.5 py-1 bg-sky-400/15 hover:bg-sky-400/25 text-sky-300 text-xs font-semibold border border-sky-400/40">✨ Draft Post</button>
                 <button type="button" data-action="photos-evt" class="px-2.5 py-1 bg-amber-400/15 hover:bg-amber-400/25 text-amber-300 text-xs font-semibold border border-amber-400/40 cursor-pointer">📸 Photos</button>
-                ${evt['Contract URL'] ? `<a href="${escapeHtml(evt['Contract URL'])}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 bg-lime-400/15 hover:bg-lime-400/25 text-lime-300 text-xs font-semibold border border-lime-400/30">Open Contract</a>` : `<button type="button" data-action="contract-evt" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-emerald-300 text-xs font-semibold border border-slate-700">+ Contract</button>`}
-                <button type="button" data-action="invoice-evt" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-pink-300 text-xs font-semibold border border-slate-700">+ Invoice</button>
+                ${evt['Contract URL'] ? `<a href="${escapeHtml(evt['Contract URL'])}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 bg-lime-400/15 hover:bg-lime-400/25 text-lime-300 text-xs font-semibold border border-lime-400/30">Contract</a>` : ''}
                 <details class="relative inline-block">
                   <summary class="list-none cursor-pointer px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 select-none">⋯ More</summary>
                   <div class="mt-1 flex flex-wrap gap-1.5 bg-slate-950 border border-slate-700 rounded-lg p-1.5 shadow-lg">
+                    <button type="button" data-action="ai-draft-evt" class="px-2.5 py-1 bg-sky-400/15 hover:bg-sky-400/25 text-sky-300 text-xs font-semibold border border-sky-400/40">✨ Draft Post</button>
+                    ${!evt['Contract URL'] ? `<button type="button" data-action="contract-evt" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-emerald-300 text-xs font-semibold border border-slate-700">+ Contract</button>` : ''}
+                    <button type="button" data-action="invoice-evt" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-pink-300 text-xs font-semibold border border-slate-700">+ Invoice</button>
                     <button type="button" data-action="notify-crew-evt" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-lime-300 text-xs font-semibold border border-slate-700">📣 Notify Crew</button>
                     <button type="button" data-action="copy-evt" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-semibold border border-slate-700">Copy</button>
                     <button type="button" data-action="wishlist-evt" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-sky-200 text-xs font-semibold border border-slate-700">+1 Yr Wish List</button>
@@ -943,10 +946,21 @@
         card.querySelectorAll('[data-goto-sub]').forEach((btn) => {
           btn.addEventListener('click', () => { play8BitBeep(660, 0.05); switchEventSubTab(btn.dataset.gotoSub); });
         });
-        card.querySelectorAll('[data-open-section]').forEach((btn) => {
+        card.querySelectorAll('[data-sec-pill]').forEach((btn) => {
           btn.addEventListener('click', () => {
-            const sec = card.querySelector(`details[data-sec="${btn.dataset.openSection}"]`);
-            if (sec) { sec.open = true; sec.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+            const targetKey = btn.dataset.secPill;
+            const targetPanel = card.querySelector(`[data-sec-panel="${targetKey}"]`);
+            const willOpen = targetPanel && targetPanel.classList.contains('hidden');
+            card.querySelectorAll('[data-sec-panel]').forEach((p) => p.classList.add('hidden'));
+            card.querySelectorAll('[data-sec-pill]').forEach((b) => {
+              b.classList.remove('bg-slate-800', 'ring-1', 'ring-lime-400/60');
+              b.classList.add('bg-slate-950/80');
+            });
+            if (willOpen && targetPanel) {
+              targetPanel.classList.remove('hidden');
+              btn.classList.remove('bg-slate-950/80');
+              btn.classList.add('bg-slate-800', 'ring-1', 'ring-lime-400/60');
+            }
           });
         });
         card.querySelectorAll('[data-action="comms-evt"]').forEach((commsBtn) => {
@@ -1140,24 +1154,41 @@
       items.forEach((p) => {
         const idx = state.props.indexOf(p);
         const needsRepair = (p['Operational Condition'] || '').toLowerCase().includes('repair');
+        const locTxt = String(p['Storage Location'] || '').trim() || 'TBD';
+        const handlerTxt = String(p['Primary Handler'] || '').trim() || 'TBD';
+        const assignedTxt = String(p['Assigned Event'] || '').trim();
+        const notesTxt = String(p['Notes & Specifications'] || '').trim();
+        const thumbHtml = p['Photo']
+          ? `<div class="w-12 h-12 shrink-0 overflow-hidden rounded-lg border border-slate-700 bg-slate-950">${renderMediaThumb(p['Photo'], p['Equipment / Prop Name'] || 'Prop')}</div>`
+          : '';
         const card = document.createElement('div');
-        card.className = 'bg-slate-900 border border-slate-800 p-4 space-y-2';
+        card.className = 'bg-slate-900 border border-slate-800 rounded-xl p-3 space-y-2';
         card.innerHTML = `
           <div class="flex items-start justify-between gap-2">
-            <div class="flex items-start gap-3">
-              ${renderMediaThumb(p['Photo'], p['Equipment / Prop Name'] || 'Prop')}
-              <div>
-                <p class="text-sm font-bold text-white">${escapeHtml(p['Equipment / Prop Name'] || 'Prop')}</p>
-              <p class="text-xs text-slate-400 mt-0.5">${escapeHtml(p['Category'] || 'Exhibit')} • Location: <strong class="text-slate-200">${escapeHtml(p['Storage Location'] || 'TBD')}</strong></p>
+            <div class="flex items-start gap-2.5 min-w-0 flex-1">
+              ${thumbHtml}
+              <div class="min-w-0 flex-1">
+                <p class="text-sm font-bold text-white leading-snug break-words">${escapeHtml(p['Equipment / Prop Name'] || 'Prop')}</p>
+                <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">${escapeHtml(locTxt)} • ${escapeHtml(handlerTxt)}${assignedTxt ? ` • <strong class="text-pink-300">${escapeHtml(assignedTxt)}</strong>` : ''}</p>
               </div>
             </div>
-            <span class="px-2 py-0.5 text-[10px] font-bold border shrink-0 ${needsRepair ? 'bg-red-500/20 text-red-300 border-red-500/50' : 'bg-lime-400/15 text-lime-300 border-lime-400/30'}">${escapeHtml(p['Operational Condition'] || 'Excellent')}</span>
+            <span class="px-1.5 py-0.5 text-[10px] font-bold border shrink-0 whitespace-nowrap ${needsRepair ? 'bg-red-500/20 text-red-300 border-red-500/50' : 'bg-lime-400/15 text-lime-300 border-lime-400/30'}">${escapeHtml(p['Operational Condition'] || 'Excellent')}</span>
           </div>
-          <p class="text-xs text-slate-400">Handler: ${escapeHtml(p['Primary Handler'] || 'TBD')}${p['Assigned Event'] ? ' • Assigned: <strong class="text-pink-300">' + escapeHtml(p['Assigned Event']) + '</strong>' : ''}</p>
-          ${p['Notes & Specifications'] ? `<p class="text-xs text-slate-500">${escapeHtml(p['Notes & Specifications'])}</p>` : ''}
-          <div class="flex justify-end items-center gap-1.5 pt-2 border-t border-slate-800">
-            <button type="button" data-action="edit" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-lime-300 text-xs font-semibold border border-slate-700">Edit / Assign</button>
-            <button type="button" data-action="delete" class="px-2 py-1 bg-slate-800 hover:bg-red-950 text-red-400 text-xs font-medium border border-slate-700 inline-flex items-center justify-center" title="Delete" aria-label="Delete">🗑️</button>
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            ${notesTxt ? `
+            <details class="min-w-0 flex-1">
+              <summary class="text-[11px] font-semibold text-slate-300 cursor-pointer select-none">Notes ▾</summary>
+              <p class="mt-1 text-[11px] text-slate-400 leading-relaxed whitespace-pre-line">${escapeHtml(notesTxt)}</p>
+            </details>` : '<span></span>'}
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-action="edit" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-lime-300 text-[11px] font-semibold border border-slate-700">Edit</button>
+              <details class="relative inline-block">
+                <summary class="list-none cursor-pointer px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] border border-slate-700 select-none">⋯</summary>
+                <div class="mt-1 bg-slate-950 border border-slate-700 rounded p-1 shadow-lg">
+                  <button type="button" data-action="delete" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-red-950 text-red-400 text-[11px] font-medium border border-slate-700 whitespace-nowrap">Delete</button>
+                </div>
+              </details>
+            </div>
           </div>
         `;
         const vp = card.querySelector('[data-action="view-photo"]'); if (vp) vp.addEventListener('click', () => openPhotoModal(p['Equipment / Prop Name'], getFullSrc(p['Photo'])));
@@ -1214,51 +1245,69 @@
         const card = document.createElement('div');
         card.className = 'bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col justify-between h-full gap-3';
         const isSplit = rows.length > 1;
+        const retailNum = parseFloat(String(primary['Retail Price'] || '0').replace(/[^0-9.-]/g, '')) || 0;
+        const metaParts = [
+          !isSplit ? escapeHtml(primary['Storage Location'] || 'Unassigned') : '',
+          escapeHtml(primary['Category'] || 'Merch'),
+          retailNum > 0 ? `$${escapeHtml(String(primary['Retail Price']).replace(/^\$/, ''))}` : '',
+          primary['Vendor / Store'] ? escapeHtml(primary['Vendor / Store']) : ''
+        ].filter(Boolean);
         const splitHtml = isSplit
-          ? `<div class="mt-2 space-y-1.5 bg-slate-950/70 border border-slate-800 p-2">
-              <p class="text-[11px] font-semibold text-slate-400">Storage Breakdown (${rows.length} locations):</p>
-              ${rows.map((r) => {
-                const rIdx = state.inventory.indexOf(r);
-                const rq = parseInt(r['Quantity in Stock'] || '0', 10) || 0;
-                return `<div class="flex flex-wrap items-center justify-between gap-2 text-xs border-t border-slate-800/70 pt-1 first:border-t-0 first:pt-0">
-                  <span class="text-slate-200 font-medium">${escapeHtml(r['Storage Location'] || 'Unassigned')}</span>
-                  <div class="flex items-center gap-1.5">
-                    <button type="button" data-loc-dec="${rIdx}" class="px-1.5 py-0.5 bg-slate-800 hover:bg-red-950 text-red-300 text-[11px] font-bold border border-slate-700">-1</button>
-                    <span class="px-1.5 py-0.5 text-[11px] font-semibold ${rq <= 5 ? 'bg-amber-500/15 text-amber-300 border border-amber-500/40' : 'bg-lime-400/15 text-lime-300 border border-lime-400/30'}">${rq}</span>
-                    <button type="button" data-loc-inc="${rIdx}" class="px-1.5 py-0.5 bg-slate-800 hover:bg-lime-400 hover:text-slate-950 text-lime-300 text-[11px] font-bold border border-slate-700">+1</button>
-                    <button type="button" data-loc-split="${rIdx}" title="Split from this location" class="px-1.5 py-0.5 bg-slate-800 hover:bg-slate-700 text-amber-300 text-[11px] border border-slate-700">Split</button>
-                    <button type="button" data-loc-edit="${rIdx}" class="px-1.5 py-0.5 bg-slate-800 hover:bg-slate-700 text-lime-300 text-[11px] border border-slate-700">Edit</button>
-                    <button type="button" data-loc-del="${rIdx}" class="px-1.5 py-0.5 bg-slate-800 hover:bg-red-950 text-red-400 text-[11px] border border-slate-700">Del</button>
-                  </div>
-                </div>`;
-              }).join('')}
-            </div>`
-          : `<p class="text-xs text-slate-400 mt-1">Storage: <strong class="text-slate-200">${escapeHtml(primary['Storage Location'] || 'Unassigned')}</strong> • ${escapeHtml(primary['Category'] || 'Merch')} • Retail: $${escapeHtml(primary['Retail Price'] || '0')}</p>`;
+          ? `<details class="mt-1.5 bg-slate-950/70 border border-slate-800 rounded-lg px-2.5 py-1.5">
+              <summary class="text-[11px] font-semibold text-slate-300 cursor-pointer select-none">📦 ${rows.length} storage locations ▾</summary>
+              <div class="mt-1.5 pt-1.5 border-t border-slate-800/70 space-y-1.5">
+                ${rows.map((r) => {
+                  const rIdx = state.inventory.indexOf(r);
+                  const rq = parseInt(r['Quantity in Stock'] || '0', 10) || 0;
+                  return `<div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span class="text-slate-200 font-medium truncate">${escapeHtml(r['Storage Location'] || 'Unassigned')}</span>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button type="button" data-loc-dec="${rIdx}" class="px-1.5 py-0.5 bg-slate-800 hover:bg-red-950 text-red-300 text-[11px] font-bold border border-slate-700 whitespace-nowrap">-1</button>
+                      <span class="px-2 py-0.5 text-[11px] font-bold whitespace-nowrap ${rq <= 5 ? 'bg-amber-500/15 text-amber-300 border border-amber-500/40' : 'bg-lime-400/15 text-lime-300 border border-lime-400/30'}">${rq}</span>
+                      <button type="button" data-loc-inc="${rIdx}" class="px-1.5 py-0.5 bg-slate-800 hover:bg-lime-400 hover:text-slate-950 text-lime-300 text-[11px] font-bold border border-slate-700 whitespace-nowrap">+1</button>
+                      <details class="relative inline-block">
+                        <summary class="list-none cursor-pointer px-1.5 py-0.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] border border-slate-700 select-none">⋯</summary>
+                        <div class="mt-1 flex items-center gap-1 bg-slate-950 border border-slate-700 rounded p-1 shadow-lg">
+                          <button type="button" data-loc-split="${rIdx}" class="px-1.5 py-0.5 bg-slate-800 hover:bg-slate-700 text-amber-300 text-[10px] border border-slate-700 whitespace-nowrap">Split</button>
+                          <button type="button" data-loc-edit="${rIdx}" class="px-1.5 py-0.5 bg-slate-800 hover:bg-slate-700 text-lime-300 text-[10px] border border-slate-700 whitespace-nowrap">Edit</button>
+                          <button type="button" data-loc-del="${rIdx}" class="px-1.5 py-0.5 bg-slate-800 hover:bg-red-950 text-red-400 text-[10px] border border-slate-700 whitespace-nowrap">Del</button>
+                        </div>
+                      </details>
+                    </div>
+                  </div>`;
+                }).join('')}
+              </div>
+            </details>`
+          : '';
         card.innerHTML = `
           <div class="flex items-start gap-3">
             ${renderMediaThumb(photoItem['Photo'], primary['Item Name'] || 'Merch')}
             <div class="min-w-0 flex-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <p class="text-sm font-bold text-white break-words">${escapeHtml(primary['Item Name'] || 'Unnamed Merch')}</p>
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <p class="text-sm font-bold text-white leading-snug break-words">${escapeHtml(primary['Item Name'] || 'Unnamed Merch')}</p>
                 ${isSplit
-                  ? `<span class="px-2 py-0.5 rounded text-xs font-semibold ${totalQty <= 5 ? 'bg-amber-500/15 text-amber-300 border border-amber-500/40' : 'bg-lime-400/15 text-lime-300 border border-lime-400/30'}">Total Qty: ${totalQty}</span>`
-                  : `<div class="inline-flex items-center gap-1">
-                      <button type="button" data-action="qty-dec" title="Decrease stock by 1" class="px-1.5 py-0.5 bg-slate-800 hover:bg-red-950 text-red-300 text-xs font-bold border border-slate-700">-1</button>
-                      <span class="px-2 py-0.5 rounded text-xs font-semibold ${totalQty <= 5 ? 'bg-amber-500/15 text-amber-300 border border-amber-500/40' : 'bg-lime-400/15 text-lime-300 border border-lime-400/30'}">Qty: ${totalQty}</span>
-                      <button type="button" data-action="qty-inc" title="Increase stock by 1" class="px-1.5 py-0.5 bg-slate-800 hover:bg-lime-400 hover:text-slate-950 text-lime-300 text-xs font-bold border border-slate-700">+1</button>
+                  ? `<span class="px-2 py-0.5 rounded text-[11px] font-bold whitespace-nowrap shrink-0 ${totalQty <= 5 ? 'bg-amber-500/15 text-amber-300 border border-amber-500/40' : 'bg-lime-400/15 text-lime-300 border border-lime-400/30'}">Qty: ${totalQty}</span>`
+                  : `<div class="inline-flex items-center gap-1 shrink-0">
+                      <button type="button" data-action="qty-dec" title="Decrease stock by 1" class="px-1.5 py-0.5 bg-slate-800 hover:bg-red-950 text-red-300 text-[11px] font-bold border border-slate-700 whitespace-nowrap">-1</button>
+                      <span class="px-2 py-0.5 rounded text-[11px] font-bold whitespace-nowrap ${totalQty <= 5 ? 'bg-amber-500/15 text-amber-300 border border-amber-500/40' : 'bg-lime-400/15 text-lime-300 border border-lime-400/30'}">${totalQty}</span>
+                      <button type="button" data-action="qty-inc" title="Increase stock by 1" class="px-1.5 py-0.5 bg-slate-800 hover:bg-lime-400 hover:text-slate-950 text-lime-300 text-[11px] font-bold border border-slate-700 whitespace-nowrap">+1</button>
                     </div>`
                 }
               </div>
-              ${isSplit ? `<p class="text-xs text-slate-400 mt-0.5">${escapeHtml(primary['Category'] || 'Merch')} • Retail: $${escapeHtml(primary['Retail Price'] || '0')}</p>` : ''}
-              ${(primary['Vendor / Store'] || primary['Reorder URL']) ? `<p class="text-xs text-sky-300 mt-0.5">Vendor: <strong>${escapeHtml(primary['Vendor / Store'] || 'Supplier')}</strong>${primary['Reorder URL'] ? ` • <a href="${escapeHtml(primary['Reorder URL'])}" target="_blank" rel="noopener noreferrer" class="text-lime-300 underline font-semibold">Reorder ↗</a>` : ''}</p>` : ''}
+              <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">${metaParts.join(' • ')}${primary['Reorder URL'] ? ` • <a href="${escapeHtml(primary['Reorder URL'])}" target="_blank" rel="noopener noreferrer" class="text-lime-300 underline font-semibold">Reorder ↗</a>` : ''}</p>
               ${splitHtml}
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-            <button type="button" data-action="split" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-semibold border border-slate-700">Split Storage</button>
-            <button type="button" data-action="edit" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-lime-300 text-xs font-semibold border border-slate-700">Edit</button>
-            <button type="button" data-quick-photo-btn class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-semibold border border-slate-700 cursor-pointer inline-flex items-center justify-center" title="${photoItem['Photo'] ? 'Change Photo (auto-resize & upload to Workspace Drive)' : 'Upload Photo (auto-resize & upload to Workspace Drive)'}" aria-label="${photoItem['Photo'] ? 'Change Photo' : 'Upload Photo'}">📷</button>
-            <button type="button" data-action="delete" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-red-950 text-red-400 text-xs font-medium border border-slate-700 inline-flex items-center justify-center" title="Delete" aria-label="Delete">🗑️</button>
+            <button type="button" data-action="edit" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-lime-300 text-xs font-semibold border border-slate-700">Edit</button>
+            <button type="button" data-quick-photo-btn class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-semibold border border-slate-700 cursor-pointer inline-flex items-center justify-center" title="${photoItem['Photo'] ? 'Change Photo' : 'Upload Photo'}" aria-label="${photoItem['Photo'] ? 'Change Photo' : 'Upload Photo'}">📷</button>
+            <details class="relative inline-block">
+              <summary class="list-none cursor-pointer px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 select-none">⋯ More</summary>
+              <div class="mt-1 flex items-center gap-1.5 bg-slate-950 border border-slate-700 rounded-lg p-1.5 shadow-lg">
+                <button type="button" data-action="split" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 text-[11px] font-semibold border border-slate-700 whitespace-nowrap">Split Storage</button>
+                <button type="button" data-action="delete" class="px-2 py-1 rounded bg-slate-800 hover:bg-red-950 text-red-400 text-[11px] font-medium border border-slate-700 whitespace-nowrap">Delete</button>
+              </div>
+            </details>
             <input type="file" accept="image/*" data-quick-photo class="hidden" />
           </div>
         `;
@@ -2034,14 +2083,31 @@
         const memYear = getMemberYear();
         const ach = parseAchievements(m['Patch Achievement'], memYear);
         const duesPaidYear = isMemberDuesPaid(m['Dues Paid'], memYear);
+        const rawZip = String(m['Zip Code'] || '').trim();
+        const fmtZip = /^\d{3,4}$/.test(rawZip) ? rawZip.padStart(5, '0') : rawZip;
+        const fmtAddr = [m['Street Address'], m['Town / City'], m['State'], fmtZip].filter(Boolean).join(', ');
+        const roleTxt = String(m['Operational Role'] || m['Membership'] || '').trim();
+        const phoneStr = String(m['Phone Number'] || '').trim();
+        const phoneHref = phoneStr ? `tel:${phoneStr.replace(/[^0-9+]/g, '')}` : '';
         const card = document.createElement('div');
-        card.className = 'bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col justify-between h-full gap-3';
+        card.className = 'bg-slate-900 border border-slate-800 rounded-xl p-3.5 flex flex-col justify-between h-full gap-2';
         card.innerHTML = `
           <div class="space-y-1.5">
-            <div class="flex flex-wrap items-center gap-2">
-              <p class="text-sm font-bold text-white">${escapeHtml(m['Full Name'] || 'Unnamed')}</p>
-              <span class="px-2 py-0.5 rounded text-[11px] font-semibold ${m['Status'] === 'Active' ? 'bg-lime-400/15 text-lime-300 border border-lime-400/30' : (['Trial Period', 'Applicant', 'Rookie'].includes(m['Status']) ? 'bg-yellow-400/15 text-yellow-300 border border-yellow-400/40' : 'bg-red-500/20 text-red-300 border border-red-500/50')}">Status: ${escapeHtml(m['Status'] || 'Active')}</span>
-              <span class="text-xs text-slate-400">${escapeHtml(m['Operational Role'] || m['Membership'] || '')}</span>
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                <p class="text-sm font-bold text-white leading-tight">${escapeHtml(m['Full Name'] || 'Unnamed')}</p>
+                ${roleTxt ? `<span class="text-[11px] text-slate-400">${escapeHtml(roleTxt)}</span>` : ''}
+              </div>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold whitespace-nowrap ${m['Status'] === 'Active' ? 'bg-lime-400/15 text-lime-300 border border-lime-400/30' : (['Trial Period', 'Applicant', 'Rookie'].includes(m['Status']) ? 'bg-yellow-400/15 text-yellow-300 border border-yellow-400/40' : 'bg-red-500/20 text-red-300 border border-red-500/50')}">${escapeHtml(m['Status'] || 'Active')}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1">
+              ${ach.patch ? '<span class="px-1.5 py-0.5 text-[10px] font-semibold bg-lime-400/15 text-lime-300 border border-lime-400/30 whitespace-nowrap">✓ Patch</span>' : ''}
+              ${ach.giveBack ? '<span class="px-1.5 py-0.5 text-[10px] font-semibold bg-sky-400/15 text-sky-300 border border-sky-400/30 whitespace-nowrap">✓ Give Back</span>' : ''}
+              ${ach.chevron ? `<span class="px-1.5 py-0.5 text-[10px] font-semibold bg-amber-400/15 text-amber-300 border border-amber-400/30 whitespace-nowrap">✓ ${escapeHtml(memYear)} Chev</span>` : ''}
+              ${isDuesExempt(m) ? '' : (duesPaidYear
+                ? `<span class="px-1.5 py-0.5 text-[10px] font-semibold bg-sky-400/15 text-sky-300 border border-sky-400/30 whitespace-nowrap">✓ Dues</span>`
+                : `<span class="px-1.5 py-0.5 text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/40 whitespace-nowrap">Dues Due</span>`
+              )}
               ${(() => {
                 const nmLow = String(m['Full Name'] || '').trim().toLowerCase();
                 if (!nmLow || !Array.isArray(state.rsvpRows)) return '';
@@ -2051,30 +2117,30 @@
                 const nsRows = mine.filter((r) => String(r['Attendance']).toLowerCase() === 'no-show');
                 if (nsRows.length > 0) {
                   const detail = nsRows.map((r) => `${r['Event Name'] || 'Event'}${r['Attendance Note'] ? ' (' + r['Attendance Note'] + ')' : ''}`).join(' • ');
-                  return `<span class="px-2 py-0.5 text-[10px] font-bold bg-red-500/20 text-red-200 border border-red-400/50" title="${escapeHtml('No-Shows: ' + detail)}">✗ ${nsRows.length} No-Show${nsRows.length === 1 ? '' : 's'} • ${attC} Attended</span>`;
+                  return `<span class="px-1.5 py-0.5 text-[10px] font-bold bg-red-500/20 text-red-200 border border-red-400/50 whitespace-nowrap" title="${escapeHtml('No-Shows: ' + detail)}">✗ ${nsRows.length} NS • ${attC} Att</span>`;
                 }
-                return `<span class="px-2 py-0.5 text-[10px] font-semibold bg-lime-500/15 text-lime-200 border border-lime-400/40">✓ ${attC} Attended</span>`;
+                return `<span class="px-1.5 py-0.5 text-[10px] font-semibold bg-lime-500/15 text-lime-200 border border-lime-400/40 whitespace-nowrap">✓ ${attC} Att</span>`;
               })()}
-              ${(memSubTab === 'onboarding' || ['applicant', 'rookie', 'trial period'].includes((m['Status'] || '').toLowerCase()) || String(m['Onboarding'] || '').trim()) ? (() => { const ob = countPipelineDone(m['Onboarding'], getPipelineDefaults('member')); return `<button type="button" data-action="onboarding" class="px-2 py-0.5 text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/40">Onboarding: ${ob.done}/${ob.total}</button>`; })() : ''}
+              ${(memSubTab === 'onboarding' || ['applicant', 'rookie', 'trial period'].includes((m['Status'] || '').toLowerCase()) || String(m['Onboarding'] || '').trim()) ? (() => { const ob = countPipelineDone(m['Onboarding'], getPipelineDefaults('member')); return `<button type="button" data-action="onboarding" class="px-1.5 py-0.5 text-[10px] font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/40 whitespace-nowrap">Onb ${ob.done}/${ob.total}</button>`; })() : ''}
             </div>
-            <p class="text-xs text-slate-400">
-              ${escapeHtml(m['Email Address'] || 'No email')}${m['Secondary Email'] ? ' / ' + escapeHtml(m['Secondary Email']) : ''} • ${escapeHtml(m['Phone Number'] || 'No phone')} • Discord: ${escapeHtml(m['Discord Name'] || '—')}
-            </p>
-            <p class="text-xs text-slate-500">${escapeHtml([m['Street Address'], m['Town / City'], m['State'], m['Zip Code']].filter(Boolean).join(', ') || 'No address')}</p>
-            ${(m['Equipment & Pack'] || m['Notes & Specialization']) ? `<p class="text-xs text-sky-300">Gear: ${escapeHtml(m['Equipment & Pack'] || '—')} • Specialty: ${escapeHtml(m['Notes & Specialization'] || '—')}</p>` : ''}
-            <div class="flex flex-wrap items-center gap-2 pt-1">
-              ${ach.patch ? '<span class="px-2 py-0.5 text-[11px] font-semibold bg-lime-400/15 text-lime-300 border border-lime-400/30">✓ Member Patch</span>' : ''}
-              ${ach.giveBack ? '<span class="px-2 py-0.5 text-[11px] font-semibold bg-sky-400/15 text-sky-300 border border-sky-400/30">✓ Give Back Patch</span>' : ''}
-              ${ach.chevron ? `<span class="px-2 py-0.5 text-[11px] font-semibold bg-amber-400/15 text-amber-300 border border-amber-400/30">✓ ${escapeHtml(memYear)} Chevron</span>` : ''}
-              ${isDuesExempt(m) ? '' : (duesPaidYear
-                ? `<span class="px-2 py-0.5 text-[11px] font-semibold bg-sky-400/15 text-sky-300 border border-sky-400/30">✓ ${escapeHtml(memYear)} Dues Paid</span>`
-                : `<span class="px-2 py-0.5 text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/40">${escapeHtml(memYear)} Dues Outstanding</span>`
-              )}
-            </div>
-          </div>
-          <div class="flex gap-2 shrink-0 self-start sm:self-center">
-            <button type="button" data-action="edit" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-lime-300 text-xs font-semibold border border-slate-700">Edit</button>
-            <button type="button" data-action="delete" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-red-950 text-red-400 text-xs font-medium border border-slate-700">Delete</button>
+            <details class="bg-slate-950/70 border border-slate-800 rounded-lg px-2.5 py-1.5">
+              <summary class="text-[11px] font-semibold text-slate-300 cursor-pointer select-none">Contact &amp; Gear ▾</summary>
+              <div class="mt-1.5 pt-1.5 border-t border-slate-800/80 space-y-1 text-[11px]">
+                ${m['Email Address'] ? `<p class="text-slate-300"><a href="mailto:${escapeHtml(m['Email Address'])}" class="text-sky-300 hover:underline">${escapeHtml(m['Email Address'])}</a>${m['Secondary Email'] ? ` / <a href="mailto:${escapeHtml(m['Secondary Email'])}" class="text-sky-300 hover:underline">${escapeHtml(m['Secondary Email'])}</a>` : ''}</p>` : ''}
+                ${(phoneStr || m['Discord Name']) ? `<p class="text-slate-400">${phoneStr ? `<a href="${escapeHtml(phoneHref)}" class="text-lime-300 hover:underline">${escapeHtml(phoneStr)}</a>` : ''}${(phoneStr && m['Discord Name']) ? ' • ' : ''}${m['Discord Name'] ? `Discord: ${escapeHtml(m['Discord Name'])}` : ''}</p>` : ''}
+                ${fmtAddr ? `<p class="text-slate-500">${escapeHtml(fmtAddr)}</p>` : ''}
+                ${(m['Equipment & Pack'] || m['Notes & Specialization']) ? `<p class="text-sky-300">${m['Equipment & Pack'] ? `<strong>Gear:</strong> ${escapeHtml(m['Equipment & Pack'])}` : ''}${(m['Equipment & Pack'] && m['Notes & Specialization']) ? ' • ' : ''}${m['Notes & Specialization'] ? `<strong>Specialty:</strong> ${escapeHtml(m['Notes & Specialization'])}` : ''}</p>` : ''}
+                <div class="flex items-center gap-1.5 pt-1">
+                  <button type="button" data-action="edit" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-lime-300 text-[11px] font-semibold border border-slate-700">Edit</button>
+                  <details class="relative inline-block">
+                    <summary class="list-none cursor-pointer px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] border border-slate-700 select-none">⋯</summary>
+                    <div class="mt-1 bg-slate-950 border border-slate-700 rounded p-1 shadow-lg">
+                      <button type="button" data-action="delete" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-red-950 text-red-400 text-[11px] font-medium border border-slate-700 whitespace-nowrap">Delete</button>
+                    </div>
+                  </details>
+                </div>
+              </div>
+            </details>
           </div>
         `;
         const obBtn = card.querySelector('[data-action="onboarding"]');
