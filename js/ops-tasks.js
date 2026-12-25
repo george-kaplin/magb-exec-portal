@@ -227,7 +227,8 @@
           const ed = document.getElementById('ann-rich-editor');
           if (ed) ed.innerHTML = sanitizeAnnouncementHtml(a['Message'] || '');
           document.getElementById('ann-compose-form')?.classList.remove('hidden');
-          document.getElementById('ann-title-input')?.focus();
+          updateAnnEmailBtnLabel();
+        document.getElementById('ann-title-input')?.focus();
         });
         card.querySelector('[data-ann-act="archive"]').addEventListener('click', () => {
           a['Status'] = active ? 'Archived' : 'Active';
@@ -314,8 +315,38 @@
         document.execCommand(cmd, false, null);
       }
     });
-    document.getElementById('ann-compose-form')?.addEventListener('submit', (e) => {
-      e.preventDefault();
+    function updateAnnEmailBtnLabel() {
+      const btn = document.getElementById('btn-post-email-announcement');
+      if (!btn) return;
+      const aud = document.getElementById('ann-audience-input')?.value || 'All Crew';
+      btn.textContent = aud === 'Execs Only' ? '📧 Post & Email Execs' : '📧 Post & Email All Crew';
+    }
+    document.getElementById('ann-audience-input')?.addEventListener('change', updateAnnEmailBtnLabel);
+    updateAnnEmailBtnLabel();
+
+    function getAnnouncementRecipients(aud) {
+      const isExecOnly = String(aud || '').trim() === 'Execs Only';
+      const seen = new Set();
+      const out = [];
+      (Array.isArray(state.members) ? state.members : []).forEach((m) => {
+        if (!m || typeof m !== 'object') return;
+        const st = String(m['Status'] || 'Active').trim().toLowerCase();
+        if (st === 'inactive' || st === 'alumni' || st === 'archived') return;
+        if (isExecOnly) {
+          const memship = String(m['Membership'] || '').trim().toLowerCase();
+          const role = String(m['Operational Role'] || '').trim().toLowerCase();
+          if (memship !== 'executive' && !/executive|treasurer|president|cto|coordinator/.test(role)) return;
+        }
+        const email = String(m['Email Address'] || '').trim().toLowerCase();
+        if (email && email.includes('@') && !seen.has(email)) {
+          seen.add(email);
+          out.push(email);
+        }
+      });
+      return out;
+    }
+
+    function submitAnnouncement(sendEmail) {
       const title = (document.getElementById('ann-title-input')?.value || '').trim();
       const ed = document.getElementById('ann-rich-editor');
       const rawHtml = ed ? ed.innerHTML.trim() : '';
@@ -327,6 +358,14 @@
       const pri = document.getElementById('ann-priority-input')?.value || 'Normal';
       const pinned = document.getElementById('ann-pinned-input')?.checked ? 'Yes' : 'No';
       const exp = (document.getElementById('ann-expires-input')?.value || '').trim();
+      const recipients = sendEmail ? getAnnouncementRecipients(aud) : [];
+      if (sendEmail && !recipients.length) {
+        showToast('No matching member email addresses found for ' + aud + '.', true);
+        return;
+      }
+      if (sendEmail && !confirm(`Post this announcement AND email ${recipients.length} ${aud === 'Execs Only' ? 'executive' : 'crew'} recipient${recipients.length === 1 ? '' : 's'} (sent via BCC)?`)) {
+        return;
+      }
       if (!Array.isArray(state.alerts)) state.alerts = [];
       let rec = editId ? state.alerts.find((x) => String(x['Alert ID'] || '') === editId) : null;
       const nowStamp = new Date().toISOString().slice(0, 16).replace('T', ' ');
@@ -358,11 +397,40 @@
       }
       saveState();
       postSheetAction({ action: 'upsertRow', sheetName: 'Alerts', rowIndex: rec._row || null, rowObj: rec }).then((res) => { if (res && res.row) { rec._row = res.row; saveState(); } });
+      if (sendEmail) {
+        postSheetAction({
+          action: 'sendAnnouncementEmail',
+          alertId: rec['Alert ID'],
+          title,
+          htmlBody: cleanHtml,
+          plainBody: plainCheck,
+          audience: aud,
+          priority: pri,
+          postedBy: posterName,
+          recipients
+        }).then((res) => {
+          if (res && res.ok) {
+            showToast(`Announcement posted & emailed to ${res.count || recipients.length} recipient${(res.count || recipients.length) === 1 ? '' : 's'}!`);
+          } else {
+            showToast('Announcement saved in app, but email send failed (redeploy Code_Exec.gs if needed).', true);
+          }
+        }).catch(() => {
+          showToast('Announcement saved in app, but email send failed.', true);
+        });
+      }
       document.getElementById('ann-compose-form')?.classList.add('hidden');
       renderExecAnnouncements();
       updateExecAlertsBadge();
       if (typeof syncProtonTaskAlert === 'function') syncProtonTaskAlert();
-      showToast(editId ? 'Announcement updated!' : 'Announcement published!');
+      if (!sendEmail) showToast(editId ? 'Announcement updated (in app only)!' : 'Announcement published (in app only)!');
+    }
+
+    document.getElementById('ann-compose-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      submitAnnouncement(false);
+    });
+    document.getElementById('btn-post-email-announcement')?.addEventListener('click', () => {
+      submitAnnouncement(true);
     });
 
     // Bell shortcut jumps straight to Comms -> Announcements
