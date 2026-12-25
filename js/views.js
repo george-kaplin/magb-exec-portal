@@ -1708,8 +1708,8 @@
       if (fy === 'ALL') return true;
       const d = String(dateStr || '').trim();
       const yv = String(yearFieldVal || '').trim();
-      if (yv && yv === fy) return true;
-      return d.startsWith(fy) || (!d && !yv);
+      if (yv) return yv === fy;
+      return d.startsWith(fy) || !d;
     }
 
 
@@ -2100,8 +2100,8 @@
               ${ach.giveBack ? '<span class="px-1.5 py-0.5 text-[10px] font-semibold bg-sky-400/15 text-sky-300 border border-sky-400/30 whitespace-nowrap">✓ Give Back</span>' : ''}
               ${ach.chevron ? `<span class="px-1.5 py-0.5 text-[10px] font-semibold bg-amber-400/15 text-amber-300 border border-amber-400/30 whitespace-nowrap">✓ ${escapeHtml(memYear)} Chev</span>` : ''}
               ${isDuesExempt(m) ? '' : (duesPaidYear
-                ? `<span class="px-1.5 py-0.5 text-[10px] font-semibold bg-sky-400/15 text-sky-300 border border-sky-400/30 whitespace-nowrap">✓ Dues</span>`
-                : `<span class="px-1.5 py-0.5 text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/40 whitespace-nowrap">Dues Due</span>`
+                ? `<span class="px-1.5 py-0.5 text-[10px] font-semibold bg-sky-400/15 text-sky-300 border border-sky-400/30 whitespace-nowrap">✓ ${escapeHtml(memYear)} Dues</span>`
+                : `<span class="px-1.5 py-0.5 text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/40 whitespace-nowrap">${escapeHtml(memYear)} Dues Due</span>`
               )}
               ${(() => {
                 const nmLow = String(m['Full Name'] || '').trim().toLowerCase();
@@ -2438,7 +2438,7 @@
       if (document.getElementById('stat-dues-unpaid')) document.getElementById('stat-dues-unpaid').textContent = duesUnpaidMembers.length;
       if (document.getElementById('stat-dues-unmatched')) document.getElementById('stat-dues-unmatched').textContent = unmatchedDues.length;
       const duesHdr = document.getElementById('tr-hdr-dues');
-      if (duesHdr) duesHdr.textContent = `${duesPaidMembers.length} paid / ${duesUnpaidMembers.length} unpaid • ${fmtMoney(duesTotal)}`;
+      if (duesHdr) duesHdr.textContent = `${duesYearCheck}: ${duesPaidMembers.length} paid / ${duesUnpaidMembers.length} unpaid • ${fmtMoney(duesTotal)}`;
 
       const umBox = document.getElementById('dues-unmatched-box');
       const umList = document.getElementById('dues-unmatched-list');
