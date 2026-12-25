@@ -1006,6 +1006,16 @@
           </div>
         </details>
 
+        <details class="v2-card" id="v2-usage-analytics-details" style="padding:12px;">
+          <summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);">
+            <span>📱 App Usage &amp; Member Adoption</span>
+            <span style="font-size:11px;color:#94a3b8;font-weight:600;text-transform:none;">Tap to expand ▾</span>
+          </summary>
+          <div id="v2-usage-analytics-body" style="margin-top:12px;">
+            ${window._magbRenderUsageAnalyticsBody ? window._magbRenderUsageAnalyticsBody() : '<div style="font-size:12px;color:#94a3b8;">Click Load Analytics to fetch app usage data from the Usage Log sheet.</div>'}
+          </div>
+        </details>
+
         ${role.isTreasurer ? `
         <details class="v2-card" style="padding:12px;border-color:var(--accent);">
           <summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);">
@@ -1094,6 +1104,182 @@
       if (typeof showToast === 'function') showToast('Zeffy sync error: ' + (err && err.message ? err.message : 'Network error'), true);
       if (btn) { btn.disabled = false; btn.textContent = orig; }
     }
+  };
+
+
+  // === APP USAGE & ADOPTION ANALYTICS (Data & Reports) ===
+  function _fmtDur(sec) {
+    const s = Math.max(0, Math.round(Number(sec) || 0));
+    if (s < 60) return s + 's';
+    const m = Math.floor(s / 60);
+    if (m < 60) return m + 'm ' + (s % 60) + 's';
+    const h = Math.floor(m / 60);
+    return h + 'h ' + (m % 60) + 'm';
+  }
+
+  window._magbRenderUsageAnalyticsBody = function() {
+    const esc = (x) => String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const c = window._magbUsageAnalyticsCache;
+    const days = (c && c.days != null) ? Number(c.days) : (window._magbUsageAnalyticsDays != null ? Number(window._magbUsageAnalyticsDays) : 30);
+    const controls = `
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px;">
+        <select id="v2-usage-days" class="hq-btn" style="padding:6px 10px;" onchange="window._magbUsageAnalyticsDays=Number(this.value)">
+          <option value="30" ${days === 30 ? 'selected' : ''}>Last 30 Days</option>
+          <option value="90" ${days === 90 ? 'selected' : ''}>Last 90 Days</option>
+          <option value="365" ${days === 365 ? 'selected' : ''}>Last 12 Months</option>
+          <option value="0" ${days === 0 ? 'selected' : ''}>All Time</option>
+        </select>
+        <button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;border-color:#000;" onclick="window.magbLoadUsageAnalytics(this)">🔄 ${c ? 'Refresh' : 'Load Analytics'}</button>
+        ${c ? `<button type="button" class="hq-btn" onclick="window.magbExportUsageCsv()">⬇ Export CSV</button>` : ''}
+        <span id="v2-usage-status" style="font-size:11px;color:#94a3b8;">${c ? ('Updated ' + new Date(c.generatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })) : ''}</span>
+      </div>`;
+
+    if (!c) {
+      return controls + `<div style="font-size:12px;color:#94a3b8;padding:8px 0;">Load analytics to see who is using the Executive Portal and Member Hub, who hasn't opened it yet, total sessions, time spent, top visited areas, and app versions.</div>`;
+    }
+
+    const activeUsers = c.activeUsers || [];
+    const inactiveMembers = c.inactiveMembers || [];
+    const topTabs = c.topTabs || [];
+    const versions = c.versions || [];
+    const recent = c.recentSessions || [];
+    const maxTab = topTabs.length ? Math.max(1, topTabs[0].count) : 1;
+
+    const kpi = (label, val, sub) => `
+      <div style="background:#090d16;border:1px solid var(--border-soft);padding:10px;display:flex;flex-direction:column;gap:2px;">
+        <span style="font-size:10px;color:#94a3b8;text-transform:uppercase;letter-spacing:0.06em;">${label}</span>
+        <strong style="font-size:18px;color:var(--accent);">${val}</strong>
+        <span style="font-size:10.5px;color:#cbd5e1;">${sub}</span>
+      </div>`;
+
+    return controls + `
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-bottom:12px;">
+        ${kpi('Roster Adoption', c.adoptionPct + '%', c.matchedRosterCount + ' of ' + c.totalActiveMembers + ' active')}
+        ${kpi('Total Sessions', c.totalSessions, c.memberSessions + ' Member · ' + c.execSessions + ' Exec')}
+        ${kpi('Total Time', _fmtDur(c.totalDurationSec), 'Avg ' + _fmtDur(c.avgDurationSec) + ' / session')}
+        ${kpi('Top Area', esc(topTabs[0] ? topTabs[0].name : '—'), topTabs[0] ? (topTabs[0].count + ' visits') : 'No data')}
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-bottom:12px;">
+        <div style="background:#090d16;border:1px solid var(--border-soft);padding:10px;max-height:300px;overflow-y:auto;">
+          <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:#a3e635;margin-bottom:8px;">✅ Using the App (${activeUsers.length})</div>
+          ${activeUsers.length ? activeUsers.map(u => {
+            const dt = u.lastSeenIso ? new Date(u.lastSeenIso).toLocaleDateString([], { month: 'short', day: 'numeric' }) : '—';
+            const badges = [];
+            if (u.memberSessions) badges.push(`M:${u.memberSessions}`);
+            if (u.execSessions) badges.push(`E:${u.execSessions}`);
+            return `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid rgba(148,163,184,0.12);font-size:11.5px;">
+              <div>
+                <div style="color:#f8fafc;font-weight:700;">${esc(u.name)}</div>
+                <div style="font-size:10px;color:#94a3b8;">${badges.join(' · ')} · ${_fmtDur(u.totalDurationSec)}${u.latestVersion ? ' · ' + esc(u.latestVersion) : ''}</div>
+              </div>
+              <div style="text-align:right;font-size:10.5px;color:#cbd5e1;white-space:nowrap;">${dt}</div>
+            </div>`;
+          }).join('') : '<div style="font-size:11.5px;color:#94a3b8;">No usage sessions logged in this window.</div>'}
+        </div>
+
+        <div style="background:#090d16;border:1px solid var(--border-soft);padding:10px;max-height:300px;overflow-y:auto;">
+          <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:#fbbf24;margin-bottom:8px;">⏳ Haven't Used Yet (${inactiveMembers.length})</div>
+          ${inactiveMembers.length ? inactiveMembers.map(m => `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid rgba(148,163,184,0.12);font-size:11.5px;">
+              <span style="color:#e2e8f0;">${esc(m.name)}</span>
+              <span style="font-size:10px;color:#94a3b8;">${esc(m.role || m.status || 'Member')}</span>
+            </div>`).join('') : '<div style="font-size:11.5px;color:#a3e635;">Everyone on the active roster has used the app!</div>'}
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-bottom:12px;">
+        <div style="background:#090d16;border:1px solid var(--border-soft);padding:10px;">
+          <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--accent);margin-bottom:8px;">Most Visited Areas</div>
+          ${topTabs.length ? topTabs.map(t => `
+            <div style="margin-bottom:6px;font-size:11.5px;">
+              <div style="display:flex;justify-content:space-between;margin-bottom:2px;">
+                <span style="color:#e2e8f0;">${esc(t.name)}</span>
+                <span style="color:#94a3b8;">${t.count}</span>
+              </div>
+              <div style="height:5px;background:rgba(148,163,184,0.18);overflow:hidden;">
+                <div style="height:100%;width:${Math.round((t.count / maxTab) * 100)}%;background:var(--accent);"></div>
+              </div>
+            </div>`).join('') : '<div style="font-size:11.5px;color:#94a3b8;">No tab visits recorded.</div>'}
+        </div>
+
+        <div style="background:#090d16;border:1px solid var(--border-soft);padding:10px;">
+          <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--accent);margin-bottom:8px;">App Versions Seen</div>
+          ${versions.length ? versions.map(v => `
+            <div style="display:flex;justify-content:space-between;font-size:11.5px;padding:4px 0;border-bottom:1px solid rgba(148,163,184,0.12);">
+              <span style="color:#e2e8f0;">${esc(v.version)}</span>
+              <strong style="color:var(--accent);">${v.count} sessions</strong>
+            </div>`).join('') : '<div style="font-size:11.5px;color:#94a3b8;">No version data recorded.</div>'}
+        </div>
+      </div>
+
+      ${recent.length ? `
+      <div style="background:#090d16;border:1px solid var(--border-soft);padding:10px;overflow-x:auto;">
+        <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:#94a3b8;margin-bottom:6px;">Recent Activity (Latest ${Math.min(15, recent.length)})</div>
+        <table style="width:100%;border-collapse:collapse;font-size:11px;color:#e2e8f0;">
+          <thead>
+            <tr style="text-align:left;border-bottom:1px solid var(--border-soft);color:#94a3b8;">
+              <th style="padding:4px 6px;">When</th>
+              <th style="padding:4px 6px;">User</th>
+              <th style="padding:4px 6px;">App</th>
+              <th style="padding:4px 6px;">Time</th>
+              <th style="padding:4px 6px;">Version</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${recent.slice(0, 15).map(r => {
+              const dt = r.lastSeenIso ? new Date(r.lastSeenIso).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
+              return `<tr style="border-bottom:1px solid rgba(148,163,184,0.1);">
+                <td style="padding:4px 6px;white-space:nowrap;">${dt}</td>
+                <td style="padding:4px 6px;">${esc(r.user)}</td>
+                <td style="padding:4px 6px;white-space:nowrap;">${esc(r.app)}</td>
+                <td style="padding:4px 6px;white-space:nowrap;">${_fmtDur(r.durationSec)}</td>
+                <td style="padding:4px 6px;white-space:nowrap;">${esc(r.version)}</td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>` : ''}
+    `;
+  };
+
+  window.magbLoadUsageAnalytics = async function(btn) {
+    const daysEl = document.getElementById('v2-usage-days');
+    const days = daysEl ? Number(daysEl.value) : (window._magbUsageAnalyticsDays != null ? Number(window._magbUsageAnalyticsDays) : 30);
+    window._magbUsageAnalyticsDays = days;
+    const statusEl = document.getElementById('v2-usage-status');
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ Loading...'; }
+    if (statusEl) statusEl.textContent = 'Fetching Usage Log...';
+    try {
+      if (typeof syncCall !== 'function') throw new Error('Backend sync not available.');
+      const res = await syncCall({ action: 'getUsageAnalytics', days });
+      if (!res || res.ok === false) throw new Error((res && res.error) || 'Failed to load analytics.');
+      window._magbUsageAnalyticsCache = res;
+      const bodyEl = document.getElementById('v2-usage-analytics-body');
+      if (bodyEl) bodyEl.innerHTML = window._magbRenderUsageAnalyticsBody();
+    } catch (err) {
+      if (statusEl) statusEl.textContent = 'Error: ' + (err && err.message ? err.message : String(err));
+      if (btn) { btn.disabled = false; btn.textContent = '🔄 Retry'; }
+    }
+  };
+
+  window.magbExportUsageCsv = function() {
+    const c = window._magbUsageAnalyticsCache;
+    if (!c) return;
+    const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    const rows = [['Name', 'Status', 'Exec Sessions', 'Member Sessions', 'Total Sessions', 'Total Sec', 'Last Seen', 'Latest Version'].map(q).join(',')];
+    (c.activeUsers || []).forEach(u => {
+      rows.push([u.name, 'Active', u.execSessions, u.memberSessions, u.totalSessions, u.totalDurationSec, u.lastSeenIso, u.latestVersion].map(q).join(','));
+    });
+    (c.inactiveMembers || []).forEach(m => {
+      rows.push([m.name, 'Not Yet Used', 0, 0, 0, 0, '', ''].map(q).join(','));
+    });
+    const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `magb_usage_analytics_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
   };
 
   window.magbV2SetReportYear = (yr) => {
@@ -1612,7 +1798,7 @@
             </div>
           </div>
           <div class="home-footer-meta">
-            <span>MAGB Executive Portal v2.2.34 • 5 Skins • Native Pixel Scaling</span>
+            <span>MAGB Executive Portal v2.2.36 • 5 Skins • Native Pixel Scaling</span>
             <span style="display:inline-flex;align-items:center;gap:8px;"><span>501(c)(3) Nonprofit</span><span style="opacity:0.4;">•</span><button type="button" class="v2-bug-link" onclick="window.magbV2OpenBugModal()" title="Report a bug to the app team"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.3 3.8 1.9 3.8 4"/></svg>Report a bug</button></span>
           </div>
         </div>
@@ -2366,7 +2552,7 @@
     }
   };
 
-  // --- Discreet Bug Report Modal (v2.2.34) ---
+  // --- Discreet Bug Report Modal (v2.2.36) ---
   window.magbV2OpenBugModal = () => {
     const existing = document.getElementById('v2-bug-modal');
     if (existing) existing.remove();
@@ -2383,6 +2569,15 @@
         <p style="font-size:11.5px;color:#94a3b8;margin:0 0 10px;">Tell us what happened — your app version, skin, and device info are attached automatically.</p>
         <textarea id="v2-bug-desc" rows="4" placeholder="Describe the issue (what you tapped and what went wrong)..."
           style="width:100%;box-sizing:border-box;background:#050811;color:#fff;border:1px solid var(--border-soft);padding:8px;font-size:12.5px;margin-bottom:10px;resize:vertical;"></textarea>
+        <div style="margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <label class="hq-btn" style="cursor:pointer;font-size:11px;padding:5px 10px;display:inline-flex;align-items:center;gap:6px;">
+            📎 Attach Screenshot
+            <input id="v2-bug-file" type="file" accept="image/*" style="display:none;" />
+          </label>
+          <span id="v2-bug-file-name" style="font-size:11px;color:#94a3b8;">Optional</span>
+          <button id="v2-bug-file-clear" type="button" class="hq-btn" style="display:none;padding:2px 7px;font-size:10.5px;border-color:#ef4444;color:#fca5a5;">✕</button>
+        </div>
+        <img id="v2-bug-preview" alt="" style="display:none;margin-top:8px;max-height:110px;max-width:100%;border:1px solid var(--border-soft);object-fit:contain;" />
         <div id="v2-bug-status" style="font-size:11.5px;color:#fca5a5;margin-bottom:8px;display:none;"></div>
         <div style="display:flex;justify-content:flex-end;gap:8px;">
           <button type="button" class="hq-btn" onclick="document.getElementById('v2-bug-modal')?.remove()">Cancel</button>
@@ -2392,6 +2587,65 @@
     document.body.appendChild(wrap);
     setTimeout(() => document.getElementById('v2-bug-desc')?.focus(), 30);
   };
+
+  function compressBugScreenshot(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Could not read image'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('Invalid image file'));
+        img.onload = () => {
+          const maxDim = 1280;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          const c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          const ctx = c.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = c.toDataURL('image/jpeg', 0.8);
+          resolve({
+            base64: dataUrl.split(',')[1] || '',
+            mime: 'image/jpeg',
+            name: ((file && file.name ? file.name.replace(/\.[^.]+$/, '') : 'screenshot') + '.jpg'),
+            preview: dataUrl
+          });
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  let _bugShot_v2 = null;
+  document.addEventListener('change', async (e) => {
+    if (!e.target || e.target.id !== 'v2-bug-file') return;
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const nm = document.getElementById('v2-bug-file-name');
+    const prev = document.getElementById('v2-bug-preview');
+    const clr = document.getElementById('v2-bug-file-clear');
+    try {
+      const res = await compressBugScreenshot(f);
+      _bugShot_v2 = res;
+      if (nm) nm.textContent = res.name;
+      if (prev) { prev.src = res.preview; prev.style.display = 'block'; }
+      if (clr) clr.style.display = 'inline-block';
+    } catch (_err) {
+      if (nm) nm.textContent = 'Could not load image';
+    }
+  });
+  document.addEventListener('click', (e) => {
+    if (!e.target || e.target.id !== 'v2-bug-file-clear') return;
+    _bugShot_v2 = null;
+    const inp = document.getElementById('v2-bug-file'); if (inp) inp.value = '';
+    const nm = document.getElementById('v2-bug-file-name'); if (nm) nm.textContent = 'Optional';
+    const prev = document.getElementById('v2-bug-preview'); if (prev) { prev.src = ''; prev.style.display = 'none'; }
+    e.target.style.display = 'none';
+  });
   window.magbV2SendBugReport = async () => {
     const ta = document.getElementById('v2-bug-desc');
     const st = document.getElementById('v2-bug-status');
@@ -2409,16 +2663,19 @@
         action: 'reportAppBug',
         description: desc,
         appName: 'MAGB Executive Portal',
-        version: 'v2.2.34',
+        version: 'v2.2.36',
         skin: v2.skin,
         activeTile: v2.activeTile ? `${v2.activeTile} (sub ${v2.activeSubTab})` : 'Home',
         reporterName: (typeof getSignedInExecName === 'function' ? getSignedInExecName() : '') || role.email || 'Exec User',
         reporterEmail: role.email || '',
         screenSize: `${window.innerWidth}x${window.innerHeight}`,
-        userAgent: navigator.userAgent || ''
+        userAgent: navigator.userAgent || '',
+        screenshotBase64: (_bugShot_v2 && _bugShot_v2.base64) || '',
+        screenshotMime: (_bugShot_v2 && _bugShot_v2.mime) || 'image/jpeg',
+        screenshotName: (_bugShot_v2 && _bugShot_v2.name) || 'bug_screenshot.jpg'
       });
       if (res && res.ok) {
-        document.getElementById('v2-bug-modal')?.remove();
+        _bugShot_v2 = null; document.getElementById('v2-bug-modal')?.remove();
         if (typeof showToast === 'function') showToast('Bug report sent to app@maghostbusters.com — thank you!');
       } else {
         if (st) { st.textContent = (res && res.error) || 'Could not send report — please try again.'; st.style.display = 'block'; }

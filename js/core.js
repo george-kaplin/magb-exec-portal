@@ -598,7 +598,7 @@
     topBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
     const EXEC_LIVE_ONLY_ACTIONS = new Set(['generateDoc', 'emailDoc', 'scanRocklandEmails', 'setupRocklandTrigger', 'testWeeklyUsageReportNow', 'askJanine', 'scanReceiptWithGemini', 'syncAddToIntake', 'saveMemberTileConfig', 'approvePendingRecruit', 'uploadEventPhoto']);
-    const EXEC_READONLY_ACTIONS = new Set(['askJanine', 'scanReceiptWithGemini', 'listEventPhotos', 'logUsage', 'reportAppBug']);
+    const EXEC_READONLY_ACTIONS = new Set(['askJanine', 'scanReceiptWithGemini', 'listEventPhotos', 'logUsage', 'getUsageAnalytics', 'reportAppBug']);
     let execQueueFlushing = false;
     async function queueExecOfflineAction(body) {
       const q = (await magbIdbGet('exec_queue_v1')) || [];
