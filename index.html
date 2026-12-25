@@ -17,8 +17,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Cinzel:wght@900&family=IBM+Plex+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Bungee&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=2.2.31" />
-  <link rel="stylesheet" href="./styles-v2.css?v=2.2.31" />
+  <link rel="stylesheet" href="./styles.css?v=2.2.32" />
+  <link rel="stylesheet" href="./styles-v2.css?v=2.2.32" />
   <!-- Firebase Firestore (Firestore + FCM Push Bridge v2.0.0) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -512,10 +512,7 @@
             <option value="friends">Friends</option>
             <option value="onboarding">Applicants / Rookies</option>
           </select>
-          <select id="member-year-select" aria-label="Member chevron & dues year" class="shrink-0 max-w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-lime-300 font-semibold focus:outline-none focus:border-lime-400">
-            <option value="2026" selected>Year: 2026</option>
-            <option value="2027">Year: 2027</option>
-          </select>
+          <select id="member-year-select" aria-label="Member chevron & dues year" class="shrink-0 max-w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-lime-300 font-semibold focus:outline-none focus:border-lime-400"></select>
           <select id="member-sort" aria-label="Sort members" class="shrink-0 max-w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-lime-300 font-semibold focus:outline-none focus:border-lime-400">
             <option value="role-asc" selected>Sort: Role &amp; Tier (Execs First)</option>
             <option value="last-asc">Last Name (A–Z)</option>
@@ -1679,7 +1676,7 @@
           <p id="event-photos-subtitle" class="text-[11px] text-slate-400">Stored directly in Google Drive (Event Photos Shared Drive)</p>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <button id="btn-sync-photo-folders" type="button" title="Pre-create Drive subfolders for all 2026 events" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-lime-300 text-xs font-semibold cursor-pointer">📁 Sync 2026 Folders</button>
+          <button id="btn-sync-photo-folders" type="button" title="Pre-create Drive subfolders for current year events" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-lime-300 text-xs font-semibold cursor-pointer">📁 Sync 2026 Folders</button>
           <button id="btn-refresh-event-photos" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-semibold cursor-pointer">🔄 Refresh</button>
           <a id="link-event-photos-drive" href="https://drive.google.com/drive/folders/0AHUGJKkScZgBUk9PVA" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-semibold">📂 Open in Drive</a>
           <button id="btn-close-event-photos" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold cursor-pointer">✕</button>
@@ -1723,11 +1720,11 @@
     </div>
   </div>
 
-  <script src="./js/core.js?v=2.2.31"></script>
-  <script src="./js/views.js?v=2.2.31"></script>
-  <script src="./js/modals-ai.js?v=2.2.31"></script>
-  <script src="./js/ops-tasks.js?v=2.2.31"></script>
-  <script src="./js/firebase.js?v=2.2.31"></script>
-  <script src="./js/switchboard-v2.js?v=2.2.31"></script>
+  <script src="./js/core.js?v=2.2.32"></script>
+  <script src="./js/views.js?v=2.2.32"></script>
+  <script src="./js/modals-ai.js?v=2.2.32"></script>
+  <script src="./js/ops-tasks.js?v=2.2.32"></script>
+  <script src="./js/firebase.js?v=2.2.32"></script>
+  <script src="./js/switchboard-v2.js?v=2.2.32"></script>
 </body>
 </html>

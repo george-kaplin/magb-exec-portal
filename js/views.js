@@ -2517,7 +2517,7 @@
       if (outEl) {
         outEl.innerHTML = '';
         if (!duesUnpaidMembers.length) {
-          outEl.innerHTML = '<p class="text-xs text-lime-300">All active members have paid their 2026 dues!</p>';
+          outEl.innerHTML = `<p class="text-xs text-lime-300">All active members have paid their ${escapeHtml(duesYearCheck)} dues!</p>`;
         } else {
           duesUnpaidMembers.forEach((m) => {
             const row = document.createElement('div');

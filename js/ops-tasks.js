@@ -2189,12 +2189,12 @@
       const btn = document.getElementById('btn-sync-photo-folders');
       const status = document.getElementById('event-photos-status');
       if (btn) btn.disabled = true;
-      if (status) status.textContent = 'Creating/verifying all 2026 event folders in Drive...';
+      if (status) status.textContent = `Creating/verifying all ${CURRENT_YEAR} event folders in Drive...`;
       try {
-        const res = await postSheetAction({ action: 'syncEventPhotoFolders', year: '2026' });
+        const res = await postSheetAction({ action: 'syncEventPhotoFolders', year: CURRENT_YEAR });
         if (res && res.ok) {
-          if (status) status.textContent = `✅ ${res.count} event folders ready in 2026!`;
-          showToast(`Synced ${res.count} event folders in Event Photos / 2026!`, 'success');
+          if (status) status.textContent = `✅ ${res.count} event folders ready in ${CURRENT_YEAR}!`;
+          showToast(`Synced ${res.count} event folders in Event Photos / ${CURRENT_YEAR}!`, 'success');
           loadEventPhotosList();
         } else {
           if (status) status.textContent = 'Folder sync failed — check Code_Exec.gs deployment.';

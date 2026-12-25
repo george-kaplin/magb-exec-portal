@@ -1,6 +1,18 @@
     const APP_VERSION = 'v2.1.3';
     const CURRENT_YEAR = String(new Date().getFullYear());
     document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
+    (() => {
+      const yrNum = parseInt(CURRENT_YEAR, 10) || new Date().getFullYear();
+      const dynYears = [String(yrNum - 1), String(yrNum), String(yrNum + 1)];
+      const memYrSel = document.getElementById('member-year-select');
+      if (memYrSel) {
+        memYrSel.innerHTML = dynYears.map((y) => `<option value="${y}"${y === CURRENT_YEAR ? ' selected' : ''}>Year: ${y}</option>`).join('');
+      }
+      const finYrSel = document.getElementById('finance-year-select');
+      if (finYrSel && !finYrSel.options.length) {
+        finYrSel.innerHTML = [...dynYears, 'ALL'].map((y) => `<option value="${y}"${y === CURRENT_YEAR ? ' selected' : ''}>${y === 'ALL' ? 'All Years' : 'Year: ' + y}</option>`).join('');
+      }
+    })();
     const NEXT_YEAR = String(new Date().getFullYear() + 1);
     const TODAY_ISO = (() => {
       const d = new Date();
