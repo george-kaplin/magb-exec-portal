@@ -1182,12 +1182,7 @@
             </details>` : '<span></span>'}
             <div class="flex items-center gap-1.5 shrink-0">
               <button type="button" data-action="edit" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-lime-300 text-[11px] font-semibold border border-slate-700">Edit</button>
-              <details class="relative inline-block">
-                <summary class="list-none cursor-pointer px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] border border-slate-700 select-none">⋯</summary>
-                <div class="mt-1 bg-slate-950 border border-slate-700 rounded p-1 shadow-lg">
-                  <button type="button" data-action="delete" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-red-950 text-red-400 text-[11px] font-medium border border-slate-700 whitespace-nowrap">Delete</button>
-                </div>
-              </details>
+              <button type="button" data-action="delete" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-red-950 text-red-400 text-[11px] font-medium border border-slate-700 whitespace-nowrap">Delete</button>
             </div>
           </div>
         `;
@@ -2132,12 +2127,7 @@
                 ${(m['Equipment & Pack'] || m['Notes & Specialization']) ? `<p class="text-sky-300">${m['Equipment & Pack'] ? `<strong>Gear:</strong> ${escapeHtml(m['Equipment & Pack'])}` : ''}${(m['Equipment & Pack'] && m['Notes & Specialization']) ? ' • ' : ''}${m['Notes & Specialization'] ? `<strong>Specialty:</strong> ${escapeHtml(m['Notes & Specialization'])}` : ''}</p>` : ''}
                 <div class="flex items-center gap-1.5 pt-1">
                   <button type="button" data-action="edit" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-lime-300 text-[11px] font-semibold border border-slate-700">Edit</button>
-                  <details class="relative inline-block">
-                    <summary class="list-none cursor-pointer px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] border border-slate-700 select-none">⋯</summary>
-                    <div class="mt-1 bg-slate-950 border border-slate-700 rounded p-1 shadow-lg">
-                      <button type="button" data-action="delete" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-red-950 text-red-400 text-[11px] font-medium border border-slate-700 whitespace-nowrap">Delete</button>
-                    </div>
-                  </details>
+                  <button type="button" data-action="delete" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-red-950 text-red-400 text-[11px] font-medium border border-slate-700 whitespace-nowrap">Delete</button>
                 </div>
               </div>
             </details>
