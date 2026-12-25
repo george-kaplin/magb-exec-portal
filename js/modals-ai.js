@@ -63,12 +63,12 @@
           return { key: 'depositChannels', options: dd.depositChannels || ['Zeffy / Website', 'Corporate Matching', 'Cash / Check Deposit', 'Fundraiser', 'Etsy', 'PayPal', 'Zelle', 'Appearance / EFT', 'Merchant Return', 'Other'] };
         }
         if (colName === 'Payment Method') return { key: 'paymentMethods', options: cleanPayMethods };
-        if (colName === 'Year') return { key: 'years', options: (dd.years || ['2025', CURRENT_YEAR, NEXT_YEAR]) };
+        if (colName === 'Year') return { key: 'years', options: (dd.years || [String(Number(CURRENT_YEAR) - 1), CURRENT_YEAR, NEXT_YEAR]) };
       }
       if (bucket === 'events') {
         if (colName === 'Status') return { key: 'eventStatuses', options: dd.eventStatuses };
         if (colName === 'Event Type') return { key: 'eventTypes', options: dd.eventTypes };
-        if (colName === 'Year') return { key: 'years', options: (dd.years || ['2025', CURRENT_YEAR, NEXT_YEAR]) };
+        if (colName === 'Year') return { key: 'years', options: (dd.years || [String(Number(CURRENT_YEAR) - 1), CURRENT_YEAR, NEXT_YEAR]) };
         if (colName === 'Cashbox') return { key: null, options: ['Cashbox 1', 'Cashbox 2', 'None'] };
         if (colName === 'Appearance Paid?') return { key: null, options: dd.yesNo };
         if (colName === 'State') return { key: 'states', options: dd.states };
@@ -804,11 +804,11 @@
             'Phone Number': 'e.g., (508) 555-1234',
             'Discord Name': 'e.g., Venkman84',
             'Patch Name': 'Name on uniform patch',
-            'Year Joined': 'e.g., 2026',
+            'Year Joined': `e.g., ${CURRENT_YEAR}`,
             'Equipment & Pack': 'e.g., HasLab Proton Pack, flight suit, PKE meter',
             'Notes & Specialization': 'e.g., Prop building, event lead, electronics',
             'Relationship': 'e.g., Spouse, Child, Friend',
-            'Sponsoring Member': 'e.g., David Silva',
+            'Sponsoring Member': 'Sponsor full name',
             'Title': 'Document title...',
             'Category': 'e.g., Procedural Documents',
             'Audience': 'e.g., All Members or Executive Board',
@@ -1678,7 +1678,6 @@
       if (typeof renderNotificationSettings === 'function') renderNotificationSettings();
       document.getElementById('settings-modal')?.classList.remove('hidden');
     };
-    document.getElementById('btn-open-settings')?.addEventListener('click', window.magbOpenBackendSettings);
     document.getElementById('btn-open-guide').addEventListener('click', () => {
       document.getElementById('settings-modal').classList.add('hidden');
       document.getElementById('guide-modal').classList.remove('hidden');
@@ -2207,7 +2206,6 @@
     }
 
     document.getElementById('etsy-sales-search')?.addEventListener('input', () => renderTreasury());
-    document.getElementById('btn-income-import-etsy')?.addEventListener('click', () => document.getElementById('btn-open-etsy-import')?.click());
     document.getElementById('btn-open-etsy-import')?.addEventListener('click', () => {
       etsyAiDataUrl = '';
       etsyPendingUpdates = [];
@@ -2689,8 +2687,7 @@
       document.getElementById('g_id_signin_wrap')?.classList.remove('hidden');
       if (!isAppsScriptHost() && execIdToken) {
         document.getElementById('btn-exec-signout')?.classList.remove('hidden');
-        document.getElementById('btn-exec-signout-header')?.classList.remove('hidden');
-      document.getElementById('btn-header-scan-expense')?.classList.remove('hidden');
+        document.getElementById('btn-header-scan-expense')?.classList.remove('hidden');
       }
     }
 
@@ -2862,13 +2859,11 @@
         google.accounts.id.disableAutoSelect();
       }
       document.getElementById('btn-exec-signout')?.classList.add('hidden');
-      document.getElementById('btn-exec-signout-header')?.classList.add('hidden');
       document.getElementById('btn-header-scan-expense')?.classList.add('hidden');
       document.getElementById('settings-modal')?.classList.add('hidden');
       showExecLoginGate('');
     }
     document.getElementById('btn-exec-signout')?.addEventListener('click', doExecSignOut);
-    document.getElementById('btn-exec-signout-header')?.addEventListener('click', doExecSignOut);
 
     if (!isAppsScriptHost() && (!execIdToken || isExecTokenExpired(execIdToken))) {
       if (execIdToken && isExecTokenExpired(execIdToken)) {
