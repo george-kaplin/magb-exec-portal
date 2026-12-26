@@ -9,16 +9,16 @@
   <meta name="apple-mobile-web-app-title" content="MAGB Exec" />
   <meta name="theme-color" content="#090d16" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="icon" type="image/png" href="./icons/exec-icon-512.png?v=2.2.62" />
-  <link rel="apple-touch-icon" href="./icons/exec-icon-512.png?v=2.2.62" />
+  <link rel="icon" type="image/png" href="./icons/exec-icon-512.png?v=2.2.66" />
+  <link rel="apple-touch-icon" href="./icons/exec-icon-512.png?v=2.2.66" />
   <title>Massachusetts Ghostbusters — Executive Portal</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Cinzel:wght@900&family=IBM+Plex+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Bungee&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=2.2.62" />
-  <link rel="stylesheet" href="./styles-v2.css?v=2.2.62" />
+  <link rel="stylesheet" href="./styles.css?v=2.2.66" />
+  <link rel="stylesheet" href="./styles-v2.css?v=2.2.66" />
   <!-- Firebase Firestore (Firestore + FCM Push Bridge v2.0.0) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -123,25 +123,25 @@
             <option value="lowstock">Low Stock (≤5)</option>
           </select>
           <input id="merch-search" type="search" placeholder="Search merch or storage..." class="flex-1 min-w-[140px] sm:w-48 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" />
-          <button id="btn-vendors-toggle" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 font-bold text-xs shrink-0" title="Toggle Vendors &amp; Reorder Directory">📦 Vendors</button>
-
           <button id="btn-add-merch" type="button" class="px-3 py-1.5 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs shrink-0">+ Add Merch</button>
         </div>
       </div>
-      <div id="vendors-drawer" class="hidden bg-slate-900 border border-sky-400/40 rounded-xl p-3 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <p class="text-xs font-bold text-sky-300">📦 Vendors &amp; Reorder Directory</p>
-            <p class="text-[11px] text-slate-400">Store websites, suppliers, MOQs, and account notes for pins, patches, stickers, slime supplies, and merch.</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2 shrink-0 w-full sm:w-auto">
-            <input id="vendors-search" type="search" placeholder="Search vendors or items..." class="flex-1 min-w-[150px] sm:w-52 bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" />
-            <button id="btn-add-vendor" type="button" class="px-3 py-1.5 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs shrink-0">+ Add Vendor</button>
-          </div>
-        </div>
-        <div id="vendors-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch"></div>
-      </div>
 <div id="merch-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch"></div>
+    </section>
+
+    <!-- PROMOTED SUBTAB: VENDORS & REORDER DIRECTORY -->
+    <section id="panel-vendors" class="hidden mt-4 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-white">Vendors &amp; Reorder Directory</h2>
+          <p class="text-xs text-slate-400">Store websites, suppliers, MOQs, and account notes for pins, patches, stickers, slime supplies, and merch.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0 w-full sm:w-auto">
+          <input id="vendors-search" type="search" placeholder="Search vendors or items..." class="flex-1 min-w-[160px] sm:w-56 bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" />
+          <button id="btn-add-vendor" type="button" class="px-3 py-1.5 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs shrink-0">+ Add Vendor</button>
+        </div>
+      </div>
+      <div id="vendors-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch"></div>
     </section>
 
 
@@ -1723,11 +1723,11 @@
     </div>
   </div>
 
-  <script src="./js/core.js?v=2.2.62"></script>
-  <script src="./js/views.js?v=2.2.62"></script>
-  <script src="./js/modals-ai.js?v=2.2.62"></script>
-  <script src="./js/ops-tasks.js?v=2.2.62"></script>
-  <script src="./js/firebase.js?v=2.2.62"></script>
-  <script src="./js/switchboard-v2.js?v=2.2.62"></script>
+  <script src="./js/core.js?v=2.2.66"></script>
+  <script src="./js/views.js?v=2.2.66"></script>
+  <script src="./js/modals-ai.js?v=2.2.66"></script>
+  <script src="./js/ops-tasks.js?v=2.2.66"></script>
+  <script src="./js/firebase.js?v=2.2.66"></script>
+  <script src="./js/switchboard-v2.js?v=2.2.66"></script>
 </body>
 </html>

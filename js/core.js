@@ -811,7 +811,14 @@
       try { localStorage.setItem('magb_exec_inv_sub', activeKey); } catch (_e) {}
       updateUnifiedInvButtons(activeKey);
       document.getElementById('panel-merch').classList.toggle('hidden', isRaffleGroup);
-      document.getElementById('panel-raffles').classList.toggle('hidden', !isRaffleGroup);
+      const isVendorsGroup = (sub === 'vendors');
+      document.getElementById('panel-vendors')?.classList.toggle('hidden', !isVendorsGroup);
+      document.getElementById('panel-raffles').classList.toggle('hidden', isVendorsGroup || !isRaffleGroup);
+      if (isVendorsGroup) {
+        document.getElementById('panel-merch')?.classList.add('hidden');
+        renderVendors();
+        return;
+      }
       if (!isRaffleGroup) {
         renderVendors();
         switchMerchSubTab(activeKey);

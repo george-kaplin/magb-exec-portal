@@ -46,11 +46,19 @@
     sumerian:  'build_sumerian'
   };
 
+  const VENDOR_ICONS = {
+    gb1984:    'vendors_gb',
+    synthwave: 'vendors_sw',
+    rgb:       'vendors_rgb',
+    atc:       'vendors_atc',
+    sumerian:  'vendors_sumerian'
+  };
+
   const SUBNAV_ICONS = {
     events:   ['15', '58', '20'],
     dispatch: ['7', '48', '17'],
     roster:   ['16', '58', '27'],
-    merch:    ['21', '12', '49'],
+    merch:    ['21', '12', 'vendors_gb'],
     workshop: ['5', 'build_gb', '49'],
     treasury: ['32', '18', '1']
   };
@@ -63,7 +71,7 @@
     { id:'janine',   bank:'firehouse', title:'Ask Janine',sub:'AI Help & Drop',      subtabs:[] },
     { id:'polls',    bank:'firehouse', title:'Polls',     sub:'Crew Voting',         subtabs:[] },
     { id:'roster',   bank:'firehouse', title:'Roster',    sub:'Crew & Recruits',     subtabs:['Active & Rookies', 'Pending Recruits'] },
-    { id:'merch',    bank:'firehouse', title:'Merch',     sub:'Stock & Raffles',     subtabs:['Merch Inventory & Sales', 'Raffles & Prize Draws', 'Storage Locations'] },
+    { id:'merch',    bank:'firehouse', title:'Merch',     sub:'Stock & Raffles',     subtabs:['Merch Inventory & Sales', 'Raffles & Prize Draws', 'Vendors'] },
     { id:'workshop', bank:'firehouse', title:'Workshop',  sub:'Sets & Builds',       subtabs:['Sets & Props', 'Workshop Builds', 'Storage Locations'] },
     { id:'expenses', bank:'firehouse', title:'Expenses',  sub:'Submit Receipt',      subtabs:[] },
     { id:'docs',     bank:'firehouse', title:'Docs',      sub:"Tobin's Guide",       subtabs:[] },
@@ -266,6 +274,9 @@
     if (mappedTile) return iconSrc(mappedTile);
     if (tileId === 'workshop' && idx === 1) {
       return `./icons/${WORKSHOP_BUILD_ICONS[v2.skin] || 'build_gb'}.png`;
+    }
+    if (tileId === 'merch' && idx === 2) {
+      return `./icons/${VENDOR_ICONS[v2.skin] || 'vendors_gb'}.png`;
     }
     if (idx === 0) return iconSrc(tileId);
     const arr = SUBNAV_ICONS[tileId];
@@ -1718,22 +1729,60 @@
     const st = getLiveState();
     const esc = (x) => String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     const raw = Array.isArray(st.expenses) ? st.expenses : [];
-    const sorted = raw.map((e, origIdx) => ({ e, origIdx })).sort((a, b) => {
-      const da = parseExpenseDateMs(a.e['Expense Date']);
-      const db = parseExpenseDateMs(b.e['Expense Date']);
-      if (db !== da) return db - da;
+    const parseAmt = (val) => {
+      const n = parseFloat(String(val == null ? '0' : val).replace(/[^0-9.-]/g, ''));
+      return isNaN(n) ? 0 : n;
+    };
+    const getYear = (e) => {
+      const ms = parseExpenseDateMs(e['Expense Date']);
+      if (!ms) return '';
+      return String(new Date(ms).getUTCFullYear());
+    };
+    const yearsSet = new Set();
+    raw.forEach((e) => {
+      const y = getYear(e);
+      if (y) yearsSet.add(y);
+    });
+    const availableYears = Array.from(yearsSet).sort((a, b) => Number(b) - Number(a));
+    const sortMode = v2.expensesSort || 'date_desc';
+    const yearFilter = v2.expensesYear && (v2.expensesYear === 'all' || yearsSet.has(v2.expensesYear)) ? v2.expensesYear : 'all';
+    const filtered = raw
+      .map((e, origIdx) => ({ e, origIdx, dateMs: parseExpenseDateMs(e['Expense Date']), amt: parseAmt(e['Amount']), yr: getYear(e) }))
+      .filter((item) => yearFilter === 'all' || item.yr === yearFilter);
+    const sorted = filtered.sort((a, b) => {
+      if (sortMode === 'date_asc') {
+        if (a.dateMs !== b.dateMs) return (a.dateMs || Infinity) - (b.dateMs || Infinity);
+      } else if (sortMode === 'amount_desc') {
+        if (b.amt !== a.amt) return b.amt - a.amt;
+      } else if (sortMode === 'amount_asc') {
+        if (a.amt !== b.amt) return a.amt - b.amt;
+      } else {
+        if (b.dateMs !== a.dateMs) return b.dateMs - a.dateMs;
+      }
       const ra = Number(a.e._row) || a.origIdx;
       const rb = Number(b.e._row) || b.origIdx;
       return rb - ra;
     });
-    const fmtAmt = (val) => {
-      const n = parseFloat(String(val == null ? '0' : val).replace(/[^0-9.-]/g, ''));
-      return isNaN(n) ? '$0.00' : '$' + n.toFixed(2);
-    };
+    const fmtAmt = (val) => '$' + parseAmt(val).toFixed(2);
     const isOpen = !!v2.expensesListOpen;
+    const controlsHtml = isOpen
+      ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+          <select aria-label="Sort expenses" onchange="window.magbV2SetExpensesSort(this.value)" style="flex:1;min-width:145px;background:#090d16;color:#e2e8f0;border:1px solid var(--border-soft);padding:7px 9px;font-size:12px;font-weight:600;border-radius:3px;">
+            <option value="date_desc"${sortMode === 'date_desc' ? ' selected' : ''}>Date: Newest First</option>
+            <option value="date_asc"${sortMode === 'date_asc' ? ' selected' : ''}>Date: Oldest First</option>
+            <option value="amount_desc"${sortMode === 'amount_desc' ? ' selected' : ''}>Amount: High → Low</option>
+            <option value="amount_asc"${sortMode === 'amount_asc' ? ' selected' : ''}>Amount: Low → High</option>
+          </select>
+          <select aria-label="Filter expenses by year" onchange="window.magbV2SetExpensesYear(this.value)" style="min-width:115px;background:#090d16;color:#e2e8f0;border:1px solid var(--border-soft);padding:7px 9px;font-size:12px;font-weight:600;border-radius:3px;">
+            <option value="all"${yearFilter === 'all' ? ' selected' : ''}>All Years</option>
+            ${availableYears.map((y) => `<option value="${esc(y)}"${yearFilter === y ? ' selected' : ''}>${esc(y)}</option>`).join('')}
+          </select>
+        </div>`
+      : '';
+    const countLabel = yearFilter === 'all' ? `${raw.length}` : `${sorted.length} of ${raw.length}`;
     const listHtml = isOpen
-      ? (sorted.length
-          ? `<div style="display:flex;flex-direction:column;gap:8px;margin-top:12px;">
+      ? `${controlsHtml}` + (sorted.length
+          ? `<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
               ${sorted.map(({ e, origIdx }) => {
                 const vendor = e['Vendor / Payee'] || 'Expense';
                 const cat = e['Category'] || '';
@@ -1762,7 +1811,7 @@
                   </div>`;
               }).join('')}
             </div>`
-          : `<p style="font-size:12px;color:#94a3b8;margin:12px 0 0;">No expenses logged yet.</p>`)
+          : `<p style="font-size:12px;color:#94a3b8;margin:12px 0 0;">${yearFilter === 'all' ? 'No expenses logged yet.' : 'No expenses found for ' + esc(yearFilter) + '.'}</p>`)
       : '';
 
     return `
@@ -1777,7 +1826,7 @@
         </div>
         <div class="v2-card">
           <button type="button" onclick="window.magbV2ToggleExpensesList()" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;background:transparent;border:0;padding:0;color:inherit;cursor:pointer;text-align:left;">
-            <span style="font-size:12.5px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);">📋 Recent Expenses (${sorted.length})</span>
+            <span style="font-size:12.5px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);">📋 Recent Expenses (${countLabel})</span>
             <span class="hq-btn" style="font-size:11px;padding:4px 10px;pointer-events:none;">${isOpen ? 'Hide ▴' : 'Show ▾'}</span>
           </button>
           ${listHtml}
@@ -1799,6 +1848,16 @@
   };
   window.magbV2ToggleExpensesList = () => {
     v2.expensesListOpen = !v2.expensesListOpen;
+    playSfx('toggle');
+    renderV2();
+  };
+  window.magbV2SetExpensesSort = (val) => {
+    v2.expensesSort = val || 'date_desc';
+    playSfx('toggle');
+    renderV2();
+  };
+  window.magbV2SetExpensesYear = (val) => {
+    v2.expensesYear = val || 'all';
     playSfx('toggle');
     renderV2();
   };
@@ -1996,7 +2055,7 @@
             </div>
           </div>
           <div class="home-footer-meta">
-            <span>MAGB Executive Portal v2.2.62 • 5 Skins • Native Pixel Scaling</span>
+            <span>MAGB Executive Portal v2.2.66 • 5 Skins • Native Pixel Scaling</span>
             <span style="display:inline-flex;align-items:center;gap:8px;"><span>501(c)(3) Nonprofit</span><span style="opacity:0.4;">•</span><button type="button" class="v2-bug-link" onclick="window.magbV2OpenBugModal()" title="Report a bug to the app team"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.3 3.8 1.9 3.8 4"/></svg>Report a bug</button></span>
           </div>
         </div>
@@ -2006,12 +2065,23 @@
 
     v2._lastHomeSig = '';
     const t = DEFAULT_TILES.find(x => x.id === v2.activeTile) || DEFAULT_TILES[0];
+    const activeSubIdx = Math.min(Math.max(0, v2.activeSubTab || 0), Math.max(0, t.subtabs.length - 1));
+    const activeSubLabel = t.subtabs.length ? t.subtabs[activeSubIdx] : '';
     const subnavHtml = t.subtabs.length ? `
       <div class="subnav" data-count="${t.subtabs.length}">
         ${t.subtabs.map((lbl, i) => `
           <button type="button" class="subtab ${v2.activeSubTab === i ? 'active' : ''}" onclick="window.magbV2SelectSubTab(${i})">
             <img src="${subnavIconSrc(t.id, i)}" alt="" />${lbl}
           </button>`).join('')}
+      </div>
+      <div class="subnav-hero-bar">
+        <div class="subnav-hero-frame">
+          <img src="${subnavIconSrc(t.id, activeSubIdx)}" alt="${String(activeSubLabel).replace(/"/g, '&quot;')}" />
+        </div>
+        <div class="subnav-hero-text">
+          <span class="subnav-hero-kicker">${tileLabel(t)} • Active Section</span>
+          <span class="subnav-hero-title">${activeSubLabel}</span>
+        </div>
       </div>` : '';
 
     let customBody = '';
@@ -2059,14 +2129,9 @@
       } else if (tileId === 'roster') {
         if (typeof switchTab === 'function') switchTab('members');
       } else if (tileId === 'merch') {
-        if (subIdx === 2) {
-          if (typeof switchTab === 'function') switchTab('setsprojects');
-          if (typeof switchSetsProjectsSubTab === 'function') switchSetsProjectsSubTab('storage');
-        } else {
-          if (typeof switchTab === 'function') switchTab('inventory');
-          if (typeof switchInventorySubTab === 'function') {
-            switchInventorySubTab(subIdx === 1 ? 'raffles' : 'all');
-          }
+        if (typeof switchTab === 'function') switchTab('inventory');
+        if (typeof switchInventorySubTab === 'function') {
+          switchInventorySubTab(subIdx === 2 ? 'vendors' : (subIdx === 1 ? 'raffles' : 'all'));
         }
       } else if (tileId === 'workshop') {
         if (typeof switchTab === 'function') switchTab('setsprojects');
@@ -2758,7 +2823,7 @@
     }
   };
 
-  // --- Discreet Bug Report Modal (v2.2.62) ---
+  // --- Discreet Bug Report Modal (v2.2.66) ---
   window.magbV2OpenBugModal = () => {
     const existing = document.getElementById('v2-bug-modal');
     if (existing) existing.remove();
@@ -2869,7 +2934,7 @@
         action: 'reportAppBug',
         description: desc,
         appName: 'MAGB Executive Portal',
-        version: 'v2.2.62',
+        version: 'v2.2.66',
         skin: v2.skin,
         activeTile: v2.activeTile ? `${v2.activeTile} (sub ${v2.activeSubTab})` : 'Home',
         reporterName: (typeof getSignedInExecName === 'function' ? getSignedInExecName() : '') || role.email || 'Exec User',
