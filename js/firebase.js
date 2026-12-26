@@ -24,7 +24,8 @@
           if (pill) pill.textContent = 'SDK unavailable';
           return;
         }
-        const app = (firebase.apps && firebase.apps.length) ? firebase.apps[0] : firebase.initializeApp(MAGB_FIREBASE_CONFIG);
+        const existingExecApp = (firebase.apps || []).find((a) => a && a.name === 'magb-exec-app');
+        const app = existingExecApp || firebase.initializeApp(MAGB_FIREBASE_CONFIG, 'magb-exec-app');
         window.magbAuth = firebase.auth ? firebase.auth(app) : null;
         window.magbDb = firebase.firestore(app);
         if (window.magbDb.enablePersistence) {
@@ -374,17 +375,24 @@
     updateFbLiveToggleUI();
 
     // === v1.7.69 FIREBASE GOOGLE AUTH (SECURITY RULES ENABLED) ===
+    function isValidExecFbUser(u) {
+      return !!(u && !u.isAnonymous && u.email);
+    }
+
     function updateFbAuthUI(user) {
       const st = document.getElementById('fb-auth-status');
       const btn = document.getElementById('btn-fb-signin');
-      if (user) {
-        if (st) st.textContent = 'Signed in: ' + (user.email || user.displayName || 'Authorized');
+      if (isValidExecFbUser(user)) {
+        if (st) st.textContent = 'Signed in: ' + user.email;
         if (btn) {
           btn.textContent = '✅ Connected';
+          btn.title = 'Signed in as ' + user.email;
           btn.className = 'px-2.5 py-1 text-[11px] font-bold rounded-lg bg-lime-400/20 text-lime-300 border border-lime-400/40 shrink-0 cursor-pointer';
         }
       } else {
-        if (st) st.textContent = 'Sign in with Google to unlock Firestore rules';
+        if (st) st.textContent = (user && user.isAnonymous)
+          ? '⚠️ Anonymous session detected — click Sign In with your @maghostbusters.com account'
+          : 'Sign in with Google to unlock Firestore rules';
         if (btn) {
           btn.textContent = '🔐 Sign In';
           btn.className = 'px-2.5 py-1 text-[11px] font-bold rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 shrink-0 cursor-pointer';
@@ -393,9 +401,12 @@
     }
 
     if (window.magbAuth) {
+      if (firebase.auth && firebase.auth.Auth && firebase.auth.Auth.Persistence) {
+        window.magbAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
+      }
       window.magbAuth.onAuthStateChanged((user) => {
         updateFbAuthUI(user);
-        if (user && window.magbFbIsLive() && !window.__magbFbAutoLoaded) {
+        if (isValidExecFbUser(user) && window.magbFbIsLive() && !window.__magbFbAutoLoaded) {
           window.__magbFbAutoLoaded = true;
           document.getElementById('btn-fb-load-now')?.click();
         }
@@ -418,9 +429,12 @@
         fbLog('❌ Firebase Auth SDK unavailable.', false);
         return;
       }
-      if (window.magbAuth.currentUser) {
-        fbLog('✅ Already signed in to Firebase as ' + (window.magbAuth.currentUser.email || 'authorized user'), false);
+      if (isValidExecFbUser(window.magbAuth.currentUser)) {
+        fbLog('✅ Already signed in to Firebase as ' + window.magbAuth.currentUser.email, false);
         return;
+      }
+      if (window.magbAuth.currentUser && window.magbAuth.currentUser.isAnonymous) {
+        try { await window.magbAuth.signOut(); } catch (_e) {}
       }
       try {
         const provider = new firebase.auth.GoogleAuthProvider();
