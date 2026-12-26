@@ -381,7 +381,7 @@
     b.classList.toggle('alerts-backlit', !!v2.backlitOn);
     b.classList.toggle('v2-backlit-off', !v2.backlitOn);
     const isHome = !v2.activeTile;
-    const isCustom = v2.activeTile === 'janine' || v2.activeTile === 'settings' || v2.activeTile === 'photos' || v2.activeTile === 'reports' || v2.activeTile === 'expenses' || v2.activeTile === 'rsvp' || (v2.activeTile === 'roster' && v2.activeSubTab === 1) || (v2.activeTile === 'dispatch' && v2.activeSubTab === 0);
+    const isCustom = v2.activeTile === 'janine' || v2.activeTile === 'settings' || v2.activeTile === 'photos' || v2.activeTile === 'reports' || v2.activeTile === 'expenses' || v2.activeTile === 'rsvp' || (v2.activeTile === 'roster' && v2.activeSubTab === 1);
     b.classList.toggle('v2-home-open', isHome);
     b.classList.toggle('v2-tool-open', !isHome && !isCustom);
     b.classList.toggle('v2-custom-panel-open', isCustom);
@@ -555,7 +555,44 @@
       </div>`;
   }
 
-  function buildExecDispatchFeed() {
+  const EXEC_DISPATCH_DISMISSED_KEY = 'magb_exec_dismissed_dispatch_v1';
+  const EXEC_DISPATCH_EXPANDED_KEY = 'magb_exec_dispatch_expanded_v1';
+  function getExecDismissedDispatch() {
+    try { return new Set(JSON.parse(localStorage.getItem(EXEC_DISPATCH_DISMISSED_KEY) || '[]').map(String)); } catch (_e) { return new Set(); }
+  }
+  function saveExecDismissedDispatch(s) {
+    try { localStorage.setItem(EXEC_DISPATCH_DISMISSED_KEY, JSON.stringify(Array.from(s).slice(-200))); } catch (_e) {}
+  }
+  window.magbV2ToggleDispatch = () => {
+    const cur = localStorage.getItem(EXEC_DISPATCH_EXPANDED_KEY) === '1';
+    try { localStorage.setItem(EXEC_DISPATCH_EXPANDED_KEY, cur ? '0' : '1'); } catch (_e) {}
+    v2._lastHomeSig = '';
+    playSfx('tab');
+    renderV2();
+  };
+  window.magbV2DismissDispatchItem = (key, ev) => {
+    if (ev && ev.stopPropagation) ev.stopPropagation();
+    const s = getExecDismissedDispatch();
+    s.add(String(key));
+    saveExecDismissedDispatch(s);
+    v2._lastHomeSig = '';
+    playSfx('delete');
+    renderV2();
+  };
+  window.magbV2ClearAllDispatch = (ev) => {
+    if (ev && ev.stopPropagation) ev.stopPropagation();
+    const s = getExecDismissedDispatch();
+    buildExecDispatchFeed(true).forEach(it => { if (it.key) s.add(String(it.key)); });
+    saveExecDismissedDispatch(s);
+    try { localStorage.setItem(EXEC_DISPATCH_EXPANDED_KEY, '0'); } catch (_e) {}
+    v2._lastHomeSig = '';
+    playSfx('delete');
+    if (typeof showToast === 'function') showToast('Firehouse Dispatch cleared.');
+    renderV2();
+  };
+
+  function buildExecDispatchFeed(includeDismissed) {
+    const dismissed = includeDismissed ? new Set() : getExecDismissedDispatch();
     const st = getLiveState();
     const esc = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const parseTs = (...vals) => {
@@ -598,6 +635,7 @@
       const dtRaw = a['Timestamp'] || a['Date'] || a._updatedAt || '';
       feed.push({
         ts: parseTs(a['Timestamp'], a['Date'], a._updatedAt, a._migratedAt),
+        key: 'alt:' + String(a['Alert ID'] || a._row || a['Title'] || '') + ':' + String(a['Timestamp'] || ''),
         badge: urgent ? '🚨 CODE RED' : '📢 ANNOUNCEMENT',
         badgeStyle: urgent ? 'background:rgba(239,68,68,.2);color:#fca5a5;border:1px solid rgba(239,68,68,.45);' : 'background:rgba(56,189,248,.18);color:#7dd3fc;border:1px solid rgba(56,189,248,.4);',
         title: esc(a['Title'] || 'Announcement'),
@@ -609,6 +647,7 @@
       const dtRaw = p['Timestamp'] || p['Created'] || p['Date'] || p._updatedAt || '';
       feed.push({
         ts: parseTs(p['Timestamp'], p['Created'], p['Date'], p._updatedAt, p._migratedAt),
+        key: 'poll:' + String(p['Poll ID'] || p._row || p['Question'] || ''),
         badge: '🗳️ POLL',
         badgeStyle: 'background:rgba(45,212,191,.16);color:#5eead4;border:1px solid rgba(45,212,191,.4);',
         title: esc(p['Question'] || p['Title'] || 'Crew Poll'),
@@ -620,6 +659,7 @@
       const due = t['Due Date'] || '';
       feed.push({
         ts: parseTs(t['Timestamp'], t['Created At'], t['Date Assigned'], t._updatedAt, t['Due Date']),
+        key: 'task:' + String(t['Task ID'] || t._row || t['Title'] || ''),
         badge: '📋 WORK ORDER',
         badgeStyle: 'background:rgba(192,132,252,.18);color:#e9d5ff;border:1px solid rgba(192,132,252,.4);',
         title: esc(t['Task Title'] || t['Title'] || t.title || 'Work Order'),
@@ -630,6 +670,7 @@
     recruits.forEach(r => {
       feed.push({
         ts: parseTs(r['Timestamp'], r['Date Applied'], r._updatedAt, r._migratedAt),
+        key: 'rec:' + String(r['Member ID'] || r._row || r['Full Name'] || ''),
         badge: '🆕 RECRUIT',
         badgeStyle: 'background:rgba(163,230,53,.18);color:#bef264;border:1px solid rgba(163,230,53,.4);',
         title: esc(r['Full Name'] || 'Applicant'),
@@ -640,6 +681,7 @@
     intakes.forEach(r => {
       feed.push({
         ts: parseTs(r['Timestamp'], r['Submitted'], r['Created At'], r['Event Date'], r._updatedAt, r._migratedAt),
+        key: 'int:' + String(r['Intake ID'] || r._row || r['Event Name'] || ''),
         badge: '📥 INTAKE',
         badgeStyle: 'background:rgba(251,191,36,.16);color:#fcd34d;border:1px solid rgba(251,191,36,.4);',
         title: esc(r['Event Name'] || r['Organization'] || r['Contact Name'] || 'Event Inquiry'),
@@ -650,6 +692,7 @@
     approvals.forEach(x => {
       feed.push({
         ts: parseTs(x['Timestamp'], x['Date'], x._updatedAt),
+        key: 'sig:' + String(x._row || x['Summary'] || x['Title'] || ''),
         badge: '🛡️ SIGN-OFF',
         badgeStyle: 'background:rgba(244,114,182,.18);color:#f9a8d4;border:1px solid rgba(244,114,182,.4);',
         title: esc(x['Summary'] || x['Title'] || x['Item'] || x['Member Name'] || 'Pending Sign-Off'),
@@ -657,8 +700,9 @@
         onclick: "window.magbV2OpenTile('signoff', 0)"
       });
     });
-    feed.sort((a, b) => (b.ts || 0) - (a.ts || 0));
-    return feed;
+    const out = includeDismissed ? feed : feed.filter(it => !dismissed.has(String(it.key || '')));
+    out.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    return out;
   }
 
   function renderActionCenterPanel() {
@@ -1878,8 +1922,10 @@
         ? `${bannerParts.join(' • ')} waiting.`
         : 'All Firehouse systems nominal — magb-suite live.';
 
-      const dispatchFeed = buildExecDispatchFeed();
-      const homeSig = JSON.stringify([v2.skin, !!v2.jiggleMode, !!v2.backlitOn, role.label, role.email, !!role.isTreasurer, v2.tileOrder, v2.hiddenTiles, alertHeadline, counts, dispatchFeed.map(x => [x.badge, x.title, x.ts])]);
+      let dispatchFeed = [];
+      try { dispatchFeed = buildExecDispatchFeed(); } catch (e) { console.warn('Exec dispatch feed err:', e); }
+      const dispatchExpanded = localStorage.getItem(EXEC_DISPATCH_EXPANDED_KEY) === '1';
+      const homeSig = JSON.stringify([v2.skin, !!v2.jiggleMode, !!v2.backlitOn, role.label, role.email, !!role.isTreasurer, v2.tileOrder, v2.hiddenTiles, alertHeadline, counts, dispatchExpanded, dispatchFeed.map(x => [x.key, x.badge, x.title, x.ts])]);
       if (v2._lastHomeSig === homeSig && mount.querySelector('.bank-grid')) return;
       v2._lastHomeSig = homeSig;
 
@@ -1891,21 +1937,27 @@
             <button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;" onclick="window.magbV2StopJiggle()">✓ Done</button>
           </div>` : ''}
         <div class="dispatch-banner" style="flex-direction:column;align-items:stretch;gap:8px;cursor:default;">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;" onclick="window.magbV2OpenTile('dispatch', 0)">
-            <span><span class="alert-led"></span><strong>FIREHOUSE DISPATCH:</strong> ${dispatchFeed.length ? `${dispatchFeed.length} open item${dispatchFeed.length === 1 ? '' : 's'}` : 'All Firehouse systems nominal — magb-suite live.'}</span>
-            <span style="font-weight:900;color:#fde047;white-space:nowrap;font-size:11px;">DISPATCH →</span>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <button type="button" onclick="window.magbV2ToggleDispatch()" style="flex:1;min-width:0;display:flex;align-items:center;gap:6px;text-align:left;background:none;border:0;color:inherit;cursor:pointer;padding:0;font-size:12.5px;">
+              <span><span class="alert-led"></span><strong>FIREHOUSE DISPATCH:</strong> ${dispatchFeed.length ? `${dispatchFeed.length} open item${dispatchFeed.length === 1 ? '' : 's'}` : 'All clear'}</span>
+              <span style="font-size:11px;color:#fde047;font-weight:900;margin-left:4px;">${dispatchFeed.length ? (dispatchExpanded ? '▲ Hide' : '▼ Show') : ''}</span>
+            </button>
+            ${dispatchFeed.length ? `<button type="button" onclick="window.magbV2ClearAllDispatch(event)" style="padding:3px 7px;font-size:10px;font-weight:800;background:rgba(15,23,42,.7);color:#cbd5e1;border:1px solid rgba(148,163,184,.35);border-radius:4px;cursor:pointer;white-space:nowrap;">Clear All</button>` : ''}
           </div>
-          ${dispatchFeed.length ? `
+          ${dispatchFeed.length && dispatchExpanded ? `
             <div style="display:flex;flex-direction:column;gap:5px;border-top:1px solid rgba(255,255,255,.12);padding-top:7px;">
               ${dispatchFeed.slice(0, 6).map(item => `
-                <button type="button" onclick="${item.onclick}" style="display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;padding:6px 8px;background:rgba(2,6,23,.55);border:1px solid rgba(148,163,184,.22);border-radius:6px;cursor:pointer;color:#f8fafc;">
-                  <span style="min-width:0;flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
-                    <span style="display:inline-block;padding:1px 5px;font-size:9px;font-weight:800;letter-spacing:.03em;${item.badgeStyle}">${item.badge}</span>
-                    <span style="font-size:12px;font-weight:800;color:#f8fafc;">${item.title}</span>
-                    ${item.meta ? `<span style="font-size:10.5px;color:#94a3b8;">${item.meta}</span>` : ''}
-                  </span>
-                  <span style="font-size:11px;font-weight:900;color:#fde047;white-space:nowrap;">→</span>
-                </button>`).join('')}
+                <div style="display:flex;align-items:center;gap:5px;">
+                  <button type="button" onclick="${item.onclick}" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex:1;min-width:0;text-align:left;padding:6px 8px;background:rgba(2,6,23,.55);border:1px solid rgba(148,163,184,.22);border-radius:6px;cursor:pointer;color:#f8fafc;">
+                    <span style="min-width:0;flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+                      <span style="display:inline-block;padding:1px 5px;font-size:9px;font-weight:800;letter-spacing:.03em;${item.badgeStyle}">${item.badge}</span>
+                      <span style="font-size:12px;font-weight:800;color:#f8fafc;">${item.title}</span>
+                      ${item.meta ? `<span style="font-size:10.5px;color:#94a3b8;">${item.meta}</span>` : ''}
+                    </span>
+                    <span style="font-size:11px;font-weight:900;color:#fde047;white-space:nowrap;">→</span>
+                  </button>
+                  <button type="button" title="Clear from Dispatch" onclick="window.magbV2DismissDispatchItem(decodeURIComponent('${encodeURIComponent(String(item.key || ''))}'), event)" style="padding:5px 7px;font-size:11px;font-weight:900;background:rgba(15,23,42,.7);color:#94a3b8;border:1px solid rgba(148,163,184,.28);border-radius:6px;cursor:pointer;">✕</button>
+                </div>`).join('')}
             </div>` : ''}
         </div>
         <div class="${v2.jiggleMode ? 'jiggle-active' : ''}">
@@ -1933,7 +1985,7 @@
             </div>
           </div>
           <div class="home-footer-meta">
-            <span>MAGB Executive Portal v2.2.47 • 5 Skins • Native Pixel Scaling</span>
+            <span>MAGB Executive Portal v2.2.48 • 5 Skins • Native Pixel Scaling</span>
             <span style="display:inline-flex;align-items:center;gap:8px;"><span>501(c)(3) Nonprofit</span><span style="opacity:0.4;">•</span><button type="button" class="v2-bug-link" onclick="window.magbV2OpenBugModal()" title="Report a bug to the app team"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.3 3.8 1.9 3.8 4"/></svg>Report a bug</button></span>
           </div>
         </div>
@@ -2695,7 +2747,7 @@
     }
   };
 
-  // --- Discreet Bug Report Modal (v2.2.47) ---
+  // --- Discreet Bug Report Modal (v2.2.48) ---
   window.magbV2OpenBugModal = () => {
     const existing = document.getElementById('v2-bug-modal');
     if (existing) existing.remove();
@@ -2806,7 +2858,7 @@
         action: 'reportAppBug',
         description: desc,
         appName: 'MAGB Executive Portal',
-        version: 'v2.2.47',
+        version: 'v2.2.48',
         skin: v2.skin,
         activeTile: v2.activeTile ? `${v2.activeTile} (sub ${v2.activeSubTab})` : 'Home',
         reporterName: (typeof getSignedInExecName === 'function' ? getSignedInExecName() : '') || role.email || 'Exec User',
