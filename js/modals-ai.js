@@ -2465,6 +2465,29 @@
           ? (state.members || []).filter((m) => String(m['Status'] || '').toLowerCase() === 'active' && !/family|friend/i.test(m['Membership'] || m['Operational Role'] || '')).map((m) => String(m['Full Name'] || '').trim()).filter(Boolean)
           : execNames;
 
+        const _pollNickGroups = [
+          ['david', 'dave'], ['michael', 'mike'], ['stephanie', 'steph'], ['brieanna', 'brie'],
+          ['daniel', 'dan', 'danny'], ['christopher', 'chris'], ['matthew', 'matt'], ['nicholas', 'nick'],
+          ['joseph', 'joe'], ['robert', 'rob', 'bob'], ['william', 'will', 'bill'], ['james', 'jim', 'jimmy'],
+          ['thomas', 'tom', 'tommy'], ['benjamin', 'ben'], ['alexander', 'alex'], ['patrick', 'pat'],
+          ['anthony', 'tony'], ['samuel', 'sam'], ['edward', 'ed'], ['andrew', 'andy'],
+          ['gregory', 'greg'], ['joshua', 'josh'], ['jeffrey', 'jeff'], ['jonathan', 'jon']
+        ];
+        const _pollNamesMatch = (a, b) => {
+          const sa = String(a || '').trim().toLowerCase().replace(/\s+/g, ' ');
+          const sb = String(b || '').trim().toLowerCase().replace(/\s+/g, ' ');
+          if (!sa || !sb) return false;
+          if (sa === sb) return true;
+          const pa = sa.split(' ');
+          const pb = sb.split(' ');
+          if (pa.length >= 2 && pb.length >= 2 && pa[pa.length - 1] === pb[pb.length - 1]) {
+            const fa = pa[0], fb = pb[0];
+            if (fa === fb) return true;
+            if (fa.length >= 3 && fb.length >= 3 && fa.slice(0, 3) === fb.slice(0, 3)) return true;
+            if (_pollNickGroups.some((g) => g.includes(fa) && g.includes(fb))) return true;
+          }
+          return false;
+        };
         const card = document.createElement('article');
         card.className = 'bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col justify-between gap-3';
 
@@ -2474,8 +2497,8 @@
           const votesMap = optData.votes || {};
           const totalVotes = Object.keys(votesMap).length;
           const myChoice = votesMap[execVoter] || '';
-          const votedSet = new Set(Object.keys(votesMap).map((n) => n.toLowerCase()));
-          const pending = targetVoterPool.filter((n) => !votedSet.has(n.toLowerCase()));
+          const votedNames = Object.keys(votesMap);
+          const pending = targetVoterPool.filter((n) => !votedNames.some((vn) => _pollNamesMatch(vn, n)));
 
           voteBodyHtml = `
             <div class="space-y-2">
@@ -2514,8 +2537,8 @@
         } else {
           const yeas = parseNames(p['Yea']);
           const nays = parseNames(p['Nay']);
-          const votedSet = new Set([...yeas, ...nays].map((n) => n.toLowerCase()));
-          const pending = targetVoterPool.filter((n) => !votedSet.has(n.toLowerCase()));
+          const votedNames = [...yeas, ...nays];
+          const pending = targetVoterPool.filter((n) => !votedNames.some((vn) => _pollNamesMatch(vn, n)));
           const total = yeas.length + nays.length;
           const yeaPct = total > 0 ? Math.round((yeas.length / total) * 100) : 0;
           const myYea = yeas.some((n) => n.toLowerCase() === execVoter.toLowerCase());
