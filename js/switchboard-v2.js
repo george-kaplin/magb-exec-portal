@@ -51,7 +51,7 @@
     { id:'events',   bank:'field',     title:'Events',    sub:'Calendar & Intake',   subtabs:['Troop Calendar & Details', 'Event Intake & Leads', 'Event Feedback'] },
     { id:'rsvp',     bank:'field',     title:'RSVP',      sub:'In / Maybe / Out',    subtabs:[] },
     { id:'photos',   bank:'field',     title:'Photos',    sub:'Shared Drive',        subtabs:[] },
-    { id:'dispatch', bank:'firehouse', title:'Dispatch',  sub:'Action Center & Alerts', subtabs:['Action Center', 'Announcements', 'Work Orders'] },
+    { id:'dispatch', bank:'firehouse', title:'Dispatch',  sub:'Announcements, Polls & Work Orders', subtabs:['Announcements', 'Polls', 'Work Orders'] },
     { id:'janine',   bank:'firehouse', title:'Ask Janine',sub:'AI Help & Drop',      subtabs:[] },
     { id:'polls',    bank:'firehouse', title:'Polls',     sub:'Crew Voting',         subtabs:[] },
     { id:'roster',   bank:'firehouse', title:'Roster',    sub:'Crew & Recruits',     subtabs:['Active & Rookies', 'Pending Recruits'] },
@@ -555,10 +555,127 @@
       </div>`;
   }
 
+  function buildExecDispatchFeed() {
+    const st = getLiveState();
+    const esc = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const parseTs = (...vals) => {
+      for (const v of vals) {
+        if (!v) continue;
+        const s = String(v).trim();
+        if (!s) continue;
+        const norm = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(s) ? s.replace(' ', 'T') : s;
+        const t = Date.parse(norm);
+        if (!isNaN(t)) return t;
+      }
+      return 0;
+    };
+    const recruits = Array.isArray(st.members)
+      ? st.members.filter(m => /pending|applicant|recruit/i.test(String(m.Status || '')) && !/^rookie$/i.test(String(m.Status || '')))
+      : [];
+    const intakes = Array.isArray(st.intake)
+      ? st.intake.filter(r => /new|pending|inquiry/i.test(String(r.Stage || r.Status || '')))
+      : [];
+    const idInfo = getCurrentExecIdentity();
+    const tasks = getUserOpenTasks(st, idInfo);
+    const polls = Array.isArray(st.polls)
+      ? st.polls.filter(p => !/closed|ended/i.test(String(p.Status || '')) && !hasExecVotedPoll(p, idInfo))
+      : [];
+    const approvals = Array.isArray(st.pendingUpdates)
+      ? st.pendingUpdates.filter(x => String(x.Status || 'Pending').trim().toLowerCase() === 'pending')
+      : [];
+    const today = new Date().toISOString().slice(0, 10);
+    const alerts = Array.isArray(st.alerts)
+      ? st.alerts.filter(a => {
+          if (!a || a.expired || /archived|expired|closed|inactive/i.test(String(a.Status || ''))) return false;
+          const exp = String(a['Expires'] || '').trim();
+          if (exp && /^\d{4}-\d{2}-\d{2}$/.test(exp) && exp < today) return false;
+          return true;
+        })
+      : [];
+    const feed = [];
+    alerts.forEach(a => {
+      const urgent = /urgent|code red/i.test(String(a['Priority'] || ''));
+      const dtRaw = a['Timestamp'] || a['Date'] || a._updatedAt || '';
+      feed.push({
+        ts: parseTs(a['Timestamp'], a['Date'], a._updatedAt, a._migratedAt),
+        badge: urgent ? '🚨 CODE RED' : '📢 ANNOUNCEMENT',
+        badgeStyle: urgent ? 'background:rgba(239,68,68,.2);color:#fca5a5;border:1px solid rgba(239,68,68,.45);' : 'background:rgba(56,189,248,.18);color:#7dd3fc;border:1px solid rgba(56,189,248,.4);',
+        title: esc(a['Title'] || 'Announcement'),
+        meta: [esc(a['Audience'] || 'All Crew'), esc(String(dtRaw).slice(0, 16).replace('T', ' '))].filter(Boolean).join(' • '),
+        onclick: "window.magbV2OpenTile('dispatch', 0)"
+      });
+    });
+    polls.forEach(p => {
+      const dtRaw = p['Timestamp'] || p['Created'] || p['Date'] || p._updatedAt || '';
+      feed.push({
+        ts: parseTs(p['Timestamp'], p['Created'], p['Date'], p._updatedAt, p._migratedAt),
+        badge: '🗳️ POLL',
+        badgeStyle: 'background:rgba(45,212,191,.16);color:#5eead4;border:1px solid rgba(45,212,191,.4);',
+        title: esc(p['Question'] || p['Title'] || 'Crew Poll'),
+        meta: [esc(p['Audience'] || 'All Crew'), dtRaw ? esc(String(dtRaw).slice(0, 16).replace('T', ' ')) : ''].filter(Boolean).join(' • '),
+        onclick: "window.magbV2OpenTile('dispatch', 1)"
+      });
+    });
+    tasks.forEach(t => {
+      const due = t['Due Date'] || '';
+      feed.push({
+        ts: parseTs(t['Timestamp'], t['Created At'], t['Date Assigned'], t._updatedAt, t['Due Date']),
+        badge: '📋 WORK ORDER',
+        badgeStyle: 'background:rgba(192,132,252,.18);color:#e9d5ff;border:1px solid rgba(192,132,252,.4);',
+        title: esc(t['Task Title'] || t['Title'] || t.title || 'Work Order'),
+        meta: [esc(t['Assigned To'] || t['Assignee'] || ''), due ? 'Due ' + esc(due) : ''].filter(Boolean).join(' • ') || 'Open',
+        onclick: "window.magbV2OpenTile('dispatch', 2)"
+      });
+    });
+    recruits.forEach(r => {
+      feed.push({
+        ts: parseTs(r['Timestamp'], r['Date Applied'], r._updatedAt, r._migratedAt),
+        badge: '🆕 RECRUIT',
+        badgeStyle: 'background:rgba(163,230,53,.18);color:#bef264;border:1px solid rgba(163,230,53,.4);',
+        title: esc(r['Full Name'] || 'Applicant'),
+        meta: [esc(r['Email Address'] || ''), esc(r['City/Town'] || r.City || '')].filter(Boolean).join(' • '),
+        onclick: "window.magbV2OpenTile('roster', 1)"
+      });
+    });
+    intakes.forEach(r => {
+      feed.push({
+        ts: parseTs(r['Timestamp'], r['Submitted'], r['Created At'], r['Event Date'], r._updatedAt, r._migratedAt),
+        badge: '📥 INTAKE',
+        badgeStyle: 'background:rgba(251,191,36,.16);color:#fcd34d;border:1px solid rgba(251,191,36,.4);',
+        title: esc(r['Event Name'] || r['Organization'] || r['Contact Name'] || 'Event Inquiry'),
+        meta: [esc(r['Event Date'] || r['Date'] || ''), esc(r['City/Town'] || r['Location'] || '')].filter(Boolean).join(' • '),
+        onclick: "window.magbV2OpenTile('events', 1)"
+      });
+    });
+    approvals.forEach(x => {
+      feed.push({
+        ts: parseTs(x['Timestamp'], x['Date'], x._updatedAt),
+        badge: '🛡️ SIGN-OFF',
+        badgeStyle: 'background:rgba(244,114,182,.18);color:#f9a8d4;border:1px solid rgba(244,114,182,.4);',
+        title: esc(x['Summary'] || x['Title'] || x['Item'] || x['Member Name'] || 'Pending Sign-Off'),
+        meta: esc(x['Submitted By'] || x['Member Name'] || 'Pending review'),
+        onclick: "window.magbV2OpenTile('signoff', 0)"
+      });
+    });
+    feed.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    return feed;
+  }
+
   function renderActionCenterPanel() {
     const st = getLiveState();
     const esc = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const escJs = (v) => String(v == null ? '' : v).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    const parseTs = (...vals) => {
+      for (const v of vals) {
+        if (!v) continue;
+        const s = String(v).trim();
+        if (!s) continue;
+        const norm = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(s) ? s.replace(' ', 'T') : s;
+        const t = Date.parse(norm);
+        if (!isNaN(t)) return t;
+      }
+      return 0;
+    };
 
     const recruits = Array.isArray(st.members)
       ? st.members.filter(m => /pending|applicant|recruit/i.test(String(m.Status || '')) && !/^rookie$/i.test(String(m.Status || '')))
@@ -567,22 +684,125 @@
       ? st.intake.filter(r => /new|pending|inquiry/i.test(String(r.Stage || r.Status || '')))
       : [];
     const idInfo = getCurrentExecIdentity();
-    const readAlerts = getExecReadAlertsSet();
     const tasks = getUserOpenTasks(st, idInfo);
     const polls = Array.isArray(st.polls)
       ? st.polls.filter(p => !/closed|ended/i.test(String(p.Status || '')) && !hasExecVotedPoll(p, idInfo))
       : [];
-    const approvals = Array.isArray(st.pendingUpdates) ? st.pendingUpdates.filter(x => String(x.Status || 'Pending').trim().toLowerCase() === 'pending') : [];
+    const approvals = Array.isArray(st.pendingUpdates)
+      ? st.pendingUpdates.filter(x => String(x.Status || 'Pending').trim().toLowerCase() === 'pending')
+      : [];
+    const today = new Date().toISOString().slice(0, 10);
     const alerts = Array.isArray(st.alerts)
       ? st.alerts.filter(a => {
-          if (!a || a.expired || /archived/i.test(String(a.Status || ''))) return false;
-          const k = String(a['Alert ID'] || a._row || '');
-          return !k || !readAlerts.has(k);
+          if (!a || a.expired || /archived|expired|closed|inactive/i.test(String(a.Status || ''))) return false;
+          const exp = String(a['Expires'] || '').trim();
+          if (exp && /^\d{4}-\d{2}-\d{2}$/.test(exp) && exp < today) return false;
+          return true;
         })
       : [];
 
-    const totalItems = recruits.length + intakes.length + tasks.length + polls.length + approvals.length + alerts.length;
-    if (!totalItems) {
+    const feed = [];
+
+    alerts.forEach(a => {
+      const title = esc(a['Title'] || 'Announcement');
+      const urgent = /urgent|code red/i.test(String(a['Priority'] || ''));
+      const aud = esc(a['Audience'] || 'All Crew');
+      const dtRaw = a['Timestamp'] || a['Date'] || a._updatedAt || '';
+      const dt = esc(String(dtRaw).slice(0, 16).replace('T', ' '));
+      const ts = parseTs(a['Timestamp'], a['Date'], a._updatedAt, a._migratedAt);
+      const postedBy = esc(a['Posted By'] || '');
+      feed.push({
+        ts,
+        badge: urgent ? '🚨 CODE RED' : '📢 ANNOUNCEMENT',
+        badgeStyle: urgent ? 'background:rgba(239,68,68,.2);color:#fca5a5;border:1px solid rgba(239,68,68,.45);' : 'background:rgba(56,189,248,.18);color:#7dd3fc;border:1px solid rgba(56,189,248,.4);',
+        title,
+        meta: [aud, postedBy ? 'by ' + postedBy : '', dt].filter(Boolean).join(' • '),
+        btnHtml: `<button type="button" class="hq-btn" onclick="window.magbV2SelectSubTab(1)">Read →</button>`
+      });
+    });
+
+    recruits.forEach(r => {
+      const name = esc(r['Full Name'] || 'Applicant');
+      const email = esc(r['Email Address'] || '');
+      const city = esc(r['City/Town'] || r.City || '');
+      const mid = escJs(r['Member ID'] || '');
+      const row = Number(r._row) || 0;
+      const dtRaw = r['Timestamp'] || r['Date Applied'] || r['Year Joined'] || r._updatedAt || '';
+      const ts = parseTs(r['Timestamp'], r['Date Applied'], r._updatedAt, r._migratedAt);
+      feed.push({
+        ts,
+        badge: '🆕 RECRUIT',
+        badgeStyle: 'background:rgba(163,230,53,.18);color:#bef264;border:1px solid rgba(163,230,53,.4);',
+        title: name,
+        meta: [email, city, dtRaw ? String(dtRaw).slice(0, 16).replace('T', ' ') : ''].filter(Boolean).join(' • '),
+        btnHtml: `<button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;border-color:#000;" onclick="window.magbV2ApproveRecruit(${row}, '${mid}', '${escJs(r['Full Name'] || 'Applicant')}')">✓ Approve → Rookie</button>`
+      });
+    });
+
+    intakes.forEach(r => {
+      const title = esc(r['Event Name'] || r['Organization'] || r['Contact Name'] || 'Event Inquiry');
+      const dt = esc(r['Event Date'] || r['Date'] || r['Preferred Date'] || '');
+      const city = esc(r['City/Town'] || r['Location'] || r['City'] || '');
+      const stage = esc(r['Stage'] || r['Status'] || 'New');
+      const ts = parseTs(r['Timestamp'], r['Submitted'], r['Created At'], r['Event Date'], r._updatedAt, r._migratedAt);
+      feed.push({
+        ts,
+        badge: '📥 EVENT INTAKE',
+        badgeStyle: 'background:rgba(251,191,36,.16);color:#fcd34d;border:1px solid rgba(251,191,36,.4);',
+        title,
+        meta: [dt, city, stage].filter(Boolean).join(' • '),
+        btnHtml: `<button type="button" class="hq-btn" onclick="window.magbV2OpenTile('events', 1)">Open →</button>`
+      });
+    });
+
+    tasks.forEach(t => {
+      const title = esc(t['Task Title'] || t['Title'] || t.title || 'Work Order');
+      const who = esc(t['Assigned To'] || t['Assignee'] || '');
+      const due = esc(t['Due Date'] || '');
+      const ts = parseTs(t['Timestamp'], t['Created At'], t['Date Assigned'], t._updatedAt, t['Due Date']);
+      feed.push({
+        ts,
+        badge: '📋 WORK ORDER',
+        badgeStyle: 'background:rgba(192,132,252,.18);color:#e9d5ff;border:1px solid rgba(192,132,252,.4);',
+        title,
+        meta: [who, due ? 'Due ' + due : ''].filter(Boolean).join(' • ') || 'Open',
+        btnHtml: `<button type="button" class="hq-btn" onclick="window.magbV2SelectSubTab(2)">Open →</button>`
+      });
+    });
+
+    approvals.forEach(x => {
+      const title = esc(x['Summary'] || x['Title'] || x['Item'] || x['Member Name'] || 'Pending Sign-Off');
+      const who = esc(x['Submitted By'] || x['Member Name'] || '');
+      const dtRaw = x['Timestamp'] || x['Date'] || x._updatedAt || '';
+      const ts = parseTs(x['Timestamp'], x['Date'], x._updatedAt);
+      feed.push({
+        ts,
+        badge: '🛡️ SIGN-OFF',
+        badgeStyle: 'background:rgba(244,114,182,.18);color:#f9a8d4;border:1px solid rgba(244,114,182,.4);',
+        title,
+        meta: [who, dtRaw ? String(dtRaw).slice(0, 16).replace('T', ' ') : 'Pending review'].filter(Boolean).join(' • '),
+        btnHtml: `<button type="button" class="hq-btn" onclick="window.magbV2OpenTile('signoff', 0)">Review →</button>`
+      });
+    });
+
+    polls.forEach(p => {
+      const q = esc(p['Question'] || p['Title'] || 'Crew Poll');
+      const aud = esc(p['Audience'] || 'All Crew');
+      const dtRaw = p['Timestamp'] || p['Created'] || p['Date'] || p._updatedAt || '';
+      const ts = parseTs(p['Timestamp'], p['Created'], p['Date'], p._updatedAt, p._migratedAt);
+      feed.push({
+        ts,
+        badge: '🗳️ POLL',
+        badgeStyle: 'background:rgba(45,212,191,.16);color:#5eead4;border:1px solid rgba(45,212,191,.4);',
+        title: q,
+        meta: [aud, dtRaw ? String(dtRaw).slice(0, 16).replace('T', ' ') : ''].filter(Boolean).join(' • '),
+        btnHtml: `<button type="button" class="hq-btn" onclick="window.magbV2OpenTile('polls', 0)">Vote →</button>`
+      });
+    });
+
+    feed.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+
+    if (!feed.length) {
       return `
         <div class="v2-custom-panel">
           <div class="v2-card" style="text-align:center;padding:24px 16px;">
@@ -597,140 +817,31 @@
         </div>`;
     }
 
-    const sections = [];
+    const rowsHtml = feed.map(item => `
+      <div class="v2-recruit-row" style="gap:10px;align-items:center;">
+        <div style="min-width:0;flex:1;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:3px;">
+            <span style="display:inline-block;padding:1px 6px;font-size:9.5px;font-weight:800;letter-spacing:.03em;${item.badgeStyle}">${item.badge}</span>
+          </div>
+          <div style="font-weight:900;font-size:13px;color:#f8fafc;">${item.title}</div>
+          <div style="font-size:11px;color:#94a3b8;">${item.meta || 'Active'}</div>
+        </div>
+        ${item.btnHtml}
+      </div>`).join('');
 
-    if (recruits.length) {
-      sections.push(`
+    return `
+      <div class="v2-custom-panel">
         <div class="v2-card v2-action-card">
           <div class="v2-action-head">
-            <h3>🆕 Pending Recruits <span class="v2-action-count">${recruits.length}</span></h3>
-            <button type="button" class="hq-btn" onclick="window.magbV2OpenTile('roster', 1)">Open Roster →</button>
+            <h3>🚨 Action Center <span class="v2-action-count">${feed.length}</span></h3>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="hq-btn" onclick="window.magbV2SelectSubTab(1)">+ Announcement</button>
+            </div>
           </div>
-          ${recruits.slice(0, 5).map(r => {
-            const name = esc(r['Full Name'] || 'Applicant');
-            const email = esc(r['Email Address'] || '');
-            const city = esc(r['City/Town'] || r.City || '');
-            const mid = escJs(r['Member ID'] || '');
-            const row = Number(r._row) || 0;
-            return `
-              <div class="v2-recruit-row">
-                <div>
-                  <div style="font-weight:900;font-size:13px;color:#f8fafc;">${name}</div>
-                  <div style="font-size:11px;color:#94a3b8;">${email}${city ? ' • ' + city : ''}</div>
-                </div>
-                <button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;border-color:#000;"
-                  onclick="window.magbV2ApproveRecruit(${row}, '${mid}', '${escJs(r['Full Name'] || 'Applicant')}')">
-                  ✓ Approve → Rookie
-                </button>
-              </div>`;
-          }).join('')}
-        </div>`);
-    }
-
-    if (intakes.length) {
-      sections.push(`
-        <div class="v2-card v2-action-card">
-          <div class="v2-action-head">
-            <h3>📥 New Event Intakes <span class="v2-action-count">${intakes.length}</span></h3>
-            <button type="button" class="hq-btn" onclick="window.magbV2OpenTile('events', 1)">Review Intakes →</button>
-          </div>
-          ${intakes.slice(0, 5).map(r => {
-            const title = esc(r['Event Name'] || r['Organization'] || r['Contact Name'] || 'Event Inquiry');
-            const dt = esc(r['Event Date'] || r['Date'] || r['Preferred Date'] || '');
-            const city = esc(r['City/Town'] || r['Location'] || r['City'] || '');
-            const stage = esc(r['Stage'] || r['Status'] || 'New');
-            return `
-              <div class="v2-recruit-row">
-                <div>
-                  <div style="font-weight:900;font-size:13px;color:#f8fafc;">${title}</div>
-                  <div style="font-size:11px;color:#94a3b8;">${[dt, city, stage].filter(Boolean).join(' • ')}</div>
-                </div>
-                <button type="button" class="hq-btn" onclick="window.magbV2OpenTile('events', 1)">Open →</button>
-              </div>`;
-          }).join('')}
-        </div>`);
-    }
-
-    if (tasks.length) {
-      sections.push(`
-        <div class="v2-card v2-action-card">
-          <div class="v2-action-head">
-            <h3>📋 Open Work Orders <span class="v2-action-count">${tasks.length}</span></h3>
-            <button type="button" class="hq-btn" onclick="window.magbV2SelectSubTab(2)">All Work Orders →</button>
-          </div>
-          ${tasks.slice(0, 5).map(t => {
-            const title = esc(t['Task Title'] || t['Title'] || t.title || 'Work Order');
-            const who = esc(t['Assigned To'] || t['Assignee'] || '');
-            const due = esc(t['Due Date'] || '');
-            return `
-              <div class="v2-recruit-row">
-                <div>
-                  <div style="font-weight:900;font-size:13px;color:#f8fafc;">${title}</div>
-                  <div style="font-size:11px;color:#94a3b8;">${[who, due ? 'Due ' + due : ''].filter(Boolean).join(' • ') || 'Open'}</div>
-                </div>
-                <button type="button" class="hq-btn" onclick="window.magbV2SelectSubTab(2)">Open →</button>
-              </div>`;
-          }).join('')}
-        </div>`);
-    }
-
-    if (approvals.length) {
-      sections.push(`
-        <div class="v2-card v2-action-card">
-          <div class="v2-action-head">
-            <h3>🛡️ Chief Sign-Offs Pending <span class="v2-action-count">${approvals.length}</span></h3>
-            <button type="button" class="hq-btn" onclick="window.magbV2OpenTile('signoff', 0)">Review Sign-Off →</button>
-          </div>
-          <p style="font-size:12px;color:#cbd5e1;margin:0;">${approvals.length} crew submission${approvals.length === 1 ? '' : 's'} waiting for officer sign-off.</p>
-        </div>`);
-    }
-
-    if (polls.length) {
-      sections.push(`
-        <div class="v2-card v2-action-card">
-          <div class="v2-action-head">
-            <h3>🗳️ Open Crew Polls <span class="v2-action-count">${polls.length}</span></h3>
-            <button type="button" class="hq-btn" onclick="window.magbV2OpenTile('polls', 0)">Vote Now →</button>
-          </div>
-          ${polls.slice(0, 4).map(p => {
-            const q = esc(p['Question'] || p['Title'] || 'Crew Poll');
-            const aud = esc(p['Audience'] || 'All Crew');
-            return `
-              <div class="v2-recruit-row">
-                <div>
-                  <div style="font-weight:900;font-size:13px;color:#f8fafc;">${q}</div>
-                  <div style="font-size:11px;color:#94a3b8;">${aud}</div>
-                </div>
-                <button type="button" class="hq-btn" onclick="window.magbV2OpenTile('polls', 0)">Vote →</button>
-              </div>`;
-          }).join('')}
-        </div>`);
-    }
-
-    if (alerts.length) {
-      sections.push(`
-        <div class="v2-card v2-action-card">
-          <div class="v2-action-head">
-            <h3>📢 Active Announcements <span class="v2-action-count">${alerts.length}</span></h3>
-            <button type="button" class="hq-btn" onclick="window.magbV2SelectSubTab(1)">View Board →</button>
-          </div>
-          ${alerts.slice(0, 4).map(a => {
-            const title = esc(a['Title'] || 'Announcement');
-            const pri = /urgent|code red/i.test(String(a['Priority'] || '')) ? '🚨 CODE RED' : '📢 Announcement';
-            const dt = esc(a['Timestamp'] || a['Date'] || '');
-            return `
-              <div class="v2-recruit-row">
-                <div>
-                  <div style="font-weight:900;font-size:13px;color:#f8fafc;">${title}</div>
-                  <div style="font-size:11px;color:#94a3b8;">${[pri, dt].filter(Boolean).join(' • ')}</div>
-                </div>
-                <button type="button" class="hq-btn" onclick="window.magbV2SelectSubTab(1)">Read →</button>
-              </div>`;
-          }).join('')}
-        </div>`);
-    }
-
-    return `<div class="v2-custom-panel">${sections.join('')}</div>`;
+          <p style="font-size:11.5px;color:#94a3b8;margin:-4px 0 10px;">Sorted newest first — includes active announcements, recruits, intakes, work orders, sign-offs, and open polls.</p>
+          ${rowsHtml}
+        </div>
+      </div>`;
   }
 
   function renderPendingRecruitsPanel() {
@@ -1767,7 +1878,8 @@
         ? `${bannerParts.join(' • ')} waiting.`
         : 'All Firehouse systems nominal — magb-suite live.';
 
-      const homeSig = JSON.stringify([v2.skin, !!v2.jiggleMode, !!v2.backlitOn, role.label, role.email, !!role.isTreasurer, v2.tileOrder, v2.hiddenTiles, alertHeadline, counts]);
+      const dispatchFeed = buildExecDispatchFeed();
+      const homeSig = JSON.stringify([v2.skin, !!v2.jiggleMode, !!v2.backlitOn, role.label, role.email, !!role.isTreasurer, v2.tileOrder, v2.hiddenTiles, alertHeadline, counts, dispatchFeed.map(x => [x.badge, x.title, x.ts])]);
       if (v2._lastHomeSig === homeSig && mount.querySelector('.bank-grid')) return;
       v2._lastHomeSig = homeSig;
 
@@ -1778,9 +1890,23 @@
             <span class="role-badge">EDIT MODE — Tap ◀ ▶ to reorder, − to hide</span>
             <button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;" onclick="window.magbV2StopJiggle()">✓ Done</button>
           </div>` : ''}
-        <div class="dispatch-banner" onclick="window.magbV2OpenTile('dispatch')">
-          <span><span class="alert-led"></span><strong>FIREHOUSE DISPATCH:</strong> ${alertHeadline}</span>
-          <span style="font-weight:900;color:#fde047;white-space:nowrap;">OPEN →</span>
+        <div class="dispatch-banner" style="flex-direction:column;align-items:stretch;gap:8px;cursor:default;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;" onclick="window.magbV2OpenTile('dispatch', 0)">
+            <span><span class="alert-led"></span><strong>FIREHOUSE DISPATCH:</strong> ${dispatchFeed.length ? `${dispatchFeed.length} open item${dispatchFeed.length === 1 ? '' : 's'}` : 'All Firehouse systems nominal — magb-suite live.'}</span>
+            <span style="font-weight:900;color:#fde047;white-space:nowrap;font-size:11px;">DISPATCH →</span>
+          </div>
+          ${dispatchFeed.length ? `
+            <div style="display:flex;flex-direction:column;gap:5px;border-top:1px solid rgba(255,255,255,.12);padding-top:7px;">
+              ${dispatchFeed.slice(0, 6).map(item => `
+                <button type="button" onclick="${item.onclick}" style="display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;padding:6px 8px;background:rgba(2,6,23,.55);border:1px solid rgba(148,163,184,.22);border-radius:6px;cursor:pointer;color:#f8fafc;">
+                  <span style="min-width:0;flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+                    <span style="display:inline-block;padding:1px 5px;font-size:9px;font-weight:800;letter-spacing:.03em;${item.badgeStyle}">${item.badge}</span>
+                    <span style="font-size:12px;font-weight:800;color:#f8fafc;">${item.title}</span>
+                    ${item.meta ? `<span style="font-size:10.5px;color:#94a3b8;">${item.meta}</span>` : ''}
+                  </span>
+                  <span style="font-size:11px;font-weight:900;color:#fde047;white-space:nowrap;">→</span>
+                </button>`).join('')}
+            </div>` : ''}
         </div>
         <div class="${v2.jiggleMode ? 'jiggle-active' : ''}">
           <div class="bank bank-field">
@@ -1807,7 +1933,7 @@
             </div>
           </div>
           <div class="home-footer-meta">
-            <span>MAGB Executive Portal v2.2.45 • 5 Skins • Native Pixel Scaling</span>
+            <span>MAGB Executive Portal v2.2.47 • 5 Skins • Native Pixel Scaling</span>
             <span style="display:inline-flex;align-items:center;gap:8px;"><span>501(c)(3) Nonprofit</span><span style="opacity:0.4;">•</span><button type="button" class="v2-bug-link" onclick="window.magbV2OpenBugModal()" title="Report a bug to the app team"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.3 3.8 1.9 3.8 4"/></svg>Report a bug</button></span>
           </div>
         </div>
@@ -1829,7 +1955,6 @@
     if (t.id === 'janine') customBody = renderJaninePanel();
     else if (t.id === 'settings') customBody = renderSettingsPanel();
     else if (t.id === 'roster' && v2.activeSubTab === 1) customBody = renderPendingRecruitsPanel();
-    else if (t.id === 'dispatch' && v2.activeSubTab === 0) customBody = renderActionCenterPanel();
     else if (t.id === 'photos') customBody = renderPhotosPanel();
     else if (t.id === 'reports') customBody = renderReportsPanel();
     else if (t.id === 'expenses') customBody = renderExpensesPanel();
@@ -1850,7 +1975,6 @@
     if (tileId === 'photos') { loadExecPhotoCounts(); return; }
     if (tileId === 'janine' || tileId === 'settings' || tileId === 'reports' || tileId === 'expenses' || tileId === 'rsvp') return;
     if (tileId === 'roster' && subIdx === 1) return; // native Pending Recruits panel
-    if (tileId === 'dispatch' && subIdx === 0) return; // native Action Center panel
     try {
       if (tileId === 'events' || tileId === 'rsvp') {
         if (typeof switchTab === 'function') switchTab('events');
@@ -1859,8 +1983,14 @@
           switchEventSubTab(evSub);
         }
       } else if (tileId === 'dispatch') {
-        if (subIdx === 1) markExecAlertsRead();
-        if (typeof switchTab === 'function') switchTab(subIdx === 2 ? 'tasks' : 'announcements');
+        if (subIdx === 0) {
+          markExecAlertsRead();
+          if (typeof switchTab === 'function') switchTab('announcements');
+        } else if (subIdx === 1) {
+          if (typeof switchTab === 'function') switchTab('polls');
+        } else {
+          if (typeof switchTab === 'function') switchTab('tasks');
+        }
       } else if (tileId === 'polls') {
         if (typeof switchTab === 'function') switchTab('polls');
       } else if (tileId === 'roster') {
@@ -2565,7 +2695,7 @@
     }
   };
 
-  // --- Discreet Bug Report Modal (v2.2.45) ---
+  // --- Discreet Bug Report Modal (v2.2.47) ---
   window.magbV2OpenBugModal = () => {
     const existing = document.getElementById('v2-bug-modal');
     if (existing) existing.remove();
@@ -2676,7 +2806,7 @@
         action: 'reportAppBug',
         description: desc,
         appName: 'MAGB Executive Portal',
-        version: 'v2.2.45',
+        version: 'v2.2.47',
         skin: v2.skin,
         activeTile: v2.activeTile ? `${v2.activeTile} (sub ${v2.activeSubTab})` : 'Home',
         reporterName: (typeof getSignedInExecName === 'function' ? getSignedInExecName() : '') || role.email || 'Exec User',
