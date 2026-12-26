@@ -934,7 +934,7 @@
           if (delDocId) window.magbDb.collection(delCol).doc(delDocId).delete().catch((_e) => console.warn('FB deleteRecord mirror:', _e));
         }
       }
-      if (rec._row) postSheetAction({ action: 'deleteRow', sheetName: SHEET_MAP[bucket], rowIndex: rec._row });
+      postSheetAction({ action: 'deleteRow', sheetName: SHEET_MAP[bucket], rowIndex: rec._row || null, rowObj: rec });
       if (bucket === 'storageLocations') {
         state.locations = Array.from(new Set((state.storageLocations || []).map((x) => String(x['Location Name'] || '').trim()).filter((n) => n && n !== '__ADD_NEW__'))).sort((a, b) => a.localeCompare(b));
         refreshDatalists();
@@ -1213,7 +1213,7 @@
         const res = await postSheetAction({ action: 'syncFinanceAlerts', daysBack: 30 });
         if (res && typeof res.addedDonations === 'number') {
           showToast(`Zeffy sync complete: +${res.addedDonations} donations, +${res.addedDues || 0} dues (${res.skipped || 0} skipped).`);
-          loadSheetData();
+          syncFromSheet(true);
         } else {
           showToast('Zeffy email sync triggered — refreshing sheet...');
         }

@@ -1895,7 +1895,7 @@
                 };
                 state.disbursements.unshift(disb);
                 postSheetAction({ action: 'upsertRow', sheetName: 'Charity Disbursements', rowIndex: null, rowObj: disb });
-                if (exp._row) postSheetAction({ action: 'deleteRow', sheetName: 'Expenses', rowIndex: exp._row });
+                postSheetAction({ action: 'deleteRow', sheetName: 'Expenses', rowIndex: exp._row || null, rowObj: exp });
                 state.expenses.splice(idx, 1);
                 saveState();
                 renderExpenses();

@@ -87,7 +87,7 @@
         card.querySelector('[data-action="delete-alert"]').addEventListener('click', () => {
           requestConfirm('Delete Alert', `Permanently delete "${a['Title'] || 'this alert'}"?`, 'Delete Alert', () => {
             state.alerts = (state.alerts || []).filter((x) => x !== a);
-            if (a._row) postSheetAction({ action: 'deleteRow', sheetName: 'Alerts', rowIndex: a._row });
+            postSheetAction({ action: 'deleteRow', sheetName: 'Alerts', rowIndex: a._row || null, rowObj: a });
             renderExecAlertsModal();
             updateExecAlertsBadge();
             showToast('Alert deleted.');
@@ -251,7 +251,7 @@
                 const delId = fbSafeDocId(a, 'alerts', a._row || 0);
                 if (delId) window.magbDb.collection('alerts').doc(delId).delete().catch(() => {});
               }
-              if (a._row) postSheetAction({ action: 'deleteRow', sheetName: 'Alerts', rowIndex: a._row });
+              postSheetAction({ action: 'deleteRow', sheetName: 'Alerts', rowIndex: a._row || null, rowObj: a });
               renderExecAnnouncements();
               updateExecAlertsBadge();
               if (typeof syncProtonTaskAlert === 'function') syncProtonTaskAlert();
@@ -2302,7 +2302,7 @@
       e.target.value = '';
       if (!files.length) return;
       const status = document.getElementById('event-photos-status');
-      const uploader = (typeof getSignedInExecDisplayName === 'function' ? getSignedInExecDisplayName() : '') || (typeof authProfile !== 'undefined' && authProfile?.name) || 'Command Staff';
+      const uploader = (typeof getSignedInExecName === 'function' ? getSignedInExecName() : '') || (typeof authProfile !== 'undefined' && authProfile?.name) || 'Command Staff';
       let uploaded = 0;
       for (let i = 0; i < files.length; i++) {
         if (status) status.textContent = `Uploading ${i + 1} of ${files.length}...`;

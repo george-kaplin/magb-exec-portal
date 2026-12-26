@@ -150,8 +150,30 @@
             }
           }
           if (opCount > 0) await batch.commit();
+          // Prune stale orphan docs no longer present in the live Sheet
+          let pruned = 0;
+          try {
+            const existingSnap = await colRef.get();
+            let delBatch = window.magbDb.batch();
+            let delOps = 0;
+            for (const d of existingSnap.docs) {
+              if (!usedIds.has(d.id)) {
+                delBatch.delete(colRef.doc(d.id));
+                delOps++;
+                pruned++;
+                if (delOps >= 400) {
+                  await delBatch.commit();
+                  delBatch = window.magbDb.batch();
+                  delOps = 0;
+                }
+              }
+            }
+            if (delOps > 0) await delBatch.commit();
+          } catch (pruneErr) {
+            console.warn('Orphan prune skipped for', colName, pruneErr);
+          }
           totalDocs += colWritten;
-          fbLog(`✅ ${colName}: copied ${colWritten} record(s)`);
+          fbLog(`✅ ${colName}: copied ${colWritten} record(s)${pruned ? ` (pruned ${pruned} stale orphan${pruned === 1 ? '' : 's'})` : ''}`);
         }
 
         // Copy meta config (headers, dropdowns, locations, rsvps)
