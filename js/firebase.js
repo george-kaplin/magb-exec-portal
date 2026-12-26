@@ -62,6 +62,23 @@
         const loc = String((rec && rec['Storage Location']) || 'default').trim();
         raw = `${raw}__${loc}`;
       }
+      const _slug = (s) => String(s || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 80);
+      if (colName === 'docs' && !raw) {
+        const dTitle = _slug(rec && (rec['Title'] || rec.title));
+        if (dTitle) raw = `doc_${dTitle}`;
+      } else if (colName === 'projects' && !raw) {
+        const pt = _slug(rec && (rec['Task'] || rec.task));
+        if (pt) raw = `proj_${pt}`;
+      } else if (colName === 'charities' && !raw) {
+        const cn = _slug(rec && (rec['Charity Name'] || rec['Name']));
+        if (cn) raw = `ch_${cn}`;
+      } else if (colName === 'storageLocations' && !raw) {
+        const sl = _slug(rec && (rec['Location'] || rec['Name']));
+        if (sl) raw = `loc_${sl}`;
+      } else if (colName === 'vendors' && !raw) {
+        const vn = _slug(rec && (rec['Vendor Name'] || rec['Name']));
+        if (vn) raw = `vnd_${vn}`;
+      }
       if (!raw) raw = `row_${(rec && rec._row) ? rec._row : idx}`;
       return raw.replace(/[\/#?\[%\]]+/g, '_').replace(/\s+/g, '_').slice(0, 180);
     }
@@ -86,13 +103,22 @@
     }
 
     document.getElementById('btn-fb-migrate')?.addEventListener('click', async () => {
+      const v2Btn = document.getElementById('v2-btn-fb-push');
+      const v2St = document.getElementById('v2-fb-sync-status');
+      const setV2Status = (msg, color) => {
+        if (v2St) { v2St.textContent = msg; v2St.style.color = color || '#94a3b8'; v2St.style.display = 'block'; }
+      };
       if (!window.magbDb) {
-        fbLog('❌ Firestore not initialized yet. Check internet connection or refresh.', false);
+        const m = '❌ Firestore not initialized yet. Check internet connection or refresh.';
+        fbLog(m, false);
+        setV2Status(m, '#fca5a5');
+        if (typeof showToast === 'function') showToast(m);
         return;
       }
       const btn = document.getElementById('btn-fb-migrate');
-      btn.disabled = true;
-      btn.textContent = 'Copying...';
+      if (btn) { btn.disabled = true; btn.textContent = 'Copying...'; }
+      if (v2Btn) { v2Btn.disabled = true; v2Btn.textContent = '⏳ Syncing...'; }
+      setV2Status('Syncing all collections to Firestore (magb-suite)...', '#fbbf24');
       fbLog('Starting zero-downtime copy from current live state → Firestore (magb-suite)...', false);
       let totalDocs = 0;
       try {
@@ -140,12 +166,19 @@
         fbLog(`\n🎉 Done! Copied ${totalDocs} total records safely into magb-suite.`);
         const pill = document.getElementById('fb-status-pill');
         if (pill) pill.textContent = `Synced • ${totalDocs} docs`;
+        const tStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const okMsg = `✅ Synced ${totalDocs} records to Firestore at ${tStr}`;
+        setV2Status(okMsg, '#a3e635');
+        if (typeof showToast === 'function') showToast(okMsg);
       } catch (err) {
         console.error('Migration error:', err);
-        fbLog(`❌ Error: ${err && err.message ? err.message : String(err)}`);
+        const eMsg = `❌ Firestore sync error: ${err && err.message ? err.message : String(err)}`;
+        fbLog(eMsg);
+        setV2Status(eMsg, '#fca5a5');
+        if (typeof showToast === 'function') showToast(eMsg);
       } finally {
-        btn.disabled = false;
-        btn.textContent = '🚀 Copy Live Sheet → Firestore';
+        if (btn) { btn.disabled = false; btn.textContent = '🚀 Copy Live Sheet → Firestore'; }
+        if (v2Btn) { v2Btn.disabled = false; v2Btn.textContent = '☁️ Push Sheet → Firestore'; }
       }
     });
 
@@ -250,7 +283,21 @@
         const clean = fbCleanObject(body.rowObj);
         clean._updatedAt = now;
         const docId = fbSafeDocId(clean, colName, body.rowIndex || Date.now());
-        window.magbDb.collection(colName).doc(docId).set(clean, { merge: true }).catch((e) => console.warn('FB upsert mirror:', e));
+        const colRef = window.magbDb.collection(colName);
+        colRef.doc(docId).set(clean, { merge: true }).catch((e) => console.warn('FB upsert mirror:', e));
+        if (colName === 'docs') {
+          const normTitle = String(clean['Title'] || clean.title || '').trim().toLowerCase();
+          if (normTitle) {
+            colRef.get().then((snap) => {
+              snap.docs.forEach((d) => {
+                if (d.id !== docId) {
+                  const dt = String((d.data() || {})['Title'] || (d.data() || {}).title || '').trim().toLowerCase();
+                  if (dt && dt === normTitle) colRef.doc(d.id).delete().catch(() => {});
+                }
+              });
+            }).catch(() => {});
+          }
+        }
       } else if (body.action === 'upsertRsvp' && body.eventName && body.memberName) {
         window.magbDb.collection('meta').doc('appConfig').set({
           [`rsvps.${body.eventName}.${body.memberName}`]: body.status || '',
@@ -277,6 +324,36 @@
             if (docId) window.magbDb.collection('tasks').doc(docId).delete().catch((e) => console.warn('FB deleteTaskGroup mirror:', e));
           }
         });
+            } else if (body.action === 'deleteRow' && body.sheetName) {
+        const colName = MAGB_SHEET_TO_COL[body.sheetName];
+        if (!colName) return;
+        const colRef = window.magbDb.collection(colName);
+        if (body.rowObj) {
+          const docId = fbSafeDocId(body.rowObj, colName, body.rowIndex || 0);
+          if (docId) colRef.doc(docId).delete().catch((e) => console.warn('FB deleteRow mirror:', e));
+          if (colName === 'docs') {
+            const nt = String(body.rowObj['Title'] || body.rowObj.title || '').trim().toLowerCase();
+            if (nt) colRef.get().then((snap) => snap.docs.forEach((d) => {
+              const dt = String((d.data() || {})['Title'] || (d.data() || {}).title || '').trim().toLowerCase();
+              if (dt && dt === nt) colRef.doc(d.id).delete().catch(() => {});
+            })).catch(() => {});
+          }
+        } else if (body.rowIndex) {
+          colRef.doc(`row_${body.rowIndex}`).delete().catch((e) => console.warn('FB deleteRow idx mirror:', e));
+        }
+      } else if (body.action === 'updateTaskDetails' && body.taskId) {
+        const safeTid = String(body.taskId).trim().replace(/[\/\s]+/g, '_');
+        if (safeTid) {
+          const patch = fbCleanObject(body.updates || body.rowObj || body);
+          delete patch.action; delete patch.token; delete patch.idToken;
+          patch._updatedAt = now;
+          window.magbDb.collection('tasks').doc(safeTid).set(patch, { merge: true }).catch((e) => console.warn('FB updateTaskDetails mirror:', e));
+        }
+      } else if (body.action === 'saveMemberTileConfig' && body.toggles) {
+        window.magbDb.collection('meta').doc('appConfig').set({
+          memberTileToggles: fbCleanObject(body.toggles),
+          updatedAt: now
+        }, { merge: true }).catch((e) => console.warn('FB saveMemberTileConfig mirror:', e));
       }
     };
 

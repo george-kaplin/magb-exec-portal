@@ -694,7 +694,7 @@
         } else {
           window.__lastLocalWriteAt = Date.now();
           if (window.__pendingPostSyncTimer) clearTimeout(window.__pendingPostSyncTimer);
-          if (!isReadOnlyAct && typeof window.magbFbDualWrite === 'function' && window.magbFbIsLive && window.magbFbIsLive()) {
+          if (!isReadOnlyAct && typeof window.magbFbDualWrite === 'function') {
             try { window.magbFbDualWrite(body); } catch (_fbErr) { console.warn('Firestore dual-write error:', _fbErr); }
           }
           const resp = await fetch(syncUrl, {

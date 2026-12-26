@@ -2239,6 +2239,16 @@
               rowIndex: doc._row || null,
               rowObj: updated
             });
+            if (typeof window.magbFbDualWrite === 'function') {
+              try {
+                window.magbFbDualWrite({
+                  action: 'upsertRow',
+                  sheetName: 'Docs',
+                  rowIndex: doc._row || null,
+                  rowObj: updated
+                });
+              } catch (_fbDocErr) { console.warn('Docs Firestore sync:', _fbDocErr); }
+            }
             showToast(nextShared === 'True' ? `Shared "${title}" with Members!` : `Removed "${title}" from Member Docs.`);
             renderDocs();
           });
