@@ -297,6 +297,42 @@
       'Alerts': 'alerts'
     };
 
+    let _lastFbFailToastTs = 0;
+    const _loggedFbFails = new Set();
+    function magbReportFbWriteFailure(colName, docId, err) {
+      const code = (err && (err.code || err.message)) || String(err || 'unknown');
+      console.warn('FB mirror write failed:', colName, docId, err);
+      const nowMs = Date.now();
+      if (nowMs - _lastFbFailToastTs > 8000 && typeof showToast === 'function') {
+        _lastFbFailToastTs = nowMs;
+        showToast(`Saved to Sheet, but live sync didn't update (${colName}). Try signing out and back in.`, true);
+      }
+      const key = `${colName}:${docId}`;
+      if (_loggedFbFails.has(key) || typeof postSheetAction !== 'function') return;
+      _loggedFbFails.add(key);
+      let who = 'Executive Portal';
+      try {
+        if (window.magbAuth && window.magbAuth.currentUser && window.magbAuth.currentUser.email) {
+          who = window.magbAuth.currentUser.email;
+        }
+      } catch (_e) {}
+      postSheetAction({
+        action: 'upsertRow',
+        sheetName: 'Pending Updates',
+        rowIndex: null,
+        rowObj: {
+          'Submission ID': 'SYNC-' + nowMs,
+          'Submitted At': new Date(nowMs).toISOString(),
+          'Type': 'Live Sync Failure',
+          'Target': `${colName} / ${docId}`,
+          'Submitted By': who,
+          'Status': 'Open',
+          'Summary': `Firestore write failed (${code}). Re-sync ${colName} / ${docId} from Sheet.`,
+          'Payload JSON': ''
+        }
+      }).catch(() => {});
+    }
+
     window.magbFbDualWrite = function(body) {
       if (!window.magbDb || !body || !body.action) return;
       const now = new Date().toISOString();
@@ -319,7 +355,7 @@
         }
         const docId = fbSafeDocId(clean, colName, body.rowIndex || Date.now());
         const colRef = window.magbDb.collection(colName);
-        colRef.doc(docId).set(clean, { merge: true }).catch((e) => console.warn('FB upsert mirror:', e));
+        colRef.doc(docId).set(clean, { merge: true }).catch((e) => magbReportFbWriteFailure(colName, docId, e));
         if (colName === 'docs') {
           const normTitle = String(clean['Title'] || clean.title || '').trim().toLowerCase();
           if (normTitle) {
@@ -341,26 +377,26 @@
             }
           },
           updatedAt: now
-        }, { merge: true }).catch((e) => console.warn('FB rsvp mirror:', e));
+        }, { merge: true }).catch((e) => magbReportFbWriteFailure('meta', 'appConfig', e));
       } else if (body.action === 'toggleTaskStatus' && body.taskId) {
         const safeTid = String(body.taskId).trim().replace(/[\/\s]+/g, '_');
         if (safeTid) {
           window.magbDb.collection('tasks').doc(safeTid).set({
             Status: body.status || 'Open',
             _updatedAt: now
-          }, { merge: true }).catch((e) => console.warn('FB toggleTaskStatus mirror:', e));
+          }, { merge: true }).catch((e) => magbReportFbWriteFailure('tasks', safeTid, e));
         }
       } else if (body.action === 'deleteTask' && body.taskId) {
         const safeTid = String(body.taskId).trim().replace(/[\/\s]+/g, '_');
         if (safeTid) {
-          window.magbDb.collection('tasks').doc(safeTid).delete().catch((e) => console.warn('FB deleteTask mirror:', e));
+          window.magbDb.collection('tasks').doc(safeTid).delete().catch((e) => magbReportFbWriteFailure('tasks', safeTid, e));
         }
       } else if (body.action === 'deleteTaskGroup' && body.groupId) {
         const targetG = String(body.groupId).trim();
         (state.tasks || []).forEach((t, idx) => {
           if (String(t['Group ID'] || '').trim() === targetG) {
             const docId = fbSafeDocId(t, 'tasks', idx);
-            if (docId) window.magbDb.collection('tasks').doc(docId).delete().catch((e) => console.warn('FB deleteTaskGroup mirror:', e));
+            if (docId) window.magbDb.collection('tasks').doc(docId).delete().catch((e) => magbReportFbWriteFailure('tasks', docId, e));
           }
         });
             } else if (body.action === 'deleteRow' && body.sheetName) {
@@ -369,7 +405,7 @@
         const colRef = window.magbDb.collection(colName);
         if (body.rowObj) {
           const docId = fbSafeDocId(body.rowObj, colName, body.rowIndex || 0);
-          if (docId) colRef.doc(docId).delete().catch((e) => console.warn('FB deleteRow mirror:', e));
+          if (docId) colRef.doc(docId).delete().catch((e) => magbReportFbWriteFailure(colName, docId, e));
           if (colName === 'docs') {
             const nt = String(body.rowObj['Title'] || body.rowObj.title || '').trim().toLowerCase();
             if (nt) colRef.get().then((snap) => snap.docs.forEach((d) => {
@@ -378,7 +414,7 @@
             })).catch(() => {});
           }
         } else if (body.rowIndex) {
-          colRef.doc(`row_${body.rowIndex}`).delete().catch((e) => console.warn('FB deleteRow idx mirror:', e));
+          colRef.doc(`row_${body.rowIndex}`).delete().catch((e) => magbReportFbWriteFailure(colName, `row_${body.rowIndex}`, e));
         }
       } else if (body.action === 'updateTaskDetails' && body.taskId) {
         const safeTid = String(body.taskId).trim().replace(/[\/\s]+/g, '_');
@@ -386,7 +422,7 @@
           const patch = fbCleanObject(body.updates || body.rowObj || body);
           delete patch.action; delete patch.token; delete patch.idToken;
           patch._updatedAt = now;
-          window.magbDb.collection('tasks').doc(safeTid).set(patch, { merge: true }).catch((e) => console.warn('FB updateTaskDetails mirror:', e));
+          window.magbDb.collection('tasks').doc(safeTid).set(patch, { merge: true }).catch((e) => magbReportFbWriteFailure('tasks', safeTid, e));
         }
       } else if (body.action === 'saveMemberTileConfig' && body.toggles) {
         window.magbDb.collection('meta').doc('appConfig').set({
