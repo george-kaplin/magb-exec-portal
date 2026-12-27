@@ -1132,6 +1132,16 @@
         }
       }
       const q = (document.getElementById('props-search')?.value || '').trim().toLowerCase();
+      const catSel = document.getElementById('props-cat-filter');
+      if (catSel) {
+        const curCat = catSel.value || 'ALL';
+        const cats = Array.from(new Set([
+          ...((state.dropdowns && state.dropdowns.propCategories) || []),
+          ...(state.props || []).map((p) => (p['Category'] || '').trim()).filter(Boolean)
+        ])).sort((a, b) => a.localeCompare(b));
+        catSel.innerHTML = '<option value="ALL">All Categories</option>' + cats.map((c) => `<option value="${escapeHtml(c)}" ${c === curCat ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('');
+      }
+      const catFilter = catSel ? catSel.value : 'ALL';
       const locSel = document.getElementById('props-loc-filter');
       if (locSel) {
         const curLoc = locSel.value || 'ALL';
@@ -1141,10 +1151,12 @@
       const locFilter = locSel ? locSel.value : 'ALL';
       const condFilter = document.getElementById('props-cond-filter')?.value || 'ALL';
       const items = (state.props || []).filter((p) => {
+        if (catFilter !== 'ALL' && (p['Category'] || '').trim() !== catFilter) return false;
         if (locFilter !== 'ALL' && (p['Storage Location'] || '').trim() !== locFilter) return false;
         if (condFilter !== 'ALL' && (p['Operational Condition'] || '').trim().toLowerCase() !== condFilter.toLowerCase()) return false;
         if (!q) return true;
         return (p['Equipment / Prop Name'] || '').toLowerCase().includes(q) ||
+          (p['Category'] || '').toLowerCase().includes(q) ||
           (p['Storage Location'] || '').toLowerCase().includes(q) ||
           (p['Primary Handler'] || '').toLowerCase().includes(q) ||
           (p['Assigned Event'] || '').toLowerCase().includes(q);
@@ -1154,6 +1166,7 @@
       items.forEach((p) => {
         const idx = state.props.indexOf(p);
         const needsRepair = (p['Operational Condition'] || '').toLowerCase().includes('repair');
+        const catTxt = String(p['Category'] || '').trim();
         const locTxt = String(p['Storage Location'] || '').trim() || 'TBD';
         const handlerTxt = String(p['Primary Handler'] || '').trim() || 'TBD';
         const assignedTxt = String(p['Assigned Event'] || '').trim();
@@ -1169,7 +1182,7 @@
               ${thumbHtml}
               <div class="min-w-0 flex-1">
                 <p class="text-sm font-bold text-white leading-snug break-words">${escapeHtml(p['Equipment / Prop Name'] || 'Prop')}</p>
-                <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">${escapeHtml(locTxt)} • ${escapeHtml(handlerTxt)}${assignedTxt ? ` • <strong class="text-pink-300">${escapeHtml(assignedTxt)}</strong>` : ''}</p>
+                <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">${catTxt ? `<span class="text-sky-300 font-semibold">${escapeHtml(catTxt)}</span> • ` : ''}${escapeHtml(locTxt)} • ${escapeHtml(handlerTxt)}${assignedTxt ? ` • <strong class="text-pink-300">${escapeHtml(assignedTxt)}</strong>` : ''}</p>
               </div>
             </div>
             <span class="px-1.5 py-0.5 text-[10px] font-bold border shrink-0 whitespace-nowrap ${needsRepair ? 'bg-red-500/20 text-red-300 border-red-500/50' : 'bg-lime-400/15 text-lime-300 border-lime-400/30'}">${escapeHtml(p['Operational Condition'] || 'Excellent')}</span>
