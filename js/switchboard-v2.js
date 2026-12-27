@@ -127,6 +127,7 @@
     ],
     pendingDrop: null,
     photoSearch: '',
+    photoSort: (() => { try { return localStorage.getItem('magb_v2_photo_sort') || 'newest'; } catch (_e) { return 'newest'; } })(),
     photoCounts: (() => { try { return JSON.parse(localStorage.getItem('magb_v2_photo_counts') || '{}') || {}; } catch (_e) { return {}; } })(),
     photoCountsLoading: false,
     photoCountsLoaded: false,
@@ -524,13 +525,22 @@
     const q = String(v2.photoSearch || '').trim().toLowerCase();
     const toIso = (ev) => {
       const raw = String(ev['Start Date'] || ev['Date'] || ev['Event Date'] || ev.date || '').trim();
-      if (typeof normIsoDate === 'function') return normIsoDate(raw) || '9999-12-31';
-      return raw || '9999-12-31';
+      if (!raw) return '';
+      if (typeof normIsoDate === 'function') return normIsoDate(raw) || '';
+      return raw;
     };
-    const allEvents = (Array.isArray(st.events) ? st.events.slice() : []).sort((a, b) => toIso(a).localeCompare(toIso(b)));
+    const sortDir = v2.photoSort === 'oldest' ? 'oldest' : 'newest';
+    const allEvents = (Array.isArray(st.events) ? st.events.slice() : []).sort((a, b) => {
+      const da = toIso(a);
+      const db = toIso(b);
+      if (!da && !db) return 0;
+      if (!da) return 1;
+      if (!db) return -1;
+      return sortDir === 'oldest' ? da.localeCompare(db) : db.localeCompare(da);
+    });
     const filtered = allEvents.filter(e => {
       if (!q) return true;
-      const hay = `${e['Event Name'] || e.title || ''} ${e['Date'] || e['Event Date'] || ''} ${e['City/Town'] || e['Location'] || ''}`.toLowerCase();
+      const hay = `${e['Event Name'] || e.title || ''} ${e['Start Date'] || e['Date'] || e['Event Date'] || e.date || ''} ${e['City/Town'] || e['Location'] || ''}`.toLowerCase();
       return hay.includes(q);
     });
 
@@ -542,14 +552,21 @@
             <a href="https://drive.google.com/drive/folders/0AHUGJKkScZgBUk9PVA" target="_blank" rel="noopener" class="hq-btn" style="text-decoration:none;background:var(--accent);color:#05060a;border-color:#000;">📁 Open Drive ↗</a>
           </div>
           <p style="font-size:12px;color:#94a3b8;margin:4px 0 10px;">Pick any troop below to browse or upload photos straight into its Shared Drive album.</p>
-          <input type="text" value="${esc(v2.photoSearch)}" placeholder="Search events by name, date, or town..."
-            oninput="window.magbV2SetPhotoSearch(this.value)"
-            style="width:100%;box-sizing:border-box;background:#050811;color:#fff;border:1px solid var(--border-soft);padding:8px 10px;font-size:12.5px;margin-bottom:10px;" />
+          <div style="display:flex;gap:8px;align-items:stretch;margin-bottom:10px;flex-wrap:wrap;">
+            <input type="text" value="${esc(v2.photoSearch)}" placeholder="Search events by name, date, or town..."
+              oninput="window.magbV2SetPhotoSearch(this.value)"
+              style="flex:1;min-width:170px;box-sizing:border-box;background:#050811;color:#fff;border:1px solid var(--border-soft);padding:8px 10px;font-size:12.5px;" />
+            <select aria-label="Sort event photos by date" onchange="window.magbV2SetPhotoSort(this.value)"
+              style="background:#050811;color:#fff;border:1px solid var(--border-soft);padding:8px 10px;font-size:12px;font-weight:700;cursor:pointer;">
+              <option value="newest" ${sortDir === 'newest' ? 'selected' : ''}>Newest First</option>
+              <option value="oldest" ${sortDir === 'oldest' ? 'selected' : ''}>Oldest First</option>
+            </select>
+          </div>
           ${v2.photoCountsLoading ? `<div style="margin-bottom:10px;padding:7px 10px;border:1px solid var(--border-soft);background:rgba(5,8,18,0.65);font-size:11px;color:#cbd5e1;text-align:center;">📡 Checking album photo counts<span class="v2-thinking-dots"><span></span><span></span><span></span></span><div class="v2-pke-bar"></div></div>` : ''}
           <div id="v2-photos-event-list" style="display:flex;flex-direction:column;gap:8px;">
             ${filtered.length ? filtered.slice(0, 60).map(e => {
               const name = String(e['Event Name'] || e.title || 'Event').trim();
-              const dt = String(e['Date'] || e['Event Date'] || e.date || '').trim();
+              const dt = String(e['Start Date'] || e['Date'] || e['Event Date'] || e.date || '').trim();
               const loc = String(e['City/Town'] || e['Location'] || '').trim();
               const cnt = lookupPhotoCount(name, dt);
               const badgeHtml = cnt === null
@@ -2055,7 +2072,7 @@
             </div>
           </div>
           <div class="home-footer-meta">
-            <span>MAGB Executive Portal v2.2.75 • 5 Skins • Native Pixel Scaling</span>
+            <span>MAGB Executive Portal v2.2.76 • 5 Skins • Native Pixel Scaling</span>
             <span style="display:inline-flex;align-items:center;gap:8px;"><span>501(c)(3) Nonprofit</span><span style="opacity:0.4;">•</span><button type="button" class="v2-bug-link" onclick="window.magbV2OpenBugModal()" title="Report a bug to the app team"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.3 3.8 1.9 3.8 4"/></svg>Report a bug</button></span>
           </div>
         </div>
@@ -2806,6 +2823,11 @@
       };
     }
   });
+  window.magbV2SetPhotoSort = (val) => {
+    v2.photoSort = val === 'oldest' ? 'oldest' : 'newest';
+    try { localStorage.setItem('magb_v2_photo_sort', v2.photoSort); } catch (_e) {}
+    renderV2();
+  };
   window.magbV2SetPhotoSearch = (val) => {
     v2.photoSearch = String(val || '');
     const list = document.getElementById('v2-photos-event-list');
@@ -2823,7 +2845,7 @@
     }
   };
 
-  // --- Discreet Bug Report Modal (v2.2.75) ---
+  // --- Discreet Bug Report Modal (v2.2.76) ---
   window.magbV2OpenBugModal = () => {
     const existing = document.getElementById('v2-bug-modal');
     if (existing) existing.remove();
@@ -2934,7 +2956,7 @@
         action: 'reportAppBug',
         description: desc,
         appName: 'MAGB Executive Portal',
-        version: 'v2.2.75',
+        version: 'v2.2.76',
         skin: v2.skin,
         activeTile: v2.activeTile ? `${v2.activeTile} (sub ${v2.activeSubTab})` : 'Home',
         reporterName: (typeof getSignedInExecName === 'function' ? getSignedInExecName() : '') || role.email || 'Exec User',
