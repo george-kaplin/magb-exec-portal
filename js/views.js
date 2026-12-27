@@ -1132,6 +1132,16 @@
         }
       }
       const q = (document.getElementById('props-search')?.value || '').trim().toLowerCase();
+      const catSel = document.getElementById('props-cat-filter');
+      if (catSel) {
+        const curCat = catSel.value || 'ALL';
+        const cats = Array.from(new Set([
+          ...((state.dropdowns && state.dropdowns.propCategories) || []),
+          ...(state.props || []).map((p) => (p['Category'] || '').trim()).filter(Boolean)
+        ])).sort((a, b) => a.localeCompare(b));
+        catSel.innerHTML = '<option value="ALL">All Categories</option>' + cats.map((c) => `<option value="${escapeHtml(c)}" ${c === curCat ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('');
+      }
+      const catFilter = catSel ? catSel.value : 'ALL';
       const locSel = document.getElementById('props-loc-filter');
       if (locSel) {
         const curLoc = locSel.value || 'ALL';
@@ -1141,10 +1151,12 @@
       const locFilter = locSel ? locSel.value : 'ALL';
       const condFilter = document.getElementById('props-cond-filter')?.value || 'ALL';
       const items = (state.props || []).filter((p) => {
+        if (catFilter !== 'ALL' && (p['Category'] || '').trim() !== catFilter) return false;
         if (locFilter !== 'ALL' && (p['Storage Location'] || '').trim() !== locFilter) return false;
         if (condFilter !== 'ALL' && (p['Operational Condition'] || '').trim().toLowerCase() !== condFilter.toLowerCase()) return false;
         if (!q) return true;
         return (p['Equipment / Prop Name'] || '').toLowerCase().includes(q) ||
+          (p['Category'] || '').toLowerCase().includes(q) ||
           (p['Storage Location'] || '').toLowerCase().includes(q) ||
           (p['Primary Handler'] || '').toLowerCase().includes(q) ||
           (p['Assigned Event'] || '').toLowerCase().includes(q);
@@ -1154,13 +1166,12 @@
       items.forEach((p) => {
         const idx = state.props.indexOf(p);
         const needsRepair = (p['Operational Condition'] || '').toLowerCase().includes('repair');
+        const catTxt = String(p['Category'] || '').trim();
         const locTxt = String(p['Storage Location'] || '').trim() || 'TBD';
         const handlerTxt = String(p['Primary Handler'] || '').trim() || 'TBD';
         const assignedTxt = String(p['Assigned Event'] || '').trim();
         const notesTxt = String(p['Notes & Specifications'] || '').trim();
-        const thumbHtml = p['Photo']
-          ? `<div class="w-12 h-12 shrink-0 overflow-hidden rounded-lg border border-slate-700 bg-slate-950">${renderMediaThumb(p['Photo'], p['Equipment / Prop Name'] || 'Prop')}</div>`
-          : '';
+        const thumbHtml = p['Photo'] ? renderMediaThumb(p['Photo'], p['Equipment / Prop Name'] || 'Prop') : '';
         const card = document.createElement('div');
         card.className = 'bg-slate-900 border border-slate-800 rounded-xl p-3 space-y-2';
         card.innerHTML = `
@@ -1169,7 +1180,7 @@
               ${thumbHtml}
               <div class="min-w-0 flex-1">
                 <p class="text-sm font-bold text-white leading-snug break-words">${escapeHtml(p['Equipment / Prop Name'] || 'Prop')}</p>
-                <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">${escapeHtml(locTxt)} • ${escapeHtml(handlerTxt)}${assignedTxt ? ` • <strong class="text-pink-300">${escapeHtml(assignedTxt)}</strong>` : ''}</p>
+                <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">${catTxt ? `<span class="text-sky-300 font-semibold">${escapeHtml(catTxt)}</span> • ` : ''}${escapeHtml(locTxt)} • ${escapeHtml(handlerTxt)}${assignedTxt ? ` • <strong class="text-pink-300">${escapeHtml(assignedTxt)}</strong>` : ''}</p>
               </div>
             </div>
             <span class="px-1.5 py-0.5 text-[10px] font-bold border shrink-0 whitespace-nowrap ${needsRepair ? 'bg-red-500/20 text-red-300 border-red-500/50' : 'bg-lime-400/15 text-lime-300 border-lime-400/30'}">${escapeHtml(p['Operational Condition'] || 'Excellent')}</span>
@@ -1274,35 +1285,36 @@
               </div>
             </details>`
           : '';
+        const qtyBadgeCls = totalQty <= 5
+          ? 'bg-amber-500/15 text-amber-300 border border-amber-500/40'
+          : 'bg-lime-400/15 text-lime-300 border border-lime-400/30';
         card.innerHTML = `
           <div class="flex items-start gap-3">
             ${renderMediaThumb(photoItem['Photo'], primary['Item Name'] || 'Merch')}
             <div class="min-w-0 flex-1">
-              <div class="flex flex-wrap items-center justify-between gap-1.5">
-                <p class="text-sm font-bold text-white leading-snug break-words">${escapeHtml(primary['Item Name'] || 'Unnamed Merch')}</p>
-                ${isSplit
-                  ? `<span class="px-2 py-0.5 rounded text-[11px] font-bold whitespace-nowrap shrink-0 ${totalQty <= 5 ? 'bg-amber-500/15 text-amber-300 border border-amber-500/40' : 'bg-lime-400/15 text-lime-300 border border-lime-400/30'}">Qty: ${totalQty}</span>`
-                  : `<div class="inline-flex items-center gap-1 shrink-0">
-                      <button type="button" data-action="qty-dec" title="Decrease stock by 1" class="px-1.5 py-0.5 bg-slate-800 hover:bg-red-950 text-red-300 text-[11px] font-bold border border-slate-700 whitespace-nowrap">-1</button>
-                      <span class="px-2 py-0.5 rounded text-[11px] font-bold whitespace-nowrap ${totalQty <= 5 ? 'bg-amber-500/15 text-amber-300 border border-amber-500/40' : 'bg-lime-400/15 text-lime-300 border border-lime-400/30'}">${totalQty}</span>
-                      <button type="button" data-action="qty-inc" title="Increase stock by 1" class="px-1.5 py-0.5 bg-slate-800 hover:bg-lime-400 hover:text-slate-950 text-lime-300 text-[11px] font-bold border border-slate-700 whitespace-nowrap">+1</button>
-                    </div>`
-                }
+              <div class="flex items-start justify-between gap-2">
+                <p class="text-sm font-bold text-white leading-snug break-words min-w-0">${escapeHtml(primary['Item Name'] || 'Unnamed Merch')}</p>
+                <span class="px-2 py-0.5 text-[10px] font-bold whitespace-nowrap shrink-0 ${qtyBadgeCls}">Qty: ${totalQty}</span>
               </div>
               <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">${metaParts.join(' • ')}${primary['Reorder URL'] ? ` • <a href="${escapeHtml(primary['Reorder URL'])}" target="_blank" rel="noopener noreferrer" class="text-lime-300 underline font-semibold">Reorder ↗</a>` : ''}</p>
-              ${splitHtml}
             </div>
           </div>
-          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-            <button type="button" data-action="edit" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-lime-300 text-xs font-semibold border border-slate-700">Edit</button>
-            <button type="button" data-quick-photo-btn class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-semibold border border-slate-700 cursor-pointer inline-flex items-center justify-center" title="${photoItem['Photo'] ? 'Change Photo' : 'Upload Photo'}" aria-label="${photoItem['Photo'] ? 'Change Photo' : 'Upload Photo'}">📷</button>
-            <details class="relative inline-block">
-              <summary class="list-none cursor-pointer px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 select-none">⋯ More</summary>
-              <div class="mt-1 flex items-center gap-1.5 bg-slate-950 border border-slate-700 rounded-lg p-1.5 shadow-lg">
-                <button type="button" data-action="split" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 text-[11px] font-semibold border border-slate-700 whitespace-nowrap">Split Storage</button>
-                <button type="button" data-action="delete" class="px-2 py-1 rounded bg-slate-800 hover:bg-red-950 text-red-400 text-[11px] font-medium border border-slate-700 whitespace-nowrap">Delete</button>
-              </div>
-            </details>
+          ${isSplit
+            ? splitHtml
+            : `<div class="flex items-center justify-between gap-2 bg-slate-950/60 border border-slate-800 px-2.5 py-1.5">
+                <span class="text-[11px] font-semibold text-slate-400">Stock Adjust</span>
+                <div class="inline-flex items-center gap-1.5 shrink-0">
+                  <button type="button" data-action="qty-dec" title="Decrease stock by 1" class="merch-step-btn bg-slate-800 hover:bg-red-950 text-red-300 border border-slate-700">-1</button>
+                  <span class="min-w-[36px] text-center px-2 py-0.5 text-[11px] font-bold whitespace-nowrap ${qtyBadgeCls}">${totalQty}</span>
+                  <button type="button" data-action="qty-inc" title="Increase stock by 1" class="merch-step-btn bg-slate-800 hover:bg-lime-400 hover:text-slate-950 text-lime-300 border border-slate-700">+1</button>
+                </div>
+              </div>`
+          }
+          <div class="merch-action-row grid grid-cols-4 gap-1.5 pt-0.5">
+            <button type="button" data-action="edit" class="merch-action-btn bg-slate-800 hover:bg-slate-700 text-lime-300 border border-slate-700">Edit</button>
+            <button type="button" data-quick-photo-btn class="merch-action-btn bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 cursor-pointer" title="${photoItem['Photo'] ? 'Change Photo' : 'Upload Photo'}" aria-label="${photoItem['Photo'] ? 'Change Photo' : 'Upload Photo'}">📷</button>
+            <button type="button" data-action="split" class="merch-action-btn bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700">Split</button>
+            <button type="button" data-action="delete" class="merch-action-btn bg-slate-800 hover:bg-red-950 text-red-400 border border-slate-700">Delete</button>
             <input type="file" accept="image/*" data-quick-photo class="hidden" />
           </div>
         `;

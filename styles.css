@@ -21,6 +21,43 @@
       padding: 8px 12px !important;
       box-shadow: 3px 3px 0px #000000;
     }
+    button[data-action="view-photo"] {
+      padding: 0 !important;
+      display: block !important;
+      line-height: 0 !important;
+      overflow: hidden !important;
+    }
+    button[data-action="view-photo"] img {
+      display: block !important;
+      width: 56px !important;
+      height: 56px !important;
+      object-fit: cover !important;
+    }
+    .merch-action-btn {
+      height: 36px !important;
+      padding: 0 6px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      font-family: 'Chakra Petch', sans-serif !important;
+      font-size: 12px !important;
+      font-weight: 700 !important;
+      line-height: 1 !important;
+      white-space: nowrap !important;
+      box-shadow: inset 1px 1px 0px rgba(255,255,255,0.22), inset -1px -1px 0px rgba(0,0,0,0.45), 3px 3px 0px #000000 !important;
+    }
+    .merch-step-btn {
+      height: 28px !important;
+      min-width: 34px !important;
+      padding: 0 8px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      font-size: 11px !important;
+      font-weight: 700 !important;
+      line-height: 1 !important;
+      white-space: nowrap !important;
+    }
     article, .bg-slate-900 {
       box-shadow: 4px 4px 0px #000000;
       border-width: 2px !important;

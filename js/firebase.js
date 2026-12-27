@@ -304,7 +304,19 @@
         const colName = MAGB_SHEET_TO_COL[body.sheetName];
         if (!colName) return;
         const clean = fbCleanObject(body.rowObj);
+        if (typeof clean['Photo'] === 'string' && clean['Photo'].indexOf('data:') === 0) delete clean['Photo'];
+        if (typeof clean['URL'] === 'string' && clean['URL'].indexOf('data:') === 0) delete clean['URL'];
         clean._updatedAt = now;
+        const hasRealId = [
+          'Event ID', 'Item SKU', 'Raffle ID', 'Expense ID', 'Member ID',
+          'Deposit ID', 'Donation ID', 'Disbursement ID', 'Poll ID',
+          'Package ID', 'Auction ID', 'Prop ID', 'Location ID', 'Task ID',
+          'Vendor ID', 'Invoice ID', 'Dues ID', 'Intake ID', 'Alert ID', 'id'
+        ].some((k) => clean[k] !== undefined && clean[k] !== null && String(clean[k]).trim() !== '');
+        if (!hasRealId && !body.rowIndex) {
+          console.info('FB upsert mirror skipped (no ID/rowIndex yet):', colName);
+          return;
+        }
         const docId = fbSafeDocId(clean, colName, body.rowIndex || Date.now());
         const colRef = window.magbDb.collection(colName);
         colRef.doc(docId).set(clean, { merge: true }).catch((e) => console.warn('FB upsert mirror:', e));
@@ -323,7 +335,11 @@
         }
       } else if (body.action === 'upsertRsvp' && body.eventName && body.memberName) {
         window.magbDb.collection('meta').doc('appConfig').set({
-          [`rsvps.${body.eventName}.${body.memberName}`]: body.status || '',
+          rsvps: {
+            [String(body.eventName).trim()]: {
+              [String(body.memberName).trim()]: body.status || ''
+            }
+          },
           updatedAt: now
         }, { merge: true }).catch((e) => console.warn('FB rsvp mirror:', e));
       } else if (body.action === 'toggleTaskStatus' && body.taskId) {
@@ -485,11 +501,12 @@
       try {
         const t0 = performance.now();
         const snaps = await Promise.all([
-          ...MAGB_FB_COLLECTIONS.map((c) => window.magbDb.collection(c).get()),
-          window.magbDb.collection('meta').doc('appConfig').get()
+          ...MAGB_FB_COLLECTIONS.map((c) => window.magbDb.collection(c).get().catch((err) => { console.warn('FB load failed for ' + c + ':', err); return null; })),
+          window.magbDb.collection('meta').doc('appConfig').get().catch((err) => { console.warn('FB load failed for meta/appConfig:', err); return null; })
         ]);
         let total = 0;
         for (let i = 0; i < MAGB_FB_COLLECTIONS.length; i++) {
+          if (!snaps[i]) continue;
           const colName = MAGB_FB_COLLECTIONS[i];
           const rows = snaps[i].docs.map((d) => d.data());
           if (rows.length > 0) {

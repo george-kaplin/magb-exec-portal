@@ -132,6 +132,13 @@
         if (colName === 'Status') return { key: null, options: ['Open', 'Closed'] };
       }
       if (bucket === 'props') {
+        if (colName === 'Category') {
+          const propCats = Array.from(new Set([
+            ...((dd && dd.propCategories) || ['Signage', 'Booth Exhibit', 'Prop', 'Banner', 'Electronics / A/V', 'Table / Canopy', 'Interactive / Game', 'Other']),
+            ...(state.props || []).map((p) => String(p['Category'] || '').trim()).filter(Boolean)
+          ])).sort((a, b) => a.localeCompare(b));
+          return { key: 'propCategories', options: propCats };
+        }
         if (colName === 'Operational Condition') return { key: null, options: ['Excellent', 'Good', 'Needs Repair'] };
       }
       return null;
@@ -289,7 +296,7 @@
 
       const labels = { events: 'Event', intake: 'Event Request', dues: 'Dues Payment', donations: 'Donation', polls: 'Executive Vote', inventory: 'Merch Item', raffles: 'Raffle Item', expenses: 'Expense', members: 'Member', docs: 'Document', deposits: 'Bank Deposit', disbursements: 'Charity Disbursement', charities: 'Charity', projects: 'Project', props: 'Booth Exhibit / Prop', storageLocations: 'Storage Location' };
       document.getElementById('record-modal-title').textContent = hasIdx ? `Edit ${labels[bucket]}` : `Add ${labels[bucket]}`;
-      document.getElementById('record-modal-subtitle').textContent = `Showing all ${headers.length} columns from ${SHEET_MAP[bucket]}.`;
+      document.getElementById('record-modal-subtitle').textContent = hasIdx ? 'Update the details below and click Save.' : 'Fill out the details below and click Save.';
 
       const fieldsDiv = document.getElementById('record-fields');
       fieldsDiv.innerHTML = '';
@@ -593,21 +600,40 @@
         } else if (h === 'Photo') {
           wrap.className = 'sm:col-span-2';
           const isPdf = isPdfUrl(val);
+          const isReceiptBucket = bucket === 'expenses' || bucket === 'disbursements' || bucket === 'deposits' || bucket === 'donations';
+          const folderLabelMap = {
+            props: 'Set & Props',
+            inventory: 'Merch',
+            raffles: 'Raffles',
+            baskets: 'Raffles',
+            auctions: 'Auctions',
+            expenses: 'Receipts',
+            disbursements: 'Charity Receipts',
+            deposits: 'Receipts',
+            donations: 'Receipts'
+          };
+          const targetFolder = folderLabelMap[bucket] || 'Workspace Drive';
+          const photoLabel = isReceiptBucket
+            ? `Photo or PDF Receipt (Auto-resized &amp; saved to ${targetFolder} Drive folder)`
+            : `${bucket === 'props' ? 'Set Piece Photo' : 'Item Photo'} (Auto-resized &amp; saved to ${targetFolder} Drive folder)`;
+          const uploadBtnLabel = isReceiptBucket ? 'Upload Photo / PDF' : 'Upload Photo';
+          const fileAccept = isReceiptBucket ? 'image/*,application/pdf,.pdf' : 'image/*';
+          const urlPlaceholder = isReceiptBucket ? 'Or paste an image/PDF URL...' : 'Or paste an image URL...';
           wrap.innerHTML = `
-            <label class="block text-[11px] font-medium text-slate-400 mb-1">Photo or PDF Receipt (Auto-resized &amp; saved to Workspace Drive folder)</label>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">${photoLabel}</label>
             <input type="hidden" data-col="Photo" value="${escapeHtml(val)}" />
             <div class="bg-slate-950 border border-slate-700 p-3 space-y-2">
               <div class="flex flex-wrap items-center gap-2">
                 <button type="button" data-photo-trigger class="px-3.5 py-2 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs cursor-pointer inline-flex items-center gap-1.5 border border-lime-300 shadow">
-                  <span>Upload Photo / PDF</span>
+                  <span>${uploadBtnLabel}</span>
                 </button>
                 ${bucket === 'expenses' ? `<button type="button" data-ai-scan-receipt class="${val.startsWith('data:') ? '' : 'hidden '}px-3 py-2 rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-xs cursor-pointer inline-flex items-center gap-1.5 border border-sky-300 shadow">✨ AI Scan Receipt</button>` : ''}
-                <input type="file" accept="image/*,application/pdf,.pdf" data-photo-file class="hidden" />
+                <input type="file" accept="${fileAccept}" data-photo-file class="hidden" />
                 <button type="button" data-photo-clear class="${val ? '' : 'hidden '}px-2.5 py-2 rounded-lg bg-slate-800 text-red-400 border border-slate-700 text-xs font-semibold">Remove</button>
               </div>
               <img data-photo-preview src="${(!isPdf && val) ? escapeHtml(getThumbSrc(val)) : ''}" alt="Preview" class="${(!isPdf && val) ? '' : 'hidden '}w-24 h-24 object-cover border border-slate-700" />
               <div data-pdf-preview class="${isPdf ? '' : 'hidden '}text-xs text-sky-300 font-semibold">PDF attached — ready to view/save</div>
-              <input type="text" data-photo-url value="${val.startsWith('data:') ? '' : escapeHtml(val)}" placeholder="Or paste an image/PDF URL..." class="w-full bg-slate-900 border border-slate-800 px-2.5 py-1 text-xs text-white" />
+              <input type="text" data-photo-url value="${val.startsWith('data:') ? '' : escapeHtml(val)}" placeholder="${urlPlaceholder}" class="w-full bg-slate-900 border border-slate-800 px-2.5 py-1 text-xs text-white" />
             </div>
           `;
           const hiddenInp = wrap.querySelector('input[data-col="Photo"]');
@@ -646,7 +672,9 @@
                 if (!vVal && !aVal) { aiBtn.click(); }
                 else showToast(`${isFilePdf ? 'PDF' : 'High-res photo'} attached — click ✨ AI Scan Receipt or Save!`);
               } else {
-                showToast(`${isFilePdf ? 'PDF' : 'High-res photo'} attached — click ✨ AI Scan Receipt or Save!`);
+                showToast(isReceiptBucket
+                  ? `${isFilePdf ? 'PDF' : 'Photo'} attached — click Save to upload to ${targetFolder}!`
+                  : `Photo attached — click Save to upload to ${targetFolder}!`);
               }
             } catch (err) {
               showToast('Could not read that file.', true);
@@ -668,7 +696,9 @@
           clearBtn.addEventListener('click', () => {
             requestConfirm({
               title: 'Remove Attached File?',
-              message: 'Remove the attached photo or receipt from this record? (Click Save afterward to update the sheet.)',
+              message: isReceiptBucket
+                ? 'Remove the attached photo or receipt from this record? (Click Save afterward.)'
+                : 'Remove the attached photo from this item? (Click Save afterward.)',
               confirmLabel: 'Yes, Remove',
               tone: 'danger',
               onConfirm: () => {
@@ -810,7 +840,7 @@
             'Relationship': 'e.g., Spouse, Child, Friend',
             'Sponsoring Member': 'Sponsor full name',
             'Title': 'Document title...',
-            'Category': 'e.g., Procedural Documents',
+            'Category': bucket === 'docs' ? 'e.g., Procedural Documents' : 'Enter category...',
             'Audience': 'e.g., All Members or Executive Board',
             'URL': 'https://docs.google.com/...',
             'Equipment / Prop Name': 'e.g., Containment Unit, Ghost Trap',
@@ -1167,6 +1197,7 @@
     document.getElementById('event-search').addEventListener('input', renderEvents);
     document.getElementById('merch-search').addEventListener('input', renderMerch);
     document.getElementById('props-search').addEventListener('input', renderProps);
+    document.getElementById('props-cat-filter')?.addEventListener('change', renderProps);
     document.getElementById('props-loc-filter').addEventListener('change', renderProps);
     document.getElementById('props-cond-filter').addEventListener('change', renderProps);
     document.getElementById('btn-add-prop').addEventListener('click', () => openRecordModal('props', -1));
@@ -2581,13 +2612,13 @@
             ${p['Notes'] ? `<p class="text-xs text-slate-400">${escapeHtml(p['Notes'])}</p>` : ''}
             ${voteBodyHtml}
           </div>
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
-            <span class="text-[11px] text-slate-500">${escapeHtml(p['Created Date'] || '')}</span>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button type="button" data-action="toggle-share" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-semibold border border-slate-700">${isShared ? 'Make Exec-Only' : 'Share w/ Members'}</button>
-              <button type="button" data-action="toggle-poll" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-semibold border border-slate-700">${isClosed ? 'Reopen Poll' : 'End Poll'}</button>
-              <button type="button" data-action="edit" class="px-2.5 py-1 rounded-lg bg-slate-800 text-lime-300 text-xs font-semibold border border-slate-700">Edit</button>
-              <button type="button" data-action="delete" class="px-2.5 py-1 rounded-lg bg-slate-800 text-red-400 text-xs font-semibold border border-slate-700">Delete</button>
+          <div class="space-y-2 pt-2 border-t border-slate-800/80">
+            ${p['Created Date'] ? `<span class="block text-[11px] text-slate-500">${escapeHtml(p['Created Date'])}</span>` : ''}
+            <div class="grid grid-cols-4 gap-1.5">
+              <button type="button" data-action="toggle-share" class="merch-action-btn bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700">${isShared ? 'Unshare' : 'Share'}</button>
+              <button type="button" data-action="toggle-poll" class="merch-action-btn bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700">${isClosed ? 'Reopen' : 'End Poll'}</button>
+              <button type="button" data-action="edit" class="merch-action-btn bg-slate-800 hover:bg-slate-700 text-lime-300 border border-slate-700">Edit</button>
+              <button type="button" data-action="delete" class="merch-action-btn bg-slate-800 hover:bg-red-950 text-red-400 border border-slate-700">Delete</button>
             </div>
           </div>
         `;
