@@ -132,13 +132,6 @@
         if (colName === 'Status') return { key: null, options: ['Open', 'Closed'] };
       }
       if (bucket === 'props') {
-        if (colName === 'Category') {
-          const propCats = Array.from(new Set([
-            ...((dd && dd.propCategories) || ['Signage', 'Booth Exhibit', 'Prop', 'Banner', 'Electronics / A/V', 'Table / Canopy', 'Interactive / Game', 'Other']),
-            ...(state.props || []).map((p) => String(p['Category'] || '').trim()).filter(Boolean)
-          ])).sort((a, b) => a.localeCompare(b));
-          return { key: 'propCategories', options: propCats };
-        }
         if (colName === 'Operational Condition') return { key: null, options: ['Excellent', 'Good', 'Needs Repair'] };
       }
       return null;
@@ -296,7 +289,7 @@
 
       const labels = { events: 'Event', intake: 'Event Request', dues: 'Dues Payment', donations: 'Donation', polls: 'Executive Vote', inventory: 'Merch Item', raffles: 'Raffle Item', expenses: 'Expense', members: 'Member', docs: 'Document', deposits: 'Bank Deposit', disbursements: 'Charity Disbursement', charities: 'Charity', projects: 'Project', props: 'Booth Exhibit / Prop', storageLocations: 'Storage Location' };
       document.getElementById('record-modal-title').textContent = hasIdx ? `Edit ${labels[bucket]}` : `Add ${labels[bucket]}`;
-      document.getElementById('record-modal-subtitle').textContent = hasIdx ? 'Update the details below and click Save.' : 'Fill out the details below and click Save.';
+      document.getElementById('record-modal-subtitle').textContent = `Showing all ${headers.length} columns from ${SHEET_MAP[bucket]}.`;
 
       const fieldsDiv = document.getElementById('record-fields');
       fieldsDiv.innerHTML = '';
@@ -600,40 +593,21 @@
         } else if (h === 'Photo') {
           wrap.className = 'sm:col-span-2';
           const isPdf = isPdfUrl(val);
-          const isReceiptBucket = bucket === 'expenses' || bucket === 'disbursements' || bucket === 'deposits' || bucket === 'donations';
-          const folderLabelMap = {
-            props: 'Set & Props',
-            inventory: 'Merch',
-            raffles: 'Raffles',
-            baskets: 'Raffles',
-            auctions: 'Auctions',
-            expenses: 'Receipts',
-            disbursements: 'Charity Receipts',
-            deposits: 'Receipts',
-            donations: 'Receipts'
-          };
-          const targetFolder = folderLabelMap[bucket] || 'Workspace Drive';
-          const photoLabel = isReceiptBucket
-            ? `Photo or PDF Receipt (Auto-resized &amp; saved to ${targetFolder} Drive folder)`
-            : `${bucket === 'props' ? 'Set Piece Photo' : 'Item Photo'} (Auto-resized &amp; saved to ${targetFolder} Drive folder)`;
-          const uploadBtnLabel = isReceiptBucket ? 'Upload Photo / PDF' : 'Upload Photo';
-          const fileAccept = isReceiptBucket ? 'image/*,application/pdf,.pdf' : 'image/*';
-          const urlPlaceholder = isReceiptBucket ? 'Or paste an image/PDF URL...' : 'Or paste an image URL...';
           wrap.innerHTML = `
-            <label class="block text-[11px] font-medium text-slate-400 mb-1">${photoLabel}</label>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Photo or PDF Receipt (Auto-resized &amp; saved to Workspace Drive folder)</label>
             <input type="hidden" data-col="Photo" value="${escapeHtml(val)}" />
             <div class="bg-slate-950 border border-slate-700 p-3 space-y-2">
               <div class="flex flex-wrap items-center gap-2">
                 <button type="button" data-photo-trigger class="px-3.5 py-2 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs cursor-pointer inline-flex items-center gap-1.5 border border-lime-300 shadow">
-                  <span>${uploadBtnLabel}</span>
+                  <span>Upload Photo / PDF</span>
                 </button>
                 ${bucket === 'expenses' ? `<button type="button" data-ai-scan-receipt class="${val.startsWith('data:') ? '' : 'hidden '}px-3 py-2 rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-xs cursor-pointer inline-flex items-center gap-1.5 border border-sky-300 shadow">✨ AI Scan Receipt</button>` : ''}
-                <input type="file" accept="${fileAccept}" data-photo-file class="hidden" />
+                <input type="file" accept="image/*,application/pdf,.pdf" data-photo-file class="hidden" />
                 <button type="button" data-photo-clear class="${val ? '' : 'hidden '}px-2.5 py-2 rounded-lg bg-slate-800 text-red-400 border border-slate-700 text-xs font-semibold">Remove</button>
               </div>
               <img data-photo-preview src="${(!isPdf && val) ? escapeHtml(getThumbSrc(val)) : ''}" alt="Preview" class="${(!isPdf && val) ? '' : 'hidden '}w-24 h-24 object-cover border border-slate-700" />
               <div data-pdf-preview class="${isPdf ? '' : 'hidden '}text-xs text-sky-300 font-semibold">PDF attached — ready to view/save</div>
-              <input type="text" data-photo-url value="${val.startsWith('data:') ? '' : escapeHtml(val)}" placeholder="${urlPlaceholder}" class="w-full bg-slate-900 border border-slate-800 px-2.5 py-1 text-xs text-white" />
+              <input type="text" data-photo-url value="${val.startsWith('data:') ? '' : escapeHtml(val)}" placeholder="Or paste an image/PDF URL..." class="w-full bg-slate-900 border border-slate-800 px-2.5 py-1 text-xs text-white" />
             </div>
           `;
           const hiddenInp = wrap.querySelector('input[data-col="Photo"]');
@@ -672,9 +646,7 @@
                 if (!vVal && !aVal) { aiBtn.click(); }
                 else showToast(`${isFilePdf ? 'PDF' : 'High-res photo'} attached — click ✨ AI Scan Receipt or Save!`);
               } else {
-                showToast(isReceiptBucket
-                  ? `${isFilePdf ? 'PDF' : 'Photo'} attached — click Save to upload to ${targetFolder}!`
-                  : `Photo attached — click Save to upload to ${targetFolder}!`);
+                showToast(`${isFilePdf ? 'PDF' : 'High-res photo'} attached — click ✨ AI Scan Receipt or Save!`);
               }
             } catch (err) {
               showToast('Could not read that file.', true);
@@ -696,9 +668,7 @@
           clearBtn.addEventListener('click', () => {
             requestConfirm({
               title: 'Remove Attached File?',
-              message: isReceiptBucket
-                ? 'Remove the attached photo or receipt from this record? (Click Save afterward.)'
-                : 'Remove the attached photo from this item? (Click Save afterward.)',
+              message: 'Remove the attached photo or receipt from this record? (Click Save afterward to update the sheet.)',
               confirmLabel: 'Yes, Remove',
               tone: 'danger',
               onConfirm: () => {
@@ -840,7 +810,7 @@
             'Relationship': 'e.g., Spouse, Child, Friend',
             'Sponsoring Member': 'Sponsor full name',
             'Title': 'Document title...',
-            'Category': bucket === 'docs' ? 'e.g., Procedural Documents' : 'Enter category...',
+            'Category': 'e.g., Procedural Documents',
             'Audience': 'e.g., All Members or Executive Board',
             'URL': 'https://docs.google.com/...',
             'Equipment / Prop Name': 'e.g., Containment Unit, Ghost Trap',
@@ -1197,7 +1167,6 @@
     document.getElementById('event-search').addEventListener('input', renderEvents);
     document.getElementById('merch-search').addEventListener('input', renderMerch);
     document.getElementById('props-search').addEventListener('input', renderProps);
-    document.getElementById('props-cat-filter')?.addEventListener('change', renderProps);
     document.getElementById('props-loc-filter').addEventListener('change', renderProps);
     document.getElementById('props-cond-filter').addEventListener('change', renderProps);
     document.getElementById('btn-add-prop').addEventListener('click', () => openRecordModal('props', -1));

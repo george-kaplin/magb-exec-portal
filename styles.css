@@ -21,18 +21,6 @@
       padding: 8px 12px !important;
       box-shadow: 3px 3px 0px #000000;
     }
-    button[data-action="view-photo"] {
-      padding: 0 !important;
-      display: block !important;
-      line-height: 0 !important;
-      overflow: hidden !important;
-    }
-    button[data-action="view-photo"] img {
-      display: block !important;
-      width: 56px !important;
-      height: 56px !important;
-      object-fit: cover !important;
-    }
     article, .bg-slate-900 {
       box-shadow: 4px 4px 0px #000000;
       border-width: 2px !important;

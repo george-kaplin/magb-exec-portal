@@ -715,16 +715,11 @@
           }
           window.__lastLocalWriteAt = Date.now();
           const isDocGen = Boolean(body && (body.action === 'generateInvoiceDoc' || body.action === 'generateContractDoc'));
-          const hasInlineMedia = Boolean(body && body.action === 'upsertRow' && body.rowObj && (
-            (typeof body.rowObj['Photo'] === 'string' && body.rowObj['Photo'].indexOf('data:') === 0) ||
-            (typeof body.rowObj['URL'] === 'string' && body.rowObj['URL'].indexOf('data:') === 0)
-          ));
           const isFbLiveNow = Boolean(typeof window.magbFbIsLive === 'function' && window.magbFbIsLive());
-          if (!isReadOnlyAct && (!isFbLiveNow || isDocGen || hasInlineMedia)) {
-            const syncDelay = isDocGen ? 6500 : (hasInlineMedia ? 2500 : 4500);
-            if (hasInlineMedia && lbl) lbl.textContent = 'Syncing photo...';
+          if (!isReadOnlyAct && (!isFbLiveNow || isDocGen)) {
+            const syncDelay = isDocGen ? 6500 : 4500;
             window.__pendingPostSyncTimer = setTimeout(() => {
-              if (Date.now() - (window.__lastLocalWriteAt || 0) >= (hasInlineMedia ? 2000 : 4000)) syncFromSheet(false);
+              if (Date.now() - (window.__lastLocalWriteAt || 0) >= 4000) syncFromSheet(false);
             }, syncDelay);
           }
           return parsed || { ok: true };

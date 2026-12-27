@@ -304,8 +304,6 @@
         const colName = MAGB_SHEET_TO_COL[body.sheetName];
         if (!colName) return;
         const clean = fbCleanObject(body.rowObj);
-        if (typeof clean['Photo'] === 'string' && clean['Photo'].indexOf('data:') === 0) delete clean['Photo'];
-        if (typeof clean['URL'] === 'string' && clean['URL'].indexOf('data:') === 0) delete clean['URL'];
         clean._updatedAt = now;
         const docId = fbSafeDocId(clean, colName, body.rowIndex || Date.now());
         const colRef = window.magbDb.collection(colName);
