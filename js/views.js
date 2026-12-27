@@ -1171,9 +1171,7 @@
         const handlerTxt = String(p['Primary Handler'] || '').trim() || 'TBD';
         const assignedTxt = String(p['Assigned Event'] || '').trim();
         const notesTxt = String(p['Notes & Specifications'] || '').trim();
-        const thumbHtml = p['Photo']
-          ? `<div class="w-12 h-12 shrink-0 overflow-hidden rounded-lg border border-slate-700 bg-slate-950">${renderMediaThumb(p['Photo'], p['Equipment / Prop Name'] || 'Prop')}</div>`
-          : '';
+        const thumbHtml = p['Photo'] ? renderMediaThumb(p['Photo'], p['Equipment / Prop Name'] || 'Prop') : '';
         const card = document.createElement('div');
         card.className = 'bg-slate-900 border border-slate-800 rounded-xl p-3 space-y-2';
         card.innerHTML = `
