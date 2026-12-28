@@ -9,16 +9,16 @@
   <meta name="apple-mobile-web-app-title" content="MAGB Exec" />
   <meta name="theme-color" content="#090d16" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="icon" type="image/png" href="./icons/exec-icon-512.png?v=2.2.82" />
-  <link rel="apple-touch-icon" href="./icons/exec-icon-512.png?v=2.2.82" />
+  <link rel="icon" type="image/png" href="./icons/exec-icon-512.png?v=2.2.83" />
+  <link rel="apple-touch-icon" href="./icons/exec-icon-512.png?v=2.2.83" />
   <title>Massachusetts Ghostbusters — Executive Portal</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Cinzel:wght@900&family=IBM+Plex+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Bungee&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=2.2.82" />
-  <link rel="stylesheet" href="./styles-v2.css?v=2.2.82" />
+  <link rel="stylesheet" href="./styles.css?v=2.2.83" />
+  <link rel="stylesheet" href="./styles-v2.css?v=2.2.83" />
   <!-- Firebase Firestore (Firestore + FCM Push Bridge v2.0.0) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -1505,51 +1505,6 @@
         <button id="btn-close-settings" type="button" class="text-slate-400 hover:text-white text-xs px-2.5 py-1 rounded-lg border border-slate-800">Close</button>
       </div>
       <div class="space-y-3">
-        <details id="settings-display-drawer" class="bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3">
-          <summary class="cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-bold text-amber-300">
-            <span>🎨 Display, Audio &amp; Language</span>
-            <span class="text-[11px] font-normal text-slate-400">Skins, SFX, Glitch &amp; Language</span>
-          </summary>
-          <div class="mt-3 pt-3 border-t border-slate-800 space-y-3">
-            <div class="flex items-center justify-between gap-3 bg-slate-900 border border-slate-800 rounded-xl px-3 py-2.5">
-              <div>
-                <p class="text-xs font-bold text-white">Sound Effects (Theme Audio)</p>
-                <p class="text-[11px] text-slate-400">Retro 8-Bit button &amp; alert audio</p>
-              </div>
-              <button id="btn-toggle-sfx" type="button" class="px-3 py-1.5 text-xs pixel-font rounded-lg border border-slate-700 bg-lime-400 text-slate-950 font-bold">ON</button>
-            </div>
-            <div class="flex items-center justify-between gap-3 bg-slate-900 border border-slate-800 rounded-xl px-3 py-2.5">
-              <div>
-                <p class="text-xs font-bold text-white">Glitch Effects</p>
-                <p class="text-[11px] text-slate-400">Screen scan / tab-switch glitch animation</p>
-              </div>
-              <button id="btn-toggle-glitch" type="button" class="px-3 py-1.5 text-xs pixel-font rounded-lg border border-slate-700 bg-lime-400 text-slate-950 font-bold">ON</button>
-            </div>
-            <div class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2.5 space-y-2">
-              <div>
-                <p class="text-xs font-bold text-white">Appearance (Skins)</p>
-                <p class="text-[11px] text-slate-400">Classic, Synthwave &amp; Ghostbusters Era Skins</p>
-              </div>
-              <div class="grid grid-cols-3 gap-2">
-                <button id="btn-theme-default" type="button" class="px-2.5 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-lime-400 text-slate-950">Default</button>
-                <button id="btn-theme-synthwave" type="button" class="px-2.5 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-slate-800 text-slate-200">Synthwave</button>
-                <button id="btn-theme-gb1984" type="button" class="px-2.5 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-slate-800 text-slate-200">1984 GB I</button>
-                <button id="btn-theme-gb2016" type="button" class="px-2.5 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-slate-800 text-slate-200">2016 ATC</button>
-                <button id="btn-theme-rgb" type="button" class="px-2.5 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-slate-800 text-slate-200">RGB Cartoon</button>
-              </div>
-            </div>
-            <div class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2.5 space-y-2">
-              <div>
-                <p class="text-xs font-bold text-white">Language</p>
-                <p class="text-[11px] text-slate-400">Standard English or Gozerian Tablet</p>
-              </div>
-              <div class="grid grid-cols-2 gap-2">
-                <button id="btn-lang-en" type="button" class="px-3 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-lime-400 text-slate-950">English</button>
-                <button id="btn-lang-sumerian" type="button" class="px-3 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-slate-800 text-slate-200">Ancient Sumerian</button>
-              </div>
-            </div>
-          </div>
-        </details>
         
         <div id="settings-gemini-box" class="hidden bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 space-y-2">
           <div>
@@ -1580,39 +1535,8 @@
           <div id="settings-features-list" class="mt-3 pt-3 border-t border-slate-800 space-y-2"></div>
         </details>
 
-        <details id="settings-firebase-drawer" class="bg-slate-950 border border-amber-500/40 rounded-xl px-3.5 py-3">
-          <summary class="cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-bold text-amber-300">
-            <span>🔥 Database Migration (Firebase Firestore)</span>
-            <span id="fb-status-pill" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">magb-suite</span>
-          </summary>
-          <div class="mt-3 pt-3 border-t border-slate-800 space-y-2.5">
-            <p class="text-[11px] text-slate-400">Zero-downtime bridge: copies your live Google Sheet data into <strong class="text-white">magb-suite</strong> Firestore and verifies record counts. Live reads &amp; saves remain on Google Sheets until we flip the switch.</p>
-            <div class="flex items-center justify-between gap-2 bg-slate-900 border border-sky-500/30 rounded-lg px-2.5 py-2">
-              <div class="min-w-0">
-                <p class="text-[11px] font-bold text-sky-300">Firebase Auth (Security Lock)</p>
-                <p id="fb-auth-status" class="text-[10px] text-slate-400 truncate">Not signed into Firebase yet</p>
-              </div>
-              <button id="btn-fb-signin" type="button" class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 shrink-0 cursor-pointer">🔐 Sign In</button>
-            </div>
-                        <div class="flex items-center justify-between gap-2 bg-slate-900 border border-lime-500/30 rounded-lg px-2.5 py-2">
-              <div>
-                <p class="text-[11px] font-bold text-lime-300">Live Mode: Firestore Reads + Dual-Write Backup</p>
-                <p class="text-[10px] text-slate-400">Writes go to Firestore instantly &amp; mirror to Google Sheet in the background.</p>
-              </div>
-              <button id="btn-fb-toggle-live" type="button" class="px-2.5 py-1 text-[11px] font-bold rounded-lg border border-slate-700 bg-slate-800 text-slate-300 shrink-0 cursor-pointer">OFF</button>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button id="btn-fb-migrate" type="button" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 cursor-pointer">🚀 Copy Live Sheet → Firestore</button>
-              <button id="btn-fb-verify" type="button" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 cursor-pointer">🔍 Verify Counts</button>
-              <button id="btn-fb-speedtest" type="button" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-800 hover:bg-slate-700 text-lime-300 border border-slate-700 cursor-pointer">⚡ Test Read Speed</button>
-              <button id="btn-fb-load-now" type="button" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 cursor-pointer">📥 Load App from Firestore</button>
-            </div>
-            <div id="fb-migrate-log" class="hidden text-[11px] font-mono bg-slate-900 border border-slate-800 rounded-lg p-2.5 max-h-48 overflow-y-auto text-slate-300 whitespace-pre-wrap"></div>
-          </div>
-        </details>
-
         <div class="flex items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5">
-          <span id="settings-config-status" class="text-[11px] text-slate-400">Saved to Sheet Settings tab (shared across all execs).</span>
+          <span id="settings-config-status" class="text-[11px] text-slate-400">Saved to Firestore (auto-backed up to Sheet).</span>
           <button id="btn-save-app-config" type="button" class="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 shrink-0 cursor-pointer">Save Settings</button>
         </div>
 
@@ -1726,12 +1650,12 @@
     </div>
   </div>
 
-  <script src="./js/core.js?v=2.2.82"></script>
-  <script src="./js/views.js?v=2.2.82"></script>
-  <script src="./js/modals-ai.js?v=2.2.82"></script>
-  <script src="./js/ops-tasks.js?v=2.2.82"></script>
-  <script src="./js/firebase.js?v=2.2.82"></script>
-  <script src="./js/switchboard-v2.js?v=2.2.82"></script>
+  <script src="./js/core.js?v=2.2.83"></script>
+  <script src="./js/views.js?v=2.2.83"></script>
+  <script src="./js/modals-ai.js?v=2.2.83"></script>
+  <script src="./js/ops-tasks.js?v=2.2.83"></script>
+  <script src="./js/firebase.js?v=2.2.83"></script>
+  <script src="./js/switchboard-v2.js?v=2.2.83"></script>
 <script>
 if ('serviceWorker' in navigator) {
   let _magbExecSwReloaded = false;

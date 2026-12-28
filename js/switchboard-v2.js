@@ -2118,7 +2118,7 @@
             <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
               <button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;border-color:#000;" onclick="window.magbOpenBackendSettings && window.magbOpenBackendSettings()">⚙ Backend Admin Settings (API Keys / Sync / Triggers)</button>
               <button type="button" class="hq-btn" onclick="window.magbLoadFromFirestore && window.magbLoadFromFirestore({ silent: false })">🔄 Reload Firestore</button>
-              <button id="v2-btn-fb-push" type="button" class="hq-btn" onclick="document.getElementById('btn-fb-migrate')?.click()">☁️ Push Sheet → Firestore</button>
+              <button id="v2-btn-fb-backup" type="button" class="hq-btn" onclick="window.magbV2RunFirestoreBackup && window.magbV2RunFirestoreBackup(this)">☁️ Backup Firestore → Sheet Now</button>
               <button type="button" class="hq-btn" onclick="window.magbV2RunAddToIntake()">📥 Sync Add-to-Intake Gmail Now</button>
             </div>
             <div id="v2-fb-sync-status" style="display:none;font-size:11.5px;margin-bottom:10px;padding:6px 10px;background:rgba(0,0,0,0.35);border:1px solid var(--border-soft);"></div>
@@ -2222,7 +2222,7 @@
             </div>
           </div>
           <div class="home-footer-meta">
-            <span>MAGB Executive Portal v2.2.82 • 5 Skins • Native Pixel Scaling</span>
+            <span>MAGB Executive Portal v2.2.83 • 5 Skins • Native Pixel Scaling</span>
             <span style="display:inline-flex;align-items:center;gap:8px;"><span>501(c)(3) Nonprofit</span><span style="opacity:0.4;">•</span><button type="button" class="v2-bug-link" onclick="window.magbV2OpenBugModal()" title="Report a bug to the app team"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.3 3.8 1.9 3.8 4"/></svg>Report a bug</button></span>
           </div>
         </div>
@@ -2506,6 +2506,27 @@
     if (typeof showToast === 'function') showToast(res && res.ok ? 'Saved Member Hub tile toggles!' : 'Failed to save toggles', !(res && res.ok));
   };
 
+  window.magbV2RunFirestoreBackup = async function(btn) {
+    const st = document.getElementById('v2-fb-sync-status');
+    if (st) { st.style.display = 'block'; st.style.color = '#38bdf8'; st.textContent = '⏳ Backing up all Firestore collections to Google Sheet...'; }
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ Backing up...'; }
+    try {
+      if (typeof postSheetAction !== 'function') throw new Error('Backend sync not available.');
+      const res = await postSheetAction({ action: 'backupFirestoreToSheet' });
+      if (!res || res.ok === false) throw new Error((res && res.error) || 'Backup failed.');
+      const list = Array.isArray(res.results) ? res.results : [];
+      const okCount = list.filter(x => x && !x.skipped && !x.error).length;
+      const skipCount = list.filter(x => x && x.skipped).length;
+      const msg = `✓ Backup complete in ${res.elapsedSec || 0}s — ${okCount} tabs updated${skipCount ? ` (${skipCount} skipped empty)` : ''}.`;
+      if (st) { st.style.display = 'block'; st.style.color = '#a3e635'; st.textContent = msg; }
+      if (typeof showToast === 'function') showToast('Firestore → Sheet backup complete!');
+    } catch (err) {
+      const msg = '✕ Backup failed: ' + (err && err.message ? err.message : String(err));
+      if (st) { st.style.display = 'block'; st.style.color = '#f87171'; st.textContent = msg; }
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '☁️ Backup Firestore → Sheet Now'; }
+    }
+  };
   window.magbV2RunAddToIntake = async () => {
     if (typeof postSheetAction !== 'function') return;
     if (typeof showToast === 'function') showToast('Checking Gmail Add-to-Intake label...');
@@ -2995,7 +3016,7 @@
     }
   };
 
-  // --- Discreet Bug Report Modal (v2.2.82) ---
+  // --- Discreet Bug Report Modal (v2.2.83) ---
   window.magbV2OpenBugModal = () => {
     const existing = document.getElementById('v2-bug-modal');
     if (existing) existing.remove();
@@ -3106,7 +3127,7 @@
         action: 'reportAppBug',
         description: desc,
         appName: 'MAGB Executive Portal',
-        version: 'v2.2.82',
+        version: 'v2.2.83',
         skin: v2.skin,
         activeTile: v2.activeTile ? `${v2.activeTile} (sub ${v2.activeSubTab})` : 'Home',
         reporterName: (typeof getSignedInExecName === 'function' ? getSignedInExecName() : '') || role.email || 'Exec User',

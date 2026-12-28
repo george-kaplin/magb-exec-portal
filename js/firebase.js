@@ -201,7 +201,7 @@
         if (typeof showToast === 'function') showToast(eMsg);
       } finally {
         if (btn) { btn.disabled = false; btn.textContent = '🚀 Copy Live Sheet → Firestore'; }
-        if (v2Btn) { v2Btn.disabled = false; v2Btn.textContent = '☁️ Push Sheet → Firestore'; }
+        if (v2Btn) { v2Btn.disabled = false; v2Btn.textContent = '☁️ Backup Firestore → Sheet Now'; }
       }
     });
 

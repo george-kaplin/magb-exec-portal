@@ -1172,7 +1172,7 @@
       const statusEl = document.getElementById('settings-config-status');
       if (statusEl) statusEl.textContent = 'Saving to Google Sheet...';
       const res = await postSheetAction({ action: 'saveAppConfig', config: nextCfg });
-      if (statusEl) statusEl.textContent = (res && res.ok === false) ? 'Save failed — check connection.' : 'Saved to Sheet Settings tab!';
+      if (statusEl) statusEl.textContent = (res && res.ok === false) ? 'Save failed — check connection.' : 'Saved to Firestore (auto-backed up to Sheet)!';
       showToast('Notification & feature settings saved!');
     });
     renderNotificationSettings();
