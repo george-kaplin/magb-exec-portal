@@ -1,4 +1,4 @@
-    const APP_VERSION = 'v2.2.89';
+    const APP_VERSION = 'v2.2.90';
     const CURRENT_YEAR = String(new Date().getFullYear());
     document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
     (() => {
@@ -520,7 +520,7 @@
         serverRole = (p.role === 'treasurer') ? 'treasurer' : 'exec';
         currentRole = serverRole;
         applyExecRolePermissions();
-        const fbLiveActive = (typeof window.magbFbIsLive === 'function' && window.magbFbIsLive() && !!window.__magbExecLiveHydrated && !notify);
+        const fbLiveActive = (typeof window.magbFbIsLive === 'function' && window.magbFbIsLive());
         if (Array.isArray(p.pendingUpdates)) state.pendingUpdates = p.pendingUpdates;
         if (!fbLiveActive) {
           const _flt = (col, rows) => (typeof window.magbFilterTombstones === 'function') ? window.magbFilterTombstones(col, rows) : rows;
@@ -607,7 +607,7 @@
               feedback: state.feedback,
               baskets: state.baskets,
               auctions: state.auctions,
-              storageLocations: p.storageLocations || []
+              storageLocations: state.storageLocations
             }
           });
         } catch (e) {}
