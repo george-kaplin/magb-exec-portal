@@ -2137,12 +2137,12 @@
                 ${(phoneStr || m['Discord Name']) ? `<p class="text-slate-400">${phoneStr ? `<a href="${escapeHtml(phoneHref)}" class="text-lime-300 hover:underline">${escapeHtml(phoneStr)}</a>` : ''}${(phoneStr && m['Discord Name']) ? ' • ' : ''}${m['Discord Name'] ? `Discord: ${escapeHtml(m['Discord Name'])}` : ''}</p>` : ''}
                 ${fmtAddr ? `<p class="text-slate-500">${escapeHtml(fmtAddr)}</p>` : ''}
                 ${(m['Equipment & Pack'] || m['Notes & Specialization']) ? `<p class="text-sky-300">${m['Equipment & Pack'] ? `<strong>Gear:</strong> ${escapeHtml(m['Equipment & Pack'])}` : ''}${(m['Equipment & Pack'] && m['Notes & Specialization']) ? ' • ' : ''}${m['Notes & Specialization'] ? `<strong>Specialty:</strong> ${escapeHtml(m['Notes & Specialization'])}` : ''}</p>` : ''}
-                <div class="flex items-center gap-1.5 pt-1">
-                  <button type="button" data-action="edit" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-lime-300 text-[11px] font-semibold border border-slate-700">Edit</button>
-                  <button type="button" data-action="delete" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-red-950 text-red-400 text-[11px] font-medium border border-slate-700 whitespace-nowrap">Delete</button>
-                </div>
               </div>
             </details>
+            <div class="flex items-center gap-1.5 pt-1.5">
+              <button type="button" data-action="edit" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-lime-300 text-[11px] font-semibold border border-slate-700">Edit</button>
+              <button type="button" data-action="delete" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-red-950 text-red-400 text-[11px] font-medium border border-slate-700 whitespace-nowrap">Delete</button>
+            </div>
           </div>
         `;
         const obBtn = card.querySelector('[data-action="onboarding"]');
