@@ -1,4 +1,4 @@
-    const APP_VERSION = 'v2.2.85';
+    const APP_VERSION = 'v2.2.86';
     const CURRENT_YEAR = String(new Date().getFullYear());
     document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
     (() => {
@@ -395,6 +395,53 @@
       return typeof google !== 'undefined' && google.script && google.script.run;
     }
 
+    const MAGB_TOMBSTONE_KEY = 'magb_exec_deleted_tombstones_v1';
+    const MAGB_TOMBSTONE_TTL_MS = 10 * 60 * 1000;
+    function _loadTombstones() {
+      try {
+        const raw = localStorage.getItem(MAGB_TOMBSTONE_KEY);
+        const obj = raw ? JSON.parse(raw) : {};
+        const now = Date.now();
+        let dirty = false;
+        for (const col of Object.keys(obj || {})) {
+          const map = obj[col] || {};
+          for (const id of Object.keys(map)) {
+            if (!map[id] || (now - map[id]) > MAGB_TOMBSTONE_TTL_MS) {
+              delete map[id];
+              dirty = true;
+            }
+          }
+          if (!Object.keys(map).length) { delete obj[col]; dirty = true; }
+        }
+        if (dirty) localStorage.setItem(MAGB_TOMBSTONE_KEY, JSON.stringify(obj));
+        return obj || {};
+      } catch (_e) { return {}; }
+    }
+    window.magbMarkDeleted = function magbMarkDeleted(colName, docId) {
+      if (!colName || !docId) return;
+      try {
+        window.__lastLocalWriteAt = Date.now();
+        const obj = _loadTombstones();
+        if (!obj[colName]) obj[colName] = {};
+        obj[colName][String(docId)] = Date.now();
+        localStorage.setItem(MAGB_TOMBSTONE_KEY, JSON.stringify(obj));
+      } catch (_e) {}
+    };
+    window.magbFilterTombstones = function magbFilterTombstones(colName, rows) {
+      if (!Array.isArray(rows) || !rows.length) return rows || [];
+      try {
+        const obj = _loadTombstones();
+        const map = obj[colName];
+        if (!map || !Object.keys(map).length) return rows;
+        return rows.filter((r, idx) => {
+          const id = (typeof fbSafeDocId === 'function')
+            ? String(fbSafeDocId(r, colName, (r && r._row) ? r._row : idx))
+            : String((r && (r['Alert ID'] || r['Task ID'] || r['Event ID'] || r['Member ID'] || r['Poll ID'] || r.id)) || '');
+          return !id || !map[id];
+        });
+      } catch (_e) { return rows; }
+    };
+
     async function syncFromSheet(notify = false, _retry = 0) {
       if (!isAppsScriptHost() && !syncUrl) return;
       if (!navigator.onLine) {
@@ -471,55 +518,58 @@
         serverRole = (p.role === 'treasurer') ? 'treasurer' : 'exec';
         currentRole = serverRole;
         applyExecRolePermissions();
-        if (Array.isArray(p.events)) state.events = p.events.sort((a, b) => (normIsoDate(a['Start Date']) || '9999-12-31').localeCompare(normIsoDate(b['Start Date']) || '9999-12-31'));
-        if (Array.isArray(p.intake)) state.intake = p.intake;
-        if (Array.isArray(p.rsvpRows)) {
-          state.rsvpRows = p.rsvpRows;
-          const map = {};
-          p.rsvpRows.forEach((row) => {
-            const evN = String(row['Event Name'] || '').trim();
-            const mN = String(row['Member Name'] || '').trim();
-            if (!evN || !mN) return;
-            if (!map[evN]) map[evN] = [];
-            const resp = String(row['Response'] || row['Status'] || 'Yes').trim() || 'Yes';
-            map[evN].push({
-              name: mN,
-              status: resp,
-              attendance: String(row['Attendance'] || '').trim(),
-              attendanceNote: String(row['Attendance Note'] || '').trim(),
-              reconciledBy: String(row['Reconciled By'] || '').trim(),
-              note: String(row['Note'] || '').trim(),
-              isGuest: !isRosterMember(mN)
-            });
-          });
-          state.rsvps = map;
-        }
-        if (Array.isArray(p.vendors)) { state.vendors = p.vendors; if (p.vendors[0]) state.headers.vendors = Object.keys(p.vendors[0]).filter((k) => k !== '_row'); }
-        if (Array.isArray(p.dues)) state.dues = p.dues;
-        if (Array.isArray(p.invoices)) { state.invoices = p.invoices; if (p.invoices[0]) state.headers.invoices = Object.keys(p.invoices[0]).filter((k) => k !== '_row'); }
-        if (Array.isArray(p.inventory)) state.inventory = p.inventory;
-        if (Array.isArray(p.raffles)) state.raffles = p.raffles;
-        if (Array.isArray(p.props)) state.props = p.props;
-        if (Array.isArray(p.projects)) state.projects = p.projects.sort((a, b) => (Number(a['Priority Rank']) || 9999) - (Number(b['Priority Rank']) || 9999));
-        if (Array.isArray(p.docs)) state.docs = p.docs;
-        if (Array.isArray(p.expenses)) state.expenses = p.expenses;
-        if (Array.isArray(p.deposits)) state.deposits = p.deposits;
-        if (Array.isArray(p.donations)) state.donations = p.donations;
-        if (Array.isArray(p.disbursements)) state.disbursements = p.disbursements;
-        if (Array.isArray(p.charities)) state.charities = p.charities.filter((c) => (c['Charity Name'] || '').trim() !== '');
-        if (Array.isArray(p.polls)) state.polls = p.polls;
-        if (Array.isArray(p.tasks)) state.tasks = p.tasks;
-      if (Array.isArray(p.alerts)) state.alerts = p.alerts;
-        if (Array.isArray(p.alerts)) state.alerts = p.alerts;
+        const fbLiveActive = (typeof window.magbFbIsLive === 'function' && window.magbFbIsLive() && !!window.__magbExecLiveHydrated && !notify);
         if (Array.isArray(p.pendingUpdates)) state.pendingUpdates = p.pendingUpdates;
-        if (Array.isArray(p.members)) state.members = p.members;
-        if (Array.isArray(p.feedback)) state.feedback = p.feedback;
-        if (Array.isArray(p.baskets)) state.baskets = p.baskets;
-        if (Array.isArray(p.auctions)) state.auctions = p.auctions;
-        if (Array.isArray(p.storageLocations)) {
-          state.storageLocations = p.storageLocations.filter((x) => String(x['Location Name'] || '').trim() && String(x['Location Name'] || '').trim() !== '__ADD_NEW__');
-          const sheetLocs = state.storageLocations.map((x) => String(x['Location Name'] || '').trim()).filter(Boolean);
-          if (sheetLocs.length) state.locations = Array.from(new Set(sheetLocs)).sort((a, b) => a.localeCompare(b));
+        if (!fbLiveActive) {
+          const _flt = (col, rows) => (typeof window.magbFilterTombstones === 'function') ? window.magbFilterTombstones(col, rows) : rows;
+          if (Array.isArray(p.events)) state.events = _flt('events', p.events).sort((a, b) => (normIsoDate(a['Start Date']) || '9999-12-31').localeCompare(normIsoDate(b['Start Date']) || '9999-12-31'));
+          if (Array.isArray(p.intake)) state.intake = _flt('intake', p.intake);
+          if (Array.isArray(p.rsvpRows)) {
+            state.rsvpRows = p.rsvpRows;
+            const map = {};
+            p.rsvpRows.forEach((row) => {
+              const evN = String(row['Event Name'] || '').trim();
+              const mN = String(row['Member Name'] || '').trim();
+              if (!evN || !mN) return;
+              if (!map[evN]) map[evN] = [];
+              const resp = String(row['Response'] || row['Status'] || 'Yes').trim() || 'Yes';
+              map[evN].push({
+                name: mN,
+                status: resp,
+                attendance: String(row['Attendance'] || '').trim(),
+                attendanceNote: String(row['Attendance Note'] || '').trim(),
+                reconciledBy: String(row['Reconciled By'] || '').trim(),
+                note: String(row['Note'] || '').trim(),
+                isGuest: !isRosterMember(mN)
+              });
+            });
+            state.rsvps = map;
+          }
+          if (Array.isArray(p.vendors)) { state.vendors = _flt('vendors', p.vendors); if (state.vendors[0]) state.headers.vendors = Object.keys(state.vendors[0]).filter((k) => k !== '_row'); }
+          if (Array.isArray(p.dues)) state.dues = _flt('dues', p.dues);
+          if (Array.isArray(p.invoices)) { state.invoices = _flt('invoices', p.invoices); if (state.invoices[0]) state.headers.invoices = Object.keys(state.invoices[0]).filter((k) => k !== '_row'); }
+          if (Array.isArray(p.inventory)) state.inventory = _flt('inventory', p.inventory);
+          if (Array.isArray(p.raffles)) state.raffles = _flt('raffles', p.raffles);
+          if (Array.isArray(p.props)) state.props = _flt('props', p.props);
+          if (Array.isArray(p.projects)) state.projects = _flt('projects', p.projects).sort((a, b) => (Number(a['Priority Rank']) || 9999) - (Number(b['Priority Rank']) || 9999));
+          if (Array.isArray(p.docs)) state.docs = _flt('docs', p.docs);
+          if (Array.isArray(p.expenses)) state.expenses = _flt('expenses', p.expenses);
+          if (Array.isArray(p.deposits)) state.deposits = _flt('deposits', p.deposits);
+          if (Array.isArray(p.donations)) state.donations = _flt('donations', p.donations);
+          if (Array.isArray(p.disbursements)) state.disbursements = _flt('disbursements', p.disbursements);
+          if (Array.isArray(p.charities)) state.charities = _flt('charities', p.charities).filter((c) => (c['Charity Name'] || '').trim() !== '');
+          if (Array.isArray(p.polls)) state.polls = _flt('polls', p.polls);
+          if (Array.isArray(p.tasks)) state.tasks = _flt('tasks', p.tasks);
+          if (Array.isArray(p.alerts)) state.alerts = _flt('alerts', p.alerts);
+          if (Array.isArray(p.members)) state.members = _flt('members', p.members);
+          if (Array.isArray(p.feedback)) state.feedback = _flt('feedback', p.feedback);
+          if (Array.isArray(p.baskets)) state.baskets = _flt('baskets', p.baskets);
+          if (Array.isArray(p.auctions)) state.auctions = _flt('auctions', p.auctions);
+          if (Array.isArray(p.storageLocations)) {
+            state.storageLocations = _flt('storageLocations', p.storageLocations).filter((x) => String(x['Location Name'] || '').trim() && String(x['Location Name'] || '').trim() !== '__ADD_NEW__');
+            const sheetLocs = state.storageLocations.map((x) => String(x['Location Name'] || '').trim()).filter(Boolean);
+            if (sheetLocs.length) state.locations = Array.from(new Set(sheetLocs)).sort((a, b) => a.localeCompare(b));
+          }
         }
         saveState();
         try {

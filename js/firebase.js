@@ -419,6 +419,8 @@
             ? fbSafeDocId(body.rowObj, colName, body.rowIndex || 0)
             : (body.rowIndex ? `row_${body.rowIndex}` : '');
           if (!docId) return { ok: false, reason: 'missing_doc_id' };
+          if (typeof window.magbMarkDeleted === 'function') window.magbMarkDeleted(colName, docId);
+          window.__lastLocalWriteAt = Date.now();
           await colRef.doc(docId).delete();
           if (colName === 'docs' && body.rowObj) {
             const nt = String(body.rowObj['Title'] || body.rowObj.title || '').trim().toLowerCase();
@@ -840,8 +842,9 @@
         for (let i = 0; i < MAGB_FB_COLLECTIONS.length; i++) {
           if (!snaps[i]) continue;
           const colName = MAGB_FB_COLLECTIONS[i];
-          const rows = snaps[i].docs.map((d) => d.data());
-          if (rows.length > 0) {
+          const rawRows = snaps[i].docs.map((d) => d.data());
+          const rows = (typeof window.magbFilterTombstones === 'function') ? window.magbFilterTombstones(colName, rawRows) : rawRows;
+          if (rows.length > 0 || (colName === 'alerts' && snaps[i])) {
             state[colName] = rows;
             if (colName === 'storageLocations') {
               const locs = rows.map((x) => String(x['Location Name'] || '').trim()).filter((n) => n && n !== '__ADD_NEW__');

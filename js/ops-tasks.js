@@ -245,11 +245,13 @@
             message: `Permanently delete "${a['Title'] || 'this announcement'}"?`,
             confirmLabel: 'Delete Announcement',
             onConfirm: () => {
+              window.__lastLocalWriteAt = Date.now();
+              const delId = (typeof fbSafeDocId === 'function') ? fbSafeDocId(a, 'alerts', a._row || 0) : String(a['Alert ID'] || a.id || '');
+              if (delId && typeof window.magbMarkDeleted === 'function') window.magbMarkDeleted('alerts', delId);
               state.alerts = (state.alerts || []).filter((x) => x !== a);
               saveState();
-              if (window.magbDb && typeof window.magbFbIsLive === 'function' && window.magbFbIsLive() && typeof fbSafeDocId === 'function') {
-                const delId = fbSafeDocId(a, 'alerts', a._row || 0);
-                if (delId) window.magbDb.collection('alerts').doc(delId).delete().catch(() => {});
+              if (delId && window.magbDb && typeof window.magbFbIsLive === 'function' && window.magbFbIsLive()) {
+                window.magbDb.collection('alerts').doc(delId).delete().catch(() => {});
               }
               postSheetAction({ action: 'deleteRow', sheetName: 'Alerts', rowIndex: a._row || null, rowObj: a });
               renderExecAnnouncements();
