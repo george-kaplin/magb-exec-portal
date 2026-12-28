@@ -294,7 +294,9 @@
       'Auctions': 'auctions',
       'Vendors': 'vendors',
       'Storage Locations': 'storageLocations',
-      'Alerts': 'alerts'
+      'Alerts': 'alerts',
+      'Tasks': 'tasks',
+      'Event Feedback': 'feedback'
     };
 
     let _lastFbFailToastTs = 0;
@@ -332,6 +334,300 @@
         }
       }).catch(() => {});
     }
+
+    const MAGB_FB_FINANCE_COLS = new Set(['deposits', 'donations', 'disbursements', 'charities', 'dues', 'invoices', 'expenses']);
+    const MAGB_FB_TREASURER_EMAILS = new Set(['david@maghostbusters.com', 'josh@maghostbusters.com', 'davem@maghostbusters.com']);
+
+    function magbFbCurrentEmail_() {
+      try {
+        if (window.magbAuth && window.magbAuth.currentUser && window.magbAuth.currentUser.email) {
+          return String(window.magbAuth.currentUser.email).trim().toLowerCase();
+        }
+      } catch (_e) {}
+      try {
+        return String(window.currentUserEmail || localStorage.getItem('magb_exec_user_email') || '').trim().toLowerCase();
+      } catch (_e) {}
+      return '';
+    }
+
+    function magbFbIsTreasurer_() {
+      const em = magbFbCurrentEmail_();
+      if (em && MAGB_FB_TREASURER_EMAILS.has(em)) return true;
+      try { return !!(typeof isTreasurer === 'boolean' && isTreasurer); } catch (_e) { return false; }
+    }
+
+    function magbFbHasInlineDataUri_(obj) {
+      if (!obj || typeof obj !== 'object') return false;
+      for (const k of ['Photo', 'URL', 'Receipt', 'Image', 'dataUrl', 'base64Data']) {
+        if (typeof obj[k] === 'string' && obj[k].indexOf('data:') === 0) return true;
+      }
+      return false;
+    }
+
+    /**
+     * Phase 2 Firestore-First writer for Exec Portal Bucket A operational writes.
+     * Returns { ok: true, col, docId, source: 'firestore' } when written directly to Firestore,
+     * or { ok: false, reason } when the caller should fall back to Apps Script.
+     */
+    window.magbFbWriteFirst = async function(body) {
+      if (!window.magbDb || !body || !body.action) return { ok: false, reason: 'fb_unavailable' };
+      const act = body.action;
+      const now = new Date().toISOString();
+      const nowMs = Date.now();
+      const isTreas = magbFbIsTreasurer_();
+      try {
+        if (act === 'upsertRow' && body.sheetName && body.rowObj) {
+          const colName = MAGB_SHEET_TO_COL[body.sheetName];
+          if (!colName) return { ok: false, reason: 'unmapped_sheet' };
+          if (magbFbHasInlineDataUri_(body.rowObj) || body.photoFolder) {
+            return { ok: false, reason: 'has_binary_upload' };
+          }
+          // Non-treasurers may create new expenses, but cannot update existing finance rows directly
+          if (MAGB_FB_FINANCE_COLS.has(colName) && !isTreas) {
+            if (!(colName === 'expenses' && !body.rowIndex)) {
+              return { ok: false, reason: 'treasurer_only' };
+            }
+          }
+          const clean = fbCleanObject(body.rowObj);
+          clean._updatedAt = now;
+          const docId = fbSafeDocId(clean, colName, body.rowIndex || nowMs);
+          if (!docId) return { ok: false, reason: 'missing_doc_id' };
+          const colRef = window.magbDb.collection(colName);
+          await colRef.doc(docId).set(clean, { merge: true });
+          if (colName === 'docs') {
+            const normTitle = String(clean['Title'] || clean.title || '').trim().toLowerCase();
+            if (normTitle) {
+              colRef.get().then((snap) => {
+                snap.docs.forEach((d) => {
+                  if (d.id !== docId) {
+                    const dt = String((d.data() || {})['Title'] || (d.data() || {}).title || '').trim().toLowerCase();
+                    if (dt && dt === normTitle) colRef.doc(d.id).delete().catch(() => {});
+                  }
+                });
+              }).catch(() => {});
+            }
+          }
+          return { ok: true, col: colName, docId, source: 'firestore' };
+        }
+
+        if (act === 'deleteRow' && body.sheetName) {
+          const colName = MAGB_SHEET_TO_COL[body.sheetName];
+          if (!colName) return { ok: false, reason: 'unmapped_sheet' };
+          if (MAGB_FB_FINANCE_COLS.has(colName) && !isTreas) return { ok: false, reason: 'treasurer_only' };
+          const colRef = window.magbDb.collection(colName);
+          const docId = body.rowObj
+            ? fbSafeDocId(body.rowObj, colName, body.rowIndex || 0)
+            : (body.rowIndex ? `row_${body.rowIndex}` : '');
+          if (!docId) return { ok: false, reason: 'missing_doc_id' };
+          await colRef.doc(docId).delete();
+          if (colName === 'docs' && body.rowObj) {
+            const nt = String(body.rowObj['Title'] || body.rowObj.title || '').trim().toLowerCase();
+            if (nt) {
+              colRef.get().then((snap) => snap.docs.forEach((d) => {
+                const dt = String((d.data() || {})['Title'] || (d.data() || {}).title || '').trim().toLowerCase();
+                if (dt && dt === nt) colRef.doc(d.id).delete().catch(() => {});
+              })).catch(() => {});
+            }
+          }
+          return { ok: true, col: colName, docId, source: 'firestore' };
+        }
+
+        if (act === 'upsertRsvp' && body.eventName && body.memberName) {
+          const ev = String(body.eventName).trim();
+          const mn = String(body.memberName).trim();
+          await window.magbDb.collection('meta').doc('appConfig').set({
+            rsvps: { [ev]: { [mn]: body.status || '' } },
+            _updatedAt: now,
+            updatedAt: now
+          }, { merge: true });
+          return { ok: true, col: 'meta', docId: 'appConfig', source: 'firestore' };
+        }
+
+        if (act === 'saveAttendanceReconciliation' && body.eventName && Array.isArray(body.entries)) {
+          const ev = String(body.eventName).trim();
+          const rsvpMap = {};
+          body.entries.forEach((en) => {
+            const mn = String((en && (en.memberName || en.name)) || '').trim();
+            if (mn) rsvpMap[mn] = String((en && (en.status || en.attendance)) || 'Attended').trim();
+          });
+          await window.magbDb.collection('meta').doc('appConfig').set({
+            rsvps: { [ev]: rsvpMap },
+            _updatedAt: now,
+            updatedAt: now
+          }, { merge: true });
+          return { ok: true, col: 'meta', docId: 'appConfig', source: 'firestore' };
+        }
+
+        if (act === 'castPollVote' && body.memberName && (body.pollId || body.rowIndex)) {
+          const pid = String(body.pollId || ('row_' + body.rowIndex)).trim().replace(/[\/\s]+/g, '_');
+          const pollRef = window.magbDb.collection('polls').doc(pid);
+          const snap = await pollRef.get();
+          const existing = (snap.exists && snap.data()) || {};
+          let votesObj = {};
+          try {
+            votesObj = typeof existing['Votes JSON'] === 'string' && existing['Votes JSON'].trim()
+              ? JSON.parse(existing['Votes JSON'])
+              : (existing.votes && typeof existing.votes === 'object' ? Object.assign({}, existing.votes) : {});
+          } catch (_e) { votesObj = {}; }
+          votesObj[String(body.memberName).trim()] = body.choice || body.vote || '';
+          await pollRef.set({
+            'Votes JSON': JSON.stringify(votesObj),
+            votes: votesObj,
+            _updatedAt: now
+          }, { merge: true });
+          return { ok: true, col: 'polls', docId: pid, source: 'firestore' };
+        }
+
+        if (act === 'addFeedback' && body.text) {
+          const fbId = String(body.feedbackId || ('FB-' + nowMs)).trim().replace(/[\/\s]+/g, '_');
+          await window.magbDb.collection('feedback').doc(fbId).set({
+            'Feedback ID': fbId,
+            'Submitted At': now,
+            'Event Name': String(body.eventName || '').trim(),
+            'Author': String(body.author || body.memberName || magbFbCurrentEmail_() || 'Executive').trim(),
+            'Category': String(body.category || 'General').trim(),
+            'Text': String(body.text || '').trim(),
+            '_updatedAt': now
+          }, { merge: true });
+          return { ok: true, col: 'feedback', docId: fbId, source: 'firestore' };
+        }
+
+        if (act === 'upsertTask') {
+          const tObj = body.task || body.rowObj || body;
+          const rawId = String(tObj['Task ID'] || body.taskId || ('TSK-' + nowMs)).trim();
+          const safeTid = rawId.replace(/[\/\s]+/g, '_');
+          const clean = fbCleanObject(tObj);
+          delete clean.action; delete clean.token; delete clean.idToken;
+          clean['Task ID'] = rawId;
+          clean._updatedAt = now;
+          await window.magbDb.collection('tasks').doc(safeTid).set(clean, { merge: true });
+          return { ok: true, col: 'tasks', docId: safeTid, source: 'firestore' };
+        }
+
+        if (act === 'toggleTaskStatus' && body.taskId) {
+          const safeTid = String(body.taskId).trim().replace(/[\/\s]+/g, '_');
+          await window.magbDb.collection('tasks').doc(safeTid).set({
+            Status: body.status || 'Open',
+            _updatedAt: now
+          }, { merge: true });
+          return { ok: true, col: 'tasks', docId: safeTid, source: 'firestore' };
+        }
+
+        if (act === 'replyTask' && body.taskId && body.text) {
+          const safeTid = String(body.taskId).trim().replace(/[\/\s]+/g, '_');
+          const tRef = window.magbDb.collection('tasks').doc(safeTid);
+          const snap = await tRef.get();
+          const existing = (snap.exists && snap.data()) || {};
+          let replies = [];
+          try {
+            replies = Array.isArray(existing.Replies) ? existing.Replies.slice()
+              : (typeof existing['Replies JSON'] === 'string' && existing['Replies JSON'].trim() ? JSON.parse(existing['Replies JSON']) : []);
+          } catch (_e) { replies = []; }
+          replies.push({
+            at: now,
+            by: String(body.author || body.by || magbFbCurrentEmail_() || 'Executive').trim(),
+            text: String(body.text || '').trim()
+          });
+          await tRef.set({
+            'Replies JSON': JSON.stringify(replies),
+            Replies: replies,
+            _updatedAt: now
+          }, { merge: true });
+          return { ok: true, col: 'tasks', docId: safeTid, source: 'firestore' };
+        }
+
+        if (act === 'updateTaskDetails' && body.taskId) {
+          const safeTid = String(body.taskId).trim().replace(/[\/\s]+/g, '_');
+          const patch = fbCleanObject(body.updates || body.rowObj || body);
+          delete patch.action; delete patch.token; delete patch.idToken;
+          patch._updatedAt = now;
+          await window.magbDb.collection('tasks').doc(safeTid).set(patch, { merge: true });
+          return { ok: true, col: 'tasks', docId: safeTid, source: 'firestore' };
+        }
+
+        if (act === 'deleteTask' && body.taskId) {
+          const safeTid = String(body.taskId).trim().replace(/[\/\s]+/g, '_');
+          await window.magbDb.collection('tasks').doc(safeTid).delete();
+          return { ok: true, col: 'tasks', docId: safeTid, source: 'firestore' };
+        }
+
+        if (act === 'deleteTaskGroup' && body.groupId) {
+          const targetG = String(body.groupId).trim();
+          const batch = window.magbDb.batch();
+          let count = 0;
+          (state.tasks || []).forEach((t, idx) => {
+            if (String(t['Group ID'] || '').trim() === targetG) {
+              const docId = fbSafeDocId(t, 'tasks', idx);
+              if (docId) { batch.delete(window.magbDb.collection('tasks').doc(docId)); count++; }
+            }
+          });
+          if (count > 0) await batch.commit();
+          return { ok: true, col: 'tasks', deleted: count, source: 'firestore' };
+        }
+
+        if (act === 'saveMemberTileConfig' && body.toggles) {
+          await window.magbDb.collection('meta').doc('appConfig').set({
+            memberTileToggles: fbCleanObject(body.toggles),
+            _updatedAt: now,
+            updatedAt: now
+          }, { merge: true });
+          return { ok: true, col: 'meta', docId: 'appConfig', source: 'firestore' };
+        }
+
+        if (act === 'saveAppConfig' && body.config && typeof body.config === 'object') {
+          await window.magbDb.collection('meta').doc('appConfig').set({
+            config: fbCleanObject(body.config),
+            _updatedAt: now,
+            updatedAt: now
+          }, { merge: true });
+          return { ok: true, col: 'meta', docId: 'appConfig', source: 'firestore' };
+        }
+
+        if (act === 'savePipelineTemplate' && Array.isArray(body.steps)) {
+          await window.magbDb.collection('meta').doc('appConfig').set({
+            pipelineTemplate: fbCleanObject(body.steps),
+            _updatedAt: now,
+            updatedAt: now
+          }, { merge: true });
+          return { ok: true, col: 'meta', docId: 'appConfig', source: 'firestore' };
+        }
+
+        if (act === 'saveProjectOrder' && Array.isArray(body.order)) {
+          await window.magbDb.collection('meta').doc('appConfig').set({
+            projectOrder: fbCleanObject(body.order),
+            _updatedAt: now,
+            updatedAt: now
+          }, { merge: true });
+          return { ok: true, col: 'meta', docId: 'appConfig', source: 'firestore' };
+        }
+
+        if (act === 'saveBankBalance') {
+          if (!isTreas) return { ok: false, reason: 'treasurer_only' };
+          await window.magbDb.collection('meta').doc('appConfig').set({
+            bankBalance: fbCleanObject({ balance: body.balance, asOf: body.asOf || now, updatedBy: magbFbCurrentEmail_() }),
+            _updatedAt: now,
+            updatedAt: now
+          }, { merge: true });
+          return { ok: true, col: 'meta', docId: 'appConfig', source: 'firestore' };
+        }
+
+        if (act === 'approvePendingRecruit' && (body.recruitId || body.memberId || body.rowObj)) {
+          const rObj = body.rowObj || body.recruit || {};
+          const memId = String(body.memberId || rObj['Member ID'] || ('MBR-' + nowMs)).trim().replace(/[\/\s]+/g, '_');
+          const cleanMem = fbCleanObject(rObj);
+          cleanMem['Member ID'] = memId;
+          if (!cleanMem['Status']) cleanMem['Status'] = 'Active';
+          cleanMem._updatedAt = now;
+          await window.magbDb.collection('members').doc(memId).set(cleanMem, { merge: true });
+          return { ok: true, col: 'members', docId: memId, source: 'firestore' };
+        }
+
+        return { ok: false, reason: 'unsupported_action' };
+      } catch (err) {
+        console.warn('Firestore-first write failed, falling back to Apps Script:', act, err);
+        return { ok: false, reason: (err && (err.code || err.message)) || 'write_error' };
+      }
+    };
 
     window.magbFbDualWrite = function(body) {
       if (!window.magbDb || !body || !body.action) return;

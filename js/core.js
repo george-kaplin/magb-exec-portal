@@ -1,4 +1,4 @@
-    const APP_VERSION = 'v2.2.80';
+    const APP_VERSION = 'v2.2.81';
     const CURRENT_YEAR = String(new Date().getFullYear());
     document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
     (() => {
@@ -702,7 +702,36 @@
         } else {
           window.__lastLocalWriteAt = Date.now();
           if (window.__pendingPostSyncTimer) clearTimeout(window.__pendingPostSyncTimer);
-          if (!isReadOnlyAct && typeof window.magbFbDualWrite === 'function') {
+          const EXEC_FIRESTORE_FIRST_ACTIONS = new Set([
+            'upsertRow', 'deleteRow', 'upsertRsvp', 'saveAttendanceReconciliation',
+            'castPollVote', 'addFeedback', 'upsertTask', 'toggleTaskStatus',
+            'replyTask', 'updateTaskDetails', 'deleteTask', 'deleteTaskGroup',
+            'saveMemberTileConfig', 'saveAppConfig', 'savePipelineTemplate',
+            'saveProjectOrder', 'saveBankBalance', 'approvePendingRecruit'
+          ]);
+          const isFsFirstCandidate = Boolean(
+            !isReadOnlyAct &&
+            body &&
+            EXEC_FIRESTORE_FIRST_ACTIONS.has(body.action) &&
+            typeof window.magbFbWriteFirst === 'function' &&
+            window.magbDb
+          );
+          if (isFsFirstCandidate) {
+            const fsRes = await window.magbFbWriteFirst(body);
+            if (fsRes && fsRes.ok) {
+              if (lbl) lbl.textContent = 'Saved ✓';
+              // Non-blocking background mirror to Apps Script during transition so Google Sheet stays backed up
+              try {
+                fetch(syncUrl, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                  body: JSON.stringify(execIdToken ? Object.assign({}, body, { idToken: execIdToken }) : body),
+                  keepalive: true
+                }).catch(() => {});
+              } catch (_bgErr) {}
+              return { ok: true, source: 'firestore', col: fsRes.col, id: fsRes.docId || fsRes.id };
+            }
+          } else if (!isReadOnlyAct && typeof window.magbFbDualWrite === 'function') {
             try { window.magbFbDualWrite(body); } catch (_fbErr) { console.warn('Firestore dual-write error:', _fbErr); }
           }
           const resp = await fetch(syncUrl, {
