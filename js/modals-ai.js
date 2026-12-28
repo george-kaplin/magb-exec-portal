@@ -1735,19 +1735,19 @@
     document.getElementById('btn-close-settings').addEventListener('click', () => {
       document.getElementById('settings-modal').classList.add('hidden');
     });
-    document.getElementById('btn-toggle-sfx').addEventListener('click', () => {
+    document.getElementById('btn-toggle-sfx')?.addEventListener('click', () => {
       sfxEnabled = !sfxEnabled;
       try { localStorage.setItem(SFX_KEY, sfxEnabled ? '1' : '0'); } catch (e) {}
       updateSfxButton();
       if (sfxEnabled) play8BitBeep(784, 0.08);
     });
-    document.getElementById('btn-toggle-glitch').addEventListener('click', () => {
+    document.getElementById('btn-toggle-glitch')?.addEventListener('click', () => {
       glitchEnabled = !glitchEnabled;
       try { localStorage.setItem(GLITCH_KEY, glitchEnabled ? '1' : '0'); } catch (e) {}
       updateGlitchButton();
       if (sfxEnabled) play8BitBeep(glitchEnabled ? 880 : 440, 0.08);
     });
-    document.getElementById('btn-theme-default').addEventListener('click', () => applyTheme('default'));
+    document.getElementById('btn-theme-default')?.addEventListener('click', () => applyTheme('default'));
     // Nostromo skin retired (thank you for your service, xenomorph!)
     document.getElementById('btn-theme-synthwave')?.addEventListener('click', () => applyTheme('synthwave'));
     const LANG_KEY = 'magb_lang_v1';
@@ -1819,8 +1819,8 @@
       try { localStorage.setItem(LANG_KEY, currentLang); } catch (e) {}
     }
 
-    document.getElementById('btn-lang-en').addEventListener('click', () => applyLanguage('en'));
-    document.getElementById('btn-lang-sumerian').addEventListener('click', () => {
+    document.getElementById('btn-lang-en')?.addEventListener('click', () => applyLanguage('en'));
+    document.getElementById('btn-lang-sumerian')?.addEventListener('click', () => {
       applyLanguage('sumerian');
       if (sfxEnabled) play8BitBeep(330, 0.14);
     });

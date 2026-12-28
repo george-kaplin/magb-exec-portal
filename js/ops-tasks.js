@@ -1246,7 +1246,7 @@
           const nm = String(m['Full Name'] || '').trim();
           const role = String(m['Membership'] || '').trim();
           const added = selectedTaskAssignees.includes(nm) ? ' (added)' : '';
-          return `<option value="${escapeHtml(nm)}">${escapeHtml(nm)}${role === 'Executive' ? ' (Exec)' : ''}${added}</option>`;
+          return `<option value="${escapeHtml(nm)}">${escapeHtml(nm)}${role.toLowerCase() === 'executive' ? ' (Exec)' : ''}${added}</option>`;
         }).join('');
       }
       renderTaskAssigneeChips();
@@ -1567,6 +1567,9 @@
       }
       e.target.value = '';
       renderPendingTaskFiles();
+    });
+    document.getElementById('exec-task-compose-drawer')?.addEventListener('toggle', (e) => {
+      if (e.target && e.target.open) populateTaskDropdowns();
     });
     document.getElementById('task-assignee-select')?.addEventListener('change', (e) => {
       const nm = String(e.target.value || '').trim();

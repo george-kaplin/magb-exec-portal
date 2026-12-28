@@ -778,7 +778,7 @@
         updateFbAuthUI(user);
         if (isValidExecFbUser(user) && window.magbFbIsLive() && !window.__magbFbAutoLoaded) {
           window.__magbFbAutoLoaded = true;
-          document.getElementById('btn-fb-load-now')?.click();
+          if (typeof window.magbLoadFromFirestore === 'function') window.magbLoadFromFirestore({ silent: true });
         }
       });
       // Attempt silent bridge from existing Google ID token (if JWT, not opaque session token)
@@ -866,6 +866,7 @@
         if (typeof populateYearSelect === 'function') populateYearSelect();
         if (typeof render === 'function') render();
         else if (typeof renderAll === 'function') renderAll();
+        if (typeof populateTaskDropdowns === 'function') populateTaskDropdowns();
         if (!silent) {
           fbLog(`⚡ App refreshed directly from Firestore (${total} docs) in ${ms} ms!`, false);
           if (typeof showToast === 'function') showToast(`⚡ Loaded ${total} records from Firestore in ${ms} ms!`);
