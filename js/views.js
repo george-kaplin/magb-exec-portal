@@ -676,7 +676,8 @@
       container.innerHTML = '';
       if (evtSubTab === 'feedback') {
         const subHdr = document.createElement('div');
-        subHdr.className = 'flex flex-wrap items-center justify-between gap-2 bg-slate-900 border border-slate-800 px-4 py-2.5';
+        subHdr.className = 'col-span-full flex flex-wrap items-center justify-between gap-2 bg-slate-900 border border-slate-800 px-4 py-2.5';
+        subHdr.style.gridColumn = '1 / -1';
         subHdr.innerHTML = '<span class="text-xs text-slate-300">Member comments &amp; executive feedback grouped by event (closed by default).</span><button id="btn-ai-fb-summary" type="button" class="px-3 py-1 rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-xs shrink-0">✨ AI Feedback Summary</button>';
         container.appendChild(subHdr);
         subHdr.querySelector('#btn-ai-fb-summary')?.addEventListener('click', openAiFeedbackSummaryModal);
@@ -1077,8 +1078,9 @@
       const getPastParent = (nAdd = 1) => {
         if (!pastDrawer) {
           const det = document.createElement('details');
-          det.className = 'bg-slate-900/70 border border-slate-800 rounded-xl p-3 mt-2';
-          det.innerHTML = `<summary class="cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-bold text-slate-300"><span>📁 Past / Completed Events (<span data-past-cnt>0</span>)</span><span class="text-[11px] font-normal text-slate-400">Tap to expand</span></summary><div class="space-y-3 mt-3" data-past-body></div>`;
+          det.className = 'col-span-full bg-slate-900/70 border border-slate-800 rounded-xl p-3 mt-2';
+          det.style.gridColumn = '1 / -1';
+          det.innerHTML = `<summary class="cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-bold text-slate-300"><span>📁 Past / Completed Events (<span data-past-cnt>0</span>)</span><span class="text-[11px] font-normal text-slate-400">Tap to expand</span></summary><div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch mt-3" data-past-body></div>`;
           pastDrawer = det;
         }
         pastCount += nAdd;
