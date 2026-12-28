@@ -1445,20 +1445,170 @@
     `;
   };
 
+  function _magbNormFirstLast_(raw) {
+    const parts = String(raw || '').trim().toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) return parts[0] + ' ' + parts[parts.length - 1];
+    return parts[0] || '';
+  }
+
+  function _magbBuildUsageAnalyticsFromFirestore_(docs, days) {
+    const cutoffMs = days > 0 ? (Date.now() - days * 86400 * 1000) : 0;
+    const st = (typeof getLiveState === 'function') ? getLiveState() : {};
+    const membersRaw = Array.isArray(st.members) ? st.members : [];
+    const rosterMembers = [];
+    const emailToName = {};
+    const nameLowerMap = {};
+    const firstLastMap = {};
+    membersRaw.forEach((row) => {
+      const mName = String(row['Full Name'] || row['Name'] || row.name || '').trim();
+      if (!mName) return;
+      const status = String(row['Status'] || row.status || 'Active').trim();
+      const stLow = status.toLowerCase();
+      if (stLow.indexOf('inactive') >= 0 || stLow.indexOf('retired') >= 0 || stLow.indexOf('former') >= 0 || stLow.indexOf('archived') >= 0) return;
+      const role = String(row['Operational Role'] || row['Role'] || row.role || 'Member').trim();
+      const em1 = String(row['Email Address'] || row['Email'] || row.email || '').trim().toLowerCase();
+      const em2 = String(row['Secondary Email'] || row.secondaryEmail || '').trim().toLowerCase();
+      if (em1) emailToName[em1] = mName;
+      if (em2) emailToName[em2] = mName;
+      nameLowerMap[mName.toLowerCase()] = mName;
+      const fl = _magbNormFirstLast_(mName);
+      if (fl) firstLastMap[fl] = mName;
+      rosterMembers.push({ name: mName, role: role || 'Member', status: status || 'Active', email: em1 || em2 || '' });
+    });
+
+    const userStats = {};
+    const tabCounts = {};
+    const versionCounts = {};
+    const recentSessions = [];
+    let execSessions = 0;
+    let memberSessions = 0;
+    let totalDurationSec = 0;
+
+    docs.forEach((vr) => {
+      if (!vr) return;
+      const rawMs = Number(vr.lastSeenMs) || Date.parse(vr.lastSeenAt || vr._updatedAt || vr.startedAt || '') || 0;
+      if (cutoffMs > 0 && rawMs && rawMs < cutoffMs) return;
+      const app = String(vr.app || 'Unknown').trim();
+      const isMemberApp = app.toLowerCase().indexOf('member') >= 0;
+      const rawUser = String(vr.name || vr.user || vr.email || 'Anonymous Crew').trim() || 'Anonymous Crew';
+      const rawLow = rawUser.toLowerCase();
+      const emLow = String(vr.email || '').trim().toLowerCase();
+      const fl = _magbNormFirstLast_(rawUser);
+      const canonical = (emLow && emailToName[emLow]) || emailToName[rawLow] || nameLowerMap[rawLow] || (fl && firstLastMap[fl]) || rawUser;
+      const dur = Math.max(0, Math.round(Number(vr.durationSec) || 0));
+      const tabsStr = String(vr.tabs || '').trim();
+      const ver = String(vr.version || 'Unknown').trim() || 'Unknown';
+      const lastIso = rawMs ? new Date(rawMs).toISOString() : '';
+
+      if (isMemberApp) memberSessions++;
+      else execSessions++;
+      totalDurationSec += dur;
+      versionCounts[ver] = (versionCounts[ver] || 0) + 1;
+
+      if (!userStats[canonical]) {
+        userStats[canonical] = { name: canonical, execSessions: 0, memberSessions: 0, totalSessions: 0, totalDurationSec: 0, lastSeenMs: 0, lastSeenIso: '', versions: {}, tabs: {} };
+      }
+      const us = userStats[canonical];
+      us.totalSessions++;
+      if (isMemberApp) us.memberSessions++;
+      else us.execSessions++;
+      us.totalDurationSec += dur;
+      if (rawMs >= us.lastSeenMs) { us.lastSeenMs = rawMs; us.lastSeenIso = lastIso; }
+      us.versions[ver] = (us.versions[ver] || 0) + 1;
+      if (tabsStr) {
+        tabsStr.split(',').forEach((t) => {
+          const k = t.trim();
+          if (!k) return;
+          tabCounts[k] = (tabCounts[k] || 0) + 1;
+          us.tabs[k] = (us.tabs[k] || 0) + 1;
+        });
+      }
+      recentSessions.push({ tsMs: rawMs, lastSeenIso: lastIso, app, user: canonical, durationSec: dur, tabs: tabsStr, version: ver });
+    });
+
+    const activeLowerSet = {};
+    const activeUsers = Object.keys(userStats).map((k) => {
+      activeLowerSet[k.toLowerCase()] = true;
+      const u = userStats[k];
+      const topVers = Object.keys(u.versions).sort((a, b) => u.versions[b] - u.versions[a]);
+      const topTabList = Object.keys(u.tabs).sort((a, b) => u.tabs[b] - u.tabs[a]).slice(0, 3);
+      return { name: u.name, execSessions: u.execSessions, memberSessions: u.memberSessions, totalSessions: u.totalSessions, totalDurationSec: u.totalDurationSec, lastSeenMs: u.lastSeenMs, lastSeenIso: u.lastSeenIso, latestVersion: topVers[0] || '', topTabs: topTabList };
+    }).sort((a, b) => (b.lastSeenMs - a.lastSeenMs) || (b.totalSessions - a.totalSessions));
+
+    let matchedRosterCount = 0;
+    const inactiveMembers = [];
+    rosterMembers.forEach((rm) => {
+      if (activeLowerSet[rm.name.toLowerCase()]) matchedRosterCount++;
+      else inactiveMembers.push(rm);
+    });
+    inactiveMembers.sort((a, b) => a.name.localeCompare(b.name));
+
+    const totalSessions = execSessions + memberSessions;
+    const totalActiveMembers = rosterMembers.length;
+    const adoptionPct = totalActiveMembers ? Math.round((matchedRosterCount / totalActiveMembers) * 100) : 0;
+    const topTabs = Object.keys(tabCounts).map((k) => ({ name: k, count: tabCounts[k] })).sort((a, b) => b.count - a.count).slice(0, 10);
+    const versions = Object.keys(versionCounts).map((k) => ({ version: k, count: versionCounts[k] })).sort((a, b) => b.count - a.count).slice(0, 8);
+    recentSessions.sort((a, b) => b.tsMs - a.tsMs);
+
+    return {
+      ok: true,
+      source: 'Firestore',
+      days,
+      generatedAt: new Date().toISOString(),
+      totalSessions,
+      execSessions,
+      memberSessions,
+      totalDurationSec,
+      avgDurationSec: totalSessions ? Math.round(totalDurationSec / totalSessions) : 0,
+      totalActiveMembers,
+      matchedRosterCount,
+      adoptionPct,
+      activeUsers,
+      inactiveMembers,
+      topTabs,
+      versions,
+      recentSessions: recentSessions.slice(0, 20)
+    };
+  }
+
   window.magbLoadUsageAnalytics = async function(btn) {
     const daysEl = document.getElementById('v2-usage-days');
     const days = daysEl ? Number(daysEl.value) : (window._magbUsageAnalyticsDays != null ? Number(window._magbUsageAnalyticsDays) : 30);
     window._magbUsageAnalyticsDays = days;
     const statusEl = document.getElementById('v2-usage-status');
     if (btn) { btn.disabled = true; btn.textContent = '⏳ Loading...'; }
-    if (statusEl) statusEl.textContent = 'Fetching Usage Log...';
+    if (statusEl) statusEl.textContent = 'Reading Firestore usageLog...';
+    const t0 = performance.now ? performance.now() : Date.now();
     try {
+      if (window.magbDb) {
+        try {
+          const snap = await window.magbDb.collection('usageLog').get();
+          const docs = [];
+          snap.forEach((d) => docs.push(d.data() || {}));
+          if (docs.length > 0) {
+            const res = _magbBuildUsageAnalyticsFromFirestore_(docs, days);
+            const ms = Math.round((performance.now ? performance.now() : Date.now()) - t0);
+            window._magbUsageAnalyticsCache = res;
+            const bodyEl = document.getElementById('v2-usage-analytics-body');
+            if (bodyEl) bodyEl.innerHTML = window._magbRenderUsageAnalyticsBody();
+            const stAfter = document.getElementById('v2-usage-status');
+            if (stAfter) stAfter.textContent = `Firestore · ${ms}ms · ${docs.length} sessions`;
+            return;
+          }
+        } catch (fsErr) {
+          console.warn('Firestore usageLog read failed, falling back to Sheet:', fsErr);
+        }
+      }
+      if (statusEl) statusEl.textContent = 'Falling back to Sheet Usage Log...';
       if (typeof postSheetAction !== 'function') throw new Error('Backend sync not available.');
       const res = await postSheetAction({ action: 'getUsageAnalytics', days });
       if (!res || res.ok === false) throw new Error((res && res.error) || 'Failed to load analytics.');
+      res.source = 'Sheet Fallback';
       window._magbUsageAnalyticsCache = res;
       const bodyEl = document.getElementById('v2-usage-analytics-body');
       if (bodyEl) bodyEl.innerHTML = window._magbRenderUsageAnalyticsBody();
+      const stAfter = document.getElementById('v2-usage-status');
+      if (stAfter) stAfter.textContent = 'Sheet fallback';
     } catch (err) {
       if (statusEl) statusEl.textContent = 'Error: ' + (err && err.message ? err.message : String(err));
       if (btn) { btn.disabled = false; btn.textContent = '🔄 Retry'; }
@@ -2072,7 +2222,7 @@
             </div>
           </div>
           <div class="home-footer-meta">
-            <span>MAGB Executive Portal v2.2.79 • 5 Skins • Native Pixel Scaling</span>
+            <span>MAGB Executive Portal v2.2.80 • 5 Skins • Native Pixel Scaling</span>
             <span style="display:inline-flex;align-items:center;gap:8px;"><span>501(c)(3) Nonprofit</span><span style="opacity:0.4;">•</span><button type="button" class="v2-bug-link" onclick="window.magbV2OpenBugModal()" title="Report a bug to the app team"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.3 3.8 1.9 3.8 4"/></svg>Report a bug</button></span>
           </div>
         </div>
@@ -2845,7 +2995,7 @@
     }
   };
 
-  // --- Discreet Bug Report Modal (v2.2.79) ---
+  // --- Discreet Bug Report Modal (v2.2.80) ---
   window.magbV2OpenBugModal = () => {
     const existing = document.getElementById('v2-bug-modal');
     if (existing) existing.remove();
@@ -2956,7 +3106,7 @@
         action: 'reportAppBug',
         description: desc,
         appName: 'MAGB Executive Portal',
-        version: 'v2.2.79',
+        version: 'v2.2.80',
         skin: v2.skin,
         activeTile: v2.activeTile ? `${v2.activeTile} (sub ${v2.activeSubTab})` : 'Home',
         reporterName: (typeof getSignedInExecName === 'function' ? getSignedInExecName() : '') || role.email || 'Exec User',

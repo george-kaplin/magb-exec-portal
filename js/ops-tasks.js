@@ -960,21 +960,8 @@
     let execUsageLastTick = 0;
     let execUsageTimer = null;
 
-    function sendExecUsagePing(useBeacon = false) {
-      if (!navigator.onLine) return;
+    function sendExecUsagePingLegacy_(payloadObj, useBeacon) {
       if (!isAppsScriptHost() && (!syncUrl || !execIdToken || isExecTokenExpired(execIdToken))) return;
-      if (execUsageLastTick && document.visibilityState === 'visible') {
-        execUsageActiveSec += Math.min(300, Math.max(0, Math.round((Date.now() - execUsageLastTick) / 1000)));
-      }
-      execUsageLastTick = Date.now();
-      const payloadObj = {
-        action: 'logUsage',
-        sessionId: execUsageSessionId,
-        durationSec: execUsageActiveSec,
-        tabs: Array.from(usageVisitedTabs).join(', '),
-        version: APP_VERSION,
-        idToken: execIdToken || ''
-      };
       try {
         if (isAppsScriptHost()) {
           google.script.run.handleExecMutation(payloadObj);
@@ -989,6 +976,52 @@
           }).catch(() => {});
         }
       } catch (e) {}
+    }
+
+    function sendExecUsagePing(useBeacon = false) {
+      if (!navigator.onLine) return;
+      if (execUsageLastTick && document.visibilityState === 'visible') {
+        execUsageActiveSec += Math.min(300, Math.max(0, Math.round((Date.now() - execUsageLastTick) / 1000)));
+      }
+      execUsageLastTick = Date.now();
+      const nowIso = new Date().toISOString();
+      const nowMs = Date.now();
+      let execEmail = '';
+      try { execEmail = String(window.currentUserEmail || localStorage.getItem('magb_exec_user_email') || '').trim().toLowerCase(); } catch (_e) {}
+      const tabsStr = Array.from(usageVisitedTabs).join(', ');
+      const payloadObj = {
+        action: 'logUsage',
+        sessionId: execUsageSessionId,
+        durationSec: execUsageActiveSec,
+        tabs: tabsStr,
+        version: APP_VERSION,
+        idToken: execIdToken || ''
+      };
+      // Phase 1: Firestore-first usageLog write (fallback to Apps Script if SDK unavailable or rules not yet deployed)
+      if (!useBeacon && window.magbDb && execEmail) {
+        const ua = (navigator && navigator.userAgent) ? String(navigator.userAgent).slice(0, 120) : '';
+        const fsDoc = {
+          app: 'Executive Portal',
+          user: execEmail,
+          email: execEmail,
+          sessionId: execUsageSessionId,
+          durationSec: execUsageActiveSec,
+          tabs: tabsStr,
+          version: APP_VERSION,
+          device: ua,
+          startedAt: new Date(execUsageStartedAt || nowMs).toISOString(),
+          lastSeenAt: nowIso,
+          lastSeenMs: nowMs,
+          _updatedAt: nowIso
+        };
+        try {
+          window.magbDb.collection('usageLog').doc(execUsageSessionId).set(fsDoc, { merge: true }).catch(() => {
+            sendExecUsagePingLegacy_(payloadObj, false);
+          });
+          return;
+        } catch (_e) {}
+      }
+      sendExecUsagePingLegacy_(payloadObj, useBeacon);
     }
 
     function startExecUsageTracking() {

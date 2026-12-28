@@ -1,4 +1,4 @@
-    const APP_VERSION = 'v2.2.79';
+    const APP_VERSION = 'v2.2.80';
     const CURRENT_YEAR = String(new Date().getFullYear());
     document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
     (() => {
