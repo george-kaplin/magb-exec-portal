@@ -2772,13 +2772,42 @@
                 if (payload && payload.email) greetEmail = payload.email;
               }
             } catch (e) {}
+            const emailLow = String(greetEmail || '').trim().toLowerCase();
+            const isDomainOk = emailLow.endsWith('@maghostbusters.com');
             const stEl = document.getElementById('exec-login-status');
             if (stEl) {
               stEl.textContent = greetEmail ? `Signed in as ${greetEmail} — loading dashboard...` : 'Signed in — loading dashboard...';
               stEl.classList.remove('hidden');
             }
             document.getElementById('g_id_signin_wrap')?.classList.add('hidden');
-            flushExecOfflineQueue().then(() => syncFromSheet(false));
+            if (isDomainOk) {
+              window.currentUserEmail = emailLow;
+              try { localStorage.setItem('magb_exec_user_email', emailLow); } catch (_e) {}
+              const syncLbl = document.getElementById('sync-status-label');
+              if (syncLbl) syncLbl.textContent = 'Syncing...';
+              try {
+                const cachedSnap = (typeof loadExecOfflineSnapshot === 'function') ? loadExecOfflineSnapshot() : null;
+                if (cachedSnap && typeof applyExecOfflineSnapshot === 'function' && applyExecOfflineSnapshot(cachedSnap)) {
+                  hideExecLoginGate();
+                } else {
+                  const authBadge = document.getElementById('exec-auth-badge');
+                  if (authBadge) {
+                    authBadge.textContent = '🔒 ' + emailLow;
+                    authBadge.classList.remove('hidden');
+                  }
+                }
+              } catch (_snapErr) {}
+              // Bridge Google JWT into Firebase Auth immediately for fast Firestore parallel load
+              try {
+                if (window.magbAuth && typeof firebase !== 'undefined' && firebase.auth && firebase.auth.GoogleAuthProvider) {
+                  const fbCred = firebase.auth.GoogleAuthProvider.credential(resp.credential);
+                  window.magbAuth.signInWithCredential(fbCred).catch((fbErr) => console.warn('Firebase Auth bridge failed:', fbErr));
+                }
+              } catch (_fbBridgeErr) {}
+            }
+            // Run offline queue flush and Sheet sync in parallel (syncFromSheet still enforces UNAUTHORIZED lockout)
+            flushExecOfflineQueue().catch(() => {});
+            syncFromSheet(false);
           }
         }
       });
