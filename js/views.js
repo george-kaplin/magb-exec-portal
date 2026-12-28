@@ -1898,7 +1898,7 @@
               tone: 'warning',
               onConfirm: () => {
                 const disb = {
-                  'Disbursement ID': 'DSB-' + Date.now().toString().slice(-4),
+                  'Disbursement ID': 'DSB-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).slice(2, 5).toUpperCase(),
                   'Date': exp['Expense Date'] || '',
                   'Charity Name': exp['Vendor / Payee'] || 'Charity',
                   'Amount': exp['Amount'] || '0',
@@ -2551,7 +2551,7 @@
             row.querySelector('button').addEventListener('click', () => {
               m['Dues Paid'] = toggleMemberDuesYear(m['Dues Paid'], duesYearCheck, true);
               const newDue = {
-                'Dues ID': 'DUE-' + Date.now().toString().slice(-5),
+                'Dues ID': 'DUE-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).slice(2, 5).toUpperCase(),
                 'Payment Date': new Date().toISOString().slice(0, 10),
                 'Member Name': m['Full Name'],
                 'Payer Email': m['Email Address'] || '',

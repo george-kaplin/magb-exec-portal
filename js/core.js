@@ -720,11 +720,17 @@
             (typeof body.rowObj['URL'] === 'string' && body.rowObj['URL'].indexOf('data:') === 0)
           ));
           const isFbLiveNow = Boolean(typeof window.magbFbIsLive === 'function' && window.magbFbIsLive());
-          if (!isReadOnlyAct && (!isFbLiveNow || isDocGen || hasInlineMedia)) {
+          if (isDocGen || hasInlineMedia) window.__pendingPostSyncNeedsForce = true;
+          const needsForceSync = Boolean(window.__pendingPostSyncNeedsForce);
+          if (!isReadOnlyAct && (!isFbLiveNow || needsForceSync)) {
             const syncDelay = isDocGen ? 6500 : (hasInlineMedia ? 2500 : 4500);
             if (hasInlineMedia && lbl) lbl.textContent = 'Syncing photo...';
             window.__pendingPostSyncTimer = setTimeout(() => {
-              if (Date.now() - (window.__lastLocalWriteAt || 0) >= (hasInlineMedia ? 2000 : 4000)) syncFromSheet(false);
+              const forceNow = Boolean(window.__pendingPostSyncNeedsForce);
+              if (forceNow || Date.now() - (window.__lastLocalWriteAt || 0) >= 4000) {
+                window.__pendingPostSyncNeedsForce = false;
+                syncFromSheet(false);
+              }
             }, syncDelay);
           }
           return parsed || { ok: true };

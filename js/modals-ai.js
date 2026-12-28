@@ -525,7 +525,7 @@
               if (ddCfg.key === '__locations__') {
                 if (!state.locations.includes(newVal)) {
                   state.locations.push(newVal);
-                  postSheetAction({ action: 'upsertRow', sheetName: 'Storage Locations', rowIndex: null, rowObj: { 'Location ID': 'LOC-' + Date.now().toString().slice(-4), 'Location Name': newVal } });
+                  postSheetAction({ action: 'upsertRow', sheetName: 'Storage Locations', rowIndex: null, rowObj: { 'Location ID': 'LOC-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).slice(2, 5).toUpperCase(), 'Location Name': newVal } });
                 }
               } else {
                 if (!Array.isArray(state.dropdowns[ddCfg.key])) state.dropdowns[ddCfg.key] = [];
@@ -1013,7 +1013,7 @@
             v = typedNew;
             if (el.dataset.col === 'Storage Location' && !state.locations.includes(typedNew)) {
               state.locations.push(typedNew);
-              postSheetAction({ action: 'upsertRow', sheetName: 'Storage Locations', rowIndex: null, rowObj: { 'Location ID': 'LOC-' + Date.now().toString().slice(-4), 'Location Name': typedNew } });
+              postSheetAction({ action: 'upsertRow', sheetName: 'Storage Locations', rowIndex: null, rowObj: { 'Location ID': 'LOC-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).slice(2, 5).toUpperCase(), 'Location Name': typedNew } });
               refreshDatalists();
             }
           } else {
@@ -1132,7 +1132,7 @@
         }
         if (!state.locations.includes(customLoc)) {
           state.locations.push(customLoc);
-          postSheetAction({ action: 'upsertRow', sheetName: 'Storage Locations', rowIndex: null, rowObj: { 'Location ID': 'LOC-' + Date.now().toString().slice(-4), 'Location Name': customLoc } });
+          postSheetAction({ action: 'upsertRow', sheetName: 'Storage Locations', rowIndex: null, rowObj: { 'Location ID': 'LOC-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).slice(2, 5).toUpperCase(), 'Location Name': customLoc } });
         }
         refreshDatalists();
         if (newLocInp) newLocInp.value = '';
@@ -1538,15 +1538,15 @@
         if (amt <= 0) continue;
         const dt = tx.date || TODAY_ISO;
         if (tx.type === 'expense') {
-          const row = { 'Expense ID': 'EXP-AI-' + Date.now().toString().slice(-4) + imported, 'Expense Date': dt, 'Vendor / Payee': tx.name || 'Vendor', 'Category': tx.category || 'Other', 'Purpose / Event Description': tx.notes || 'Imported from statement', 'Amount': amt.toFixed(2), 'Payment Method': 'Rockland Trust **6440' };
+          const row = { 'Expense ID': 'EXP-AI-' + Date.now().toString(36).toUpperCase() + '-' + imported + '-' + Math.random().toString(36).slice(2, 4).toUpperCase(), 'Expense Date': dt, 'Vendor / Payee': tx.name || 'Vendor', 'Category': tx.category || 'Other', 'Purpose / Event Description': tx.notes || 'Imported from statement', 'Amount': amt.toFixed(2), 'Payment Method': 'Rockland Trust **6440' };
           state.expenses.unshift(row);
           postSheetAction({ action: 'upsertRow', sheetName: 'Expenses', rowIndex: null, rowObj: row });
         } else if (tx.type === 'deposit') {
-          const row = { 'Deposit ID': 'DEP-AI-' + Date.now().toString().slice(-4) + imported, 'Date': dt, 'Year': dt.slice(0, 4), 'Source': tx.name || 'Deposit', 'Channel': tx.category || 'Other', 'Account': 'Rockland Trust **6440', 'Amount': amt.toFixed(2), 'Notes': tx.notes || 'Imported from statement' };
+          const row = { 'Deposit ID': 'DEP-AI-' + Date.now().toString(36).toUpperCase() + '-' + imported + '-' + Math.random().toString(36).slice(2, 4).toUpperCase(), 'Date': dt, 'Year': dt.slice(0, 4), 'Source': tx.name || 'Deposit', 'Channel': tx.category || 'Other', 'Account': 'Rockland Trust **6440', 'Amount': amt.toFixed(2), 'Notes': tx.notes || 'Imported from statement' };
           state.deposits.unshift(row);
           postSheetAction({ action: 'upsertRow', sheetName: 'Bank Deposits', rowIndex: null, rowObj: row });
         } else if (tx.type === 'dues') {
-          const row = { 'Dues ID': 'DUE-AI-' + Date.now().toString().slice(-4) + imported, 'Member Name': tx.name || 'Zeffy Payer', 'Payer Email': tx.email || '', 'Dues Year': dt.slice(0, 4), 'Amount': amt.toFixed(2), 'Payment Date': dt, 'Payment Method': 'Zeffy', 'Match Status': 'Unmatched', 'Notes': tx.notes || 'Imported from Zeffy statement' };
+          const row = { 'Dues ID': 'DUE-AI-' + Date.now().toString(36).toUpperCase() + '-' + imported + '-' + Math.random().toString(36).slice(2, 4).toUpperCase(), 'Member Name': tx.name || 'Zeffy Payer', 'Payer Email': tx.email || '', 'Dues Year': dt.slice(0, 4), 'Amount': amt.toFixed(2), 'Payment Date': dt, 'Payment Method': 'Zeffy', 'Match Status': 'Unmatched', 'Notes': tx.notes || 'Imported from Zeffy statement' };
           state.dues.unshift(row);
           postSheetAction({ action: 'upsertRow', sheetName: 'Membership Dues', rowIndex: null, rowObj: row });
         } else {
@@ -1624,7 +1624,7 @@
       if (!val) return;
       if (!state.locations.includes(val)) {
         state.locations.push(val);
-        postSheetAction({ action: 'upsertRow', sheetName: 'Storage Locations', rowIndex: null, rowObj: { 'Location ID': 'LOC-' + Date.now().toString().slice(-4), 'Location Name': val } });
+        postSheetAction({ action: 'upsertRow', sheetName: 'Storage Locations', rowIndex: null, rowObj: { 'Location ID': 'LOC-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).slice(2, 5).toUpperCase(), 'Location Name': val } });
       }
       refreshDatalists();
       const sel = document.getElementById('split-target-loc');

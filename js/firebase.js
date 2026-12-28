@@ -661,8 +661,7 @@
         let token = '';
         try {
           if (typeof firebase !== 'undefined' && firebase.messaging) {
-            const swReg = await navigator.serviceWorker.register('./firebase-messaging-sw.js');
-            await navigator.serviceWorker.ready;
+            const swReg = await navigator.serviceWorker.register('./firebase-messaging-sw.js', { scope: './firebase-cloud-messaging-push-scope' });
             const messaging = firebase.messaging();
             token = await messaging.getToken({
               vapidKey: MAGB_FCM_VAPID_KEY,
@@ -676,7 +675,7 @@
                 app: 'exec',
                 token: token,
                 updatedAt: new Date().toISOString()
-              }, { merge: true }).catch(() => {});
+              }, { merge: true }).catch((e) => console.warn('FCM token save failed:', e));
             }
             if (!window._magbFcmListenerAttached) {
               window._magbFcmListenerAttached = true;
