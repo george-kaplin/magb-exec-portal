@@ -636,8 +636,8 @@
     function populateYearSelect() {
       const sel = document.getElementById('event-year-select');
       const years = new Set([CURRENT_YEAR, NEXT_YEAR]);
-      state.events.forEach((e) => {
-        const d = e['Start Date'] || '';
+      (Array.isArray(state.events) ? state.events : []).forEach((e) => {
+        const d = normIsoDate(e && e['Start Date']) || String((e && e['Start Date']) || '');
         if (d.length >= 4) years.add(d.slice(0, 4));
       });
       const sorted = Array.from(years).sort();
@@ -651,7 +651,7 @@
         ? state.events.filter((e) => { const ed = normIsoDate(e['End Date'] || e['Start Date']); return !ed || ed >= TODAY_ISO; })
         : state.events;
       if (eventYear !== 'ALL') {
-        list = list.filter((e) => !e['Start Date'] || e['Start Date'].startsWith(eventYear));
+        list = list.filter((e) => { const sd = normIsoDate(e && e['Start Date']) || String((e && e['Start Date']) || ''); return !sd || sd.startsWith(eventYear); });
       }
       if (q) {
         list = list.filter((e) =>
@@ -722,13 +722,15 @@
       }
 
       const renderEventCard = (evt, targetParent) => {
+        try {
         const title = evt['Event Name'] || 'Untitled Event';
         const addrParts = [evt['Street Address'], evt['City'], evt['State']].filter(Boolean).join(', ');
         const cityState = [evt['City'], evt['State']].filter(Boolean).join(', ');
         const loc = [evt['Venue'], cityState || evt['Location']].filter(Boolean).join(' • ') || 'Location TBD';
         const fullLoc = [evt['Venue'], addrParts || evt['Location']].filter(Boolean).join(', ') || 'Location TBD';
         const mapLoc = [evt['Venue'], addrParts || evt['Location']].filter(Boolean).join(', ') || 'Massachusetts';
-        const entries = state.rsvps[title] || [];
+        const _rsvpMap = (state.rsvps && typeof state.rsvps === 'object') ? state.rsvps : {};
+        const entries = Array.isArray(_rsvpMap[title]) ? _rsvpMap[title] : [];
         const going = entries.filter((r) => r.status === 'Yes' || r.status === 'Tentative');
 
         const card = document.createElement('article');
@@ -1061,6 +1063,13 @@
           });
         }
         targetParent.appendChild(card);
+        } catch (cardErr) {
+          console.error('renderEventCard failed:', evt && evt['Event Name'], cardErr);
+          const errCard = document.createElement('article');
+          errCard.className = 'bg-red-950/50 border border-red-500/50 rounded-2xl p-4 text-xs text-red-200 space-y-1';
+          errCard.innerHTML = `<div class="font-bold text-red-100">⚠ Could not render: ${escapeHtml((evt && evt['Event Name']) || 'Untitled Event')}</div><div class="text-red-300">${escapeHtml(cardErr && cardErr.message ? cardErr.message : String(cardErr))}</div>`;
+          targetParent.appendChild(errCard);
+        }
       };
 
       let pastDrawer = null;

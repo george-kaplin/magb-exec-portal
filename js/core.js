@@ -1,4 +1,4 @@
-    const APP_VERSION = 'v2.2.86';
+    const APP_VERSION = 'v2.2.87';
     const CURRENT_YEAR = String(new Date().getFullYear());
     document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
     (() => {
@@ -351,7 +351,7 @@
 
 
     function buildCalUrl(title, isoDate, location) {
-      const d = (isoDate || '').replace(/-/g, '');
+      const d = (normIsoDate(isoDate) || String(isoDate || '')).replace(/-/g, '');
       const datesParam = d.length === 8 ? `&dates=${d}/${d}` : '';
       return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title || 'MAGB Event')}${datesParam}&location=${encodeURIComponent(location || '')}`;
     }
@@ -362,8 +362,10 @@
 
     function formatDate(iso) {
       if (!iso) return 'Date TBD';
-      const p = iso.split('-');
-      if (p.length !== 3) return iso;
+      const s = normIsoDate(iso) || String(iso || '').trim();
+      if (!s) return 'Date TBD';
+      const p = s.split('-');
+      if (p.length !== 3) return s;
       const d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
       return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
     }
