@@ -2762,11 +2762,10 @@
         client_id: execOAuthClientId,
         callback: (resp) => {
           if (resp && resp.credential) {
-            saveExecToken(resp.credential, 0);
             document.getElementById('exec-login-error')?.classList.add('hidden');
             let greetEmail = '';
             try {
-              const parts = String(execIdToken).split('.');
+              const parts = String(resp.credential).split('.');
               if (parts.length >= 2) {
                 const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
                 if (payload && payload.email) greetEmail = payload.email;
@@ -2774,6 +2773,18 @@
             } catch (e) {}
             const emailLow = String(greetEmail || '').trim().toLowerCase();
             const isDomainOk = emailLow.endsWith('@maghostbusters.com');
+            if (!isDomainOk) {
+              saveExecToken('', 0);
+              const errEl = document.getElementById('exec-login-error');
+              if (errEl) {
+                errEl.textContent = `Unauthorized account: ${greetEmail || 'unknown'}. Please sign in with an @maghostbusters.com account.`;
+                errEl.classList.remove('hidden');
+              }
+              document.getElementById('exec-login-status')?.classList.add('hidden');
+              document.getElementById('g_id_signin_wrap')?.classList.remove('hidden');
+              return;
+            }
+            saveExecToken(resp.credential, 0);
             const stEl = document.getElementById('exec-login-status');
             if (stEl) {
               stEl.textContent = greetEmail ? `Signed in as ${greetEmail} — loading dashboard...` : 'Signed in — loading dashboard...';
@@ -2929,9 +2940,25 @@
       saveExecToken('', 0);
       currentRole = 'exec';
       serverRole = null;
+      isAppAdmin = false;
+      window.currentUserEmail = '';
+      window.isCurrentUserAdmin = false;
+      window.isCurrentUserTreasurer = false;
+      try {
+        if (window.magbAuth && typeof window.magbAuth.signOut === 'function') {
+          window.magbAuth.signOut().catch(() => {});
+        } else if (typeof firebase !== 'undefined' && firebase.auth && typeof firebase.auth().signOut === 'function') {
+          firebase.auth().signOut().catch(() => {});
+        }
+      } catch (e) {}
       try {
         localStorage.removeItem(EXEC_STORAGE_KEY);
         localStorage.removeItem('magb_verified_bank_v1');
+        localStorage.removeItem('magb_exec_user_email');
+        localStorage.removeItem('magb_exec_rsvp_as');
+        localStorage.removeItem('magb_v2_active_tile');
+        localStorage.removeItem('magb_v2_active_subtab');
+        localStorage.removeItem('magb_exec_read_alerts_v1');
       } catch (e) {}
       magbIdbDel('exec_snapshot_v1');
       magbIdbDel('exec_queue_v1');

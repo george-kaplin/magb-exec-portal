@@ -1,4 +1,4 @@
-    const APP_VERSION = 'v2.2.78';
+    const APP_VERSION = 'v2.2.79';
     const CURRENT_YEAR = String(new Date().getFullYear());
     document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
     (() => {
@@ -433,9 +433,17 @@
               });
             })());
         if (!p || p.error === 'UNAUTHORIZED') {
+          saveExecToken('', 0);
+          window.currentUserEmail = '';
+          isAppAdmin = false;
+          try { localStorage.removeItem('magb_exec_user_email'); } catch (_e) {}
           const errMsg = 'Unauthorized account: ' + (p && p.email ? p.email : 'please sign in with an authorized @maghostbusters.com account.');
           showToast(errMsg, true);
           if (!isAppsScriptHost()) showExecLoginGate(errMsg);
+          return;
+        }
+        if (!isAppsScriptHost() && !execIdToken) {
+          showExecLoginGate('');
           return;
         }
         if (p.sessionToken) {

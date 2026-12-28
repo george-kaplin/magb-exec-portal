@@ -1553,3 +1553,19 @@ body.v2-active {
   .subnav-hero-frame img { width: 56px; height: 56px; }
   .subnav-hero-title { font-size: 14px; }
 }
+
+/* v2.2.79 iOS Safari button tap & anti-selection hardening */
+.hq-btn,
+.v2-btn,
+.subtab,
+.skin-card,
+#v2-switchboard-mount button,
+#v2-switchboard-mount [role="button"],
+#exec-login-gate button {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  cursor: pointer;
+}
