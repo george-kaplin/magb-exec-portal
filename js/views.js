@@ -3201,7 +3201,8 @@
         if (!doneProjDrawer) {
           const det = document.createElement('details');
           det.className = 'col-span-full bg-slate-900/70 border border-slate-800 rounded-xl p-3 mt-2';
-          det.innerHTML = `<summary class="cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-bold text-lime-300"><span>✅ Completed Builds (<span data-done-cnt>0</span>)</span><span class="text-[11px] font-normal text-slate-400">Tap to expand</span></summary><div class="space-y-3 mt-3" data-done-body></div>`;
+          det.style.gridColumn = '1 / -1';
+          det.innerHTML = `<summary class="cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-bold text-lime-300"><span>✅ Completed Builds (<span data-done-cnt>0</span>)</span><span class="text-[11px] font-normal text-slate-400">Tap to expand</span></summary><div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch mt-3" data-done-body></div>`;
           doneProjDrawer = det;
         }
         doneProjCnt++;
