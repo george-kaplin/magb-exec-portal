@@ -1741,6 +1741,8 @@
       donations: { page: 1, size: 25 },
       cashDonations: { page: 1, size: 25 },
       zeffyDonations: { page: 1, size: 25 },
+      etsySales: { page: 1, size: 25 },
+      dues: { page: 1, size: 25 },
       shows: { page: 1, size: 25 },
       deposits: { page: 1, size: 25 },
       disbursements: { page: 1, size: 25 },
@@ -1748,17 +1750,66 @@
       raffles: { page: 1, size: 25 }
     };
 
+    const TREASURER_SORT_KEYS = new Set([
+      'expenses', 'donations', 'cashDonations', 'zeffyDonations',
+      'etsySales', 'dues', 'shows', 'deposits', 'disbursements'
+    ]);
+
+    const listSortState = {
+      expenses: 'newest',
+      donations: 'newest',
+      cashDonations: 'newest',
+      zeffyDonations: 'newest',
+      etsySales: 'newest',
+      dues: 'newest',
+      shows: 'newest',
+      deposits: 'newest',
+      disbursements: 'newest'
+    };
+
+    function parseSortableAmount(item) {
+      if (!item || typeof item !== 'object') return 0;
+      const raw = item['Amount'] !== undefined ? item['Amount'] : (item['Total'] !== undefined ? item['Total'] : 0);
+      return parseFloat(String(raw || 0).replace(/[^0-9.-]/g, '')) || 0;
+    }
+
+    function parseSortableDateMs(item) {
+      if (!item || typeof item !== 'object') return 0;
+      const raw = item['Donation Date'] || item['Expense Date'] || item['Payment Date'] || item['Disbursement Date'] || item['Date'] || '';
+      const t = Date.parse(String(raw || '').trim());
+      return isNaN(t) ? 0 : t;
+    }
+
+    function sortListByState(key, items) {
+      if (!TREASURER_SORT_KEYS.has(key)) return items;
+      const mode = listSortState[key] || 'newest';
+      const arr = items.slice();
+      if (mode === 'oldest') {
+        arr.sort((a, b) => parseSortableDateMs(a) - parseSortableDateMs(b));
+      } else if (mode === 'amount_desc') {
+        arr.sort((a, b) => parseSortableAmount(b) - parseSortableAmount(a));
+      } else if (mode === 'amount_asc') {
+        arr.sort((a, b) => parseSortableAmount(a) - parseSortableAmount(b));
+      }
+      // 'newest' keeps existing default sortEntries() order
+      return arr;
+    }
+
     function paginateItems(key, items, listEl, rerenderFn) {
       if (!listPagerState[key]) listPagerState[key] = { page: 1, size: 25 };
       const st = listPagerState[key];
-      const total = items.length;
+      const showSort = TREASURER_SORT_KEYS.has(key);
+      if (showSort && !listSortState[key]) listSortState[key] = 'newest';
+      const curSort = showSort ? (listSortState[key] || 'newest') : 'newest';
+      const orderedItems = showSort ? sortListByState(key, items) : items;
+      const total = orderedItems.length;
       const size = st.size === 'ALL' ? Math.max(1, total) : Number(st.size || 25);
       const totalPages = Math.max(1, Math.ceil(total / size));
       if (st.page > totalPages) st.page = totalPages;
       if (st.page < 1) st.page = 1;
       const start = (st.page - 1) * size;
       const end = Math.min(total, start + size);
-      const slice = st.size === 'ALL' ? items : items.slice(start, end);
+      const slice = st.size === 'ALL' ? orderedItems : orderedItems.slice(start, end);
 
       const barId = 'pager-bar-' + key;
       let bar = document.getElementById(barId);
@@ -1774,12 +1825,25 @@
         } else {
           bar.classList.remove('hidden');
           const sizes = [10, 25, 50, 'ALL'];
+          const sortHtml = showSort ? `
+            <span class="text-slate-600 hidden sm:inline">•</span>
+            <label class="inline-flex items-center gap-1 text-slate-400">
+              <span>Sort:</span>
+              <select data-pg-sort="${key}" aria-label="Sort entries" class="px-1.5 py-0.5 rounded bg-slate-950 border border-slate-700 text-slate-200 text-[11px] focus:border-lime-400 outline-none">
+                <option value="newest"${curSort === 'newest' ? ' selected' : ''}>Newest</option>
+                <option value="oldest"${curSort === 'oldest' ? ' selected' : ''}>Oldest</option>
+                <option value="amount_desc"${curSort === 'amount_desc' ? ' selected' : ''}>Amount: High → Low</option>
+                <option value="amount_asc"${curSort === 'amount_asc' ? ' selected' : ''}>Amount: Low → High</option>
+              </select>
+            </label>
+          ` : '';
           bar.innerHTML = `
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="text-slate-400">Showing <strong class="text-white">${start + 1}–${end}</strong> of <strong class="text-white">${total}</strong></span>
               <span class="text-slate-600">•</span>
               <span class="text-slate-400">Show:</span>
               ${sizes.map((sz) => `<button type="button" data-pg-size="${sz}" class="px-2 py-0.5 rounded border ${String(st.size) === String(sz) ? 'bg-lime-400 text-slate-950 border-lime-400 font-bold' : 'bg-slate-950 text-slate-300 border-slate-700 hover:text-lime-300'}">${sz === 'ALL' ? 'All' : sz}</button>`).join('')}
+              ${sortHtml}
             </div>
             ${st.size !== 'ALL' && totalPages > 1 ? `
               <div class="flex items-center gap-1.5">
@@ -1794,6 +1858,12 @@
             st.page = 1;
             rerenderFn();
           }));
+          const sortSel = bar.querySelector('[data-pg-sort]');
+          if (sortSel) sortSel.addEventListener('change', (ev) => {
+            listSortState[key] = (ev && ev.target && ev.target.value) || 'newest';
+            st.page = 1;
+            rerenderFn();
+          });
           const prevB = bar.querySelector('[data-pg-nav="prev"]');
           const nextB = bar.querySelector('[data-pg-nav="next"]');
           if (prevB) prevB.addEventListener('click', () => { if (st.page > 1) { st.page--; rerenderFn(); } });
@@ -2523,7 +2593,7 @@
         if (!duesRows.length) {
           duesEl.innerHTML = '<p class="text-xs text-slate-400 italic">No membership dues logged yet. Click + Log Dues Payment or connect Zeffy.</p>';
         } else {
-          sortEntries(duesRows).forEach((d) => {
+          paginateItems('dues', sortEntries(duesRows), duesEl, renderTreasury).forEach((d) => {
             const idx = state.dues.indexOf(d);
             const isMatched = String(d['Match Status'] || 'Matched').toLowerCase() !== 'unmatched';
             const card = document.createElement('div');
@@ -2863,7 +2933,7 @@
         if (!filteredEtsy.length) {
           etsyEl.innerHTML = '<div class="bg-slate-900 border border-slate-800 p-4 text-xs text-slate-400 col-span-full">No Etsy orders found for this filter.</div>';
         } else {
-          filteredEtsy.forEach((d) => {
+          paginateItems('etsySales', filteredEtsy, etsyEl, renderTreasury).forEach((d) => {
             const idx = state.donations.indexOf(d);
             const buyer = d['Donor Name'] || d['Donor / Source'] || 'Etsy Order';
             const dt = d['Donation Date'] || d['Date'] || '';

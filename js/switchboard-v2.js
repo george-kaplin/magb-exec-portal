@@ -76,7 +76,7 @@
     { id:'expenses', bank:'firehouse', title:'Expenses',  sub:'Submit Receipt',      subtabs:[] },
     { id:'docs',     bank:'firehouse', title:'Docs',      sub:"Tobin's Guide",       subtabs:[] },
     { id:'settings', bank:'firehouse', title:'Settings',  sub:'Skins & Layout',      subtabs:[] },
-    { id:'treasury', bank:'command',   title:'Treasury',  sub:'Donations, Bank & Charity',  subtabs:['Donations', 'Bank', 'Charity'], treasurerOnly:true },
+    { id:'treasury', bank:'command',   title:'Treasury',  sub:'Donations, Bank, Charity & Expenses',  subtabs:['Donations', 'Bank', 'Charity', 'Expenses'], treasurerOnly:true },
     { id:'signoff',  bank:'command',   title:'Sign-Off',  sub:'Chief Approvals',     subtabs:[] },
     { id:'reports',  bank:'command',   title:'Data & Reports', sub:'Imports, Exports & AI', subtabs:[], treasurerOnly:true }
   ];
@@ -266,7 +266,7 @@
     roster:   { 0: 'roster' },
     merch:    { 0: 'merch' },
     workshop: { 0: 'workshop' },
-    treasury: { 0: 'treasury', 1: 'expenses', 2: 'signoff' }
+    treasury: { 0: 'treasury', 1: 'expenses', 2: 'signoff', 3: 'expenses' }
   };
   const SYNTHWAVE_SUBNAV_SW = new Set(['1', '2', '5', '7', '9', '16', '18', '20', '32', '44', '45', '48']);
 
@@ -404,7 +404,7 @@
     b.classList.toggle('alerts-backlit', !!v2.backlitOn);
     b.classList.toggle('v2-backlit-off', !v2.backlitOn);
     const isHome = !v2.activeTile;
-    const isCustom = v2.activeTile === 'janine' || v2.activeTile === 'settings' || v2.activeTile === 'photos' || v2.activeTile === 'reports' || v2.activeTile === 'expenses' || v2.activeTile === 'rsvp' || (v2.activeTile === 'roster' && v2.activeSubTab === 1);
+    const isCustom = v2.activeTile === 'janine' || v2.activeTile === 'settings' || v2.activeTile === 'photos' || v2.activeTile === 'reports' || v2.activeTile === 'expenses' || v2.activeTile === 'rsvp' || (v2.activeTile === 'roster' && v2.activeSubTab === 1) || (v2.activeTile === 'treasury' && v2.activeSubTab === 3);
     b.classList.toggle('v2-home-open', isHome);
     b.classList.toggle('v2-tool-open', !isHome && !isCustom);
     b.classList.toggle('v2-custom-panel-open', isCustom);
@@ -1894,7 +1894,85 @@
     renderV2();
   };
 
-  function renderExpensesPanel() {
+  function renderStatusBadgeHtml(statusRaw) {
+    const s = String(statusRaw || 'Pending').trim();
+    const low = s.toLowerCase();
+    let cls = 'background:rgba(245,158,11,0.18);color:#fde047;border:1px solid rgba(245,158,11,0.4);';
+    if (low.includes('reimb') || low.includes('process') || low.includes('paid')) {
+      cls = 'background:rgba(56,189,248,0.18);color:#7dd3fc;border:1px solid rgba(56,189,248,0.4);';
+    } else if (low.includes('approv') || low.includes('accept')) {
+      cls = 'background:rgba(132,204,22,0.18);color:#bef264;border:1px solid rgba(132,204,22,0.4);';
+    } else if (low.includes('reject') || low.includes('deni')) {
+      cls = 'background:rgba(239,68,68,0.18);color:#fca5a5;border:1px solid rgba(239,68,68,0.4);';
+    }
+    return `<span style="font-size:10px;font-weight:800;padding:2px 7px;border-radius:4px;text-transform:uppercase;${cls}">${String(s).replace(/</g, '&lt;')}</span>`;
+  }
+
+  function filterMySubmissionsList(rows, email, displayName) {
+    const em = String(email || '').trim().toLowerCase();
+    const nm = String(displayName || '').trim().toLowerCase();
+    if (!em && !nm) return [];
+    return (Array.isArray(rows) ? rows : []).filter((e) => {
+      const subEmail = String(e['Submitter Email'] || e['Email'] || '').trim().toLowerCase();
+      const subBy = String(e['Submitted By'] || '').trim().toLowerCase();
+      const descLow = String(e['Purpose / Event Description'] || '').toLowerCase();
+      if (em && (subEmail === em || subBy === em || descLow.includes('(' + em + ')'))) return true;
+      if (!subEmail && nm && (subBy === nm || descLow.includes('submitted by ' + nm))) return true;
+      return false;
+    });
+  }
+
+  function renderMySubmissionsCard(role) {
+    const st = getLiveState();
+    const esc = (x) => String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const sourceRows = Array.isArray(v2.myExpenses) ? v2.myExpenses
+      : (Array.isArray(st.myExpenses) ? st.myExpenses : (role.isTreasurer && Array.isArray(st.expenses) ? st.expenses : []));
+    const mine = filterMySubmissionsList(sourceRows, role.email, role.name || '');
+    const fmtAmt = (val) => '$' + (parseFloat(String(val == null ? '0' : val).replace(/[^0-9.-]/g, '')) || 0).toFixed(2);
+    const rowsHtml = mine.length
+      ? `<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
+          ${mine.map((e) => `
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:10px 12px;background:#090d16;border:1px solid var(--border-soft);flex-wrap:wrap;">
+              <div style="min-width:0;flex:1;">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <strong style="font-size:13px;color:#fff;">${esc(e['Vendor / Payee'] || 'Expense')}</strong>
+                  <span style="font-size:12px;font-weight:800;color:var(--accent);">${esc(fmtAmt(e['Amount']))}</span>
+                  ${renderStatusBadgeHtml(e['Status'] || 'Pending')}
+                </div>
+                <div style="font-size:11.5px;color:#94a3b8;margin-top:2px;">
+                  ${esc(String(e['Expense Date'] || '').split('T')[0] || 'No date')}${e['Purpose / Event Description'] ? ' — ' + esc(e['Purpose / Event Description']) : ''}
+                </div>
+              </div>
+            </div>`).join('')}
+        </div>`
+      : `<p style="font-size:12px;color:#94a3b8;margin:10px 0 0;">No receipts submitted by your account yet.</p>`;
+    return `
+      <div class="v2-card" id="my-submissions-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <h3 style="margin:0;color:var(--accent);">📄 My Submissions (${mine.length})</h3>
+          <span style="font-size:10.5px;color:#94a3b8;text-transform:uppercase;letter-spacing:0.05em;">Read-only</span>
+        </div>
+        ${rowsHtml}
+      </div>`;
+  }
+
+  function renderExpensesPanel(treasurerMode) {
+    const role = getRoleInfo();
+    const isTreasuryExpensesTab = Boolean(treasurerMode && role.isTreasurer);
+    if (!isTreasuryExpensesTab) {
+      return `
+        <div class="v2-custom-panel">
+          <div class="v2-card">
+            <h3 style="margin-bottom:6px;">🧾 Submit a Receipt</h3>
+            <p style="font-size:12px;color:#94a3b8;margin:0 0 14px;">Log a MAGB expense manually or scan a receipt photo/PDF with AI. All Execs can submit receipts here — full expense management is inside Treasury.</p>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;">
+              <button type="button" class="hq-btn" style="padding:12px 14px;font-size:12.5px;font-weight:800;background:var(--accent);color:#05060a;border-color:#000;" onclick="window.magbV2AiScanReceipt()">✨ AI Scan Receipt</button>
+              <button type="button" class="hq-btn" style="padding:12px 14px;font-size:12.5px;font-weight:800;" onclick="window.magbV2AddManualReceipt()">+ Manual Add Receipt</button>
+            </div>
+          </div>
+          ${renderMySubmissionsCard(role)}
+        </div>`;
+    }
     const st = getLiveState();
     const esc = (x) => String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     const raw = Array.isArray(st.expenses) ? st.expenses : [];
@@ -1975,7 +2053,11 @@
                       ${hasReceiptLink
                         ? `<a href="${esc(photoUrl)}" target="_blank" rel="noopener noreferrer" class="hq-btn" style="font-size:11px;padding:5px 9px;text-decoration:none;">🧾 Receipt</a>`
                         : (hasDataReceipt ? `<span style="font-size:10.5px;color:#86efac;padding:4px 7px;border:1px solid rgba(134,239,172,0.35);">🧾 Attached</span>` : '')}
+                      ${renderStatusBadgeHtml(e['Status'] || 'Pending')}
+                      <button type="button" class="hq-btn" style="font-size:11px;padding:5px 9px;" onclick="window.magbV2SetExpenseStatus(${origIdx}, 'Approved')">Approve</button>
+                      <button type="button" class="hq-btn" style="font-size:11px;padding:5px 9px;" onclick="window.magbV2SetExpenseStatus(${origIdx}, 'Reimbursed')">Reimbursed</button>
                       <button type="button" class="hq-btn" style="font-size:11px;padding:5px 9px;" onclick="if(typeof openRecordModal==='function')openRecordModal('expenses',${origIdx})">Edit</button>
+                      <button type="button" class="hq-btn" style="font-size:11px;padding:5px 9px;color:#fca5a5;" onclick="if(typeof requestDelete==='function')requestDelete('expenses',${origIdx},'${esc(vendor)}')">Delete</button>
                     </div>
                   </div>`;
               }).join('')}
@@ -2024,6 +2106,34 @@
     v2.expensesSort = val || 'date_desc';
     playSfx('toggle');
     renderV2();
+  };
+  window.magbV2SetExpenseStatus = (origIdx, nextStatus) => {
+    const st = getLiveState();
+    const rec = st.expenses && st.expenses[origIdx];
+    if (!rec) return;
+    rec['Status'] = nextStatus;
+    if (typeof saveState === 'function') saveState();
+    if (typeof postSheetAction === 'function') {
+      postSheetAction({ action: 'upsertRow', sheetName: 'Expenses', rowIndex: rec._row || null, rowObj: rec });
+    }
+    if (typeof showToast === 'function') showToast(`Marked as ${nextStatus}!`);
+    renderV2();
+  };
+  window.magbAddMySubmissionLocal = (rec) => {
+    if (!rec) return;
+    if (!Array.isArray(v2.myExpenses)) v2.myExpenses = [];
+    v2.myExpenses.unshift(Object.assign({}, rec));
+    renderV2();
+  };
+  window.magbV2LoadMyExpenses = async () => {
+    if (typeof postSheetAction !== 'function') return;
+    try {
+      const res = await postSheetAction({ action: 'getMyExpenses' });
+      if (res && res.ok && Array.isArray(res.myExpenses)) {
+        v2.myExpenses = res.myExpenses;
+        if (v2.activeTile === 'expenses') renderV2();
+      }
+    } catch (_e) {}
   };
   window.magbV2SetExpensesYear = (val) => {
     v2.expensesYear = val || 'all';
@@ -2225,7 +2335,7 @@
             </div>
           </div>
           <div class="home-footer-meta">
-            <span>MAGB Executive Portal v2.2.102 • 5 Skins • Native Pixel Scaling</span>
+            <span>MAGB Executive Portal v2.2.104 • 5 Skins • Native Pixel Scaling</span>
             <span style="display:inline-flex;align-items:center;gap:8px;"><span>501(c)(3) Nonprofit</span><span style="opacity:0.4;">•</span><button type="button" class="v2-bug-link" onclick="window.magbV2OpenBugModal()" title="Report a bug to the app team"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.3 3.8 1.9 3.8 4"/></svg>Report a bug</button></span>
           </div>
         </div>
@@ -2260,7 +2370,8 @@
     else if (t.id === 'roster' && v2.activeSubTab === 1) customBody = renderPendingRecruitsPanel();
     else if (t.id === 'photos') customBody = renderPhotosPanel();
     else if (t.id === 'reports') customBody = renderReportsPanel();
-    else if (t.id === 'expenses') customBody = renderExpensesPanel();
+    else if (t.id === 'expenses') customBody = renderExpensesPanel(false);
+    else if (t.id === 'treasury' && v2.activeSubTab === 3) customBody = renderExpensesPanel(true);
     else if (t.id === 'rsvp') customBody = renderRsvpPanel();
 
     mount.innerHTML = `
@@ -3031,7 +3142,7 @@
     }
   };
 
-  // --- Discreet Bug Report Modal (v2.2.102) ---
+  // --- Discreet Bug Report Modal (v2.2.104) ---
   window.magbV2OpenBugModal = () => {
     const existing = document.getElementById('v2-bug-modal');
     if (existing) existing.remove();
@@ -3142,7 +3253,7 @@
         action: 'reportAppBug',
         description: desc,
         appName: 'MAGB Executive Portal',
-        version: 'v2.2.102',
+        version: 'v2.2.104',
         skin: v2.skin,
         activeTile: v2.activeTile ? `${v2.activeTile} (sub ${v2.activeSubTab})` : 'Home',
         reporterName: (typeof getSignedInExecName === 'function' ? getSignedInExecName() : '') || role.email || 'Exec User',

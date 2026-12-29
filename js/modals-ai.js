@@ -1307,6 +1307,24 @@
       postSheetAction({ action: 'upsertRow', sheetName: SHEET_MAP[bucket], rowIndex: rowNum, rowObj: obj, ...extraDocMeta }).then((res) => {
         if (res && res.row) { obj._row = res.row; saveState(); }
       });
+      if (bucket === 'expenses' && index < 0) {
+        const subEmail = String(window.currentUserEmail || localStorage.getItem('magb_exec_user_email') || '').trim().toLowerCase();
+        if (subEmail && !obj['Submitter Email']) obj['Submitter Email'] = subEmail;
+        if (!obj['Submitted By']) obj['Submitted By'] = subEmail || 'Executive';
+        if (!obj['Status']) obj['Status'] = 'Pending';
+        if (!Array.isArray(state.myExpenses)) state.myExpenses = [];
+        state.myExpenses.unshift({
+          'Expense ID': obj['Expense ID'] || '',
+          'Expense Date': obj['Expense Date'] || TODAY_ISO,
+          'Vendor / Payee': obj['Vendor / Payee'] || 'Expense',
+          'Amount': obj['Amount'] || '0.00',
+          'Status': obj['Status'],
+          'Purpose / Event Description': obj['Purpose / Event Description'] || '',
+          'Submitted By': obj['Submitted By'],
+          'Submitter Email': obj['Submitter Email']
+        });
+        if (typeof window.magbAddMySubmissionLocal === 'function') window.magbAddMySubmissionLocal(state.myExpenses[0]);
+      }
       if (bucket === 'expenses' && currentRole !== 'treasurer') {
         state.expenses = [];
       }
@@ -3698,7 +3716,7 @@
     });
 
 
-    // === v2.2.102 UNIFIED BULK IMPORTERS: STATEMENT OPENER, DUPLICATE RECONCILER & MANUAL ETSY LOG ===
+    // === v2.2.104 UNIFIED BULK IMPORTERS: STATEMENT OPENER, DUPLICATE RECONCILER & MANUAL ETSY LOG ===
     window.magbOpenStatementImporter = function(source) {
       const src = source === 'zeffy' ? 'zeffy' : 'rockland';
       const sel = document.getElementById('ai-stmt-source');
@@ -3728,7 +3746,7 @@
       modal?.classList.remove('hidden');
     };
 
-    // === v2.2.102 RFC-4180 CSV PARSER, ZEFFY HEADER MAPPER & EVENT ROLL-UP RECONCILER ===
+    // === v2.2.104 RFC-4180 CSV PARSER, ZEFFY HEADER MAPPER & EVENT ROLL-UP RECONCILER ===
     window.magbParseCsvRfc4180 = function(text) {
       const s = String(text || '').replace(/^\uFEFF/, '');
       const rows = [];
