@@ -31,11 +31,11 @@
   ];
 
   const SKIN_ICONS = {
-    gb1984:    { events:'15', rsvp:'2', photos:'20', dispatch:'7', janine:'44', polls:'9', roster:'16', merch:'21', workshop:'5', expenses:'18', docs:'48', settings:'45', treasury:'32', signoff:'1', reports:'reports_gb' },
-    synthwave: { events:'synth_countach', rsvp:'sw_2', photos:'sw_20', dispatch:'sw_7', janine:'sw_44', polls:'sw_9', roster:'sw_16', merch:'sw_merch', workshop:'sw_5', expenses:'sw_18', docs:'sw_48', settings:'sw_45', treasury:'sw_32', signoff:'sw_1', reports:'reports_sw' },
-    rgb:       { events:'rgb_ecto', rsvp:'42', photos:'rgb_egon', dispatch:'rgb_dispatch', janine:'30', polls:'rgb_polls', roster:'27', merch:'rgb_merch', workshop:'23', expenses:'rgb_expenses', docs:'rgb_docs', settings:'46', treasury:'rgb_treasury', signoff:'41', reports:'reports_rgb' },
-    atc:       { events:'28', rsvp:'43', photos:'atc_kevin_sax', dispatch:'atc_dispatch', janine:'31', polls:'atc_polls', roster:'24', merch:'atc_merch', workshop:'22', expenses:'atc_expenses', docs:'atc_docs', settings:'47', treasury:'atc_treasury', signoff:'29', reports:'reports_atc' },
-    sumerian:  { events:'gozer_ecto', rsvp:'40', photos:'39', dispatch:'33', janine:'25', polls:'37', roster:'8', merch:'35', workshop:'13', expenses:'sumerian_expenses', docs:'53', settings:'36', treasury:'38', signoff:'14', reports:'reports_sumerian' }
+    gb1984:    { events:'15', rsvp:'2', photos:'20', dispatch:'7', janine:'44', polls:'9', roster:'16', merch:'21', workshop:'5', expenses:'expenses_gb', docs:'48', settings:'45', treasury:'32', signoff:'1', reports:'reports_gb' },
+    synthwave: { events:'synth_countach', rsvp:'sw_2', photos:'sw_20', dispatch:'sw_7', janine:'sw_44', polls:'sw_9', roster:'sw_16', merch:'sw_merch', workshop:'sw_5', expenses:'expenses_sw', docs:'sw_48', settings:'sw_45', treasury:'sw_32', signoff:'sw_1', reports:'reports_sw' },
+    rgb:       { events:'rgb_ecto', rsvp:'42', photos:'rgb_egon', dispatch:'rgb_dispatch', janine:'30', polls:'rgb_polls', roster:'27', merch:'rgb_merch', workshop:'23', expenses:'expenses_rgb', docs:'rgb_docs', settings:'46', treasury:'rgb_treasury', signoff:'41', reports:'reports_rgb' },
+    atc:       { events:'28', rsvp:'43', photos:'atc_kevin_sax', dispatch:'atc_dispatch', janine:'31', polls:'atc_polls', roster:'24', merch:'atc_merch', workshop:'22', expenses:'expenses_atc', docs:'atc_docs', settings:'47', treasury:'atc_treasury', signoff:'29', reports:'reports_atc' },
+    sumerian:  { events:'gozer_ecto', rsvp:'40', photos:'39', dispatch:'33', janine:'25', polls:'37', roster:'8', merch:'35', workshop:'13', expenses:'expenses_sumerian', docs:'53', settings:'36', treasury:'38', signoff:'14', reports:'reports_sumerian' }
   };
 
   const WORKSHOP_BUILD_ICONS = {
@@ -56,11 +56,11 @@
 
   const SUBNAV_ICONS = {
     events:   ['15', '58', '20'],
-    dispatch: ['7', '48', '17'],
-    roster:   ['16', '58', '27'],
+    dispatch: ['7', '9', '17'],
+    roster:   ['16', 'recruits_badge', '27'],
     merch:    ['21', '12', 'vendors_gb'],
     workshop: ['5', 'build_gb', '49'],
-    treasury: ['32', '18', '1']
+    treasury: ['32', '6', '1', 'expenses_gb']
   };
 
   const DEFAULT_TILES = [
@@ -262,16 +262,20 @@
 
   const SUBNAV_TILE_MAP = {
     events:   { 0: 'events', 2: 'photos' },
-    dispatch: { 0: 'dispatch', 1: 'docs' },
+    dispatch: { 0: 'dispatch', 1: 'polls' },
     roster:   { 0: 'roster' },
     merch:    { 0: 'merch' },
     workshop: { 0: 'workshop' },
-    treasury: { 0: 'treasury', 1: 'expenses', 2: 'signoff', 3: 'expenses' }
+    treasury: { 0: 'treasury', 1: 'bank_vault', 2: 'signoff', 3: 'expenses' }
   };
   const SYNTHWAVE_SUBNAV_SW = new Set(['1', '2', '5', '7', '9', '16', '18', '20', '32', '44', '45', '48']);
 
   function subnavIconSrc(tileId, idx) {
     const mappedTile = SUBNAV_TILE_MAP[tileId] && SUBNAV_TILE_MAP[tileId][idx];
+    if (mappedTile === 'bank_vault') {
+      const bv = { gb1984:'6', synthwave:'bank_sw', rgb:'bank_rgb', atc:'bank_atc', sumerian:'bank_sumerian' };
+      return `./icons/${bv[v2.skin] || '6'}.png`;
+    }
     if (mappedTile) return iconSrc(mappedTile);
     if (tileId === 'workshop' && idx === 1) {
       return `./icons/${WORKSHOP_BUILD_ICONS[v2.skin] || 'build_gb'}.png`;
@@ -1897,13 +1901,17 @@
   function renderStatusBadgeHtml(statusRaw) {
     const s = String(statusRaw || 'Pending').trim();
     const low = s.toLowerCase();
-    let cls = 'background:rgba(245,158,11,0.18);color:#fde047;border:1px solid rgba(245,158,11,0.4);';
-    if (low.includes('reimb') || low.includes('process') || low.includes('paid')) {
+    let cls = 'background:rgba(132,204,22,0.12);color:#a3e635;border:1px solid rgba(132,204,22,0.28);';
+    if (low.includes('needs reimb') || (low.includes('pending') && low.includes('reimb'))) {
+      cls = 'background:rgba(244,63,94,0.24);color:#fecdd3;border:1px solid rgba(251,113,133,0.75);box-shadow:0 0 8px rgba(244,63,94,0.25);';
+    } else if (low.includes('reimb') || low.includes('process') || low.includes('paid')) {
       cls = 'background:rgba(56,189,248,0.18);color:#7dd3fc;border:1px solid rgba(56,189,248,0.4);';
     } else if (low.includes('approv') || low.includes('accept')) {
-      cls = 'background:rgba(132,204,22,0.18);color:#bef264;border:1px solid rgba(132,204,22,0.4);';
+      cls = 'background:rgba(132,204,22,0.12);color:#a3e635;border:1px solid rgba(132,204,22,0.28);';
     } else if (low.includes('reject') || low.includes('deni')) {
       cls = 'background:rgba(239,68,68,0.18);color:#fca5a5;border:1px solid rgba(239,68,68,0.4);';
+    } else if (low.includes('pending')) {
+      cls = 'background:rgba(245,158,11,0.18);color:#fde047;border:1px solid rgba(245,158,11,0.4);';
     }
     return `<span style="font-size:10px;font-weight:800;padding:2px 7px;border-radius:4px;text-transform:uppercase;${cls}">${String(s).replace(/</g, '&lt;')}</span>`;
   }
@@ -1937,7 +1945,7 @@
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                   <strong style="font-size:13px;color:#fff;">${esc(e['Vendor / Payee'] || 'Expense')}</strong>
                   <span style="font-size:12px;font-weight:800;color:var(--accent);">${esc(fmtAmt(e['Amount']))}</span>
-                  ${renderStatusBadgeHtml(e['Status'] || 'Pending')}
+                  ${renderStatusBadgeHtml((e['Needs Reimbursement'] === true && !/reimbursed/i.test(String(e['Status'] || ''))) ? 'Needs Reimbursement' : (e['Status'] || 'Approved'))}
                 </div>
                 <div style="font-size:11.5px;color:#94a3b8;margin-top:2px;">
                   ${esc(String(e['Expense Date'] || '').split('T')[0] || 'No date')}${e['Purpose / Event Description'] ? ' — ' + esc(e['Purpose / Event Description']) : ''}
@@ -1993,9 +2001,27 @@
     const availableYears = Array.from(yearsSet).sort((a, b) => Number(b) - Number(a));
     const sortMode = v2.expensesSort || 'date_desc';
     const yearFilter = v2.expensesYear && (v2.expensesYear === 'all' || yearsSet.has(v2.expensesYear)) ? v2.expensesYear : 'all';
+    const catSet = new Set();
+    raw.forEach((e) => {
+      const c = String(e['Category'] || '').trim();
+      if (c) catSet.add(c);
+    });
+    const availableCats = Array.from(catSet).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+    const catFilterRaw = v2.expensesCategory || 'all';
+    const catFilter = (catFilterRaw === 'all' || catFilterRaw === '__NEEDS_REIMB__' || catSet.has(catFilterRaw)) ? catFilterRaw : 'all';
+    const isExpNeedsReimb = (e) => {
+      const stLow = String(e['Status'] || '').trim().toLowerCase();
+      const flag = e['Needs Reimbursement'] === true || /^(true|yes|1)$/i.test(String(e['Needs Reimbursement'] || '').trim());
+      return stLow === 'needs reimbursement' || (flag && stLow !== 'reimbursed' && stLow !== 'rejected');
+    };
     const filtered = raw
-      .map((e, origIdx) => ({ e, origIdx, dateMs: parseExpenseDateMs(e['Expense Date']), amt: parseAmt(e['Amount']), yr: getYear(e) }))
-      .filter((item) => yearFilter === 'all' || item.yr === yearFilter);
+      .map((e, origIdx) => ({ e, origIdx, dateMs: parseExpenseDateMs(e['Expense Date']), amt: parseAmt(e['Amount']), yr: getYear(e), cat: String(e['Category'] || '').trim(), needsReimb: isExpNeedsReimb(e) }))
+      .filter((item) => yearFilter === 'all' || item.yr === yearFilter)
+      .filter((item) => {
+        if (catFilter === 'all') return true;
+        if (catFilter === '__NEEDS_REIMB__') return item.needsReimb;
+        return item.cat === catFilter;
+      });
     const sorted = filtered.sort((a, b) => {
       if (sortMode === 'date_asc') {
         if (a.dateMs !== b.dateMs) return (a.dateMs || Infinity) - (b.dateMs || Infinity);
@@ -2003,6 +2029,9 @@
         if (b.amt !== a.amt) return b.amt - a.amt;
       } else if (sortMode === 'amount_asc') {
         if (a.amt !== b.amt) return a.amt - b.amt;
+      } else if (sortMode === 'category_asc') {
+        const cmp = a.cat.localeCompare(b.cat, undefined, { sensitivity: 'base' });
+        if (cmp !== 0) return cmp;
       } else {
         if (b.dateMs !== a.dateMs) return b.dateMs - a.dateMs;
       }
@@ -2011,26 +2040,57 @@
       return rb - ra;
     });
     const fmtAmt = (val) => '$' + parseAmt(val).toFixed(2);
-    const isOpen = !!v2.expensesListOpen;
+    const isOpen = v2.expensesListOpen !== false;
+    const pgSizeRaw = v2.expensesPageSize || 25;
+    const pgSize = pgSizeRaw === 'ALL' ? Math.max(1, sorted.length) : Number(pgSizeRaw);
+    const totalPages = Math.max(1, Math.ceil(sorted.length / pgSize));
+    const curPage = Math.min(Math.max(1, v2.expensesPage || 1), totalPages);
+    const pgStart = (curPage - 1) * pgSize;
+    const pgEnd = Math.min(sorted.length, pgStart + pgSize);
+    const pagedRows = pgSizeRaw === 'ALL' ? sorted : sorted.slice(pgStart, pgEnd);
     const controlsHtml = isOpen
       ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
-          <select aria-label="Sort expenses" onchange="window.magbV2SetExpensesSort(this.value)" style="flex:1;min-width:145px;background:#090d16;color:#e2e8f0;border:1px solid var(--border-soft);padding:7px 9px;font-size:12px;font-weight:600;border-radius:3px;">
-            <option value="date_desc"${sortMode === 'date_desc' ? ' selected' : ''}>Date: Newest First</option>
-            <option value="date_asc"${sortMode === 'date_asc' ? ' selected' : ''}>Date: Oldest First</option>
-            <option value="amount_desc"${sortMode === 'amount_desc' ? ' selected' : ''}>Amount: High → Low</option>
-            <option value="amount_asc"${sortMode === 'amount_asc' ? ' selected' : ''}>Amount: Low → High</option>
-          </select>
-          <select aria-label="Filter expenses by year" onchange="window.magbV2SetExpensesYear(this.value)" style="min-width:115px;background:#090d16;color:#e2e8f0;border:1px solid var(--border-soft);padding:7px 9px;font-size:12px;font-weight:600;border-radius:3px;">
+          <label style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:#94a3b8;flex:1;min-width:170px;">
+            <span>Sort:</span>
+            <select aria-label="Sort expenses" onchange="window.magbV2SetExpensesSort(this.value)" style="flex:1;background:#090d16;color:#e2e8f0;border:1px solid var(--border-soft);padding:6px 8px;font-size:12px;font-weight:600;border-radius:3px;">
+              <option value="date_desc"${sortMode === 'date_desc' ? ' selected' : ''}>Newest</option>
+              <option value="date_asc"${sortMode === 'date_asc' ? ' selected' : ''}>Oldest</option>
+              <option value="amount_desc"${sortMode === 'amount_desc' ? ' selected' : ''}>Amount: High → Low</option>
+              <option value="amount_asc"${sortMode === 'amount_asc' ? ' selected' : ''}>Amount: Low → High</option>
+              <option value="category_asc"${sortMode === 'category_asc' ? ' selected' : ''}>Category (A → Z)</option>
+            </select>
+          </label>
+          <label style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:#94a3b8;flex:1;min-width:170px;">
+            <span>Category:</span>
+            <select aria-label="Filter expenses by category" onchange="window.magbV2SetExpensesCategory(this.value)" style="flex:1;background:#090d16;color:#e2e8f0;border:1px solid var(--border-soft);padding:6px 8px;font-size:12px;font-weight:600;border-radius:3px;">
+              <option value="all"${catFilter === 'all' ? ' selected' : ''}>All Categories</option>
+              <option value="__NEEDS_REIMB__"${catFilter === '__NEEDS_REIMB__' ? ' selected' : ''}>Needs Reimbursement</option>
+              ${availableCats.map((c) => `<option value="${esc(c)}"${catFilter === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}
+            </select>
+          </label>
+          <select aria-label="Filter expenses by year" onchange="window.magbV2SetExpensesYear(this.value)" style="min-width:105px;background:#090d16;color:#e2e8f0;border:1px solid var(--border-soft);padding:6px 8px;font-size:12px;font-weight:600;border-radius:3px;">
             <option value="all"${yearFilter === 'all' ? ' selected' : ''}>All Years</option>
             ${availableYears.map((y) => `<option value="${esc(y)}"${yearFilter === y ? ' selected' : ''}>${esc(y)}</option>`).join('')}
           </select>
-        </div>`
+        </div>` + (sorted.length ? `
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding:6px 10px;background:rgba(15,23,42,0.75);border:1px solid var(--border-soft);font-size:11px;color:#94a3b8;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+            <span>Showing <strong style="color:#fff;">${pgStart + 1}–${pgEnd}</strong> of <strong style="color:#fff;">${sorted.length}</strong> • Show:</span>
+            ${[10, 25, 50, 'ALL'].map((sz) => `<button type="button" data-exp-pg-size="${sz}" onclick="window.magbV2SetExpensesPageSize('${sz}')" style="padding:2px 7px;border:1px solid ${String(pgSizeRaw) === String(sz) ? 'var(--accent)' : 'var(--border-soft)'};background:${String(pgSizeRaw) === String(sz) ? 'var(--accent)' : '#090d16'};color:${String(pgSizeRaw) === String(sz) ? '#05060a' : '#cbd5e1'};font-weight:${String(pgSizeRaw) === String(sz) ? '800' : '600'};cursor:pointer;">${sz === 'ALL' ? 'All' : sz}</button>`).join('')}
+          </div>
+          ${pgSizeRaw !== 'ALL' && totalPages > 1 ? `
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button type="button" onclick="window.magbV2SetExpensesPage(${curPage - 1})" ${curPage <= 1 ? 'disabled' : ''} style="padding:2px 7px;border:1px solid var(--border-soft);background:#090d16;color:#e2e8f0;opacity:${curPage <= 1 ? '0.4' : '1'};cursor:pointer;">← Prev</button>
+            <span style="color:#e2e8f0;font-weight:700;">Page ${curPage} / ${totalPages}</span>
+            <button type="button" onclick="window.magbV2SetExpensesPage(${curPage + 1})" ${curPage >= totalPages ? 'disabled' : ''} style="padding:2px 7px;border:1px solid var(--border-soft);background:#090d16;color:#e2e8f0;opacity:${curPage >= totalPages ? '0.4' : '1'};cursor:pointer;">Next →</button>
+          </div>` : ''}
+        </div>` : '')
       : '';
-    const countLabel = yearFilter === 'all' ? `${raw.length}` : `${sorted.length} of ${raw.length}`;
+    const countLabel = (yearFilter === 'all' && catFilter === 'all') ? `${raw.length}` : `${sorted.length} of ${raw.length}`;
     const listHtml = isOpen
-      ? `${controlsHtml}` + (sorted.length
-          ? `<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
-              ${sorted.map(({ e, origIdx }) => {
+      ? `${controlsHtml}` + (pagedRows.length
+          ? `<div class="tr-card-grid" style="margin-top:10px;">
+              ${pagedRows.map(({ e, origIdx, needsReimb }) => {
                 const vendor = e['Vendor / Payee'] || 'Expense';
                 const cat = e['Category'] || '';
                 const dt = String(e['Expense Date'] || '').split('T')[0];
@@ -2038,31 +2098,36 @@
                 const photoUrl = String(e['Photo'] || '').trim();
                 const hasReceiptLink = /^https?:\/\//i.test(photoUrl);
                 const hasDataReceipt = /^data:/i.test(photoUrl);
+                const effStatus = needsReimb ? 'Needs Reimbursement' : (e['Status'] || 'Approved');
                 return `
-                  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:10px 12px;background:#090d16;border:1px solid var(--border-soft);flex-wrap:wrap;">
-                    <div style="min-width:0;flex:1;">
-                      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <div style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;padding:11px 12px;background:#090d16;border:1px solid ${needsReimb ? 'rgba(251,113,133,0.55)' : 'var(--border-soft)'};height:100%;">
+                    <div style="min-width:0;">
+                      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
                         <strong style="font-size:13px;color:#fff;">${esc(vendor)}</strong>
-                        <span style="font-size:12px;font-weight:800;color:var(--accent);">${esc(fmtAmt(e['Amount']))}</span>
+                        ${renderStatusBadgeHtml(effStatus)}
                       </div>
-                      <div style="font-size:11.5px;color:#94a3b8;margin-top:2px;">
-                        ${esc(dt || 'No date')}${cat ? ' • ' + esc(cat) : ''}${desc ? ' — ' + esc(desc) : ''}
+                      <div style="display:flex;align-items:center;gap:8px;margin-top:3px;flex-wrap:wrap;">
+                        <span style="font-size:13px;font-weight:800;color:var(--accent);">${esc(fmtAmt(e['Amount']))}</span>
+                        <span style="font-size:11px;color:#94a3b8;">${esc(dt || 'No date')}${cat ? ' • ' + esc(cat) : ''}</span>
                       </div>
+                      ${desc ? `<div style="font-size:11.5px;color:#94a3b8;margin-top:4px;line-height:1.35;">${esc(desc)}</div>` : ''}
                     </div>
-                    <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-                      ${hasReceiptLink
-                        ? `<a href="${esc(photoUrl)}" target="_blank" rel="noopener noreferrer" class="hq-btn" style="font-size:11px;padding:5px 9px;text-decoration:none;">🧾 Receipt</a>`
-                        : (hasDataReceipt ? `<span style="font-size:10.5px;color:#86efac;padding:4px 7px;border:1px solid rgba(134,239,172,0.35);">🧾 Attached</span>` : '')}
-                      ${renderStatusBadgeHtml(e['Status'] || 'Pending')}
-                      <button type="button" class="hq-btn" style="font-size:11px;padding:5px 9px;" onclick="window.magbV2SetExpenseStatus(${origIdx}, 'Approved')">Approve</button>
-                      <button type="button" class="hq-btn" style="font-size:11px;padding:5px 9px;" onclick="window.magbV2SetExpenseStatus(${origIdx}, 'Reimbursed')">Reimbursed</button>
-                      <button type="button" class="hq-btn" style="font-size:11px;padding:5px 9px;" onclick="if(typeof openRecordModal==='function')openRecordModal('expenses',${origIdx})">Edit</button>
-                      <button type="button" class="hq-btn" style="font-size:11px;padding:5px 9px;color:#fca5a5;" onclick="if(typeof requestDelete==='function')requestDelete('expenses',${origIdx},'${esc(vendor)}')">Delete</button>
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding-top:8px;border-top:1px solid rgba(255,255,255,0.06);">
+                      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                        ${hasReceiptLink
+                          ? `<a href="${esc(photoUrl)}" target="_blank" rel="noopener noreferrer" class="hq-btn" style="font-size:11px;padding:4px 8px;text-decoration:none;">🧾 Receipt</a>`
+                          : (hasDataReceipt ? `<span style="font-size:10.5px;color:#86efac;padding:3px 7px;border:1px solid rgba(134,239,172,0.35);">🧾 Attached</span>` : '')}
+                        ${needsReimb ? `<button type="button" class="hq-btn" style="font-size:11px;padding:4px 9px;background:rgba(56,189,248,0.2);color:#bae6fd;border-color:rgba(56,189,248,0.6);font-weight:800;" onclick="window.magbV2SetExpenseStatus(${origIdx}, 'Reimbursed')">Mark Reimbursed</button>` : ''}
+                      </div>
+                      <div style="display:flex;align-items:center;gap:6px;">
+                        <button type="button" class="hq-btn" style="font-size:11px;padding:4px 8px;" onclick="if(typeof openRecordModal==='function')openRecordModal('expenses',${origIdx})">Edit</button>
+                        <button type="button" class="hq-btn" style="font-size:11px;padding:4px 8px;color:#fca5a5;" onclick="if(typeof requestDelete==='function')requestDelete('expenses',${origIdx},'${esc(vendor)}')">Delete</button>
+                      </div>
                     </div>
                   </div>`;
               }).join('')}
             </div>`
-          : `<p style="font-size:12px;color:#94a3b8;margin:12px 0 0;">${yearFilter === 'all' ? 'No expenses logged yet.' : 'No expenses found for ' + esc(yearFilter) + '.'}</p>`)
+          : `<p style="font-size:12px;color:#94a3b8;margin:12px 0 0;">No matching expenses for this filter.</p>`)
       : '';
 
     return `
@@ -2104,6 +2169,24 @@
   };
   window.magbV2SetExpensesSort = (val) => {
     v2.expensesSort = val || 'date_desc';
+    v2.expensesPage = 1;
+    playSfx('toggle');
+    renderV2();
+  };
+  window.magbV2SetExpensesCategory = (val) => {
+    v2.expensesCategory = val || 'all';
+    v2.expensesPage = 1;
+    playSfx('toggle');
+    renderV2();
+  };
+  window.magbV2SetExpensesPageSize = (val) => {
+    v2.expensesPageSize = val === 'ALL' ? 'ALL' : (Number(val) || 25);
+    v2.expensesPage = 1;
+    playSfx('toggle');
+    renderV2();
+  };
+  window.magbV2SetExpensesPage = (pg) => {
+    v2.expensesPage = Math.max(1, Number(pg) || 1);
     playSfx('toggle');
     renderV2();
   };
@@ -2112,6 +2195,7 @@
     const rec = st.expenses && st.expenses[origIdx];
     if (!rec) return;
     rec['Status'] = nextStatus;
+    if (nextStatus === 'Reimbursed' || nextStatus === 'Approved') rec['Needs Reimbursement'] = false;
     if (typeof saveState === 'function') saveState();
     if (typeof postSheetAction === 'function') {
       postSheetAction({ action: 'upsertRow', sheetName: 'Expenses', rowIndex: rec._row || null, rowObj: rec });
@@ -2335,7 +2419,7 @@
             </div>
           </div>
           <div class="home-footer-meta">
-            <span>MAGB Executive Portal v2.2.104 • 5 Skins • Native Pixel Scaling</span>
+            <span>MAGB Executive Portal v2.2.106 • 5 Skins • Native Pixel Scaling</span>
             <span style="display:inline-flex;align-items:center;gap:8px;"><span>501(c)(3) Nonprofit</span><span style="opacity:0.4;">•</span><button type="button" class="v2-bug-link" onclick="window.magbV2OpenBugModal()" title="Report a bug to the app team"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.3 3.8 1.9 3.8 4"/></svg>Report a bug</button></span>
           </div>
         </div>
@@ -2350,7 +2434,7 @@
     const subnavHtml = t.subtabs.length ? `
       <div class="subnav" data-count="${t.subtabs.length}">
         ${t.subtabs.map((lbl, i) => `
-          <button type="button" class="subtab ${v2.activeSubTab === i ? 'active' : ''}" onclick="window.magbV2SelectSubTab(${i})">
+          <button type="button" class="subtab ${v2.activeSubTab === i ? 'active' : ''}" data-subtab-tint="${String(lbl || '').toLowerCase().replace(/[^a-z0-9]+/g, '-')}" onclick="window.magbV2SelectSubTab(${i})">
             <img src="${subnavIconSrc(t.id, i)}" alt="" />${lbl}
           </button>`).join('')}
       </div>
@@ -3142,7 +3226,7 @@
     }
   };
 
-  // --- Discreet Bug Report Modal (v2.2.104) ---
+  // --- Discreet Bug Report Modal (v2.2.106) ---
   window.magbV2OpenBugModal = () => {
     const existing = document.getElementById('v2-bug-modal');
     if (existing) existing.remove();
@@ -3253,7 +3337,7 @@
         action: 'reportAppBug',
         description: desc,
         appName: 'MAGB Executive Portal',
-        version: 'v2.2.104',
+        version: 'v2.2.106',
         skin: v2.skin,
         activeTile: v2.activeTile ? `${v2.activeTile} (sub ${v2.activeSubTab})` : 'Home',
         reporterName: (typeof getSignedInExecName === 'function' ? getSignedInExecName() : '') || role.email || 'Exec User',

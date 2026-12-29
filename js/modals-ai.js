@@ -443,6 +443,20 @@
             <label class="block text-[11px] font-medium text-slate-400 mb-1">${escapeHtml(labelText)}</label>
             <input type="date" data-col="${escapeHtml(h)}" value="${escapeHtml((() => { const s = String(val || '').trim(); if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10); const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); return m ? `${m[3]}-${m[1].padStart(2,'0')}-${m[2].padStart(2,'0')}` : ''; })())}" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-lime-400" />
           `;
+        } else if (bucket === 'expenses' && h === 'Status') {
+          const curReimb = existing['Needs Reimbursement'] === true || /^(true|yes|1)$/i.test(String(existing['Needs Reimbursement'] || '').trim()) || /^needs reimbursement$/i.test(String(val || '').trim());
+          wrap.className = 'sm:col-span-2';
+          wrap.innerHTML = `
+            <label class="flex items-start gap-2.5 p-2.5 bg-slate-950 border border-slate-700 rounded-lg cursor-pointer hover:border-rose-400/50">
+              <input type="checkbox" data-exp-needs-reimb ${curReimb ? 'checked' : ''} class="mt-0.5 accent-rose-400" />
+              <span class="text-xs text-slate-200 leading-snug">
+                <strong class="text-white">Does this require reimbursement?</strong><br />
+                <span class="text-[11px] text-slate-400">Leave unchecked for Rockland Debit / Pre-Approved (defaults to <strong>Approved</strong>). Check only if you paid out-of-pocket and need Treasurer reimbursement.</span>
+              </span>
+            </label>
+          `;
+          container.appendChild(wrap);
+          return;
         } else if (bucket === 'expenses' && h === 'Linked Event / Project') {
           wrap.className = 'sm:col-span-2';
           const evList = Array.from(new Set((state.events || []).map((e) => String(e['Event Name'] || '').trim()).filter(Boolean)));
@@ -893,6 +907,22 @@
         if (feeInp) feeInp.addEventListener('input', syncPaidVis);
       }
 
+      if (bucket === 'expenses' && !container.querySelector('[data-exp-needs-reimb]')) {
+        const curReimb = existing['Needs Reimbursement'] === true || /^(true|yes|1)$/i.test(String(existing['Needs Reimbursement'] || '').trim()) || /^needs reimbursement$/i.test(String(existing['Status'] || '').trim());
+        const rw = document.createElement('div');
+        rw.className = 'sm:col-span-2';
+        rw.setAttribute('data-exp-needs-reimb-fallback', '1');
+        rw.innerHTML = `
+          <label class="flex items-start gap-2.5 p-2.5 bg-slate-950 border border-slate-700 rounded-lg cursor-pointer hover:border-rose-400/50">
+            <input type="checkbox" data-exp-needs-reimb ${curReimb ? 'checked' : ''} class="mt-0.5 accent-rose-400" />
+            <span class="text-xs text-slate-200 leading-snug">
+              <strong class="text-white">Does this require reimbursement?</strong><br />
+              <span class="text-[11px] text-slate-400">Leave unchecked for Rockland Debit / Pre-Approved (defaults to <strong>Approved</strong>). Check only if you paid out-of-pocket and need Treasurer reimbursement.</span>
+            </span>
+          </label>
+        `;
+        container.appendChild(rw);
+      }
       document.getElementById('record-modal').classList.remove('hidden');
     }
 
@@ -1307,11 +1337,29 @@
       postSheetAction({ action: 'upsertRow', sheetName: SHEET_MAP[bucket], rowIndex: rowNum, rowObj: obj, ...extraDocMeta }).then((res) => {
         if (res && res.row) { obj._row = res.row; saveState(); }
       });
+      if (bucket === 'expenses') {
+        const reimbChk = document.querySelector('#record-fields [data-exp-needs-reimb]');
+        if (reimbChk) {
+          obj['Needs Reimbursement'] = !!reimbChk.checked;
+          if (reimbChk.checked && String(obj['Status'] || '').toLowerCase() !== 'reimbursed') {
+            obj['Status'] = 'Needs Reimbursement';
+          } else if (!reimbChk.checked && (index < 0 || !obj['Status'] || /^pending$/i.test(String(obj['Status']).trim()))) {
+            obj['Status'] = 'Approved';
+          }
+        } else if (index < 0) {
+          const isReimb = obj['Needs Reimbursement'] === true || /^(true|yes|1)$/i.test(String(obj['Needs Reimbursement'] || '').trim());
+          obj['Needs Reimbursement'] = isReimb;
+          if (isReimb) obj['Status'] = 'Needs Reimbursement';
+          else if (!obj['Status'] || /^pending$/i.test(String(obj['Status']).trim())) obj['Status'] = 'Approved';
+        }
+      }
       if (bucket === 'expenses' && index < 0) {
         const subEmail = String(window.currentUserEmail || localStorage.getItem('magb_exec_user_email') || '').trim().toLowerCase();
         if (subEmail && !obj['Submitter Email']) obj['Submitter Email'] = subEmail;
         if (!obj['Submitted By']) obj['Submitted By'] = subEmail || 'Executive';
-        if (!obj['Status']) obj['Status'] = 'Pending';
+        if (!obj['Status'] || /^pending$/i.test(String(obj['Status']).trim())) {
+          obj['Status'] = obj['Needs Reimbursement'] ? 'Needs Reimbursement' : 'Approved';
+        }
         if (!Array.isArray(state.myExpenses)) state.myExpenses = [];
         state.myExpenses.unshift({
           'Expense ID': obj['Expense ID'] || '',
@@ -1319,6 +1367,7 @@
           'Vendor / Payee': obj['Vendor / Payee'] || 'Expense',
           'Amount': obj['Amount'] || '0.00',
           'Status': obj['Status'],
+          'Needs Reimbursement': !!obj['Needs Reimbursement'],
           'Purpose / Event Description': obj['Purpose / Event Description'] || '',
           'Submitted By': obj['Submitted By'],
           'Submitter Email': obj['Submitter Email']
@@ -1335,7 +1384,7 @@
         refreshDatalists();
         if (typeof renderStorageLocations === 'function') renderStorageLocations();
       }
-      showToast((bucket === 'expenses' && currentRole !== 'treasurer') ? 'Expense submitted for Treasurer review!' : `Saved to ${SHEET_MAP[bucket]}!`);
+      showToast((bucket === 'expenses' && currentRole !== 'treasurer') ? (obj['Needs Reimbursement'] ? 'Expense submitted — Needs Reimbursement!' : 'Expense logged as Approved!') : `Saved to ${SHEET_MAP[bucket]}!`);
       render();
     });
 
@@ -3716,7 +3765,7 @@
     });
 
 
-    // === v2.2.104 UNIFIED BULK IMPORTERS: STATEMENT OPENER, DUPLICATE RECONCILER & MANUAL ETSY LOG ===
+    // === v2.2.106 UNIFIED BULK IMPORTERS: STATEMENT OPENER, DUPLICATE RECONCILER & MANUAL ETSY LOG ===
     window.magbOpenStatementImporter = function(source) {
       const src = source === 'zeffy' ? 'zeffy' : 'rockland';
       const sel = document.getElementById('ai-stmt-source');
@@ -3746,7 +3795,7 @@
       modal?.classList.remove('hidden');
     };
 
-    // === v2.2.104 RFC-4180 CSV PARSER, ZEFFY HEADER MAPPER & EVENT ROLL-UP RECONCILER ===
+    // === v2.2.106 RFC-4180 CSV PARSER, ZEFFY HEADER MAPPER & EVENT ROLL-UP RECONCILER ===
     window.magbParseCsvRfc4180 = function(text) {
       const s = String(text || '').replace(/^\uFEFF/, '');
       const rows = [];

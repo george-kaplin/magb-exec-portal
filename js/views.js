@@ -1790,6 +1790,8 @@
         arr.sort((a, b) => parseSortableAmount(b) - parseSortableAmount(a));
       } else if (mode === 'amount_asc') {
         arr.sort((a, b) => parseSortableAmount(a) - parseSortableAmount(b));
+      } else if (mode === 'category_asc') {
+        arr.sort((a, b) => String((a && a['Category']) || '').localeCompare(String((b && b['Category']) || ''), undefined, { sensitivity: 'base' }));
       }
       // 'newest' keeps existing default sortEntries() order
       return arr;
@@ -1834,6 +1836,7 @@
                 <option value="oldest"${curSort === 'oldest' ? ' selected' : ''}>Oldest</option>
                 <option value="amount_desc"${curSort === 'amount_desc' ? ' selected' : ''}>Amount: High → Low</option>
                 <option value="amount_asc"${curSort === 'amount_asc' ? ' selected' : ''}>Amount: Low → High</option>
+                ${key === 'expenses' ? `<option value="category_asc"${curSort === 'category_asc' ? ' selected' : ''}>Category (A → Z)</option>` : ''}
               </select>
             </label>
           ` : '';
@@ -2469,7 +2472,24 @@
           : '<p class="text-xs text-slate-400">No deposits for this period.</p>';
       }
 
-      const expTotal = yrExpenses.reduce((sum, e) => sum + parseFloat(String(e['Amount'] || 0).replace(/[^0-9.-]/g, '')), 0);
+      const expTotal = yrExpenses.reduce((sum, e) => sum + (parseFloat(String(e['Amount'] || 0).replace(/[^0-9.-]/g, '')) || 0), 0);
+      const trExpEl = document.getElementById('stat-tr-expenses');
+      if (trExpEl) trExpEl.textContent = fmtMoney(expTotal);
+      const trExpReimbEl = document.getElementById('stat-tr-expenses-reimb');
+      if (trExpReimbEl) {
+        const reimbCnt = yrExpenses.filter((e) => {
+          const stLow = String(e['Status'] || '').trim().toLowerCase();
+          const flag = e['Needs Reimbursement'] === true || /^(true|yes|1)$/i.test(String(e['Needs Reimbursement'] || '').trim());
+          return stLow === 'needs reimbursement' || (flag && stLow !== 'reimbursed' && stLow !== 'rejected');
+        }).length;
+        if (reimbCnt > 0) {
+          trExpReimbEl.textContent = reimbCnt === 1 ? '1 needs reimbursement' : `${reimbCnt} need reimbursement`;
+          trExpReimbEl.classList.remove('hidden');
+        } else {
+          trExpReimbEl.textContent = '';
+          trExpReimbEl.classList.add('hidden');
+        }
+      }
       const projAllocatedTotal = (state.projects || []).reduce((sum, p) => {
         const dec = String(p['Funding Decision'] || '').toLowerCase();
         if (dec.includes('hold') || dec.includes('burner')) return sum;
