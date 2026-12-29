@@ -1,4 +1,4 @@
-    const APP_VERSION = 'v2.2.113';
+    const APP_VERSION = 'v2.2.115';
     const CURRENT_YEAR = String(new Date().getFullYear());
     document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
     (() => {
@@ -715,7 +715,7 @@
       }
     }
 
-    // === v2.2.113 STYLED IN-APP CONFIRMATION MODAL (replaces native window.confirm) ===
+    // === v2.2.115 STYLED IN-APP CONFIRMATION MODAL (replaces native window.confirm) ===
     window.magbConfirm = function(opts) {
       const cfg = (typeof opts === 'string') ? { message: opts } : (opts || {});
       const title = cfg.title || (cfg.danger ? 'Confirm Delete' : 'Confirm Action');
@@ -771,7 +771,7 @@
       });
     };
 
-    // === v2.2.113 STYLED IN-APP PROMPT MODAL (replaces native window.prompt) ===
+    // === v2.2.115 STYLED IN-APP PROMPT MODAL (replaces native window.prompt) ===
     window.magbPrompt = function(opts) {
       const cfg = (typeof opts === 'string') ? { message: opts } : (opts || {});
       const title = cfg.title || 'Enter Value';
@@ -1527,7 +1527,7 @@
 
 
 
-    // === v2.2.113 EVENTS <-> DONATIONS TWO-WAY SYNC (Direction B: Donation -> Event) ===
+    // === v2.2.115 EVENTS <-> DONATIONS TWO-WAY SYNC (Direction B: Donation -> Event) ===
     function magbParseMoneyNum(v) {
       if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
       const s = String(v === null || v === undefined ? '' : v).replace(/[$,\s]/g, '').trim();

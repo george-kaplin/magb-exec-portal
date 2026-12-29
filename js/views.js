@@ -768,18 +768,32 @@
               <h3 class="text-[15px] font-bold text-white leading-snug break-words">${escapeHtml(title)}</h3>
               <div class="flex flex-wrap items-center gap-1 shrink-0">
                 ${(() => {
-                  const needed = parseInt(String(evt['Crew Needed'] || '').trim(), 10) || 0;
-                  if (needed <= 0) return '';
-                  const yesCnt = entries.filter((r) => r.status === 'Yes').length;
-                  const full = yesCnt >= needed;
-                  return full
-                    ? `<span class="px-1.5 py-0.5 text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/35">✓ ${yesCnt}/${needed}</span>`
-                    : `<span class="px-1.5 py-0.5 text-[10px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-400/35">Crew ${yesCnt}/${needed}</span>`;
+                  const isTent = /tentative/i.test(String(evt['Status'] || '').trim());
+                  const isGauge = evt['Gauge Interest'] === true || /^(yes|true|1)$/i.test(String(evt['Gauge Interest'] || '').trim());
+                  return (isTent && isGauge)
+                    ? `<span class="px-2 py-0.5 text-[10px] font-extrabold tracking-wide bg-amber-500/20 text-amber-200 border border-amber-400/50">INTEREST CHECK</span>`
+                    : '';
                 })()}
                 <span class="px-2 py-0.5 text-[10px] font-semibold ${evt['Status'] === 'Cancelled' ? 'bg-red-500/20 text-red-300 border border-red-500/50' : (['Tentative','Postponed'].includes(evt['Status']) ? 'bg-yellow-400/15 text-yellow-300 border border-yellow-400/40' : 'bg-lime-400/15 text-lime-300 border border-lime-400/30')}">${escapeHtml(evt['Status'] || 'Booked')}</span>
               </div>
             </div>
             <p class="text-xs text-slate-300 mt-0.5 leading-snug">${escapeHtml(dateRange)} • ${escapeHtml(loc)}</p>
+            ${(() => {
+              const needed = parseInt(String(evt['Crew Needed'] || '').trim(), 10) || 0;
+              if (needed <= 0) return '';
+              const yesCnt = entries.filter((r) => r.status === 'Yes').length;
+              const pct = Math.max(0, Math.min(100, Math.round((yesCnt / needed) * 100)));
+              const met = yesCnt >= needed;
+              return `<div class="mt-2 space-y-1">
+                <div class="flex items-center justify-between text-[10.5px] font-semibold">
+                  <span class="${met ? 'text-lime-300' : 'text-amber-300'}">${met ? '✓ Quorum met' : 'Crew quorum building'}</span>
+                  <span class="${met ? 'text-lime-300' : 'text-amber-200'}">${yesCnt} / ${needed} needed</span>
+                </div>
+                <div class="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
+                  <div class="h-full rounded-full transition-all ${met ? 'bg-lime-400' : 'bg-amber-400'}" style="width:${pct}%"></div>
+                </div>
+              </div>`;
+            })()}
             <div class="flex flex-wrap items-center gap-1.5 mt-1.5 text-[11px]">
               <a href="${buildCalUrl(title, evt['Start Date'], mapLoc)}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 bg-lime-400/10 border border-lime-400/30 font-semibold text-lime-300 hover:bg-lime-400/20 rounded">+ Cal</a>
               <a href="${buildMapUrl(mapLoc)}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 bg-sky-400/10 border border-sky-400/30 font-semibold text-sky-300 hover:bg-sky-400/20 rounded">Map</a>

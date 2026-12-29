@@ -1,9 +1,9 @@
-// === v2.2.113 MEMBER ALIAS RESOLUTION (Stephanie Smith -> Stephanie Silva) ===
+// === v2.2.115 MEMBER ALIAS RESOLUTION (Stephanie Smith -> Stephanie Silva) ===
 window.MAGB_MEMBER_ALIASES = window.MAGB_MEMBER_ALIASES || [
   { names: ['stephanie smith'], emails: ['stephaniekeaysmith@gmail.com'], canonicalName: 'Stephanie Silva', canonicalMemberId: 'MEM-007' }
 ];
 
-// === v2.2.113 SAFE AUTO-MERGE OF DUPLICATE MANUAL DUES ROWS ===
+// === v2.2.115 SAFE AUTO-MERGE OF DUPLICATE MANUAL DUES ROWS ===
 window.magbExtractZeffyTxnId = function(row) {
   if (!row) return '';
   const direct = String(row['Zeffy Payment ID'] || '').trim();
@@ -361,13 +361,18 @@ window.magbResolveMemberAlias = function(name, email) {
     function openRecordModal(bucket, index, prefillObj = null) {
       if (bucket === 'events') {
         const existingCols = Array.isArray(state.headers.events) ? state.headers.events : [];
-        if (!existingCols.includes('Crew Needed')) {
-          const copy = existingCols.slice();
+        const copy = existingCols.slice();
+        if (!copy.includes('Crew Needed')) {
           const stIdx = copy.indexOf('Status');
           if (stIdx >= 0) copy.splice(stIdx + 1, 0, 'Crew Needed');
           else copy.push('Crew Needed');
-          state.headers.events = copy;
         }
+        if (!copy.includes('Gauge Interest')) {
+          const cnIdx = copy.indexOf('Crew Needed');
+          if (cnIdx >= 0) copy.splice(cnIdx + 1, 0, 'Gauge Interest');
+          else copy.push('Gauge Interest');
+        }
+        state.headers.events = copy;
       }
       if (bucket === 'storageLocations') {
         const base = ['Location ID', 'Location Name', 'Address', 'Contact / Handler', 'Notes'];
@@ -494,7 +499,7 @@ window.magbResolveMemberAlias = function(name, email) {
       });
       let modalHeaders = [...headers];
       if (bucket === 'events') {
-        const prefOrder = ['Event Name', 'Start Date', 'End Date', 'Status', 'Year', 'Event Type', 'Venue', 'Street Address', 'City', 'State'];
+        const prefOrder = ['Event Name', 'Start Date', 'End Date', 'Status', 'Crew Needed', 'Gauge Interest', 'Year', 'Event Type', 'Venue', 'Street Address', 'City', 'State'];
         const prefSet = new Set(prefOrder);
         modalHeaders = [...prefOrder.filter((x) => modalHeaders.includes(x)), ...modalHeaders.filter((x) => !prefSet.has(x))];
       } else if (bucket === 'intake') {
@@ -523,7 +528,26 @@ window.magbResolveMemberAlias = function(name, email) {
         const wrap = document.createElement('div');
         const ddCfg = getDropdownConfig(bucket, h);
 
-        if (DATE_FIELDS.has(h)) {
+        if (bucket === 'events' && h === 'Crew Needed') {
+          const cnVal = String(val || '').trim();
+          wrap.innerHTML = `
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Minimum Crew Needed (Optional)</label>
+            <input type="number" min="0" step="1" data-col="Crew Needed" value="${escapeHtml(cnVal)}" placeholder="e.g., 6" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" />
+          `;
+        } else if (bucket === 'events' && h === 'Gauge Interest') {
+          const isGaugeOn = val === true || /^(yes|true|1)$/i.test(String(val || '').trim());
+          wrap.className = 'sm:col-span-2';
+          wrap.setAttribute('data-gauge-interest-wrap', '1');
+          wrap.innerHTML = `
+            <label class="flex items-start gap-2.5 p-2.5 bg-slate-950 border border-amber-500/40 rounded-lg cursor-pointer hover:border-amber-400/70">
+              <input type="checkbox" data-col="Gauge Interest" ${isGaugeOn ? 'checked' : ''} class="mt-0.5 accent-amber-400" />
+              <span class="text-xs text-slate-200 leading-snug">
+                <strong class="text-amber-300">Gauge Interest / Push to Crew</strong><br />
+                <span class="text-[11px] text-slate-400">Off by default so tentative drafts stay quiet. Turn on to show an <strong>INTEREST CHECK</strong> badge and ask crew for an explicit Yes / No response. Never sends email automatically.</span>
+              </span>
+            </label>
+          `;
+        } else if (DATE_FIELDS.has(h)) {
           wrap.innerHTML = `
             <label class="block text-[11px] font-medium text-slate-400 mb-1">${escapeHtml(labelText)}</label>
             <input type="date" data-col="${escapeHtml(h)}" value="${escapeHtml((() => { const s = String(val || '').trim(); if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10); const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); return m ? `${m[3]}-${m[1].padStart(2,'0')}-${m[2].padStart(2,'0')}` : ''; })())}" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-lime-400" />
@@ -990,6 +1014,15 @@ window.magbResolveMemberAlias = function(name, email) {
         };
         syncPaidVis();
         if (feeInp) feeInp.addEventListener('input', syncPaidVis);
+        const statusSel = fieldsDiv.querySelector('[data-col="Status"]');
+        const gaugeWrap = fieldsDiv.querySelector('[data-gauge-interest-wrap]');
+        const syncGaugeVis = () => {
+          if (!gaugeWrap) return;
+          const isTent = /tentative/i.test(String((statusSel && statusSel.value) || '').trim());
+          gaugeWrap.classList.toggle('hidden', !isTent);
+        };
+        syncGaugeVis();
+        if (statusSel) statusSel.addEventListener('change', syncGaugeVis);
       }
 
       if (bucket === 'expenses' && !container.querySelector('[data-exp-needs-reimb]')) {
@@ -1295,7 +1328,15 @@ window.magbResolveMemberAlias = function(name, email) {
         if (bucket === 'events' && currentRole !== 'treasurer' && ['Total Cash', 'Digital Donations', 'Appearance Fee', 'Appearance Paid?'].includes(el.dataset.col)) {
           return;
         }
+        if (el.type === 'checkbox') {
+          obj[el.dataset.col] = el.checked ? 'Yes' : 'No';
+          return;
+        }
         let v = el.value.trim();
+        if (el.dataset.col === 'Crew Needed' && v !== '') {
+          const n = parseInt(v, 10);
+          v = (!isNaN(n) && n >= 0) ? String(n) : '';
+        }
         if (v === '__ADD_NEW__') {
           const typedNew = (el.parentElement?.querySelector('.add-new-wrap input')?.value || '').trim();
           if (typedNew) {
@@ -2325,7 +2366,7 @@ window.magbResolveMemberAlias = function(name, email) {
       showToast(`Imported ${imported} statement transactions!`);
     });
 
-    // Smart Zeffy Dues AI Matcher (v2.2.113: instant local exact match + alias + duesId + Email Address)
+    // Smart Zeffy Dues AI Matcher (v2.2.115: instant local exact match + alias + duesId + Email Address)
     window.magbRunSmartDuesMatch = async function(opts) {
       const skipAi = !!(opts && opts.skipAi);
       const unmatchedDues = (state.dues || []).filter((d) => String(d['Match Status'] || '').toLowerCase() === 'unmatched');
@@ -3483,28 +3524,32 @@ window.magbResolveMemberAlias = function(name, email) {
                   <button type="submit" class="px-3 py-1.5 rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 text-xs font-bold shrink-0">+ Add &amp; Vote</button>
                 </form>
               ` : ''}
+              ${!isClosed ? `<button type="button" data-mc-choice="Skipped" class="w-full px-2.5 py-1.5 rounded-lg border text-[11px] font-bold transition-colors ${myChoice === 'Skipped' ? 'bg-slate-600 text-white border-slate-400' : 'bg-slate-950 hover:border-slate-500 text-slate-300 border-slate-700'}">⏭ Skip / Pass${myChoice === 'Skipped' ? ' ✓' : ''}</button>` : ''}
               ${(!isClosed && pending.length) ? `<details class="text-[11px] text-slate-400 pt-1"><summary class="cursor-pointer hover:text-amber-300 font-semibold">${isShared ? 'Members' : 'Execs'} Not Yet Voted (${pending.length})</summary><div class="flex flex-wrap gap-1 mt-1.5">${pending.map((n) => `<span class="px-1.5 py-0.5 bg-slate-950 text-slate-400 border border-slate-800 rounded">${escapeHtml(n)}</span>`).join('')}</div></details>` : ''}
             </div>
           `;
         } else {
           const yeas = parseNames(p['Yea']);
           const nays = parseNames(p['Nay']);
-          const votedNames = [...yeas, ...nays];
+          const abstains = parseNames(p['Abstain']);
+          const votedNames = [...yeas, ...nays, ...abstains];
           const pending = targetVoterPool.filter((n) => !votedNames.some((vn) => _pollNamesMatch(vn, n)));
           const total = yeas.length + nays.length;
           const yeaPct = total > 0 ? Math.round((yeas.length / total) * 100) : 0;
           const myYea = yeas.some((n) => n.toLowerCase() === execVoter.toLowerCase());
           const myNay = nays.some((n) => n.toLowerCase() === execVoter.toLowerCase());
+          const myAbstain = abstains.some((n) => n.toLowerCase() === execVoter.toLowerCase());
 
           voteBodyHtml = `
             <div class="space-y-2">
               <div class="flex items-center justify-between text-[11px] text-slate-400">
                 <span>Voting as <strong class="text-lime-300">${escapeHtml(execVoter)}</strong></span>
-                <span>${total} voted${targetVoterPool.length ? ` • ${pending.length} pending` : ''}</span>
+                <span>${total} voted${abstains.length ? ` • ${abstains.length} skipped` : ''}${targetVoterPool.length ? ` • ${pending.length} pending` : ''}</span>
               </div>
-              <div class="grid grid-cols-2 gap-2">
-                <button type="button" data-yn-vote="Yea" ${isClosed ? 'disabled' : ''} class="px-3 py-2 rounded-lg border text-xs font-bold transition-colors ${myYea ? 'bg-lime-400 text-slate-950 border-lime-400' : 'bg-slate-950 hover:border-lime-400 text-lime-300 border-slate-700'} ${isClosed ? 'opacity-75 cursor-default' : ''}">👍 Yes (${yeas.length})</button>
-                <button type="button" data-yn-vote="Nay" ${isClosed ? 'disabled' : ''} class="px-3 py-2 rounded-lg border text-xs font-bold transition-colors ${myNay ? 'bg-red-500 text-white border-red-400' : 'bg-slate-950 hover:border-red-400 text-red-300 border-slate-700'} ${isClosed ? 'opacity-75 cursor-default' : ''}">👎 No (${nays.length})</button>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" data-yn-vote="Yea" ${isClosed ? 'disabled' : ''} class="px-2 py-2 rounded-lg border text-xs font-bold transition-colors ${myYea ? 'bg-lime-400 text-slate-950 border-lime-400' : 'bg-slate-950 hover:border-lime-400 text-lime-300 border-slate-700'} ${isClosed ? 'opacity-75 cursor-default' : ''}">👍 Yes (${yeas.length})</button>
+                <button type="button" data-yn-vote="Nay" ${isClosed ? 'disabled' : ''} class="px-2 py-2 rounded-lg border text-xs font-bold transition-colors ${myNay ? 'bg-red-500 text-white border-red-400' : 'bg-slate-950 hover:border-red-400 text-red-300 border-slate-700'} ${isClosed ? 'opacity-75 cursor-default' : ''}">👎 No (${nays.length})</button>
+                <button type="button" data-yn-vote="Abstain" ${isClosed ? 'disabled' : ''} class="px-2 py-2 rounded-lg border text-xs font-bold transition-colors ${myAbstain ? 'bg-slate-600 text-white border-slate-400' : 'bg-slate-950 hover:border-slate-500 text-slate-300 border-slate-700'} ${isClosed ? 'opacity-75 cursor-default' : ''}">⏭ Skip / Pass</button>
               </div>
               <div class="w-full h-2 bg-red-950/60 rounded-full overflow-hidden border border-slate-800">
                 <div class="h-full bg-lime-400" style="width:${yeaPct}%"></div>
@@ -3512,6 +3557,7 @@ window.magbResolveMemberAlias = function(name, email) {
               <div class="space-y-1.5 text-[11px]">
                 ${yeas.length ? `<div class="flex flex-wrap gap-1"><span class="text-lime-300 font-semibold mr-1">Yes:</span>${yeas.map((n) => `<span class="px-1.5 py-0.5 bg-lime-400/15 text-lime-200 border border-lime-400/30 rounded">${escapeHtml(n)}</span>`).join('')}</div>` : ''}
                 ${nays.length ? `<div class="flex flex-wrap gap-1"><span class="text-red-300 font-semibold mr-1">No:</span>${nays.map((n) => `<span class="px-1.5 py-0.5 bg-red-500/15 text-red-200 border border-red-500/30 rounded">${escapeHtml(n)}</span>`).join('')}</div>` : ''}
+                ${abstains.length ? `<div class="flex flex-wrap gap-1"><span class="text-slate-400 font-semibold mr-1">Skipped:</span>${abstains.map((n) => `<span class="px-1.5 py-0.5 bg-slate-800 text-slate-300 border border-slate-700 rounded">${escapeHtml(n)}</span>`).join('')}</div>` : ''}
                 ${(!isClosed && pending.length) ? `<details class="text-slate-400 pt-1"><summary class="cursor-pointer hover:text-amber-300 font-semibold">${isShared ? 'Members' : 'Execs'} Not Yet Voted (${pending.length})</summary><div class="flex flex-wrap gap-1 mt-1.5">${pending.map((n) => `<span class="px-1.5 py-0.5 bg-slate-950 text-slate-400 border border-slate-800 rounded">${escapeHtml(n)}</span>`).join('')}</div></details>` : ''}
               </div>
             </div>
@@ -3550,15 +3596,20 @@ window.magbResolveMemberAlias = function(name, email) {
             const side = btn.dataset.ynVote;
             let yeas = parseNames(p['Yea']).filter((n) => n.toLowerCase() !== execVoter.toLowerCase());
             let nays = parseNames(p['Nay']).filter((n) => n.toLowerCase() !== execVoter.toLowerCase());
+            let abstains = parseNames(p['Abstain']).filter((n) => n.toLowerCase() !== execVoter.toLowerCase());
             const wasYea = parseNames(p['Yea']).some((n) => n.toLowerCase() === execVoter.toLowerCase());
             const wasNay = parseNames(p['Nay']).some((n) => n.toLowerCase() === execVoter.toLowerCase());
+            const wasAbs = parseNames(p['Abstain']).some((n) => n.toLowerCase() === execVoter.toLowerCase());
             if (side === 'Yea' && !wasYea) yeas.push(execVoter);
             if (side === 'Nay' && !wasNay) nays.push(execVoter);
+            if (side === 'Abstain' && !wasAbs) abstains.push(execVoter);
             p['Yea'] = yeas.join(', ');
             p['Nay'] = nays.join(', ');
+            p['Abstain'] = abstains.join(', ');
             saveState();
             postSheetAction({ action: 'upsertRow', sheetName: 'Polls', rowIndex: p._row || null, rowObj: p }).then((res) => { if (res && res.row) { p._row = res.row; saveState(); } });
             renderPolls();
+            if (typeof window.magbV2Refresh === 'function') window.magbV2Refresh();
           });
         });
 
@@ -4085,7 +4136,7 @@ window.magbResolveMemberAlias = function(name, email) {
     });
 
 
-    // === v2.2.113 UNIFIED BULK IMPORTERS: STATEMENT OPENER, DUPLICATE RECONCILER & MANUAL ETSY LOG ===
+    // === v2.2.115 UNIFIED BULK IMPORTERS: STATEMENT OPENER, DUPLICATE RECONCILER & MANUAL ETSY LOG ===
     window.magbOpenStatementImporter = function(source) {
       const src = source === 'zeffy' ? 'zeffy' : 'rockland';
       const sel = document.getElementById('ai-stmt-source');
@@ -4115,7 +4166,7 @@ window.magbResolveMemberAlias = function(name, email) {
       modal?.classList.remove('hidden');
     };
 
-    // === v2.2.113 RFC-4180 CSV PARSER, ZEFFY HEADER MAPPER & EVENT ROLL-UP RECONCILER ===
+    // === v2.2.115 RFC-4180 CSV PARSER, ZEFFY HEADER MAPPER & EVENT ROLL-UP RECONCILER ===
     window.magbParseCsvRfc4180 = function(text) {
       const s = String(text || '').replace(/^\uFEFF/, '');
       const rows = [];

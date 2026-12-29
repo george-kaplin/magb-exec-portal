@@ -484,7 +484,9 @@
               ? JSON.parse(existing['Votes JSON'])
               : (existing.votes && typeof existing.votes === 'object' ? Object.assign({}, existing.votes) : {});
           } catch (_e) { votesObj = {}; }
-          votesObj[String(body.memberName).trim()] = body.choice || body.vote || '';
+          const vRaw = String(body.choice || body.vote || '').trim();
+          const vKey = vRaw.toLowerCase();
+          votesObj[String(body.memberName).trim()] = (vKey === 'abstain' || vKey === 'skip' || vKey === 'pass' || vKey === 'skipped') ? 'Skipped' : vRaw;
           await pollRef.set({
             'Votes JSON': JSON.stringify(votesObj),
             votes: votesObj,
@@ -916,7 +918,7 @@
       return 'Firestore: Signed in — ready to sync';
     };
 
-    // === v2.2.113 FIRESTORE-FIRST AUTO-LOADER WITH FEEDBACK & SHEET FALLBACK ===
+    // === v2.2.115 FIRESTORE-FIRST AUTO-LOADER WITH FEEDBACK & SHEET FALLBACK ===
     window.magbLoadFromFirestore = async function magbLoadFromFirestore(opts = {}) {
       const silent = !!opts.silent;
       const skipFallback = !!opts.skipFallback;
