@@ -415,9 +415,22 @@
           if (!colName) return { ok: false, reason: 'unmapped_sheet' };
           if (MAGB_FB_FINANCE_COLS.has(colName) && !isTreas) return { ok: false, reason: 'treasurer_only' };
           const colRef = window.magbDb.collection(colName);
-          const docId = body.rowObj
+          let docId = body.rowObj
             ? fbSafeDocId(body.rowObj, colName, body.rowIndex || 0)
-            : (body.rowIndex ? `row_${body.rowIndex}` : '');
+            : '';
+          if (!docId && body.idField && body.idValue !== undefined && body.idValue !== null && String(body.idValue).trim() !== '') {
+            const targetVal = String(body.idValue).trim();
+            try {
+              const qSnap = await colRef.where(String(body.idField).trim(), '==', targetVal).get();
+              if (qSnap && Array.isArray(qSnap.docs) && qSnap.docs.length > 0 && qSnap.docs[0].id) {
+                docId = qSnap.docs[0].id;
+              }
+            } catch (_idQErr) {
+              console.warn('deleteRow idField query fallback warn:', _idQErr);
+            }
+            if (!docId) docId = targetVal.replace(/[\/\s]+/g, '_');
+          }
+          if (!docId && body.rowIndex) docId = `row_${body.rowIndex}`;
           if (!docId) return { ok: false, reason: 'missing_doc_id' };
           if (typeof window.magbMarkDeleted === 'function') window.magbMarkDeleted(colName, docId);
           window.__lastLocalWriteAt = Date.now();
@@ -903,7 +916,7 @@
       return 'Firestore: Signed in — ready to sync';
     };
 
-    // === v2.2.112 FIRESTORE-FIRST AUTO-LOADER WITH FEEDBACK & SHEET FALLBACK ===
+    // === v2.2.113 FIRESTORE-FIRST AUTO-LOADER WITH FEEDBACK & SHEET FALLBACK ===
     window.magbLoadFromFirestore = async function magbLoadFromFirestore(opts = {}) {
       const silent = !!opts.silent;
       const skipFallback = !!opts.skipFallback;

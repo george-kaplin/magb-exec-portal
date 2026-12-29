@@ -299,7 +299,7 @@
     document.getElementById('btn-cancel-announcement')?.addEventListener('click', () => {
       document.getElementById('ann-compose-form')?.classList.add('hidden');
     });
-    document.getElementById('ann-rte-toolbar')?.addEventListener('click', (e) => {
+    document.getElementById('ann-rte-toolbar')?.addEventListener('click', async (e) => {
       const btn = e.target.closest('[data-rte-cmd]');
       if (!btn) return;
       const cmd = btn.dataset.rteCmd;
@@ -309,7 +309,7 @@
       if (cmd === 'heading') {
         document.execCommand('formatBlock', false, 'h3');
       } else if (cmd === 'link') {
-        const url = prompt('Enter URL (https://...):', 'https://');
+        const url = await window.magbPrompt({ title: 'Insert Link', message: 'Enter URL (https://...):', defaultValue: 'https://', placeholder: 'https://example.com', confirmText: 'Insert Link' });
         if (url && /^https?:\/\//i.test(url.trim())) {
           document.execCommand('createLink', false, url.trim());
         }
@@ -604,7 +604,8 @@
               btn.disabled = true;
               btn.textContent = 'Deleting...';
               try {
-                const res = await postSheetAction({ action: 'deleteRow', sheetName: 'Pending Updates', rowIndex: rowNum });
+                const pendingObj = (state.pendingUpdates || []).find((x) => Number(x._row) === rowNum) || null;
+                const res = await postSheetAction({ action: 'deleteRow', sheetName: 'Pending Updates', rowIndex: rowNum, rowObj: pendingObj, idField: 'Submission ID', idValue: pendingObj ? (pendingObj['Submission ID'] || '') : '' });
                 if (res && res.ok === false) {
                   showToast(res.message || 'Could not delete approval.', true);
                   btn.disabled = false;
@@ -645,7 +646,7 @@
           let deleted = 0;
           try {
             for (const item of resolved) {
-              const res = await postSheetAction({ action: 'deleteRow', sheetName: 'Pending Updates', rowIndex: Number(item._row) });
+              const res = await postSheetAction({ action: 'deleteRow', sheetName: 'Pending Updates', rowIndex: Number(item._row), rowObj: item, idField: 'Submission ID', idValue: item['Submission ID'] || '' });
               if (!res || res.ok !== false) deleted++;
             }
             state.pendingUpdates = (state.pendingUpdates || []).filter((x) => String(x['Status'] || 'Pending').trim().toLowerCase() === 'pending');
@@ -709,7 +710,7 @@
     }
     async function emailReportViaBackend({ reportType, year, title, subtitle, kpis, headers, rows, bundleReceipts = false, receiptUrls = [], defaultTo = '' }) {
       if (!syncUrl) { showToast('Sync URL not configured.', true); return; }
-      const to = prompt('Send report to email address:', defaultTo || 'josh@maghostbusters.com');
+      const to = await window.magbPrompt({ title: 'Email Report', message: 'Send report to email address:', defaultValue: defaultTo || 'josh@maghostbusters.com', placeholder: 'name@maghostbusters.com', confirmText: 'Send Email' });
       if (!to || !to.trim()) return;
       const htmlBody = buildReportTableHtml(title, subtitle, kpis, headers, rows);
       const textBody = [title, subtitle, '', ...(kpis || []).map((k) => `${k.label}: ${k.value}`), '', headers.join(' | '), ...rows.map((r) => r.join(' | '))].join('\n');

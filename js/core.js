@@ -1,4 +1,4 @@
-    const APP_VERSION = 'v2.2.112';
+    const APP_VERSION = 'v2.2.113';
     const CURRENT_YEAR = String(new Date().getFullYear());
     document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
     (() => {
@@ -715,7 +715,7 @@
       }
     }
 
-    // === v2.2.112 STYLED IN-APP CONFIRMATION MODAL (replaces native window.confirm) ===
+    // === v2.2.113 STYLED IN-APP CONFIRMATION MODAL (replaces native window.confirm) ===
     window.magbConfirm = function(opts) {
       const cfg = (typeof opts === 'string') ? { message: opts } : (opts || {});
       const title = cfg.title || (cfg.danger ? 'Confirm Delete' : 'Confirm Action');
@@ -764,6 +764,65 @@
         const onCancel = () => finish(false);
         const onBackdrop = (ev) => { if (ev.target === modal) finish(false); };
         const onKey = (ev) => { if (ev.key === 'Escape') finish(false); };
+        okBtn.addEventListener('click', onOk);
+        cancelBtn.addEventListener('click', onCancel);
+        modal.addEventListener('click', onBackdrop);
+        document.addEventListener('keydown', onKey);
+      });
+    };
+
+    // === v2.2.113 STYLED IN-APP PROMPT MODAL (replaces native window.prompt) ===
+    window.magbPrompt = function(opts) {
+      const cfg = (typeof opts === 'string') ? { message: opts } : (opts || {});
+      const title = cfg.title || 'Enter Value';
+      const message = cfg.message || '';
+      const defaultValue = cfg.defaultValue !== undefined ? String(cfg.defaultValue) : '';
+      const placeholder = cfg.placeholder || '';
+      const confirmText = cfg.confirmText || 'OK';
+      const cancelText = cfg.cancelText || 'Cancel';
+
+      const modal = document.getElementById('magb-prompt-modal');
+      const titleEl = document.getElementById('magb-prompt-title');
+      const msgEl = document.getElementById('magb-prompt-msg');
+      const inputEl = document.getElementById('magb-prompt-input');
+      const okBtn = document.getElementById('magb-prompt-ok');
+      const cancelBtn = document.getElementById('magb-prompt-cancel');
+      if (!modal || !inputEl || !okBtn || !cancelBtn) {
+        return Promise.resolve(null);
+      }
+
+      if (titleEl) titleEl.textContent = title;
+      if (msgEl) msgEl.textContent = message;
+      inputEl.value = defaultValue;
+      inputEl.placeholder = placeholder;
+      okBtn.textContent = confirmText;
+      cancelBtn.textContent = cancelText;
+
+      modal.classList.remove('hidden');
+      try { inputEl.focus(); inputEl.select(); } catch (_e) {}
+
+      return new Promise((resolve) => {
+        let settled = false;
+        const finish = (val) => {
+          if (settled) return;
+          settled = true;
+          modal.classList.add('hidden');
+          okBtn.removeEventListener('click', onOk);
+          cancelBtn.removeEventListener('click', onCancel);
+          modal.removeEventListener('click', onBackdrop);
+          document.removeEventListener('keydown', onKey);
+          resolve(val);
+        };
+        const onOk = () => finish(inputEl.value);
+        const onCancel = () => finish(null);
+        const onBackdrop = (ev) => { if (ev.target === modal) finish(null); };
+        const onKey = (ev) => {
+          if (ev.key === 'Escape') finish(null);
+          else if (ev.key === 'Enter' && document.activeElement === inputEl) {
+            ev.preventDefault();
+            finish(inputEl.value);
+          }
+        };
         okBtn.addEventListener('click', onOk);
         cancelBtn.addEventListener('click', onCancel);
         modal.addEventListener('click', onBackdrop);
@@ -861,12 +920,12 @@
           const resp = await fetch(syncUrl, fetchOpts);
           let parsed = null;
           try { parsed = await resp.json(); } catch (jsonErr) {}
-          if (parsed && parsed.ok === false) {
+          if (parsed && (parsed.ok === false || parsed.status === 'error')) {
             if (parsed.error === 'UNAUTHORIZED') {
               saveExecToken('', 0);
               showExecLoginGate('Your session expired. Sign in again to save changes.');
             }
-            showToast('Could not save to Google Sheet: ' + (parsed.error || 'Error'), true);
+            showToast('Could not save to Google Sheet: ' + (parsed.message || parsed.error || 'Error'), true);
             if (lbl) lbl.textContent = 'Save Failed';
             return parsed;
           }
@@ -1468,7 +1527,7 @@
 
 
 
-    // === v2.2.112 EVENTS <-> DONATIONS TWO-WAY SYNC (Direction B: Donation -> Event) ===
+    // === v2.2.113 EVENTS <-> DONATIONS TWO-WAY SYNC (Direction B: Donation -> Event) ===
     function magbParseMoneyNum(v) {
       if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
       const s = String(v === null || v === undefined ? '' : v).replace(/[$,\s]/g, '').trim();
