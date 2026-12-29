@@ -2201,7 +2201,10 @@
     // === EVENT PHOTO GALLERY & SHARED DRIVE UPLOADER ===
     let _epState = { eventName: '', eventDate: '', photos: [], folderUrl: 'https://drive.google.com/drive/folders/0AHUGJKkScZgBUk9PVA', idx: 0 };
 
-    function resizeEventPhotoFile(file, maxDim = 1920, quality = 0.82) {
+    async function resizeEventPhotoFile(file, maxDim = 1920, quality = 0.82) {
+      if (typeof window.magbConvertHeicIfNeeded === 'function') {
+        file = await window.magbConvertHeicIfNeeded(file);
+      }
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = reject;
@@ -2364,29 +2367,44 @@
       const status = document.getElementById('event-photos-status');
       const uploader = (typeof getSignedInExecName === 'function' ? getSignedInExecName() : '') || (typeof authProfile !== 'undefined' && authProfile?.name) || 'Command Staff';
       let uploaded = 0;
+      let lastErr = '';
       for (let i = 0; i < files.length; i++) {
         if (status) status.textContent = `Uploading ${i + 1} of ${files.length}...`;
         try {
-          const dataUrl = await resizeEventPhotoFile(files[i], 1920, 0.82);
+          let f = files[i];
+          if (typeof window.magbConvertHeicIfNeeded === 'function' && (/hei[cf]/i.test(String(f.type || '')) || /\.hei[cf]$/i.test(String(f.name || '')))) {
+            if (status) status.textContent = `Converting HEIC ${i + 1} of ${files.length}...`;
+            f = await window.magbConvertHeicIfNeeded(f);
+          }
+          const dataUrl = await resizeEventPhotoFile(f, 1920, 0.82);
           const res = await postSheetAction({
             action: 'uploadEventPhoto',
             eventName: _epState.eventName,
             eventDate: _epState.eventDate,
             dataUrl,
             uploader,
-            fileName: files[i].name
+            fileName: f.name
           });
           if (res && res.ok && res.photo) {
             uploaded++;
             if (res.folderUrl) _epState.folderUrl = res.folderUrl;
             _epState.photos.unshift(res.photo);
             renderEventPhotosGrid();
+          } else {
+            lastErr = (res && (res.error || res.message)) ? String(res.error || res.message) : 'Server did not return a saved photo.';
+            console.warn('Photo upload rejected:', res);
           }
         } catch (err) {
+          lastErr = (err && err.message) ? String(err.message) : String(err || 'Upload error');
           console.warn('Photo upload failed:', err);
         }
       }
-      if (status) status.textContent = uploaded ? `✅ Uploaded ${uploaded} photo${uploaded === 1 ? '' : 's'}!` : 'Upload failed — check connection.';
+      if (status) {
+        status.textContent = uploaded
+          ? `✅ Uploaded ${uploaded} photo${uploaded === 1 ? '' : 's'}!` + (lastErr ? ` (Some failed: ${lastErr})` : '')
+          : `Upload failed: ${lastErr || 'Unknown error'}`;
+      }
       if (uploaded) showToast(`Uploaded ${uploaded} photo${uploaded === 1 ? '' : 's'} to Event Photos Drive!`, 'success');
+      else if (lastErr) showToast(`Upload failed: ${lastErr}`, 'error');
     });
 

@@ -1056,7 +1056,7 @@
         const draftBtn = card.querySelector('[data-action="ai-draft-evt"]');
         if (draftBtn) draftBtn.addEventListener('click', () => openAiEventDraftModal(evt));
         const photosBtn = card.querySelector('[data-action="photos-evt"]');
-        if (photosBtn) photosBtn.addEventListener('click', () => openEventPhotosModal(title, evt['Date'] || ''));
+        if (photosBtn) photosBtn.addEventListener('click', () => openEventPhotosModal(title, evt['Start Date'] || evt['Date'] || ''));
         const promBtn = card.querySelector('[data-action="promote-confirmed"]');
         if (promBtn) promBtn.addEventListener('click', () => {
           requestConfirm({

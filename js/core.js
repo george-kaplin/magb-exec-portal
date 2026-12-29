@@ -1,4 +1,4 @@
-    const APP_VERSION = 'v2.2.118';
+    const APP_VERSION = 'v2.2.119';
     const CURRENT_YEAR = String(new Date().getFullYear());
     document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
     (() => {
@@ -715,7 +715,7 @@
       }
     }
 
-    // === v2.2.118 STYLED IN-APP CONFIRMATION MODAL (replaces native window.confirm) ===
+    // === v2.2.119 STYLED IN-APP CONFIRMATION MODAL (replaces native window.confirm) ===
     window.magbConfirm = function(opts) {
       const cfg = (typeof opts === 'string') ? { message: opts } : (opts || {});
       const title = cfg.title || (cfg.danger ? 'Confirm Delete' : 'Confirm Action');
@@ -771,7 +771,7 @@
       });
     };
 
-    // === v2.2.118 STYLED IN-APP PROMPT MODAL (replaces native window.prompt) ===
+    // === v2.2.119 STYLED IN-APP PROMPT MODAL (replaces native window.prompt) ===
     window.magbPrompt = function(opts) {
       const cfg = (typeof opts === 'string') ? { message: opts } : (opts || {});
       const title = cfg.title || 'Enter Value';
@@ -918,8 +918,15 @@
           };
           if (opts && opts.signal) fetchOpts.signal = opts.signal;
           const resp = await fetch(syncUrl, fetchOpts);
+          const rawText = await resp.text();
           let parsed = null;
-          try { parsed = await resp.json(); } catch (jsonErr) {}
+          try { parsed = rawText ? JSON.parse(rawText) : null; } catch (jsonErr) {
+            const snippet = String(rawText || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 140);
+            const nonJsonErr = { ok: false, error: 'NON_JSON_RESPONSE: ' + (snippet || ('HTTP ' + resp.status)) };
+            if (lbl) lbl.textContent = 'Save Failed';
+            showToast('Server returned an unexpected response — ' + nonJsonErr.error, true);
+            return nonJsonErr;
+          }
           if (parsed && (parsed.ok === false || parsed.status === 'error')) {
             if (parsed.error === 'UNAUTHORIZED') {
               saveExecToken('', 0);
@@ -953,10 +960,46 @@
         }
       } catch (e) {
         if (lbl) lbl.textContent = 'Sync Error';
-        showToast('Save error — check your connection and try again.', true);
-        return { ok: false, error: 'NETWORK_ERROR' };
+        const msg = (e && e.message) ? String(e.message) : 'NETWORK_ERROR';
+        showToast('Save error — ' + msg, true);
+        return { ok: false, error: msg };
       }
     }
+
+
+    // === LAZY-LOADED HEIC -> JPG CONVERTER (v2.2.119) ===
+    window.magbConvertHeicIfNeeded = async function(file) {
+      if (!file) return file;
+      const name = String(file.name || '');
+      const type = String(file.type || '').toLowerCase();
+      const isHeic = /hei[cf]/i.test(type) || /\.hei[cf]$/i.test(name);
+      if (!isHeic) return file;
+      try {
+        if (typeof window.heic2any !== 'function') {
+          await new Promise((resolve, reject) => {
+            const existing = document.querySelector('script[data-heic2any]');
+            if (existing) {
+              existing.addEventListener('load', resolve, { once: true });
+              existing.addEventListener('error', () => reject(new Error('Failed to load HEIC converter.')), { once: true });
+              return;
+            }
+            const sc = document.createElement('script');
+            sc.src = 'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';
+            sc.async = true;
+            sc.setAttribute('data-heic2any', '1');
+            sc.onload = resolve;
+            sc.onerror = () => reject(new Error('Failed to load HEIC converter library.'));
+            document.head.appendChild(sc);
+          });
+        }
+        const out = await window.heic2any({ blob: file, toType: 'image/jpeg', quality: 0.85 });
+        const jpgBlob = Array.isArray(out) ? out[0] : out;
+        const jpgName = name.replace(/\.hei[cf]$/i, '.jpg') || ('photo_' + Date.now() + '.jpg');
+        return new File([jpgBlob], jpgName, { type: 'image/jpeg' });
+      } catch (err) {
+        throw new Error('Could not convert HEIC photo: ' + ((err && err.message) ? err.message : String(err)));
+      }
+    };
 
     function refreshDatalists() {
       const isCoreMem = (m) => {
@@ -1560,7 +1603,7 @@
 
 
 
-    // === v2.2.118 EVENTS <-> DONATIONS TWO-WAY SYNC (Direction B: Donation -> Event) ===
+    // === v2.2.119 EVENTS <-> DONATIONS TWO-WAY SYNC (Direction B: Donation -> Event) ===
     function magbParseMoneyNum(v) {
       if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
       const s = String(v === null || v === undefined ? '' : v).replace(/[$,\s]/g, '').trim();

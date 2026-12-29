@@ -1907,14 +1907,14 @@
 
       return `
         <div style="${cardStyle}border-radius:12px;padding:13px;display:flex;flex-direction:column;gap:10px;">
-          <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px;">
-            <div style="min-width:0;flex:1;">
-              <div style="font-size:14.5px;font-weight:900;color:#fff;line-height:1.25;">${esc(title)}</div>
-              <div style="font-size:11.5px;color:#cbd5e1;margin-top:3px;">${esc(dt)} • ${esc(loc)}</div>
-            </div>
-            <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;">
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            ${(isInterestCheck || staffBadge) ? `<div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;">
               ${isInterestCheck ? `<span style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:999px;font-size:10px;font-weight:900;background:rgba(245,158,11,0.2);color:#fde68a;border:1px solid rgba(251,191,36,0.55);letter-spacing:.03em;">INTEREST CHECK</span>` : ''}
               ${staffBadge}
+            </div>` : ''}
+            <div style="width:100%;">
+              <div style="font-size:15px;font-weight:900;color:#fff;line-height:1.25;">${esc(title)}</div>
+              <div style="font-size:11.5px;color:#cbd5e1;margin-top:3px;">${esc(dt)} • ${esc(loc)}</div>
             </div>
           </div>
 
@@ -2584,7 +2584,7 @@
             </div>
           </div>
           <div class="home-footer-meta">
-            <button type="button" onclick="window.magbV2OpenWhatsNew()" style="background:rgba(132,204,22,0.12);border:1px solid rgba(132,204,22,0.38);color:#bef264;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;cursor:pointer;" title="See what's new">MAGB Executive Portal v2.2.118 • What's New</button>
+            <button type="button" onclick="window.magbV2OpenWhatsNew()" style="background:rgba(132,204,22,0.12);border:1px solid rgba(132,204,22,0.38);color:#bef264;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;cursor:pointer;" title="See what's new">MAGB Executive Portal v2.2.119 • What's New</button>
             <span style="display:inline-flex;align-items:center;gap:8px;"><span>501(c)(3) Nonprofit</span><span style="opacity:0.4;">•</span><button type="button" class="v2-bug-link" onclick="window.magbV2OpenBugModal()" title="Report a bug to the app team"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.3 3.8 1.9 3.8 4"/></svg>Report a bug</button></span>
           </div>
         </div>
@@ -2955,7 +2955,7 @@
   }
 
   window.magbV2HandleDropFile = async (input) => {
-    const file = input && input.files && input.files[0];
+    let file = input && input.files && input.files[0];
     if (!file) return;
     const _dropCheck = (String(file.name || '') + ' ' + String(document.getElementById('v2-janine-input')?.value || '')).trim();
     const _dropRole = (typeof getRoleInfo === 'function') ? getRoleInfo() : { isTreasurer: true };
@@ -2971,8 +2971,17 @@
       if (_logD) _logD.scrollTop = _logD.scrollHeight;
       return;
     }
-    const compressed = await compressDropImage(file, 1600, 0.82);
+    let dropFile = file;
+    try {
+      if (typeof window.magbConvertHeicIfNeeded === 'function') dropFile = await window.magbConvertHeicIfNeeded(file);
+    } catch (heicErr) {
+      v2.janineMessages.push({ role: 'bot', text: (heicErr && heicErr.message) ? heicErr.message : String(heicErr) });
+      renderV2();
+      return;
+    }
+    const compressed = await compressDropImage(dropFile, 1600, 0.82);
     if (!compressed || !compressed.dataUrl) return;
+    file = dropFile;
     const promptVal = (document.getElementById('v2-janine-input')?.value || '').toLowerCase();
     const looksLikeReceipt = /receipt|expense|cost|\$|bought|paid|reimburs/.test(promptVal) || /receipt|invoice/.test(file.name.toLowerCase());
     const events = Array.isArray(getLiveState().events) ? getLiveState().events : [];
@@ -3009,7 +3018,7 @@
         });
         v2.janineMessages.push({
           role: 'bot',
-          text: res && res.ok ? `Uploaded "${drop.file.name}" straight to Event Photos → ${drop.targetEvent} (zero Gemini quota used!).` : (`Upload failed${res && res.error ? ' (' + res.error + ')' : ''} — check your connection and try again.`)
+          text: (res && res.ok && res.photo) ? `Uploaded "${drop.file.name}" straight to Event Photos → ${drop.targetEvent} (zero Gemini quota used!).` : (`Upload failed: ${(res && (res.error || res.message)) ? (res.error || res.message) : 'Server did not confirm photo save.'}`)
         });
       } else {
         const res = await postSheetAction({
@@ -3287,7 +3296,7 @@
   }
 
 
-  // === v2.2.118 ASK JANINE FINANCIAL STATEMENT / CSV IMPORT GUARDRAIL ===
+  // === v2.2.119 ASK JANINE FINANCIAL STATEMENT / CSV IMPORT GUARDRAIL ===
   window.magbGetJanineImportRedirect = function(rawText, isTreasurer, isKevin) {
     const t = String(rawText || '').trim().toLowerCase();
     if (!t) return null;
@@ -3452,7 +3461,7 @@
     }
   };
 
-  // --- Discreet Bug Report Modal (v2.2.118) ---
+  // --- Discreet Bug Report Modal (v2.2.119) ---
   window.magbV2OpenWhatsNew = () => {
     const existing = document.getElementById('magb-whats-new-modal');
     if (existing) existing.remove();
@@ -3461,7 +3470,7 @@
     wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,0.8);display:flex;align-items:center;justify-content:center;padding:16px;';
     wrap.innerHTML = `<div style="max-width:420px;width:100%;background:var(--surface,#0f172a);border:1.5px solid var(--accent,#84cc16);border-radius:14px;padding:18px;color:#f8fafc;box-shadow:0 20px 50px rgba(0,0,0,0.6);">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
-        <h3 style="margin:0;font-size:15px;font-weight:900;color:#bef264;">What's New — v2.2.118</h3>
+        <h3 style="margin:0;font-size:15px;font-weight:900;color:#bef264;">What's New — v2.2.119</h3>
         <button type="button" onclick="document.getElementById('magb-whats-new-modal')?.remove()" style="background:rgba(15,23,42,0.8);color:#cbd5e1;border:1px solid rgba(148,163,184,0.35);border-radius:6px;padding:3px 8px;font-size:12px;font-weight:800;cursor:pointer;">✕</button>
       </div>
       <ul style="margin:0 0 14px;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:12.5px;line-height:1.45;color:#e2e8f0;">
@@ -3586,7 +3595,7 @@
         action: 'reportAppBug',
         description: desc,
         appName: 'MAGB Executive Portal',
-        version: 'v2.2.118',
+        version: 'v2.2.119',
         skin: v2.skin,
         activeTile: v2.activeTile ? `${v2.activeTile} (sub ${v2.activeSubTab})` : 'Home',
         reporterName: (typeof getSignedInExecName === 'function' ? getSignedInExecName() : '') || role.email || 'Exec User',
