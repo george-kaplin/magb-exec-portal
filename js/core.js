@@ -1,4 +1,4 @@
-    const APP_VERSION = 'v2.2.119';
+    const APP_VERSION = 'v2.2.122';
     const CURRENT_YEAR = String(new Date().getFullYear());
     document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
     (() => {
@@ -202,19 +202,6 @@
       try {
         const ctx = getAudioCtx();
         const t = ctx.currentTime;
-        if (document.body.classList.contains('nostromo-mode')) {
-          [2100, 1580].forEach((f, idx) => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(f, t + idx * 0.032);
-            gain.gain.setValueAtTime(0.03, t + idx * 0.032);
-            gain.gain.exponentialRampToValueAtTime(0.0008, t + idx * 0.032 + 0.045);
-            osc.connect(gain); gain.connect(ctx.destination);
-            osc.start(t + idx * 0.032); osc.stop(t + idx * 0.032 + 0.05);
-          });
-          return;
-        }
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = 'square';
@@ -234,20 +221,6 @@
       try {
         const ctx = getAudioCtx();
         const t = ctx.currentTime;
-        if (document.body.classList.contains('nostromo-mode')) {
-          [{ f: 1860, off: 0, amp: 0.05, d: 0.16 }, { f: 930, off: 0.09, amp: 0.025, d: 0.14 }].forEach((n) => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(n.f, t + n.off);
-            osc.frequency.exponentialRampToValueAtTime(n.f * 0.94, t + n.off + n.d);
-            gain.gain.setValueAtTime(n.amp, t + n.off);
-            gain.gain.exponentialRampToValueAtTime(0.0008, t + n.off + n.d);
-            osc.connect(gain); gain.connect(ctx.destination);
-            osc.start(t + n.off); osc.stop(t + n.off + n.d + 0.01);
-          });
-          return;
-        }
         [880, 1175, 1568].forEach((f, i) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
@@ -268,27 +241,6 @@
       try {
         const ctx = getAudioCtx();
         const t = ctx.currentTime;
-        if (document.body.classList.contains('nostromo-mode')) {
-          const filter = ctx.createBiquadFilter();
-          filter.type = 'lowpass';
-          filter.frequency.setValueAtTime(420, t);
-          filter.frequency.exponentialRampToValueAtTime(1900, t + 0.22);
-          filter.frequency.exponentialRampToValueAtTime(700, t + 0.48);
-          filter.connect(ctx.destination);
-          [293.66, 440, 659.25].forEach((f, i) => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = i === 0 ? 'triangle' : 'sawtooth';
-            osc.frequency.setValueAtTime(f, t);
-            osc.detune.setValueAtTime(i === 1 ? -6 : (i === 2 ? 6 : 0), t);
-            gain.gain.setValueAtTime(0.001, t);
-            gain.gain.linearRampToValueAtTime(0.025, t + 0.06);
-            gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.48);
-            osc.connect(gain); gain.connect(filter);
-            osc.start(t); osc.stop(t + 0.5);
-          });
-          return;
-        }
         [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
@@ -309,24 +261,6 @@
       try {
         const ctx = getAudioCtx();
         const t = ctx.currentTime;
-        if (document.body.classList.contains('nostromo-mode')) {
-          const filter = ctx.createBiquadFilter();
-          filter.type = 'lowpass';
-          filter.frequency.setValueAtTime(900, t);
-          filter.connect(ctx.destination);
-          [145, 152].forEach((f) => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(f, t);
-            osc.frequency.exponentialRampToValueAtTime(65, t + 0.22);
-            gain.gain.setValueAtTime(0.035, t);
-            gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.23);
-            osc.connect(gain); gain.connect(filter);
-            osc.start(t); osc.stop(t + 0.24);
-          });
-          return;
-        }
         [560, 320, 140].forEach((f, i) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
@@ -715,7 +649,7 @@
       }
     }
 
-    // === v2.2.119 STYLED IN-APP CONFIRMATION MODAL (replaces native window.confirm) ===
+    // === v2.2.122 STYLED IN-APP CONFIRMATION MODAL (replaces native window.confirm) ===
     window.magbConfirm = function(opts) {
       const cfg = (typeof opts === 'string') ? { message: opts } : (opts || {});
       const title = cfg.title || (cfg.danger ? 'Confirm Delete' : 'Confirm Action');
@@ -771,7 +705,7 @@
       });
     };
 
-    // === v2.2.119 STYLED IN-APP PROMPT MODAL (replaces native window.prompt) ===
+    // === v2.2.122 STYLED IN-APP PROMPT MODAL (replaces native window.prompt) ===
     window.magbPrompt = function(opts) {
       const cfg = (typeof opts === 'string') ? { message: opts } : (opts || {});
       const title = cfg.title || 'Enter Value';
@@ -967,7 +901,7 @@
     }
 
 
-    // === LAZY-LOADED HEIC -> JPG CONVERTER (v2.2.119) ===
+    // === LAZY-LOADED HEIC -> JPG CONVERTER (v2.2.122) ===
     window.magbConvertHeicIfNeeded = async function(file) {
       if (!file) return file;
       const name = String(file.name || '');
@@ -1141,7 +1075,6 @@
       try { localStorage.setItem('magb_exec_fin_sub', sub); } catch (_e) {}
       if (!window._finSubListenersBound) {
         window._finSubListenersBound = true;
-            document.getElementById('donations-type-filter')?.addEventListener('change', () => { if (listPagerState.donations) listPagerState.donations.page = 1; renderTreasury(); });
         document.getElementById('donations-search')?.addEventListener('input', () => { if (listPagerState.donations) listPagerState.donations.page = 1; renderTreasury(); });
         document.querySelectorAll('[data-exp-filter]').forEach((b) => b.addEventListener('click', () => setExpenseFilter(b.dataset.expFilter)));
       }
@@ -1603,7 +1536,7 @@
 
 
 
-    // === v2.2.119 EVENTS <-> DONATIONS TWO-WAY SYNC (Direction B: Donation -> Event) ===
+    // === v2.2.122 EVENTS <-> DONATIONS TWO-WAY SYNC (Direction B: Donation -> Event) ===
     function magbParseMoneyNum(v) {
       if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
       const s = String(v === null || v === undefined ? '' : v).replace(/[$,\s]/g, '').trim();

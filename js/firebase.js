@@ -103,166 +103,8 @@
       el.scrollTop = el.scrollHeight;
     }
 
-    document.getElementById('btn-fb-migrate')?.addEventListener('click', async () => {
-      const v2Btn = document.getElementById('v2-btn-fb-push');
-      const v2St = document.getElementById('v2-fb-sync-status');
-      const setV2Status = (msg, color) => {
-        if (v2St) { v2St.textContent = msg; v2St.style.color = color || '#94a3b8'; v2St.style.display = 'block'; }
-      };
-      if (!window.magbDb) {
-        const m = '❌ Firestore not initialized yet. Check internet connection or refresh.';
-        fbLog(m, false);
-        setV2Status(m, '#fca5a5');
-        if (typeof showToast === 'function') showToast(m);
-        return;
-      }
-      const btn = document.getElementById('btn-fb-migrate');
-      if (btn) { btn.disabled = true; btn.textContent = 'Copying...'; }
-      if (v2Btn) { v2Btn.disabled = true; v2Btn.textContent = '⏳ Syncing...'; }
-      setV2Status('Syncing all collections to Firestore (magb-suite)...', '#fbbf24');
-      fbLog('Starting zero-downtime copy from current live state → Firestore (magb-suite)...', false);
-      let totalDocs = 0;
-      try {
-        for (const colName of MAGB_FB_COLLECTIONS) {
-          const arr = Array.isArray(state[colName]) ? state[colName] : [];
-          if (!arr.length) {
-            fbLog(`• ${colName}: 0 records (skipped)`);
-            continue;
-          }
-          const colRef = window.magbDb.collection(colName);
-          let batch = window.magbDb.batch();
-          let opCount = 0;
-          let colWritten = 0;
-          const usedIds = new Set();
-          for (let i = 0; i < arr.length; i++) {
-            let docId = fbSafeDocId(arr[i], colName, i);
-            if (usedIds.has(docId)) docId = `${docId}__dup${i}`;
-            usedIds.add(docId);
-            const clean = fbCleanObject(arr[i]);
-            clean._migratedAt = new Date().toISOString();
-            batch.set(colRef.doc(docId), clean, { merge: true });
-            opCount++;
-            colWritten++;
-            if (opCount >= 400) {
-              await batch.commit();
-              batch = window.magbDb.batch();
-              opCount = 0;
-            }
-          }
-          if (opCount > 0) await batch.commit();
-          // Prune stale orphan docs no longer present in the live Sheet
-          let pruned = 0;
-          try {
-            const existingSnap = await colRef.get();
-            let delBatch = window.magbDb.batch();
-            let delOps = 0;
-            for (const d of existingSnap.docs) {
-              if (!usedIds.has(d.id)) {
-                delBatch.delete(colRef.doc(d.id));
-                delOps++;
-                pruned++;
-                if (delOps >= 400) {
-                  await delBatch.commit();
-                  delBatch = window.magbDb.batch();
-                  delOps = 0;
-                }
-              }
-            }
-            if (delOps > 0) await delBatch.commit();
-          } catch (pruneErr) {
-            console.warn('Orphan prune skipped for', colName, pruneErr);
-          }
-          totalDocs += colWritten;
-          fbLog(`✅ ${colName}: copied ${colWritten} record(s)${pruned ? ` (pruned ${pruned} stale orphan${pruned === 1 ? '' : 's'})` : ''}`);
-        }
 
-        // Copy meta config (headers, dropdowns, locations, rsvps)
-        await window.magbDb.collection('meta').doc('appConfig').set({
-          headers: state.headers || {},
-          dropdowns: state.dropdowns || {},
-          locations: Array.isArray(state.locations) ? state.locations : [],
-          rsvps: state.rsvps || {},
-          migratedFromVersion: APP_VERSION,
-          updatedAt: new Date().toISOString()
-        }, { merge: true });
-        fbLog(`✅ meta/appConfig: saved headers, dropdowns, locations & RSVPs`);
-        fbLog(`\n🎉 Done! Copied ${totalDocs} total records safely into magb-suite.`);
-        const pill = document.getElementById('fb-status-pill');
-        if (pill) pill.textContent = `Synced • ${totalDocs} docs`;
-        const tStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        const okMsg = `✅ Synced ${totalDocs} records to Firestore at ${tStr}`;
-        setV2Status(okMsg, '#a3e635');
-        if (typeof showToast === 'function') showToast(okMsg);
-      } catch (err) {
-        console.error('Migration error:', err);
-        const eMsg = `❌ Firestore sync error: ${err && err.message ? err.message : String(err)}`;
-        fbLog(eMsg);
-        setV2Status(eMsg, '#fca5a5');
-        if (typeof showToast === 'function') showToast(eMsg);
-      } finally {
-        if (btn) { btn.disabled = false; btn.textContent = '🚀 Copy Live Sheet → Firestore'; }
-        if (v2Btn) { v2Btn.disabled = false; v2Btn.textContent = '☁️ Backup Firestore → Sheet Now'; }
-      }
-    });
 
-    document.getElementById('btn-fb-verify')?.addEventListener('click', async () => {
-      if (!window.magbDb) {
-        fbLog('❌ Firestore not initialized yet.', false);
-        return;
-      }
-      const btn = document.getElementById('btn-fb-verify');
-      btn.disabled = true;
-      btn.textContent = 'Checking...';
-      fbLog('Comparing live Sheet counts vs Firestore (magb-suite)...', false);
-      let mismatches = 0;
-      try {
-        for (const colName of MAGB_FB_COLLECTIONS) {
-          const localCount = Array.isArray(state[colName]) ? state[colName].length : 0;
-          const snap = await window.magbDb.collection(colName).get();
-          const fbCount = snap.size;
-          if (localCount === fbCount) {
-            if (localCount > 0 || fbCount > 0) fbLog(`✅ ${colName}: Sheet=${localCount} | Firestore=${fbCount}`);
-          } else {
-            mismatches++;
-            fbLog(`⚠️ ${colName}: Sheet=${localCount} | Firestore=${fbCount} (diff)`);
-          }
-        }
-        fbLog(mismatches === 0 ? '\n🎉 100% Match across all collections!' : `\nFound ${mismatches} difference(s). Run Copy again after refreshing.`);
-      } catch (err) {
-        fbLog(`❌ Verify error: ${err && err.message ? err.message : String(err)}`);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '🔍 Verify Counts';
-      }
-    });
-
-    document.getElementById('btn-fb-speedtest')?.addEventListener('click', async () => {
-      if (!window.magbDb) {
-        fbLog('❌ Firestore not initialized yet.', false);
-        return;
-      }
-      const btn = document.getElementById('btn-fb-speedtest');
-      btn.disabled = true;
-      btn.textContent = 'Timing...';
-      fbLog('Timing parallel read of ALL 22 collections + meta/appConfig from Firestore (magb-suite)...', false);
-      try {
-        const t0 = performance.now();
-        const snaps = await Promise.all([
-          ...MAGB_FB_COLLECTIONS.map((c) => window.magbDb.collection(c).get()),
-          window.magbDb.collection('meta').doc('appConfig').get()
-        ]);
-        const ms = Math.round(performance.now() - t0);
-        let total = 0;
-        for (let i = 0; i < MAGB_FB_COLLECTIONS.length; i++) total += snaps[i].size;
-        fbLog(`⚡ Loaded ${total} records across ${MAGB_FB_COLLECTIONS.length} collections in ${ms} ms (${(ms / 1000).toFixed(2)}s)!`);
-        fbLog(`(Compare that to Google Sheets cold-start sync!)`);
-      } catch (err) {
-        fbLog(`❌ Speed test error: ${err && err.message ? err.message : String(err)}`);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '⚡ Test Read Speed';
-      }
-    });
 
     // === v1.7.69 DUAL-WRITE & LIVE MODE HELPERS ===
     const MAGB_FB_LIVE_KEY = 'magb_use_firestore_v1';
@@ -866,37 +708,7 @@
       } catch (e) {}
     }
 
-    document.getElementById('btn-fb-signin')?.addEventListener('click', async () => {
-      if (!window.magbAuth) {
-        fbLog('❌ Firebase Auth SDK unavailable.', false);
-        return;
-      }
-      if (isValidExecFbUser(window.magbAuth.currentUser)) {
-        fbLog('✅ Already signed in to Firebase as ' + window.magbAuth.currentUser.email, false);
-        return;
-      }
-      if (window.magbAuth.currentUser && window.magbAuth.currentUser.isAnonymous) {
-        try { await window.magbAuth.signOut(); } catch (_e) {}
-      }
-      try {
-        const provider = new firebase.auth.GoogleAuthProvider();
-        provider.setCustomParameters({ prompt: 'select_account' });
-        const res = await window.magbAuth.signInWithPopup(provider);
-        updateFbAuthUI(res && res.user);
-        fbLog('✅ Signed in to Firebase as ' + ((res && res.user && res.user.email) || 'authorized user') + '! Firestore rules unlocked.', false);
-      } catch (err) {
-        fbLog('❌ Firebase sign-in error: ' + (err && err.message ? err.message : String(err)), false);
-      }
-    });
 
-    document.getElementById('btn-fb-toggle-live')?.addEventListener('click', () => {
-      const next = !window.magbFbIsLive();
-      try { localStorage.setItem(MAGB_FB_LIVE_KEY, next ? '1' : '0'); } catch (e) {}
-      updateFbLiveToggleUI();
-      fbLog(next
-        ? '⚡ LIVE Mode ON: saves now dual-write instantly to Firestore (magb-suite) while mirroring to Google Sheets in the background.'
-        : 'LIVE Mode OFF: reverted to Google Sheets only.', false);
-    });
 
     function setV2FbStatus_(msg, color) {
       window.__magbLastFbStatusText = msg;
@@ -918,7 +730,7 @@
       return 'Firestore: Signed in — ready to sync';
     };
 
-    // === v2.2.119 FIRESTORE-FIRST AUTO-LOADER WITH FEEDBACK & SHEET FALLBACK ===
+    // === v2.2.122 FIRESTORE-FIRST AUTO-LOADER WITH FEEDBACK & SHEET FALLBACK ===
     window.magbLoadFromFirestore = async function magbLoadFromFirestore(opts = {}) {
       const silent = !!opts.silent;
       const skipFallback = !!opts.skipFallback;
@@ -1078,21 +890,6 @@
       }
     };
 
-    document.getElementById('btn-fb-load-now')?.addEventListener('click', async () => {
-      if (!window.magbDb) {
-        fbLog('❌ Firestore not initialized yet.', false);
-        return;
-      }
-      const btn = document.getElementById('btn-fb-load-now');
-      btn.disabled = true;
-      btn.textContent = 'Loading...';
-      try {
-        await window.magbLoadFromFirestore({ silent: false });
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '📥 Load App from Firestore';
-      }
-    });
 
     // Auto-hydrate from Firestore on boot (~150-300ms) when signed in & LIVE mode is ON
     (function autoBootFirestoreExec() {

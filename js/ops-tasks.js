@@ -192,7 +192,7 @@
             <div class="flex flex-wrap items-center gap-1.5">
               ${pinned ? '<span class="px-2 py-0.5 text-[10px] font-extrabold bg-lime-400 text-slate-950">📌 PINNED</span>' : ''}
               ${urgent ? '<span class="px-2 py-0.5 text-[10px] font-bold bg-red-500/20 text-red-300 border border-red-500/40">🚨 CODE RED</span>' : '<span class="px-2 py-0.5 text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40">📢 ANNOUNCEMENT</span>'}
-              <span class="px-2 py-0.5 text-[10px] font-semibold bg-slate-800 text-slate-300">${escapeHtml(aud.toLowerCase().includes('exec') ? 'Command Staff' : aud)}</span>
+              <span class="px-2 py-0.5 text-[10px] font-semibold bg-slate-800 text-slate-300">${escapeHtml(aud.toLowerCase().includes('exec') || aud.toLowerCase().includes('command') ? 'Executives' : (aud.toLowerCase() === 'all crew' ? 'All Members' : aud))}</span>
               ${!active ? '<span class="px-2 py-0.5 text-[10px] font-semibold bg-slate-800 text-slate-400">Archived / Expired</span>' : ''}
             </div>
             <span class="text-[11px] text-slate-500">${escapeHtml(String(a['Timestamp'] || '').slice(0, 16))}</span>
@@ -299,21 +299,71 @@
     document.getElementById('btn-cancel-announcement')?.addEventListener('click', () => {
       document.getElementById('ann-compose-form')?.classList.add('hidden');
     });
+    let _savedAnnRange = null;
+    document.getElementById('ann-rte-toolbar')?.addEventListener('mousedown', (e) => {
+      const btn = e.target.closest('[data-rte-cmd]');
+      if (!btn) return;
+      const ed = document.getElementById('ann-rich-editor');
+      const sel = window.getSelection();
+      if (ed && sel && sel.rangeCount > 0 && ed.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+        _savedAnnRange = sel.getRangeAt(0).cloneRange();
+      }
+      e.preventDefault();
+    });
     document.getElementById('ann-rte-toolbar')?.addEventListener('click', async (e) => {
       const btn = e.target.closest('[data-rte-cmd]');
       if (!btn) return;
       const cmd = btn.dataset.rteCmd;
       const ed = document.getElementById('ann-rich-editor');
       if (!ed) return;
-      ed.focus();
+      const selBefore = window.getSelection();
+      if (selBefore && selBefore.rangeCount > 0 && ed.contains(selBefore.getRangeAt(0).commonAncestorContainer)) {
+        _savedAnnRange = selBefore.getRangeAt(0).cloneRange();
+      }
       if (cmd === 'heading') {
+        ed.focus();
         document.execCommand('formatBlock', false, 'h3');
       } else if (cmd === 'link') {
-        const url = await window.magbPrompt({ title: 'Insert Link', message: 'Enter URL (https://...):', defaultValue: 'https://', placeholder: 'https://example.com', confirmText: 'Insert Link' });
-        if (url && /^https?:\/\//i.test(url.trim())) {
-          document.execCommand('createLink', false, url.trim());
+        const rangeCopy = _savedAnnRange ? _savedAnnRange.cloneRange() : null;
+        const selectedText = rangeCopy ? String(rangeCopy.toString() || '').trim() : '';
+        const rawUrl = await window.magbPrompt({
+          title: 'Insert Link',
+          message: selectedText ? `Link URL for "${selectedText.slice(0, 40)}":` : 'Enter URL (https:// will be added automatically if omitted):',
+          defaultValue: '',
+          placeholder: 'https://patchvault.maghostbusters.com',
+          confirmText: 'Insert Link'
+        });
+        let url = String(rawUrl || '').trim();
+        if (!url || /^https?:\/\/$/i.test(url)) return;
+        if (!/^https?:\/\//i.test(url) && !/^mailto:/i.test(url)) url = 'https://' + url;
+        ed.focus();
+        const sel = window.getSelection();
+        let range = null;
+        if (rangeCopy && ed.contains(rangeCopy.commonAncestorContainer)) {
+          range = rangeCopy;
+        } else {
+          range = document.createRange();
+          range.selectNodeContents(ed);
+          range.collapse(false);
         }
+        const a = document.createElement('a');
+        a.href = url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        if (selectedText && !range.collapsed) {
+          a.appendChild(range.extractContents());
+        } else {
+          a.textContent = url.replace(/^mailto:/i, '');
+        }
+        range.insertNode(a);
+        const after = document.createRange();
+        after.setStartAfter(a);
+        after.collapse(true);
+        if (sel) { sel.removeAllRanges(); sel.addRange(after); }
+        _savedAnnRange = after.cloneRange();
+        ed.dispatchEvent(new Event('input', { bubbles: true }));
       } else {
+        ed.focus();
         document.execCommand(cmd, false, null);
       }
     });
@@ -321,7 +371,7 @@
       const btn = document.getElementById('btn-post-email-announcement');
       if (!btn) return;
       const aud = document.getElementById('ann-audience-input')?.value || 'All Crew';
-      btn.textContent = aud === 'Execs Only' ? '📧 Post & Email Execs' : '📧 Post & Email All Crew';
+      btn.textContent = aud === 'Execs Only' ? '📧 Post & Email Executives' : '📧 Post & Email All Members';
     }
     document.getElementById('ann-audience-input')?.addEventListener('change', updateAnnEmailBtnLabel);
     updateAnnEmailBtnLabel();
@@ -365,7 +415,7 @@
         showToast('No matching member email addresses found for ' + aud + '.', true);
         return;
       }
-      if (sendEmail && !(await window.magbConfirm({ title: 'Post & Email Announcement', message: `Post this announcement AND email ${recipients.length} ${aud === 'Execs Only' ? 'executive' : 'crew'} recipient${recipients.length === 1 ? '' : 's'} (sent via BCC)?`, confirmText: 'Post & Email', danger: false }))) {
+      if (sendEmail && !(await window.magbConfirm({ title: 'Post & Email Announcement', message: `Post this announcement AND email ${recipients.length} ${aud === 'Execs Only' ? 'executive' : 'member'} recipient${recipients.length === 1 ? '' : 's'} (sent via BCC)?`, confirmText: 'Post & Email', danger: false }))) {
         return;
       }
       if (!Array.isArray(state.alerts)) state.alerts = [];
@@ -436,10 +486,6 @@
     });
 
     // Bell shortcut jumps straight to Comms -> Announcements
-    document.getElementById('btn-open-alerts')?.addEventListener('click', () => {
-      switchTab('comms');
-      switchCommsSubTab('announcements');
-    });
     document.getElementById('btn-close-alerts')?.addEventListener('click', () => document.getElementById('alerts-modal')?.classList.add('hidden'));
     document.getElementById('btn-toggle-alert-form')?.addEventListener('click', () => {
       const form = document.getElementById('alert-compose-form');
@@ -832,14 +878,6 @@
       };
     }
 
-    document.getElementById('btn-vendors-toggle')?.addEventListener('click', () => {
-      const drawer = document.getElementById('vendors-drawer');
-      if (!drawer) return;
-      const opening = drawer.classList.contains('hidden');
-      drawer.classList.toggle('hidden');
-      if (opening) renderVendors();
-      document.getElementById('btn-vendors-toggle')?.classList.toggle('border-sky-400', opening);
-    });
     function getRosterReportData() {
       const fy = getFinanceYear();
       const members = (state.members || []).filter((m) => {
@@ -1151,9 +1189,6 @@
       });
     }
 
-    document.getElementById('btn-open-settings')?.addEventListener('click', () => {
-      renderNotificationSettings();
-    });
     document.getElementById('btn-save-app-config')?.addEventListener('click', async () => {
       const alerts = {};
       MAGB_ALERT_DEFS.forEach((d) => {
@@ -1180,11 +1215,7 @@
     });
     renderNotificationSettings();
 
-    document.getElementById('btn-theme-gb1984')?.addEventListener('click', () => { if (typeof play8BitBeep === 'function') play8BitBeep(520, 0.05); applyTheme('gb1984'); });
-    document.getElementById('btn-theme-gb1989')?.addEventListener('click', () => { if (typeof play8BitBeep === 'function') play8BitBeep(580, 0.05); applyTheme('gb1989'); });
-    document.getElementById('btn-theme-gb2016')?.addEventListener('click', () => { if (typeof play8BitBeep === 'function') play8BitBeep(740, 0.05); applyTheme('gb2016'); });
 
-    document.getElementById('btn-theme-rgb')?.addEventListener('click', () => { if (typeof play8BitBeep === 'function') play8BitBeep(690, 0.05); applyTheme('rgb'); });
 
     // === v1.7.69 TASKS MODULE (EXEC) ===
     var execTaskFilter = 'open';
@@ -1402,11 +1433,6 @@
         return am - bm;
       });
 
-      document.getElementById('my-tasks-proton-banner')?.addEventListener('click', () => {
-        const tgt = document.getElementById('my-tasks-proton-banner')?.dataset.dispatchTarget || 'tasks';
-        switchTab('comms');
-        switchCommsSubTab(tgt);
-      });
     document.querySelectorAll('.task-filter-btn').forEach((b) => {
         const active = b.dataset.taskFilter === execTaskFilter;
         b.className = active
@@ -2316,26 +2342,6 @@
     document.getElementById('btn-close-event-photos')?.addEventListener('click', () => document.getElementById('event-photos-modal')?.classList.add('hidden'));
     document.getElementById('event-photos-modal')?.addEventListener('click', (e) => { if (e.target.id === 'event-photos-modal') e.target.classList.add('hidden'); });
     document.getElementById('btn-refresh-event-photos')?.addEventListener('click', loadEventPhotosList);
-    document.getElementById('btn-sync-photo-folders')?.addEventListener('click', async () => {
-      const btn = document.getElementById('btn-sync-photo-folders');
-      const status = document.getElementById('event-photos-status');
-      if (btn) btn.disabled = true;
-      if (status) status.textContent = `Creating/verifying all ${CURRENT_YEAR} event folders in Drive...`;
-      try {
-        const res = await postSheetAction({ action: 'syncEventPhotoFolders', year: CURRENT_YEAR });
-        if (res && res.ok) {
-          if (status) status.textContent = `✅ ${res.count} event folders ready in ${CURRENT_YEAR}!`;
-          showToast(`Synced ${res.count} event folders in Event Photos / ${CURRENT_YEAR}!`, 'success');
-          loadEventPhotosList();
-        } else {
-          if (status) status.textContent = 'Folder sync failed — check Code_Exec.gs deployment.';
-        }
-      } catch (err) {
-        if (status) status.textContent = 'Folder sync failed.';
-      } finally {
-        if (btn) btn.disabled = false;
-      }
-    });
     document.getElementById('btn-lightbox-close')?.addEventListener('click', () => document.getElementById('event-photo-lightbox')?.classList.add('hidden'));
     document.getElementById('btn-lightbox-prev')?.addEventListener('click', () => openEventPhotoLightbox(_epState.idx - 1));
     document.getElementById('btn-lightbox-next')?.addEventListener('click', () => openEventPhotoLightbox(_epState.idx + 1));

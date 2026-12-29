@@ -1,9 +1,9 @@
-// === v2.2.119 MEMBER ALIAS RESOLUTION (Stephanie Smith -> Stephanie Silva) ===
+// === v2.2.122 MEMBER ALIAS RESOLUTION (Stephanie Smith -> Stephanie Silva) ===
 window.MAGB_MEMBER_ALIASES = window.MAGB_MEMBER_ALIASES || [
   { names: ['stephanie smith'], emails: ['stephaniekeaysmith@gmail.com'], canonicalName: 'Stephanie Silva', canonicalMemberId: 'MEM-007' }
 ];
 
-// === v2.2.119 SAFE AUTO-MERGE OF DUPLICATE MANUAL DUES ROWS ===
+// === v2.2.122 SAFE AUTO-MERGE OF DUPLICATE MANUAL DUES ROWS ===
 window.magbExtractZeffyTxnId = function(row) {
   if (!row) return '';
   const direct = String(row['Zeffy Payment ID'] || '').trim();
@@ -1622,7 +1622,6 @@ window.magbResolveMemberAlias = function(name, email) {
     document.getElementById('btn-cancel-basket').addEventListener('click', () => document.getElementById('basket-modal').classList.add('hidden'));
     document.getElementById('btn-add-expense').addEventListener('click', () => openRecordModal('expenses', -1));
     document.getElementById('btn-scan-expense')?.addEventListener('click', () => { openRecordModal('expenses', -1); document.querySelector('#record-fields [data-photo-file]')?.click(); });
-    document.getElementById('btn-header-scan-expense')?.addEventListener('click', () => { openRecordModal('expenses', -1); document.querySelector('#record-fields [data-photo-file]')?.click(); });
     document.getElementById('btn-add-member').addEventListener('click', () => openRecordModal('members', -1));
     document.getElementById('btn-add-project').addEventListener('click', () => openRecordModal('projects', -1));
     document.getElementById('proj-search').addEventListener('input', renderProjects);
@@ -2366,7 +2365,7 @@ window.magbResolveMemberAlias = function(name, email) {
       showToast(`Imported ${imported} statement transactions!`);
     });
 
-    // Smart Zeffy Dues AI Matcher (v2.2.119: instant local exact match + alias + duesId + Email Address)
+    // Smart Zeffy Dues AI Matcher (v2.2.122: instant local exact match + alias + duesId + Email Address)
     window.magbRunSmartDuesMatch = async function(opts) {
       const skipAi = !!(opts && opts.skipAi);
       const unmatchedDues = (state.dues || []).filter((d) => String(d['Match Status'] || '').toLowerCase() === 'unmatched');
@@ -2633,9 +2632,6 @@ window.magbResolveMemberAlias = function(name, email) {
     updateSfxButton();
     updateGlitchButton();
 
-    document.getElementById('btn-header-guide')?.addEventListener('click', () => {
-      document.getElementById('guide-modal')?.classList.remove('hidden');
-    });
     window.magbOpenBackendSettings = function() {
       if (!isAppAdmin) return;
       const gemBox = document.getElementById('settings-gemini-box');
@@ -2675,21 +2671,7 @@ window.magbResolveMemberAlias = function(name, email) {
     document.getElementById('btn-close-settings').addEventListener('click', () => {
       document.getElementById('settings-modal').classList.add('hidden');
     });
-    document.getElementById('btn-toggle-sfx')?.addEventListener('click', () => {
-      sfxEnabled = !sfxEnabled;
-      try { localStorage.setItem(SFX_KEY, sfxEnabled ? '1' : '0'); } catch (e) {}
-      updateSfxButton();
-      if (sfxEnabled) play8BitBeep(784, 0.08);
-    });
-    document.getElementById('btn-toggle-glitch')?.addEventListener('click', () => {
-      glitchEnabled = !glitchEnabled;
-      try { localStorage.setItem(GLITCH_KEY, glitchEnabled ? '1' : '0'); } catch (e) {}
-      updateGlitchButton();
-      if (sfxEnabled) play8BitBeep(glitchEnabled ? 880 : 440, 0.08);
-    });
-    document.getElementById('btn-theme-default')?.addEventListener('click', () => applyTheme('default'));
     // Nostromo skin retired (thank you for your service, xenomorph!)
-    document.getElementById('btn-theme-synthwave')?.addEventListener('click', () => applyTheme('synthwave'));
     const LANG_KEY = 'magb_lang_v1';
     const SUMERIAN_MAP = {
       'Events & RSVP': 'GOZER-GIG & ZUUL',
@@ -2759,11 +2741,6 @@ window.magbResolveMemberAlias = function(name, email) {
       try { localStorage.setItem(LANG_KEY, currentLang); } catch (e) {}
     }
 
-    document.getElementById('btn-lang-en')?.addEventListener('click', () => applyLanguage('en'));
-    document.getElementById('btn-lang-sumerian')?.addEventListener('click', () => {
-      applyLanguage('sumerian');
-      if (sfxEnabled) play8BitBeep(330, 0.14);
-    });
     try { if (localStorage.getItem(LANG_KEY) === 'sumerian') applyLanguage('sumerian'); } catch (e) {}
     document.getElementById('btn-open-sync').addEventListener('click', () => {
       document.getElementById('sync-url-input').value = syncUrl;
@@ -4141,7 +4118,7 @@ window.magbResolveMemberAlias = function(name, email) {
     });
 
 
-    // === v2.2.119 UNIFIED BULK IMPORTERS: STATEMENT OPENER, DUPLICATE RECONCILER & MANUAL ETSY LOG ===
+    // === v2.2.122 UNIFIED BULK IMPORTERS: STATEMENT OPENER, DUPLICATE RECONCILER & MANUAL ETSY LOG ===
     window.magbOpenStatementImporter = function(source) {
       const src = source === 'zeffy' ? 'zeffy' : 'rockland';
       const sel = document.getElementById('ai-stmt-source');
@@ -4171,7 +4148,7 @@ window.magbResolveMemberAlias = function(name, email) {
       modal?.classList.remove('hidden');
     };
 
-    // === v2.2.119 RFC-4180 CSV PARSER, ZEFFY HEADER MAPPER & EVENT ROLL-UP RECONCILER ===
+    // === v2.2.122 RFC-4180 CSV PARSER, ZEFFY HEADER MAPPER & EVENT ROLL-UP RECONCILER ===
     window.magbParseCsvRfc4180 = function(text) {
       const s = String(text || '').replace(/^\uFEFF/, '');
       const rows = [];
