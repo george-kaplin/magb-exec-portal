@@ -730,7 +730,7 @@
       return 'Firestore: Signed in — ready to sync';
     };
 
-    // === v2.2.123 FIRESTORE-FIRST AUTO-LOADER WITH FEEDBACK & SHEET FALLBACK ===
+    // === v2.2.124 FIRESTORE-FIRST AUTO-LOADER WITH FEEDBACK & SHEET FALLBACK ===
     window.magbLoadFromFirestore = async function magbLoadFromFirestore(opts = {}) {
       window.__magbExecFbHydrating = true;
       const silent = !!opts.silent;
@@ -761,19 +761,24 @@
           window.magbDb.collection('meta').doc('appConfig').get().catch((err) => { if (!firstErr) firstErr = err; console.warn('FB load failed for meta/appConfig:', err); return null; })
         ]);
         let total = 0;
+        const pendingCols = {};
         for (let i = 0; i < MAGB_FB_COLLECTIONS.length; i++) {
           if (!snaps[i]) continue;
           const colName = MAGB_FB_COLLECTIONS[i];
           const rawRows = snaps[i].docs.map((d) => d.data());
           const rows = (typeof window.magbFilterTombstones === 'function') ? window.magbFilterTombstones(colName, rawRows) : rawRows;
-          if (rows.length > 0 || (colName === 'alerts' && snaps[i])) {
+          pendingCols[colName] = rows;
+          total += rows.length;
+        }
+        if (total > 0) {
+          Object.keys(pendingCols).forEach((colName) => {
+            const rows = pendingCols[colName];
             state[colName] = rows;
             if (colName === 'storageLocations') {
               const locs = rows.map((x) => String(x['Location Name'] || '').trim()).filter((n) => n && n !== '__ADD_NEW__');
-              if (locs.length) state.locations = Array.from(new Set(locs)).sort((a, b) => a.localeCompare(b));
+              state.locations = Array.from(new Set(locs)).sort((a, b) => a.localeCompare(b));
             }
-          }
-          total += rows.length;
+          });
         }
         if (total === 0) {
           const eCode = String((firstErr && firstErr.code) || '').toLowerCase();
