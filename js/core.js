@@ -1,4 +1,4 @@
-    const APP_VERSION = 'v2.2.116';
+    const APP_VERSION = 'v2.2.118';
     const CURRENT_YEAR = String(new Date().getFullYear());
     document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
     (() => {
@@ -715,7 +715,7 @@
       }
     }
 
-    // === v2.2.116 STYLED IN-APP CONFIRMATION MODAL (replaces native window.confirm) ===
+    // === v2.2.118 STYLED IN-APP CONFIRMATION MODAL (replaces native window.confirm) ===
     window.magbConfirm = function(opts) {
       const cfg = (typeof opts === 'string') ? { message: opts } : (opts || {});
       const title = cfg.title || (cfg.danger ? 'Confirm Delete' : 'Confirm Action');
@@ -771,7 +771,7 @@
       });
     };
 
-    // === v2.2.116 STYLED IN-APP PROMPT MODAL (replaces native window.prompt) ===
+    // === v2.2.118 STYLED IN-APP PROMPT MODAL (replaces native window.prompt) ===
     window.magbPrompt = function(opts) {
       const cfg = (typeof opts === 'string') ? { message: opts } : (opts || {});
       const title = cfg.title || 'Enter Value';
@@ -1164,6 +1164,39 @@
       render();
     }
 
+    window.magbCopyUnanswered = function(namesList, label) {
+      const clean = Array.from(new Set((Array.isArray(namesList) ? namesList : []).map((n) => String(n || '').trim()).filter(Boolean)));
+      if (!clean.length) {
+        if (typeof showToast === 'function') showToast(`Everyone has responded${label ? ' for ' + label : ''}!`);
+        return;
+      }
+      const txt = clean.join('\n');
+      const done = () => {
+        if (typeof showToast === 'function') showToast(`Copied ${clean.length} unanswered name${clean.length === 1 ? '' : 's'}`);
+      };
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(txt).then(done).catch(() => {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+            done();
+          } catch (_e) {
+            if (typeof showToast === 'function') showToast('Could not copy to clipboard.', true);
+          }
+        });
+      } else {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+          done();
+        } catch (_e) {
+          if (typeof showToast === 'function') showToast('Could not copy to clipboard.', true);
+        }
+      }
+    };
+
     function upsertRsvp(eventTitle, rawName, status, customNote) {
       const name = String(rawName || '').trim();
       if (!name) { showToast('Pick or enter a name first.', true); return; }
@@ -1527,7 +1560,7 @@
 
 
 
-    // === v2.2.116 EVENTS <-> DONATIONS TWO-WAY SYNC (Direction B: Donation -> Event) ===
+    // === v2.2.118 EVENTS <-> DONATIONS TWO-WAY SYNC (Direction B: Donation -> Event) ===
     function magbParseMoneyNum(v) {
       if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
       const s = String(v === null || v === undefined ? '' : v).replace(/[$,\s]/g, '').trim();

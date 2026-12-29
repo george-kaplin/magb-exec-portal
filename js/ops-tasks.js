@@ -1500,6 +1500,7 @@
                 ${reminded ? `<p class="text-[11px] text-sky-300/80">Last emailed/reminded: ${escapeHtml(reminded)}</p>` : ''}
               </div>
               <div class="flex flex-wrap items-center gap-1.5">
+                ${openRows.length ? `<button type="button" data-task-copy-group="${escapeHtml(gid)}" class="px-2 py-1 text-xs font-bold bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sky-300 cursor-pointer" title="Copy pending crew names to clipboard">📋 Copy Unanswered</button>` : ''}
                 ${openRows.length ? `<button type="button" data-task-remind-group="${escapeHtml(gid)}" class="px-2.5 py-1 text-xs font-bold bg-sky-500 hover:bg-sky-400 text-slate-950 cursor-pointer">📧 Remind Pending (${openRows.length})</button>` : ''}
                 <button type="button" data-task-edit-group="${escapeHtml(gid)}" class="px-2 py-1 text-xs font-bold bg-slate-800 hover:bg-slate-700 border border-slate-600 text-lime-300 cursor-pointer" title="Edit Group Task for All Crew">✏️ Edit</button>
                 <button type="button" data-task-delete-group="${escapeHtml(gid)}" class="px-2 py-1 text-xs font-bold bg-slate-800 hover:bg-red-900 text-red-300 cursor-pointer" title="Delete Entire Group Task">🗑️</button>
@@ -1705,6 +1706,14 @@
         if (res && res.status === 'ok') {
           showToast('Reminder emailed!');
         } else showToast('Could not send reminder.', true);
+        return;
+      }
+      const copyG = e.target.closest('[data-task-copy-group]');
+      if (copyG) {
+        const groupId = copyG.dataset.taskCopyGroup;
+        const openRowsG = (state.tasks || []).filter((r) => String(r['Group ID'] || '').trim() === groupId && !/done|complete|closed/i.test(String(r['Status'] || '')));
+        const names = openRowsG.map((r) => String(r['Assigned To Name'] || r['Assigned To Email'] || '').trim()).filter(Boolean);
+        if (typeof window.magbCopyUnanswered === 'function') window.magbCopyUnanswered(names, 'work order');
         return;
       }
       const remG = e.target.closest('[data-task-remind-group]');

@@ -379,12 +379,40 @@
     return status.includes('confirm');
   }
 
+  function normPersonTokens(raw) {
+    return String(raw || '').toLowerCase().replace(/[^a-z0-9\s]+/g, ' ').trim().split(/\s+/).filter(Boolean);
+  }
+  function personNamesMatch(aRaw, bRaw) {
+    const a = normPersonTokens(aRaw);
+    const b = normPersonTokens(bRaw);
+    if (!a.length || !b.length) return false;
+    const as = a.join(' '), bs = b.join(' ');
+    if (as === bs) return true;
+    // Match first + last name ignoring middle names/initials (e.g. "David A Silva" === "David Silva")
+    if (a.length >= 2 && b.length >= 2 && a[0] === b[0] && a[a.length - 1] === b[b.length - 1]) return true;
+    return false;
+  }
+  function rsvpKeyMatchesIdentity(entryKeyOrObj, idInfo) {
+    const meName = String((idInfo && idInfo.name) || '').trim();
+    const meEmail = String((idInfo && idInfo.email) || '').trim().toLowerCase();
+    const meSec = String((idInfo && idInfo.secondaryEmail) || '').trim().toLowerCase();
+    const meId = String((idInfo && idInfo.memberId) || '').trim().toLowerCase();
+    const isObj = entryKeyOrObj && typeof entryKeyOrObj === 'object';
+    const eName = isObj ? String(entryKeyOrObj.name || entryKeyOrObj['Member Name'] || '').trim() : String(entryKeyOrObj || '').trim();
+    const eEmail = isObj ? String(entryKeyOrObj.email || entryKeyOrObj['Email Address'] || '').trim().toLowerCase() : '';
+    const eId = isObj ? String(entryKeyOrObj.memberId || entryKeyOrObj['Member ID'] || '').trim().toLowerCase() : '';
+    const eLow = eName.toLowerCase();
+    if (meEmail && (eEmail === meEmail || eLow === meEmail)) return true;
+    if (meSec && (eEmail === meSec || eLow === meSec)) return true;
+    if (meId && (eId === meId || eLow === meId)) return true;
+    if (meName && meName.toLowerCase() !== 'executive' && personNamesMatch(eName, meName)) return true;
+    return false;
+  }
+
   function getUnrsvpdConfirmedEventsCount(st, idInfo) {
     const events = Array.isArray(st.events) ? st.events : [];
     const rsvpsMap = (st.rsvps && typeof st.rsvps === 'object') ? st.rsvps : {};
     const todayIso = new Date().toISOString().slice(0, 10);
-    const meName = String(idInfo.name || '').trim().toLowerCase();
-    const meEmail = String(idInfo.email || '').trim().toLowerCase();
     return events.filter(ev => {
       if (!isEventActionableForBadge(ev)) return false;
       const d = String(ev['End Date'] || ev['Start Date'] || ev.date || '').trim().slice(0, 10);
@@ -395,17 +423,13 @@
       if (Array.isArray(evEntries)) {
         hasResp = evEntries.some(r => {
           if (!r || typeof r !== 'object') return false;
-          const nm = String(r.name || r['Member Name'] || '').trim().toLowerCase();
           const val = String(r.status || r['Response'] || r['Status'] || '').trim();
-          if (!val || !nm) return false;
-          return (meName && meName !== 'executive' && (nm === meName || nm.includes(meName) || meName.includes(nm))) || (meEmail && nm === meEmail);
+          return !!val && rsvpKeyMatchesIdentity(r, idInfo);
         });
       } else if (evEntries && typeof evEntries === 'object') {
         hasResp = Object.keys(evEntries).some(k => {
-          const kl = String(k || '').trim().toLowerCase();
           const val = String(evEntries[k] || '').trim();
-          if (!val) return false;
-          return (meName && meName !== 'executive' && (kl === meName || kl.includes(meName) || meName.includes(kl))) || (meEmail && kl === meEmail);
+          return !!val && rsvpKeyMatchesIdentity(k, idInfo);
         });
       }
       return !hasResp;
@@ -447,9 +471,10 @@
       else if (totalActionable === 0 && typeof navigator.clearAppBadge === 'function') navigator.clearAppBadge().catch(() => {});
     } catch (_badgeErr) {}
     return {
-      events: unrsvpdEvents,
+      events: 0,
+      rsvp: unrsvpdEvents,
       intakes,
-      dispatch: tasksOpen + polls,
+      dispatch: tasksOpen,
       tasksOpen,
       tasksOverdue,
       unreadAlerts,
@@ -528,22 +553,24 @@
     const badge = counts[t.id] || 0;
     const hasBadge = badge > 0;
     const isDispatch = t.id === 'dispatch';
-    const hasDispatchAction = isDispatch && ((counts.tasksOpen || 0) > 0 || (counts.polls || 0) > 0);
+    const isRsvp = t.id === 'rsvp';
+    const isPolls = t.id === 'polls';
+    const hasTileAction = (isDispatch && (counts.tasksOpen || 0) > 0) || (isRsvp && (counts.rsvp || 0) > 0) || (isPolls && (counts.polls || 0) > 0);
     const isUrgent = isDispatch && (counts.tasksOverdue || 0) > 0;
     let badgeText = String(badge);
-    if (isDispatch) {
-      if ((counts.tasksOverdue || 0) > 0) badgeText = `${counts.tasksOverdue} DUE`;
-      else if ((counts.tasksOpen || 0) > 0) badgeText = `${counts.tasksOpen} YOURS`;
-      else if ((counts.polls || 0) > 0) badgeText = `${counts.polls} POLL`;
-    } else if (t.id === 'events' && badge > 0) {
-      badgeText = `${badge} RSVP`;
+    if (isDispatch && (counts.tasksOpen || 0) > 0) {
+      badgeText = (counts.tasksOverdue || 0) > 0 ? `${counts.tasksOverdue} DUE` : `${counts.tasksOpen} YOURS`;
+    } else if (isRsvp && (counts.rsvp || 0) > 0) {
+      badgeText = `${counts.rsvp} RSVP`;
+    } else if (isPolls && (counts.polls || 0) > 0) {
+      badgeText = `${counts.polls} POLL`;
     }
-    const pulseCls = isUrgent ? 'has-urgent-pulse' : (hasDispatchAction ? 'has-action-pulse' : '');
+    const pulseCls = isUrgent ? 'has-urgent-pulse' : (hasTileAction ? 'has-action-pulse' : '');
     return `
       <button type="button" class="switch-key ${hasBadge ? 'has-badge' : ''} ${pulseCls}" data-v2-tile="${t.id}"
         onclick="window.magbV2TileClick('${t.id}')">
         <span class="key-cursor">▶</span>
-        ${hasDispatchAction && !v2.jiggleMode ? `<span class="tile-beacon ${isUrgent ? 'urgent' : ''}"></span>` : ''}
+        ${hasTileAction && !v2.jiggleMode ? `<span class="tile-beacon ${isUrgent ? 'urgent' : ''}"></span>` : ''}
         ${v2.jiggleMode ? `<span class="hide-pill" title="Hide tile" onclick="event.stopPropagation();window.magbV2HideTile('${t.id}')">−</span>` : ''}
         ${hasBadge && !v2.jiggleMode ? `<span class="badge key-badge">${badgeText}</span>` : ''}
         <img src="${iconSrc(t.id)}" alt="${tileLabel(t)}" />
@@ -1828,11 +1855,12 @@
       const dt = typeof formatDate === 'function' ? formatDate(evt['Start Date']) : String(evt['Start Date'] || 'Date TBD');
       const loc = [evt['Venue'], evt['City']].filter(Boolean).join(' • ') || String(evt['Location'] || 'Location TBD');
       const needed = parseInt(String(evt['Crew Needed'] || '').trim(), 10) || 0;
-      const entries = (st.rsvps && st.rsvps[title]) ? st.rsvps[title] : [];
+      const rawEntries = (st.rsvps && st.rsvps[title]) ? st.rsvps[title] : [];
+      const entries = Array.isArray(rawEntries) ? rawEntries : (rawEntries && typeof rawEntries === 'object' ? Object.keys(rawEntries).map((nm) => ({ name: nm, status: String(rawEntries[nm] || '') })) : []);
       const yesList = entries.filter((r) => r.status === 'Yes');
       const maybeList = entries.filter((r) => r.status === 'Tentative');
       const noList = entries.filter((r) => r.status === 'No');
-      const myEntry = rsvpAs ? entries.find((r) => String(r.name || '').trim().toLowerCase() === rsvpAs.toLowerCase()) : null;
+      const myEntry = rsvpAs ? entries.find((r) => personNamesMatch(r.name, rsvpAs)) : null;
       const myStatus = myEntry ? myEntry.status : '';
       const guestYes = yesList.filter((r) => !isRoster(r.name));
 
@@ -2514,23 +2542,23 @@
                 </div>`;
               }).join('')}
             </div>` : ''}
+          ${(() => {
+            const chips = [];
+            if ((counts.tasksOpen || 0) > 0) {
+              const lbl = (counts.tasksOverdue || 0) > 0
+                ? `${counts.tasksOverdue} Overdue`
+                : `${counts.tasksOpen} Work Order${counts.tasksOpen === 1 ? '' : 's'}`;
+              chips.push(`<button type="button" class="hq-action-chip ${(counts.tasksOverdue || 0) > 0 ? 'urgent' : ''}" onclick="window.magbV2TileClick('dispatch');window.magbV2SelectSubTab(2);">📋 ${lbl}</button>`);
+            }
+            if ((counts.unrsvpdEvents || 0) > 0) {
+              chips.push(`<button type="button" class="hq-action-chip" onclick="window.magbV2TileClick('rsvp');">📅 ${counts.unrsvpdEvents} RSVP${counts.unrsvpdEvents === 1 ? '' : 's'}</button>`);
+            }
+            if ((counts.polls || 0) > 0) {
+              chips.push(`<button type="button" class="hq-action-chip" onclick="window.magbV2TileClick('polls');">🗳️ ${counts.polls} Poll${counts.polls === 1 ? '' : 's'}</button>`);
+            }
+            return chips.length ? `<div class="hq-action-strip" role="status" aria-live="polite" style="margin:0;padding:6px 0 0;border:0;border-top:1px solid rgba(255,255,255,.12);background:none;border-radius:0;">${chips.join('<span class="hq-action-sep">·</span>')}</div>` : '';
+          })()}
         </div>
-        ${(() => {
-          const chips = [];
-          if ((counts.tasksOpen || 0) > 0) {
-            const lbl = (counts.tasksOverdue || 0) > 0
-              ? `${counts.tasksOverdue} Overdue`
-              : `${counts.tasksOpen} Work Order${counts.tasksOpen === 1 ? '' : 's'}`;
-            chips.push(`<button type="button" class="hq-action-chip ${(counts.tasksOverdue || 0) > 0 ? 'urgent' : ''}" onclick="window.magbV2TileClick('dispatch');window.magbV2SelectSubTab(2);">📋 ${lbl}</button>`);
-          }
-          if ((counts.unrsvpdEvents || 0) > 0) {
-            chips.push(`<button type="button" class="hq-action-chip" onclick="window.magbV2TileClick('events');">📅 ${counts.unrsvpdEvents} RSVP${counts.unrsvpdEvents === 1 ? '' : 's'}</button>`);
-          }
-          if ((counts.polls || 0) > 0) {
-            chips.push(`<button type="button" class="hq-action-chip" onclick="window.magbV2TileClick('dispatch');window.magbV2SelectSubTab(1);">🗳️ ${counts.polls} Poll${counts.polls === 1 ? '' : 's'}</button>`);
-          }
-          return chips.length ? `<div class="hq-action-strip" role="status" aria-live="polite"><span class="hq-action-strip-label">Action Needed:</span>${chips.join('<span class="hq-action-sep">·</span>')}</div>` : '';
-        })()}
         <div class="${v2.jiggleMode ? 'jiggle-active' : ''}">
           <div class="bank bank-field">
             <div class="bank-label"><span>${v2.skin === 'sumerian' ? 'Field Rituals' : 'Field Ops'}</span><span>${field.length} tiles</span></div>
@@ -2556,7 +2584,7 @@
             </div>
           </div>
           <div class="home-footer-meta">
-            <span>MAGB Executive Portal v2.2.116 • 5 Skins • Native Pixel Scaling</span>
+            <button type="button" onclick="window.magbV2OpenWhatsNew()" style="background:rgba(132,204,22,0.12);border:1px solid rgba(132,204,22,0.38);color:#bef264;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;cursor:pointer;" title="See what's new">MAGB Executive Portal v2.2.118 • What's New</button>
             <span style="display:inline-flex;align-items:center;gap:8px;"><span>501(c)(3) Nonprofit</span><span style="opacity:0.4;">•</span><button type="button" class="v2-bug-link" onclick="window.magbV2OpenBugModal()" title="Report a bug to the app team"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.3 3.8 1.9 3.8 4"/></svg>Report a bug</button></span>
           </div>
         </div>
@@ -3259,7 +3287,7 @@
   }
 
 
-  // === v2.2.116 ASK JANINE FINANCIAL STATEMENT / CSV IMPORT GUARDRAIL ===
+  // === v2.2.118 ASK JANINE FINANCIAL STATEMENT / CSV IMPORT GUARDRAIL ===
   window.magbGetJanineImportRedirect = function(rawText, isTreasurer, isKevin) {
     const t = String(rawText || '').trim().toLowerCase();
     if (!t) return null;
@@ -3424,7 +3452,30 @@
     }
   };
 
-  // --- Discreet Bug Report Modal (v2.2.116) ---
+  // --- Discreet Bug Report Modal (v2.2.118) ---
+  window.magbV2OpenWhatsNew = () => {
+    const existing = document.getElementById('magb-whats-new-modal');
+    if (existing) existing.remove();
+    const wrap = document.createElement('div');
+    wrap.id = 'magb-whats-new-modal';
+    wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,0.8);display:flex;align-items:center;justify-content:center;padding:16px;';
+    wrap.innerHTML = `<div style="max-width:420px;width:100%;background:var(--surface,#0f172a);border:1.5px solid var(--accent,#84cc16);border-radius:14px;padding:18px;color:#f8fafc;box-shadow:0 20px 50px rgba(0,0,0,0.6);">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+        <h3 style="margin:0;font-size:15px;font-weight:900;color:#bef264;">What's New — v2.2.118</h3>
+        <button type="button" onclick="document.getElementById('magb-whats-new-modal')?.remove()" style="background:rgba(15,23,42,0.8);color:#cbd5e1;border:1px solid rgba(148,163,184,0.35);border-radius:6px;padding:3px 8px;font-size:12px;font-weight:800;cursor:pointer;">✕</button>
+      </div>
+      <ul style="margin:0 0 14px;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:12.5px;line-height:1.45;color:#e2e8f0;">
+        <li><strong>Unified Dispatch Banner:</strong> Action chips live directly inside Firehouse Dispatch with 1-tap "Got it" dismiss for announcements.</li>
+        <li><strong>Dedicated RSVP Tile &amp; Interest Checks:</strong> Upcoming 2027 events visible by default, one-tap Interested / Can't Make It buttons, and smarter name matching.</li>
+        <li><strong>Quorum &amp; Poll Upgrades:</strong> 1-tap Confirm Event when quorum is met, Copy Unanswered for Discord/email, and Skip / Pass on polls.</li>
+        <li><strong>Opt-In Email &amp; Roster Polish:</strong> Email toggles stay off by default everywhere, and member Edit/Delete sit cleanly above Contact &amp; Gear.</li>
+      </ul>
+      <button type="button" onclick="document.getElementById('magb-whats-new-modal')?.remove()" style="width:100%;padding:8px;border-radius:8px;background:var(--accent,#84cc16);color:#05060a;border:0;font-weight:900;font-size:12.5px;cursor:pointer;">Got it</button>
+    </div>`;
+    wrap.addEventListener('click', (e) => { if (e.target === wrap) wrap.remove(); });
+    document.body.appendChild(wrap);
+  };
+
   window.magbV2OpenBugModal = () => {
     const existing = document.getElementById('v2-bug-modal');
     if (existing) existing.remove();
@@ -3535,7 +3586,7 @@
         action: 'reportAppBug',
         description: desc,
         appName: 'MAGB Executive Portal',
-        version: 'v2.2.116',
+        version: 'v2.2.118',
         skin: v2.skin,
         activeTile: v2.activeTile ? `${v2.activeTile} (sub ${v2.activeSubTab})` : 'Home',
         reporterName: (typeof getSignedInExecName === 'function' ? getSignedInExecName() : '') || role.email || 'Exec User',

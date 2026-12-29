@@ -1,9 +1,9 @@
-// === v2.2.116 MEMBER ALIAS RESOLUTION (Stephanie Smith -> Stephanie Silva) ===
+// === v2.2.118 MEMBER ALIAS RESOLUTION (Stephanie Smith -> Stephanie Silva) ===
 window.MAGB_MEMBER_ALIASES = window.MAGB_MEMBER_ALIASES || [
   { names: ['stephanie smith'], emails: ['stephaniekeaysmith@gmail.com'], canonicalName: 'Stephanie Silva', canonicalMemberId: 'MEM-007' }
 ];
 
-// === v2.2.116 SAFE AUTO-MERGE OF DUPLICATE MANUAL DUES ROWS ===
+// === v2.2.118 SAFE AUTO-MERGE OF DUPLICATE MANUAL DUES ROWS ===
 window.magbExtractZeffyTxnId = function(row) {
   if (!row) return '';
   const direct = String(row['Zeffy Payment ID'] || '').trim();
@@ -2366,7 +2366,7 @@ window.magbResolveMemberAlias = function(name, email) {
       showToast(`Imported ${imported} statement transactions!`);
     });
 
-    // Smart Zeffy Dues AI Matcher (v2.2.116: instant local exact match + alias + duesId + Email Address)
+    // Smart Zeffy Dues AI Matcher (v2.2.118: instant local exact match + alias + duesId + Email Address)
     window.magbRunSmartDuesMatch = async function(opts) {
       const skipAi = !!(opts && opts.skipAi);
       const unmatchedDues = (state.dues || []).filter((d) => String(d['Match Status'] || '').toLowerCase() === 'unmatched');
@@ -3581,6 +3581,7 @@ window.magbResolveMemberAlias = function(name, email) {
           </div>
           <div class="space-y-2 pt-2 border-t border-slate-800/80">
             ${p['Created Date'] ? `<span class="block text-[11px] text-slate-500">${escapeHtml(p['Created Date'])}</span>` : ''}
+            ${(!isClosed && pending.length) ? `<button type="button" data-action="copy-pending" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 text-[11px] font-bold cursor-pointer">📋 Copy Unanswered (${pending.length})</button>` : ''}
             <div class="grid grid-cols-4 gap-1.5">
               <button type="button" data-action="toggle-share" class="merch-action-btn bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700">${isShared ? 'Unshare' : 'Share'}</button>
               <button type="button" data-action="toggle-poll" class="merch-action-btn bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700">${isClosed ? 'Reopen' : 'End Poll'}</button>
@@ -3590,6 +3591,10 @@ window.magbResolveMemberAlias = function(name, email) {
           </div>
         `;
 
+        const copyPendBtn = card.querySelector('[data-action="copy-pending"]');
+        if (copyPendBtn) copyPendBtn.addEventListener('click', () => {
+          if (typeof window.magbCopyUnanswered === 'function') window.magbCopyUnanswered(pending, p['Question'] || 'poll');
+        });
         card.querySelectorAll('[data-yn-vote]').forEach((btn) => {
           btn.addEventListener('click', () => {
             if (isClosed) return;
@@ -4136,7 +4141,7 @@ window.magbResolveMemberAlias = function(name, email) {
     });
 
 
-    // === v2.2.116 UNIFIED BULK IMPORTERS: STATEMENT OPENER, DUPLICATE RECONCILER & MANUAL ETSY LOG ===
+    // === v2.2.118 UNIFIED BULK IMPORTERS: STATEMENT OPENER, DUPLICATE RECONCILER & MANUAL ETSY LOG ===
     window.magbOpenStatementImporter = function(source) {
       const src = source === 'zeffy' ? 'zeffy' : 'rockland';
       const sel = document.getElementById('ai-stmt-source');
@@ -4166,7 +4171,7 @@ window.magbResolveMemberAlias = function(name, email) {
       modal?.classList.remove('hidden');
     };
 
-    // === v2.2.116 RFC-4180 CSV PARSER, ZEFFY HEADER MAPPER & EVENT ROLL-UP RECONCILER ===
+    // === v2.2.118 RFC-4180 CSV PARSER, ZEFFY HEADER MAPPER & EVENT ROLL-UP RECONCILER ===
     window.magbParseCsvRfc4180 = function(text) {
       const s = String(text || '').replace(/^\uFEFF/, '');
       const rows = [];

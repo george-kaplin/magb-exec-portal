@@ -784,10 +784,15 @@
               const yesCnt = entries.filter((r) => r.status === 'Yes').length;
               const pct = Math.max(0, Math.min(100, Math.round((yesCnt / needed) * 100)));
               const met = yesCnt >= needed;
-              return `<div class="mt-2 space-y-1">
-                <div class="flex items-center justify-between text-[10.5px] font-semibold">
+              const isTent = /tentative/i.test(String(evt['Status'] || '').trim());
+              return `<div class="mt-2 space-y-1.5">
+                <div class="flex items-center justify-between gap-2 text-[10.5px] font-semibold">
                   <span class="${met ? 'text-lime-300' : 'text-amber-300'}">${met ? '✓ Quorum met' : 'Crew quorum building'}</span>
-                  <span class="${met ? 'text-lime-300' : 'text-amber-200'}">${yesCnt} / ${needed} needed</span>
+                  <span class="flex items-center gap-1.5">
+                    <span class="${met ? 'text-lime-300' : 'text-amber-200'}">${yesCnt} / ${needed} needed</span>
+                    ${(met && isTent) ? `<button type="button" data-action="promote-confirmed" class="px-2 py-0.5 rounded bg-lime-400 hover:bg-lime-300 text-slate-950 font-extrabold text-[10px] cursor-pointer">✓ Confirm Event</button>` : ''}
+                    <button type="button" data-action="copy-unanswered-evt" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 font-bold text-[10px] cursor-pointer" title="Copy crew members who have not responded yet">📋 Copy Unanswered</button>
+                  </span>
                 </div>
                 <div class="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
                   <div class="h-full rounded-full transition-all ${met ? 'bg-lime-400' : 'bg-amber-400'}" style="width:${pct}%"></div>
@@ -1052,6 +1057,36 @@
         if (draftBtn) draftBtn.addEventListener('click', () => openAiEventDraftModal(evt));
         const photosBtn = card.querySelector('[data-action="photos-evt"]');
         if (photosBtn) photosBtn.addEventListener('click', () => openEventPhotosModal(title, evt['Date'] || ''));
+        const promBtn = card.querySelector('[data-action="promote-confirmed"]');
+        if (promBtn) promBtn.addEventListener('click', () => {
+          requestConfirm({
+            title: 'Confirm Event?',
+            message: `Promote "${title}" from Tentative to Confirmed? (No emails will be sent automatically.)`,
+            confirmLabel: '✓ Confirm Event',
+            tone: 'warning',
+            onConfirm: () => {
+              evt['Status'] = 'Confirmed';
+              saveState();
+              postSheetAction({ action: 'upsertRow', sheetName: 'Events', rowIndex: evt._row || null, rowObj: evt });
+              showToast(`Promoted "${title}" to Confirmed (no emails sent).`);
+              renderEvents();
+              if (typeof window.magbRenderV2 === 'function') window.magbRenderV2();
+            }
+          });
+        });
+        const copyEvUnBtn = card.querySelector('[data-action="copy-unanswered-evt"]');
+        if (copyEvUnBtn) copyEvUnBtn.addEventListener('click', () => {
+          const normTok = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9\s]+/g, ' ').trim().split(/\s+/).filter(Boolean);
+          const sameName = (a, b) => {
+            const ta = normTok(a), tb = normTok(b);
+            if (!ta.length || !tb.length) return false;
+            if (ta.join(' ') === tb.join(' ')) return true;
+            return ta.length >= 2 && tb.length >= 2 && ta[0] === tb[0] && ta[ta.length - 1] === tb[tb.length - 1];
+          };
+          const crew = (state.members || []).filter((m) => ['active', 'rookie'].includes(String(m['Status'] || '').trim().toLowerCase()));
+          const unans = crew.filter((m) => !entries.some((r) => String(r.status || '').trim() && sameName(r.name, m['Full Name']))).map((m) => m['Full Name']).filter(Boolean);
+          if (typeof window.magbCopyUnanswered === 'function') window.magbCopyUnanswered(unans, title);
+        });
         const delBtn = card.querySelector('[data-action="delete-evt"]');
         if (delBtn) delBtn.addEventListener('click', () => requestDelete('events', state.events.indexOf(evt), title));
 
@@ -2232,6 +2267,10 @@
               })()}
               ${(memSubTab === 'onboarding' || ['applicant', 'rookie', 'trial period'].includes((m['Status'] || '').toLowerCase()) || String(m['Onboarding'] || '').trim()) ? (() => { const ob = countPipelineDone(m['Onboarding'], getPipelineDefaults('member')); return `<button type="button" data-action="onboarding" class="px-1.5 py-0.5 text-[10px] font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/40 whitespace-nowrap">Onb ${ob.done}/${ob.total}</button>`; })() : ''}
             </div>
+            <div class="flex items-center gap-1.5 pt-0.5 pb-1">
+              <button type="button" data-action="edit" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-lime-300 text-[11px] font-semibold border border-slate-700">Edit</button>
+              <button type="button" data-action="delete" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-red-950 text-red-400 text-[11px] font-medium border border-slate-700 whitespace-nowrap">Delete</button>
+            </div>
             <details class="bg-slate-950/70 border border-slate-800 rounded-lg px-2.5 py-1.5">
               <summary class="text-[11px] font-semibold text-slate-300 cursor-pointer select-none">Contact &amp; Gear ▾</summary>
               <div class="mt-1.5 pt-1.5 border-t border-slate-800/80 space-y-1 text-[11px]">
@@ -2241,10 +2280,6 @@
                 ${(m['Equipment & Pack'] || m['Notes & Specialization']) ? `<p class="text-sky-300">${m['Equipment & Pack'] ? `<strong>Gear:</strong> ${escapeHtml(m['Equipment & Pack'])}` : ''}${(m['Equipment & Pack'] && m['Notes & Specialization']) ? ' • ' : ''}${m['Notes & Specialization'] ? `<strong>Specialty:</strong> ${escapeHtml(m['Notes & Specialization'])}` : ''}</p>` : ''}
               </div>
             </details>
-            <div class="flex items-center gap-1.5 pt-1.5">
-              <button type="button" data-action="edit" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-lime-300 text-[11px] font-semibold border border-slate-700">Edit</button>
-              <button type="button" data-action="delete" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-red-950 text-red-400 text-[11px] font-medium border border-slate-700 whitespace-nowrap">Delete</button>
-            </div>
           </div>
         `;
         const obBtn = card.querySelector('[data-action="onboarding"]');
