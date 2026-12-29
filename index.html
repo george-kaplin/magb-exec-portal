@@ -9,16 +9,16 @@
   <meta name="apple-mobile-web-app-title" content="MAGB Exec" />
   <meta name="theme-color" content="#090d16" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="icon" type="image/png" href="./icons/exec-icon-512.png?v=2.2.96" />
-  <link rel="apple-touch-icon" href="./icons/exec-icon-512.png?v=2.2.96" />
+  <link rel="icon" type="image/png" href="./icons/exec-icon-512.png?v=2.2.98" />
+  <link rel="apple-touch-icon" href="./icons/exec-icon-512.png?v=2.2.98" />
   <title>Massachusetts Ghostbusters — Executive Portal</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Cinzel:wght@900&family=IBM+Plex+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Bungee&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=2.2.96" />
-  <link rel="stylesheet" href="./styles-v2.css?v=2.2.96" />
+  <link rel="stylesheet" href="./styles.css?v=2.2.98" />
+  <link rel="stylesheet" href="./styles-v2.css?v=2.2.98" />
   <!-- Firebase Firestore (Firestore + FCM Push Bridge v2.0.0) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -1463,7 +1463,7 @@
   </div>
 
 
-  <!-- Manual Log Etsy Sale Modal (v2.2.96) -->
+  <!-- Manual Log Etsy Sale Modal (v2.2.98) -->
   <div id="manual-etsy-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4" role="dialog" aria-modal="true">
     <div class="bg-slate-900 border border-amber-400/50 rounded-xl w-full max-w-md p-4 space-y-3 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-800 pb-2">
@@ -1528,9 +1528,10 @@
             <option value="rockland">Rockland Trust Bank Statement</option>
             <option value="zeffy">Zeffy Statement / Export</option>
           </select>
-          <button id="btn-ai-stmt-upload" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-300 text-xs font-semibold">📎 Upload PDF / CSV / Image</button>
-          <input id="ai-stmt-file" type="file" accept=".pdf,.csv,text/csv,image/*,application/pdf" class="hidden" />
-          <span id="ai-stmt-filename" class="text-[11px] text-slate-400 truncate"></span>
+          <button id="btn-ai-stmt-upload" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-300 text-xs font-semibold">📎 Upload PDF / CSV / Image(s)</button>
+          <input id="ai-stmt-file" type="file" multiple accept=".pdf,.csv,text/csv,image/*,application/pdf" class="hidden" />
+          <button id="btn-ai-stmt-clear-files" type="button" class="hidden px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-[10px] font-semibold">✕ Clear</button>
+          <span id="ai-stmt-filename" class="text-[11px] text-slate-400 truncate w-full"></span>
         </div>
         <textarea id="ai-stmt-paste" rows="4" placeholder="Or paste statement / CSV text here..." class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400"></textarea>
         <div class="flex items-center justify-between gap-2">
@@ -1710,12 +1711,12 @@
     </div>
   </div>
 
-  <script src="./js/core.js?v=2.2.96"></script>
-  <script src="./js/views.js?v=2.2.96"></script>
-  <script src="./js/modals-ai.js?v=2.2.96"></script>
-  <script src="./js/ops-tasks.js?v=2.2.96"></script>
-  <script src="./js/firebase.js?v=2.2.96"></script>
-  <script src="./js/switchboard-v2.js?v=2.2.96"></script>
+  <script src="./js/core.js?v=2.2.98"></script>
+  <script src="./js/views.js?v=2.2.98"></script>
+  <script src="./js/modals-ai.js?v=2.2.98"></script>
+  <script src="./js/ops-tasks.js?v=2.2.98"></script>
+  <script src="./js/firebase.js?v=2.2.98"></script>
+  <script src="./js/switchboard-v2.js?v=2.2.98"></script>
 <script>
 if ('serviceWorker' in navigator) {
   let _magbExecSwReloaded = false;
