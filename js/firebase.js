@@ -828,10 +828,48 @@
         : 'LIVE Mode OFF: reverted to Google Sheets only.', false);
     });
 
-    // === v2.0.12 FIRESTORE-FIRST AUTO-LOADER ===
+    function setV2FbStatus_(msg, color) {
+      window.__magbLastFbStatusText = msg;
+      window.__magbLastFbStatusColor = color || '#94a3b8';
+      const el = document.getElementById('v2-fb-sync-status');
+      if (el) {
+        el.style.display = 'block';
+        el.style.color = color || '#94a3b8';
+        el.textContent = msg;
+      }
+    }
+    window.magbV2FbStatusText = function() {
+      if (window.__magbLastFbStatusText) return window.__magbLastFbStatusText;
+      const u = window.magbAuth && window.magbAuth.currentUser;
+      if (window.__magbExecLiveHydrated && window.__magbLastFbDocCount) {
+        return `Firestore: Connected (${window.__magbLastFbDocCount} docs)`;
+      }
+      if (!isValidExecFbUser(u)) return 'Firestore: Disconnected — using Sheet data';
+      return 'Firestore: Signed in — ready to sync';
+    };
+
+    // === v2.2.91 FIRESTORE-FIRST AUTO-LOADER WITH FEEDBACK & SHEET FALLBACK ===
     window.magbLoadFromFirestore = async function magbLoadFromFirestore(opts = {}) {
-      if (!window.magbDb || typeof state === 'undefined') return false;
       const silent = !!opts.silent;
+      const skipFallback = !!opts.skipFallback;
+      const currentUser = window.magbAuth && window.magbAuth.currentUser;
+      if (!window.magbDb || typeof state === 'undefined') {
+        const msg = 'Firestore: Disconnected — using Sheet data';
+        setV2FbStatus_(msg, '#fbbf24');
+        if (!silent && typeof showToast === 'function') showToast(msg, true);
+        if (!skipFallback && typeof syncFromSheet === 'function') syncFromSheet(false);
+        return false;
+      }
+      if (window.magbAuth && !isValidExecFbUser(currentUser)) {
+        const msg = 'Firestore: Disconnected — using Sheet data';
+        setV2FbStatus_(msg, '#fbbf24');
+        if (!silent) {
+          fbLog('⚠️ Not signed in to Firebase Auth — falling back to Sheet data.');
+          if (typeof showToast === 'function') showToast('Firestore not signed in — loaded Sheet data instead.', true);
+        }
+        if (!skipFallback && typeof syncFromSheet === 'function') syncFromSheet(false);
+        return false;
+      }
       try {
         const t0 = performance.now();
         const snaps = await Promise.all([
@@ -853,7 +891,16 @@
           }
           total += rows.length;
         }
-        if (total === 0) return false;
+        if (total === 0) {
+          const msg = 'Firestore: Disconnected — using Sheet data';
+          setV2FbStatus_(msg, '#fbbf24');
+          if (!silent) {
+            fbLog('⚠️ Firestore returned 0 docs — falling back to Sheet data.');
+            if (typeof showToast === 'function') showToast('Firestore returned no data — loaded Sheet data instead.', true);
+          }
+          if (!skipFallback && typeof syncFromSheet === 'function') syncFromSheet(false);
+          return false;
+        }
         const metaDoc = snaps[MAGB_FB_COLLECTIONS.length];
         if (metaDoc && metaDoc.exists) {
           const meta = metaDoc.data() || {};
@@ -864,6 +911,8 @@
         }
         const ms = Math.round(performance.now() - t0);
         window.__magbExecLiveHydrated = true;
+        window.__magbLastFbDocCount = total;
+        setV2FbStatus_(`Firestore: Connected (${total} docs)`, '#a3e635');
         if (typeof saveState === 'function') saveState();
         if (typeof refreshDatalists === 'function') refreshDatalists();
         if (typeof populateYearSelect === 'function') populateYearSelect();
@@ -876,8 +925,32 @@
         }
         return true;
       } catch (err) {
-        if (!silent) fbLog(`❌ Load error: ${err && err.message ? err.message : String(err)}`);
+        const msg = 'Firestore: Disconnected — using Sheet data';
+        setV2FbStatus_(msg, '#f87171');
+        if (!silent) {
+          fbLog(`❌ Load error: ${err && err.message ? err.message : String(err)}`);
+          if (typeof showToast === 'function') showToast('Firestore reload failed — loaded Sheet data instead.', true);
+        }
+        if (!skipFallback && typeof syncFromSheet === 'function') syncFromSheet(false);
         return false;
+      }
+    };
+
+    window.magbV2ReloadFirestore = async function magbV2ReloadFirestore(btn) {
+      const target = btn || document.getElementById('v2-btn-fb-reload');
+      const prevText = target ? target.textContent : '🔄 Reload Firestore';
+      if (target) {
+        target.disabled = true;
+        target.textContent = '⏳ Reloading...';
+      }
+      setV2FbStatus_('Firestore: Reloading...', '#fbbf24');
+      try {
+        await window.magbLoadFromFirestore({ silent: false });
+      } finally {
+        if (target) {
+          target.disabled = false;
+          target.textContent = prevText || '🔄 Reload Firestore';
+        }
       }
     };
 

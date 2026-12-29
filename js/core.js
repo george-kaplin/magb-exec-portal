@@ -1,4 +1,4 @@
-    const APP_VERSION = 'v2.2.90';
+    const APP_VERSION = 'v2.2.91';
     const CURRENT_YEAR = String(new Date().getFullYear());
     document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
     (() => {
@@ -520,7 +520,7 @@
         serverRole = (p.role === 'treasurer') ? 'treasurer' : 'exec';
         currentRole = serverRole;
         applyExecRolePermissions();
-        const fbLiveActive = (typeof window.magbFbIsLive === 'function' && window.magbFbIsLive());
+        const fbLiveActive = (typeof window.magbFbIsLive === 'function' && window.magbFbIsLive() && !!window.__magbExecLiveHydrated);
         if (Array.isArray(p.pendingUpdates)) state.pendingUpdates = p.pendingUpdates;
         if (!fbLiveActive) {
           const _flt = (col, rows) => (typeof window.magbFilterTombstones === 'function') ? window.magbFilterTombstones(col, rows) : rows;
@@ -615,6 +615,7 @@
         refreshDatalists();
         populateYearSelect();
         render();
+        if (typeof populateTaskDropdowns === 'function') populateTaskDropdowns();
         window.__magbExecLiveHydrated = true;
         markSyncedNow();
         if (typeof startExecUsageTracking === 'function') startExecUsageTracking();
