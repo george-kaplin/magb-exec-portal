@@ -751,7 +751,16 @@
       return !!(u && !u.isAnonymous && u.email);
     }
 
+    function syncV2SignInBtn_(user) {
+      const v2Btn = document.getElementById('v2-btn-fb-signin');
+      if (v2Btn) v2Btn.style.display = isValidExecFbUser(user) ? 'none' : 'inline-flex';
+    }
+    window.magbV2IsFbSignedIn = function() {
+      return isValidExecFbUser(window.magbAuth && window.magbAuth.currentUser);
+    };
+
     function updateFbAuthUI(user) {
+      syncV2SignInBtn_(user);
       const st = document.getElementById('fb-auth-status');
       const btn = document.getElementById('btn-fb-signin');
       if (isValidExecFbUser(user)) {
@@ -776,11 +785,27 @@
       if (firebase.auth && firebase.auth.Auth && firebase.auth.Auth.Persistence) {
         window.magbAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
       }
+      if (typeof window.magbAuth.getRedirectResult === 'function') {
+        window.magbAuth.getRedirectResult().then((res) => {
+          if (res && res.user && isValidExecFbUser(res.user)) {
+            updateFbAuthUI(res.user);
+            if (typeof window.magbLoadFromFirestore === 'function') window.magbLoadFromFirestore({ silent: false });
+          }
+        }).catch((err) => {
+          const code = (err && err.code) ? String(err.code) : '';
+          if (code && code !== 'auth/no-current-user') {
+            console.warn('Firebase redirect result:', err);
+            setV2FbStatus_('Firestore: Disconnected — sign-in failed (' + code + ')', '#f87171');
+          }
+        });
+      }
       window.magbAuth.onAuthStateChanged((user) => {
         updateFbAuthUI(user);
         if (isValidExecFbUser(user) && window.magbFbIsLive() && !window.__magbFbAutoLoaded) {
           window.__magbFbAutoLoaded = true;
           if (typeof window.magbLoadFromFirestore === 'function') window.magbLoadFromFirestore({ silent: true });
+        } else if (!isValidExecFbUser(user) && !window.__magbExecLiveHydrated) {
+          setV2FbStatus_('Firestore: Disconnected — not signed in (using Sheet data)', '#fbbf24');
         }
       });
       // Attempt silent bridge from existing Google ID token (if JWT, not opaque session token)
@@ -844,15 +869,15 @@
       if (window.__magbExecLiveHydrated && window.__magbLastFbDocCount) {
         return `Firestore: Connected (${window.__magbLastFbDocCount} docs)`;
       }
-      if (!isValidExecFbUser(u)) return 'Firestore: Disconnected — using Sheet data';
+      if (!isValidExecFbUser(u)) return 'Firestore: Disconnected — not signed in (using Sheet data)';
       return 'Firestore: Signed in — ready to sync';
     };
 
-    // === v2.2.91 FIRESTORE-FIRST AUTO-LOADER WITH FEEDBACK & SHEET FALLBACK ===
+    // === v2.2.92 FIRESTORE-FIRST AUTO-LOADER WITH FEEDBACK & SHEET FALLBACK ===
     window.magbLoadFromFirestore = async function magbLoadFromFirestore(opts = {}) {
       const silent = !!opts.silent;
       const skipFallback = !!opts.skipFallback;
-      const currentUser = window.magbAuth && window.magbAuth.currentUser;
+      const currentUser = opts.user || (window.magbAuth && window.magbAuth.currentUser);
       if (!window.magbDb || typeof state === 'undefined') {
         const msg = 'Firestore: Disconnected — using Sheet data';
         setV2FbStatus_(msg, '#fbbf24');
@@ -861,7 +886,7 @@
         return false;
       }
       if (window.magbAuth && !isValidExecFbUser(currentUser)) {
-        const msg = 'Firestore: Disconnected — using Sheet data';
+        const msg = 'Firestore: Disconnected — not signed in (using Sheet data)';
         setV2FbStatus_(msg, '#fbbf24');
         if (!silent) {
           fbLog('⚠️ Not signed in to Firebase Auth — falling back to Sheet data.');
@@ -872,9 +897,10 @@
       }
       try {
         const t0 = performance.now();
+        let firstErr = null;
         const snaps = await Promise.all([
-          ...MAGB_FB_COLLECTIONS.map((c) => window.magbDb.collection(c).get().catch((err) => { console.warn('FB load failed for ' + c + ':', err); return null; })),
-          window.magbDb.collection('meta').doc('appConfig').get().catch((err) => { console.warn('FB load failed for meta/appConfig:', err); return null; })
+          ...MAGB_FB_COLLECTIONS.map((c) => window.magbDb.collection(c).get().catch((err) => { if (!firstErr) firstErr = err; console.warn('FB load failed for ' + c + ':', err); return null; })),
+          window.magbDb.collection('meta').doc('appConfig').get().catch((err) => { if (!firstErr) firstErr = err; console.warn('FB load failed for meta/appConfig:', err); return null; })
         ]);
         let total = 0;
         for (let i = 0; i < MAGB_FB_COLLECTIONS.length; i++) {
@@ -892,7 +918,14 @@
           total += rows.length;
         }
         if (total === 0) {
-          const msg = 'Firestore: Disconnected — using Sheet data';
+          const eCode = String((firstErr && firstErr.code) || '').toLowerCase();
+          const eMsg = String((firstErr && firstErr.message) || '').toLowerCase();
+          let reason = 'not signed in';
+          if (eCode.includes('permission') || eMsg.includes('permission')) reason = 'permission denied';
+          else if (eCode.includes('unavailable') || eCode.includes('network') || eMsg.includes('network') || eMsg.includes('offline')) reason = 'network error';
+          else if (firstErr) reason = eCode || 'read failed';
+          else reason = 'empty response';
+          const msg = `Firestore: Disconnected — ${reason} (using Sheet data)`;
           setV2FbStatus_(msg, '#fbbf24');
           if (!silent) {
             fbLog('⚠️ Firestore returned 0 docs — falling back to Sheet data.');
@@ -945,12 +978,58 @@
       }
       setV2FbStatus_('Firestore: Reloading...', '#fbbf24');
       try {
-        await window.magbLoadFromFirestore({ silent: false });
+        await window.magbLoadFromFirestore({ silent: false, user: res.user });
       } finally {
         if (target) {
           target.disabled = false;
           target.textContent = prevText || '🔄 Reload Firestore';
         }
+      }
+    };
+
+    window.magbV2SignInFirestore = async function magbV2SignInFirestore(btn) {
+      const target = btn || document.getElementById('v2-btn-fb-signin');
+      const prevText = target ? target.textContent : '🔐 Sign In to Firestore';
+      if (!window.magbAuth || typeof firebase === 'undefined' || !firebase.auth || !firebase.auth.GoogleAuthProvider) {
+        setV2FbStatus_('Firestore: Disconnected — auth SDK unavailable (using Sheet data)', '#f87171');
+        if (typeof showToast === 'function') showToast('Firebase Auth SDK not ready.', true);
+        return false;
+      }
+      if (target) { target.disabled = true; target.textContent = '⏳ Signing in...'; }
+      setV2FbStatus_('Firestore: Signing in...', '#fbbf24');
+      try {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        const res = await window.magbAuth.signInWithPopup(provider);
+        if (res && res.user) {
+          updateFbAuthUI(res.user);
+          await window.magbLoadFromFirestore({ silent: false, user: res.user });
+          if (typeof populateTaskDropdowns === 'function') populateTaskDropdowns();
+          return true;
+        }
+        return false;
+      } catch (err) {
+        const code = String((err && err.code) || '');
+        if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+          try {
+            const provider = new firebase.auth.GoogleAuthProvider();
+            provider.setCustomParameters({ prompt: 'select_account' });
+            setV2FbStatus_('Firestore: Redirecting to Google Sign-In...', '#fbbf24');
+            await window.magbAuth.signInWithRedirect(provider);
+            return true;
+          } catch (rErr) {
+            const rMsg = 'Firestore: Disconnected — redirect failed (using Sheet data)';
+            setV2FbStatus_(rMsg, '#f87171');
+            if (typeof showToast === 'function') showToast('Firestore sign-in failed: ' + (rErr && rErr.message || rErr), true);
+            return false;
+          }
+        }
+        const reason = code === 'auth/popup-closed-by-user' ? 'sign-in cancelled' : (code === 'auth/network-request-failed' ? 'network error' : (code || 'sign-in failed'));
+        setV2FbStatus_(`Firestore: Disconnected — ${reason} (using Sheet data)`, '#f87171');
+        if (typeof showToast === 'function') showToast('Firestore sign-in failed: ' + reason, true);
+        return false;
+      } finally {
+        if (target) { target.disabled = false; target.textContent = prevText || '🔐 Sign In to Firestore'; }
       }
     };
 

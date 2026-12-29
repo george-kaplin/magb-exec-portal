@@ -2117,9 +2117,10 @@
           <div style="margin-top:12px;">
             <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
               <button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;border-color:#000;" onclick="window.magbOpenBackendSettings && window.magbOpenBackendSettings()">⚙ Backend Admin Settings (API Keys / Sync / Triggers)</button>
+              <button id="v2-btn-fb-signin" type="button" class="hq-btn" style="display:${(typeof window.magbV2IsFbSignedIn === 'function' && window.magbV2IsFbSignedIn()) ? 'none' : 'inline-flex'};background:#38bdf8;color:#05060a;border-color:#000;" onclick="window.magbV2SignInFirestore && window.magbV2SignInFirestore(this)">🔐 Sign In to Firestore</button>
               <button id="v2-btn-fb-reload" type="button" class="hq-btn" onclick="window.magbV2ReloadFirestore && window.magbV2ReloadFirestore(this)">🔄 Reload Firestore</button>
               <button id="v2-btn-fb-backup" type="button" class="hq-btn" onclick="window.magbV2RunFirestoreBackup && window.magbV2RunFirestoreBackup(this)">☁️ Backup Firestore → Sheet Now</button>
-              <button type="button" class="hq-btn" onclick="window.magbV2RunAddToIntake()">📥 Sync Add-to-Intake Gmail Now</button>
+              <button type="button" class="hq-btn" onclick="window.magbV2RunAddToIntake(this)">📥 Sync Add-to-Intake Gmail Now</button>
             </div>
             <div id="v2-fb-sync-status" style="display:block;font-size:11.5px;margin-bottom:10px;padding:6px 10px;background:rgba(0,0,0,0.35);border:1px solid var(--border-soft);color:${window.__magbLastFbStatusColor || '#94a3b8'};">${typeof window.magbV2FbStatusText === 'function' ? window.magbV2FbStatusText() : 'Firestore: Checking status...'}</div>
             <div style="font-size:11.5px;color:#cbd5e1;margin-bottom:8px;"><strong>Global Member Hub Tile Toggles</strong> (Treasury &amp; Admin Settings are permanently hard-locked out):</div>
@@ -2130,7 +2131,7 @@
                   <span>${lbl}</span>
                 </label>`).join('')}
             </div>
-            <button type="button" class="hq-btn" onclick="window.magbV2SaveMemberToggles()">💾 Save Member Hub Tile Toggles</button>
+            <button type="button" class="hq-btn" onclick="window.magbV2SaveMemberToggles(this)">💾 Save Member Hub Tile Toggles</button>
           </div>
         </details>` : ''}
       </div>`;
@@ -2222,7 +2223,7 @@
             </div>
           </div>
           <div class="home-footer-meta">
-            <span>MAGB Executive Portal v2.2.91 • 5 Skins • Native Pixel Scaling</span>
+            <span>MAGB Executive Portal v2.2.92 • 5 Skins • Native Pixel Scaling</span>
             <span style="display:inline-flex;align-items:center;gap:8px;"><span>501(c)(3) Nonprofit</span><span style="opacity:0.4;">•</span><button type="button" class="v2-bug-link" onclick="window.magbV2OpenBugModal()" title="Report a bug to the app team"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.3 3.8 1.9 3.8 4"/></svg>Report a bug</button></span>
           </div>
         </div>
@@ -2500,10 +2501,16 @@
   };
 
   window.magbV2SetMemberToggle = (k, val) => { v2.memberTileToggles[k] = !!val; };
-  window.magbV2SaveMemberToggles = async () => {
+  window.magbV2SaveMemberToggles = async (btn) => {
     if (typeof postSheetAction !== 'function') return;
-    const res = await postSheetAction({ action: 'saveMemberTileConfig', toggles: v2.memberTileToggles });
-    if (typeof showToast === 'function') showToast(res && res.ok ? 'Saved Member Hub tile toggles!' : 'Failed to save toggles', !(res && res.ok));
+    const prev = btn ? btn.textContent : '💾 Save Member Hub Tile Toggles';
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ Saving...'; }
+    try {
+      const res = await postSheetAction({ action: 'saveMemberTileConfig', toggles: v2.memberTileToggles });
+      if (typeof showToast === 'function') showToast(res && res.ok ? 'Saved Member Hub tile toggles!' : 'Failed to save toggles', !(res && res.ok));
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = prev; }
+    }
   };
 
   window.magbV2RunFirestoreBackup = async function(btn) {
@@ -2527,11 +2534,17 @@
       if (btn) { btn.disabled = false; btn.textContent = '☁️ Backup Firestore → Sheet Now'; }
     }
   };
-  window.magbV2RunAddToIntake = async () => {
+  window.magbV2RunAddToIntake = async (btn) => {
     if (typeof postSheetAction !== 'function') return;
-    if (typeof showToast === 'function') showToast('Checking Gmail Add-to-Intake label...');
-    const res = await postSheetAction({ action: 'syncAddToIntake' });
-    if (typeof showToast === 'function') showToast(res && res.ok ? `Synced Add-to-Intake (${res.added || 0} new).` : 'Add-to-Intake sync failed.', !(res && res.ok));
+    const prev = btn ? btn.textContent : '📥 Sync Add-to-Intake Gmail Now';
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ Checking Gmail...'; }
+    try {
+      if (typeof showToast === 'function') showToast('Checking Gmail Add-to-Intake label...');
+      const res = await postSheetAction({ action: 'syncAddToIntake' });
+      if (typeof showToast === 'function') showToast(res && res.ok ? `Synced Add-to-Intake (${res.added || 0} new).` : 'Add-to-Intake sync failed.', !(res && res.ok));
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = prev; }
+    }
   };
 
   // --- Ask Janine + Quota-Safe Photo & Receipt Drop (with client-side compression) ---
@@ -3016,7 +3029,7 @@
     }
   };
 
-  // --- Discreet Bug Report Modal (v2.2.91) ---
+  // --- Discreet Bug Report Modal (v2.2.92) ---
   window.magbV2OpenBugModal = () => {
     const existing = document.getElementById('v2-bug-modal');
     if (existing) existing.remove();
@@ -3127,7 +3140,7 @@
         action: 'reportAppBug',
         description: desc,
         appName: 'MAGB Executive Portal',
-        version: 'v2.2.91',
+        version: 'v2.2.92',
         skin: v2.skin,
         activeTile: v2.activeTile ? `${v2.activeTile} (sub ${v2.activeSubTab})` : 'Home',
         reporterName: (typeof getSignedInExecName === 'function' ? getSignedInExecName() : '') || role.email || 'Exec User',

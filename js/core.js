@@ -1,4 +1,4 @@
-    const APP_VERSION = 'v2.2.91';
+    const APP_VERSION = 'v2.2.92';
     const CURRENT_YEAR = String(new Date().getFullYear());
     document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
     (() => {
@@ -180,8 +180,17 @@
     let sfxEnabled = (() => { try { return localStorage.getItem('magb_v2_sfx') === '1'; } catch (_e) { return false; } })();
     window.magbSetSfxEnabled = (on) => { sfxEnabled = !!on; };
     let audioCtx = null;
+    let hasAudioGesture = false;
+    ['pointerdown', 'keydown', 'touchstart'].forEach((evt) => {
+      document.addEventListener(evt, () => { hasAudioGesture = true; }, { once: true, passive: true });
+    });
     function getAudioCtx() {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (!hasAudioGesture && !audioCtx) return null;
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        audioCtx = new Ctx();
+      }
       if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
       return audioCtx;
     }
