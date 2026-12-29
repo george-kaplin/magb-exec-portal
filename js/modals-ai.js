@@ -1,3 +1,18 @@
+// === v2.2.108 MEMBER ALIAS RESOLUTION (Stephanie Smith -> Stephanie Silva) ===
+window.MAGB_MEMBER_ALIASES = window.MAGB_MEMBER_ALIASES || [
+  { names: ['stephanie smith'], emails: ['stephaniekeaysmith@gmail.com'], canonicalName: 'Stephanie Silva', canonicalMemberId: 'MEM-007' }
+];
+window.magbResolveMemberAlias = function(name, email) {
+  const n = String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  const e = String(email || '').trim().toLowerCase();
+  const list = window.MAGB_MEMBER_ALIASES || [];
+  for (let i = 0; i < list.length; i++) {
+    const a = list[i];
+    if ((n && a.names.includes(n)) || (e && a.emails.includes(e))) return a;
+  }
+  return null;
+};
+
     function getDropdownConfig(bucket, colName) {
       const dd = state.dropdowns || {};
       const evNames = Array.from(new Set((state.events || []).map((e) => String(e['Event Name'] || '').trim()).filter(Boolean)));
@@ -2006,19 +2021,58 @@
         const badgeHtml = logged
           ? `<span class="ml-1 px-1.5 py-0.5 text-[10px] rounded bg-slate-800 text-slate-300 border border-slate-700">✓ ${escapeHtml(badge || 'Already Covered')}</span>`
           : `<span class="ml-1 px-1.5 py-0.5 text-[10px] rounded bg-sky-500/20 text-sky-300 border border-sky-400/40">● New</span>`;
-        const evTag = matchedEvent ? ` • 🎪 ${escapeHtml(matchedEvent['Event Name'] || '')}` : '';
         const srcTag = tx._sourceFile ? ` • <span class="text-slate-500">${escapeHtml(tx._sourceFile)}</span>` : '';
+        const resolvedAlias = (typeof window.magbResolveMemberAlias === 'function') ? window.magbResolveMemberAlias(tx.name, tx.email) : null;
+        const prefillName = resolvedAlias ? resolvedAlias.canonicalName : (tx.name || 'Transaction');
+        const prefillAmt = (parseFloat(String(tx.amount || 0).replace(/[^0-9.-]/g, '')) || 0).toFixed(2);
+        const prefillDate = String(tx.date || '').slice(0, 10);
+        const prefillEvId = matchedEvent ? String(matchedEvent['Event ID'] || '').trim() : '';
+        const prefillCat = String(tx.campaign || tx.category || '').trim();
+        const evOptions = '<option value="">— No Associated Event —</option>' + (state.events || []).map((ev) => {
+          const eid = String(ev['Event ID'] || '').trim();
+          const enm = String(ev['Event Name'] || '').trim();
+          if (!eid && !enm) return '';
+          const sel = (eid && eid === prefillEvId) ? ' selected' : '';
+          return `<option value="${escapeHtml(eid)}" data-ev-name="${escapeHtml(enm)}"${sel}>${escapeHtml(enm)}${eid ? ' (' + escapeHtml(eid) + ')' : ''}</option>`;
+        }).join('');
+        const baseCats = tx.type === 'expense'
+          ? ['Supplies', 'Printing & Merch', 'Booth & Logistics', 'Travel / Parking', 'Food / Crew', 'Software & Web', 'Website / Domain (Recurring / Annual)', 'Prop Maintenance & Supplies', 'Booth Graphics', 'Bank / Platform Fees', 'Advertising', 'Gov / Filing Fees (Recurring)', 'Merchandise Purchase', 'Other']
+          : tx.type === 'deposit'
+            ? ['Zeffy / Website', 'Cash / Check Deposit', 'Etsy Merch / Payout', 'Merchant Return', 'Square / Digital', 'Other']
+            : tx.type === 'dues'
+              ? ['Zeffy', 'Cash / Check', 'Venmo', 'Dues']
+              : ['General Fund', 'Zeffy / Online', 'Cash', 'Check', 'Square / Digital', 'Etsy Merch / Payout', 'Silent Auction', 'Double Good Popcorn Fundraiser', 'Other'];
+        if (prefillCat && !baseCats.includes(prefillCat)) baseCats.unshift(prefillCat);
+        const catOptions = baseCats.map((c) => `<option value="${escapeHtml(c)}"${c === prefillCat ? ' selected' : ''}>${escapeHtml(c)}</option>`).join('');
         return `
-        <label class="flex items-start gap-2.5 p-2 bg-slate-950 border ${logged ? 'border-slate-800/70 opacity-60' : 'border-lime-400/40'} rounded-lg text-xs cursor-pointer">
-          <input type="checkbox" data-stmt-idx="${i}" ${logged ? '' : 'checked'} class="mt-0.5 w-4 h-4 accent-lime-400 shrink-0" />
-          <div class="flex-1 min-w-0">
-            <div class="flex flex-wrap items-center justify-between gap-1">
-              <span class="font-bold text-white">${escapeHtml(tx.name || 'Transaction')} ${badgeHtml}</span>
-              <span class="font-bold ${tx.type === 'expense' ? 'text-amber-300' : 'text-lime-300'}">${tx.type === 'expense' ? '-' : '+'}${fmtMoney(tx.amount || 0)}</span>
+        <div data-stmt-row="${i}" class="flex items-start gap-2.5 p-2.5 bg-slate-950 border ${logged ? 'border-slate-800/70 opacity-70' : 'border-lime-400/40'} rounded-lg text-xs">
+          <input type="checkbox" data-stmt-idx="${i}" ${logged ? '' : 'checked'} class="mt-1 w-4 h-4 accent-lime-400 shrink-0" />
+          <div class="flex-1 min-w-0 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <div class="flex items-center gap-1.5 flex-1 min-w-[160px]">
+                <input type="text" data-stmt-field="name" data-stmt-idx="${i}" value="${escapeHtml(prefillName)}" placeholder="Name / Donor / Vendor" class="flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs font-bold text-white" />
+                ${badgeHtml}
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="text-[11px] font-bold ${tx.type === 'expense' ? 'text-amber-300' : 'text-lime-300'}">${tx.type === 'expense' ? '-$' : '+$'}</span>
+                <input type="number" step="0.01" data-stmt-field="amount" data-stmt-idx="${i}" value="${escapeHtml(prefillAmt)}" class="w-24 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs font-bold text-right ${tx.type === 'expense' ? 'text-amber-300' : 'text-lime-300'}" />
+              </div>
             </div>
-            <p class="text-[11px] text-slate-400">${escapeHtml(tx.date || '')} • <span class="uppercase">${escapeHtml(tx.type || '')}</span> • ${escapeHtml(tx.campaign || tx.category || '')}${evTag}${srcTag}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-1.5">
+              <input type="date" data-stmt-field="date" data-stmt-idx="${i}" value="${escapeHtml(prefillDate)}" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-[11px] text-slate-200" />
+              <select data-stmt-field="type" data-stmt-idx="${i}" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-[11px] text-sky-200 font-semibold">
+                <option value="expense"${tx.type === 'expense' ? ' selected' : ''}>Expense</option>
+                <option value="deposit"${tx.type === 'deposit' ? ' selected' : ''}>Bank Deposit</option>
+                <option value="charity"${(tx.type === 'charity' || tx.type === 'disbursement') ? ' selected' : ''}>Charity Disbursement</option>
+                <option value="donation"${(tx.type === 'donation' || !['expense','deposit','charity','disbursement','dues'].includes(tx.type)) ? ' selected' : ''}>Donation</option>
+                <option value="dues"${tx.type === 'dues' ? ' selected' : ''}>Membership Dues</option>
+              </select>
+              <select data-stmt-field="category" data-stmt-idx="${i}" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-[11px] text-slate-200">${catOptions}</select>
+              <select data-stmt-field="event" data-stmt-idx="${i}" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-[11px] text-slate-200">${evOptions}</select>
+            </div>
+            <p class="text-[10px] text-slate-500">${resolvedAlias ? `Alias → ${escapeHtml(resolvedAlias.canonicalName)}` : 'Editable before import'}${srcTag}</p>
           </div>
-        </label>`;
+        </div>`;
       }).join('')) : (_allFailed ? '' : '<p class="text-xs text-slate-400 italic">No transactions detected.</p>'));
       document.getElementById('ai-stmt-results').classList.remove('hidden');
       document.getElementById('btn-ai-stmt-import').classList.toggle('hidden', aiStmtParsed.length === 0);
@@ -2034,8 +2088,33 @@
       let imported = 0;
       const _replacedUntaggedMirrors = new Set();
       for (const b of boxes) {
-        const tx = aiStmtParsed[Number(b.dataset.stmtIdx)];
-        if (!tx) continue;
+        const rowIdx = Number(b.dataset.stmtIdx);
+        const origTx = aiStmtParsed[rowIdx];
+        if (!origTx) continue;
+        const tx = Object.assign({}, origTx);
+        const rowEl = document.querySelector(`#ai-stmt-list [data-stmt-row="${rowIdx}"]`);
+        if (rowEl) {
+          const typeSel = rowEl.querySelector('[data-stmt-field="type"]');
+          if (typeSel && typeSel.value) tx.type = typeSel.value;
+          const nameInp = rowEl.querySelector('[data-stmt-field="name"]');
+          const amtInp = rowEl.querySelector('[data-stmt-field="amount"]');
+          const dateInp = rowEl.querySelector('[data-stmt-field="date"]');
+          const catSel = rowEl.querySelector('[data-stmt-field="category"]');
+          const evSel = rowEl.querySelector('[data-stmt-field="event"]');
+          if (nameInp && nameInp.value.trim()) tx.name = nameInp.value.trim();
+          if (amtInp && amtInp.value !== '') tx.amount = amtInp.value;
+          if (dateInp && dateInp.value) tx.date = dateInp.value;
+          if (catSel && catSel.value) { tx.category = catSel.value; tx.campaign = catSel.value; }
+          if (evSel) {
+            const pickedEvId = String(evSel.value || '').trim();
+            const pickedOpt = evSel.options && evSel.options[evSel.selectedIndex];
+            const pickedEvName = pickedOpt ? String(pickedOpt.getAttribute('data-ev-name') || '').trim() : '';
+            tx.eventId = pickedEvId;
+            tx.event = pickedEvName;
+          }
+        }
+        const _aliasRes = (typeof window.magbResolveMemberAlias === 'function') ? window.magbResolveMemberAlias(tx.name, tx.email) : null;
+        if (_aliasRes) tx.name = _aliasRes.canonicalName;
         const amt = parseFloat(String(tx.amount || 0).replace(/[^0-9.-]/g, '')) || 0;
         if (amt <= 0) continue;
         const dt = tx.date || TODAY_ISO;
@@ -2047,6 +2126,11 @@
           const row = { 'Deposit ID': 'DEP-AI-' + Date.now().toString(36).toUpperCase() + '-' + imported + '-' + Math.random().toString(36).slice(2, 4).toUpperCase(), 'Date': dt, 'Year': dt.slice(0, 4), 'Source': tx.name || 'Deposit', 'Channel': tx.category || 'Other', 'Account': 'Rockland Trust **6440', 'Amount': amt.toFixed(2), 'Notes': tx.notes || 'Imported from statement' };
           state.deposits.unshift(row);
           postSheetAction({ action: 'upsertRow', sheetName: 'Bank Deposits', rowIndex: null, rowObj: row });
+        } else if (tx.type === 'charity' || tx.type === 'disbursement') {
+          const row = { 'Disbursement ID': 'DSB-AI-' + Date.now().toString(36).toUpperCase() + '-' + imported + '-' + Math.random().toString(36).slice(2, 4).toUpperCase(), 'Date': dt, 'Charity Recipient': tx.name || 'Charity', 'Associated Event': tx.event || '', 'Disbursement Method': tx.category || 'Rockland Trust **6440', 'Amount': amt.toFixed(2), 'Notes': tx.notes || 'Imported from statement' };
+          state.disbursements = state.disbursements || [];
+          state.disbursements.unshift(row);
+          postSheetAction({ action: 'upsertRow', sheetName: 'Charity Disbursements', rowIndex: null, rowObj: row });
         } else if (tx.type === 'dues') {
           const row = { 'Dues ID': 'DUE-AI-' + Date.now().toString(36).toUpperCase() + '-' + imported + '-' + Math.random().toString(36).slice(2, 4).toUpperCase(), 'Member Name': tx.name || 'Zeffy Payer', 'Payer Email': tx.email || '', 'Dues Year': dt.slice(0, 4), 'Amount': amt.toFixed(2), 'Payment Date': dt, 'Payment Method': 'Zeffy', 'Match Status': 'Unmatched', 'Notes': tx.notes || 'Imported from Zeffy statement' };
           state.dues.unshift(row);
@@ -2110,7 +2194,7 @@
                 'Donation ID': webCanonicalId,
                 'Donation Date': dt,
                 'Donor Name': `Website Donations (${webYear})`,
-                'Associated Event': '',
+                'Associated Event': grp.event || '',
                 'Event ID': '',
                 'Amount': '0.00',
                 'Donation Method': 'Zeffy / Online',
@@ -2171,41 +2255,125 @@
       showToast(`Imported ${imported} statement transactions!`);
     });
 
-    // Smart Zeffy Dues AI Matcher
-    document.getElementById('btn-ai-match-dues')?.addEventListener('click', async () => {
-      if (!syncUrl) { showToast('Connect Apps Script Sync first.', true); return; }
-      const unmatchedRows = (state.dues || []).filter((d) => String(d['Match Status'] || '').toLowerCase() === 'unmatched').map((d) => ({
-        duesId: d['Dues ID'] || '',
-        payerName: d['Member Name'] || '',
-        payerEmail: d['Payer Email'] || '',
-        amount: d['Amount'] || ''
-      }));
-      if (!unmatchedRows.length) { showToast('No unmatched Zeffy dues right now.'); return; }
-      const memberRoster = (state.members || []).filter((m) => { const st = String(m['Status'] || '').toLowerCase(); const mt = String(m['Membership'] || '').trim().toLowerCase(); return (mt === 'executive' || mt === 'member') && st !== 'inactive' && st !== 'former' && st !== 'removed' && st !== 'disgraced'; }).map((m) => ({
-        name: m['Full Name'] || '',
-        email: m['Email'] || ''
-      }));
-      const btn = document.getElementById('btn-ai-match-dues');
-      const orig = btn.textContent;
-      btn.disabled = true; btn.textContent = '⏳ Matching...';
-      const res = await postSheetAction({ action: 'aiMatchZeffyDues', unmatchedRows, memberRoster });
-      btn.disabled = false; btn.textContent = orig;
-      if (!res || !res.ok) { showToast((res && res.message) ? res.message : 'AI matching failed.', true); return; }
-      const matches = res.matches || [];
-      let applied = 0;
-      matches.forEach((m) => {
-        if (!m.suggestedMember) return;
-        const sel = Array.from(document.querySelectorAll('#dues-unmatched-list select')).find((s) => {
-          const rowTxt = s.closest('div')?.parentElement?.textContent || '';
-          return m.payerName && rowTxt.includes(m.payerName);
+    // Smart Zeffy Dues AI Matcher (v2.2.108: instant local exact match + alias + duesId + Email Address)
+    window.magbRunSmartDuesMatch = async function(opts) {
+      const skipAi = !!(opts && opts.skipAi);
+      const unmatchedDues = (state.dues || []).filter((d) => String(d['Match Status'] || '').toLowerCase() === 'unmatched');
+      if (!unmatchedDues.length) {
+        if (typeof showToast === 'function') showToast('No unmatched Zeffy dues right now.');
+        return { ok: true, exactMatches: 0, aliasMatches: 0, aiMatches: 0, duplicates: 0, notOnRoster: 0, selections: [] };
+      }
+      const norm = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+      const allMembers = (state.members || []).filter((mem) => String(mem['Full Name'] || '').trim());
+      const matchedRows = (state.dues || []).filter((r) => String(r['Match Status'] || '').toLowerCase() === 'matched');
+      const selects = Array.from(document.querySelectorAll('#dues-unmatched-list select[data-dues-id]'));
+      const findSelectByDuesId = (duesId) => selects.find((s) => s.getAttribute('data-dues-id') === String(duesId || '').trim());
+      const applySelect = (duesId, fullName) => {
+        const sel = findSelectByDuesId(duesId);
+        if (!sel || !fullName) return false;
+        const opt = Array.from(sel.options || []).find((o) => o.value === fullName);
+        if (opt) { sel.value = opt.value; return true; }
+        return false;
+      };
+      let exactMatches = 0, aliasMatches = 0, aiMatches = 0, duplicates = 0;
+      const selections = [];
+      const ambiguous = [];
+
+      unmatchedDues.forEach((d) => {
+        const dId = String(d['Dues ID'] || '').trim();
+        const dNm = norm(d['Member Name']);
+        const dEm = norm(d['Payer Email']);
+        const dYr = String(d['Dues Year'] || '').trim();
+        const aliasHit = (typeof window.magbResolveMemberAlias === 'function') ? window.magbResolveMemberAlias(d['Member Name'], d['Payer Email']) : null;
+        let memHit = null;
+        let how = '';
+        if (aliasHit) {
+          memHit = allMembers.find((mm) => String(mm['Member ID'] || '').trim() === aliasHit.canonicalMemberId || norm(mm['Full Name']) === norm(aliasHit.canonicalName));
+          if (memHit) how = 'alias';
+        }
+        if (!memHit && dEm) {
+          memHit = allMembers.find((mm) => {
+            const e1 = norm(mm['Email Address']);
+            const e2 = norm(mm['Email']);
+            const e3 = norm(mm['Secondary Email']);
+            return (e1 && e1 === dEm) || (e2 && e2 === dEm) || (e3 && e3 === dEm);
+          });
+          if (memHit) how = 'email';
+        }
+        if (!memHit && dNm) {
+          memHit = allMembers.find((mm) => norm(mm['Full Name']) === dNm);
+          if (memHit) how = 'name';
+        }
+        const targetName = memHit ? String(memHit['Full Name'] || '').trim() : (aliasHit ? aliasHit.canonicalName : '');
+        const isDup = matchedRows.some((md) => {
+          const mYr = String(md['Dues Year'] || '').trim();
+          if (mYr && dYr && mYr !== dYr) return false;
+          const mNm = norm(md['Member Name']);
+          const mEm = norm(md['Payer Email']);
+          return (dEm && mEm && dEm === mEm) || (dNm && mNm && dNm === mNm) || (targetName && mNm === norm(targetName));
         });
-        if (sel) {
-          const opt = Array.from(sel.options).find((o) => o.value === m.suggestedMember);
-          if (opt) { sel.value = opt.value; applied++; }
+        if (isDup) duplicates++;
+        if (targetName) {
+          applySelect(dId, targetName);
+          if (how === 'alias') aliasMatches++; else exactMatches++;
+          selections.push({ duesId: dId, matchedName: targetName, method: how || 'alias', isDuplicate: isDup });
+        } else {
+          ambiguous.push({ duesId: dId, payerName: d['Member Name'] || '', payerEmail: d['Payer Email'] || '', amount: d['Amount'] || '' });
         }
       });
+
+      // Only call Gemini for rows that didn't match locally!
+      let aiError = '';
+      if (ambiguous.length && !skipAi && typeof syncUrl !== 'undefined' && syncUrl) {
+        const memberRoster = allMembers.map((mem) => ({
+          name: mem['Full Name'] || '',
+          email: mem['Email Address'] || mem['Email'] || '',
+          secondaryEmail: mem['Secondary Email'] || '',
+          status: mem['Status'] || ''
+        }));
+        const res = await postSheetAction({ action: 'aiMatchZeffyDues', unmatchedRows: ambiguous, memberRoster });
+        if (res && res.ok && Array.isArray(res.matches)) {
+          res.matches.forEach((mt) => {
+            if (!mt || !mt.suggestedMember) return;
+            const dId = String(mt.duesId || '').trim();
+            if (dId && applySelect(dId, mt.suggestedMember)) {
+              aiMatches++;
+              selections.push({ duesId: dId, matchedName: mt.suggestedMember, method: 'ai', isDuplicate: false });
+            } else if (mt.payerName) {
+              const rowFallback = selects.find((s) => (s.closest('div')?.parentElement?.textContent || '').includes(mt.payerName));
+              if (rowFallback) {
+                const opt = Array.from(rowFallback.options || []).find((o) => o.value === mt.suggestedMember);
+                if (opt) { rowFallback.value = opt.value; aiMatches++; }
+              }
+            }
+          });
+        } else if (res && !res.ok && res.message) {
+          aiError = res.message;
+        }
+      }
+
+      const matchedTotal = exactMatches + aliasMatches + aiMatches;
+      const notOnRoster = Math.max(0, unmatchedDues.length - matchedTotal);
+      const parts = [];
+      parts.push(`${exactMatches} exact match${exactMatches === 1 ? '' : 'es'}`);
+      if (aliasMatches) parts.push(`${aliasMatches} alias match${aliasMatches === 1 ? '' : 'es'}`);
+      if (aiMatches) parts.push(`${aiMatches} AI match${aiMatches === 1 ? '' : 'es'}`);
+      parts.push(`${duplicates} possible duplicate${duplicates === 1 ? '' : 's'}`);
+      parts.push(`${notOnRoster} not on roster`);
+      const summaryMsg = parts.join(' • ') + (aiError ? ` (AI skipped: ${aiError})` : '');
+      const sumEl = document.getElementById('dues-ai-match-summary');
+      if (sumEl) { sumEl.textContent = summaryMsg; sumEl.classList.remove('hidden'); }
+      return { ok: true, exactMatches, aliasMatches, aiMatches, duplicates, notOnRoster, selections, message: summaryMsg };
+    };
+
+    document.getElementById('btn-ai-match-dues')?.addEventListener('click', async () => {
+      const btn = document.getElementById('btn-ai-match-dues');
+      const orig = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ Matching...'; }
+      const out = await window.magbRunSmartDuesMatch();
+      if (btn) { btn.disabled = false; btn.textContent = orig; }
       playProtonPowerUp();
-      showToast(applied ? `AI pre-selected ${applied} member match(es) — review and click Link!` : 'No clear member matches found.');
+      showToast(out && out.message ? out.message : 'Matching complete.');
     });
 
         document.getElementById('btn-close-record').addEventListener('click', () => document.getElementById('record-modal').classList.add('hidden'));
@@ -2802,6 +2970,17 @@
         etsyPendingUpdates.push({ item: it, deductQty, oldQ, newQ });
         listEl.innerHTML += `<div class="bg-slate-950 border border-slate-800 rounded px-3 py-1.5 flex items-center justify-between gap-2"><span class="text-white font-semibold">${escapeHtml(it['Item Name'])} <span class="text-slate-400 font-normal">(${escapeHtml(it['Storage Location'] || '')})</span></span><span class="text-lime-300 font-bold">${oldQ} → ${newQ} (-${deductQty})</span></div>`;
       });
+      if (etsyPendingOrders.length) {
+        const evOpts = '<option value="">— No Associated Event —</option>' + (state.events || []).map((ev) => `<option value="${escapeHtml(String(ev['Event Name'] || '').trim())}">${escapeHtml(String(ev['Event Name'] || '').trim())}</option>`).join('');
+        listEl.innerHTML += `<div class="mt-2 pt-2 border-t border-slate-800 space-y-1.5"><p class="text-[10px] font-bold uppercase text-sky-300">Editable Etsy Orders (${etsyPendingOrders.length})</p>` +
+          etsyPendingOrders.map((o, oIdx) => `
+            <div data-etsy-order-idx="${oIdx}" class="grid grid-cols-1 sm:grid-cols-4 gap-1.5 bg-slate-950 border border-slate-800 rounded p-2 text-[11px]">
+              <input type="text" data-etsy-field="buyer" value="${escapeHtml(o.buyer || '')}" placeholder="Buyer / Donor" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white" />
+              <input type="number" step="0.01" data-etsy-field="price" value="${escapeHtml((parseFloat(o.price || '0') || 0).toFixed(2))}" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-lime-300 font-bold text-right" />
+              <input type="date" data-etsy-field="date" value="${escapeHtml(String(o.date || '').slice(0, 10))}" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-slate-200" />
+              <select data-etsy-field="event" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-slate-200">${evOpts}</select>
+            </div>`).join('') + `</div>`;
+      }
       sumEl.textContent = `${etsyPendingUpdates.length} SKU(s) to update • ${dupCount} duplicate(s) skipped • ${podCount} POD • ${unmatched} unmatched`;
       applyBtn.disabled = etsyPendingUpdates.length === 0 && etsyPendingOrders.length === 0;
     }
@@ -2887,13 +3066,24 @@
       const newOrderIds = [];
       if (etsyPendingOrders.length) {
         const orderMap = new Map();
-        etsyPendingOrders.forEach((o) => {
+        etsyPendingOrders.forEach((o, oIdx) => {
+          const erow = document.querySelector(`#etsy-preview-list [data-etsy-order-idx="${oIdx}"]`);
+          if (erow) {
+            const bInp = erow.querySelector('[data-etsy-field="buyer"]');
+            const pInp = erow.querySelector('[data-etsy-field="price"]');
+            const dInp = erow.querySelector('[data-etsy-field="date"]');
+            const eSel = erow.querySelector('[data-etsy-field="event"]');
+            if (bInp) o.buyer = bInp.value.trim();
+            if (pInp && pInp.value !== '') o.price = pInp.value;
+            if (dInp && dInp.value) o.date = dInp.value;
+            if (eSel) o.event = String(eSel.value || '').trim();
+          }
           if (o.orderId) newOrderIds.push(o.orderId);
           if (!logDonations) return;
           const amt = parseFloat(o.price || '0') || 0;
           if (amt <= 0) return;
           const key = o.orderId || `${o.date}|${o.buyer}|${o.title}`;
-          if (!orderMap.has(key)) orderMap.set(key, { orderId: o.orderId, date: o.date, buyer: o.buyer, total: 0, items: [] });
+          if (!orderMap.has(key)) orderMap.set(key, { orderId: o.orderId, date: o.date, buyer: o.buyer, event: o.event || '', total: 0, items: [] });
           const grp = orderMap.get(key);
           grp.total += amt;
           grp.items.push(`${o.qty}x ${o.title}`);
@@ -3765,7 +3955,7 @@
     });
 
 
-    // === v2.2.106 UNIFIED BULK IMPORTERS: STATEMENT OPENER, DUPLICATE RECONCILER & MANUAL ETSY LOG ===
+    // === v2.2.108 UNIFIED BULK IMPORTERS: STATEMENT OPENER, DUPLICATE RECONCILER & MANUAL ETSY LOG ===
     window.magbOpenStatementImporter = function(source) {
       const src = source === 'zeffy' ? 'zeffy' : 'rockland';
       const sel = document.getElementById('ai-stmt-source');
@@ -3795,7 +3985,7 @@
       modal?.classList.remove('hidden');
     };
 
-    // === v2.2.106 RFC-4180 CSV PARSER, ZEFFY HEADER MAPPER & EVENT ROLL-UP RECONCILER ===
+    // === v2.2.108 RFC-4180 CSV PARSER, ZEFFY HEADER MAPPER & EVENT ROLL-UP RECONCILER ===
     window.magbParseCsvRfc4180 = function(text) {
       const s = String(text || '').replace(/^\uFEFF/, '');
       const rows = [];

@@ -1069,7 +1069,7 @@
           <div class="v2-janine-composer">
             <label class="hq-btn v2-janine-clip" title="Drop Event Photo or Expense Receipt" style="cursor:pointer;">
               📎
-              <input type="file" accept="image/*" style="display:none;" onchange="window.magbV2HandleDropFile(this)" />
+              <input type="file" accept="image/*,.pdf,.csv" style="display:none;" onchange="window.magbV2HandleDropFile(this)" />
             </label>
             <input id="v2-janine-input" type="text" placeholder="${isKevin ? 'Ask Kevin or drop a photo...' : 'Ask Janine or drop a photo...'}"
               onkeydown="if(event.key==='Enter'){window.magbV2SendJanine();}" />
@@ -2419,7 +2419,7 @@
             </div>
           </div>
           <div class="home-footer-meta">
-            <span>MAGB Executive Portal v2.2.106 • 5 Skins • Native Pixel Scaling</span>
+            <span>MAGB Executive Portal v2.2.108 • 5 Skins • Native Pixel Scaling</span>
             <span style="display:inline-flex;align-items:center;gap:8px;"><span>501(c)(3) Nonprofit</span><span style="opacity:0.4;">•</span><button type="button" class="v2-bug-link" onclick="window.magbV2OpenBugModal()" title="Report a bug to the app team"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.3 3.8 1.9 3.8 4"/></svg>Report a bug</button></span>
           </div>
         </div>
@@ -2780,6 +2780,20 @@
   window.magbV2HandleDropFile = async (input) => {
     const file = input && input.files && input.files[0];
     if (!file) return;
+    const _dropCheck = (String(file.name || '') + ' ' + String(document.getElementById('v2-janine-input')?.value || '')).trim();
+    const _dropRole = (typeof getRoleInfo === 'function') ? getRoleInfo() : { isTreasurer: true };
+    const _dropRedir = (typeof window.magbGetJanineImportRedirect === 'function')
+      ? window.magbGetJanineImportRedirect(_dropCheck, !!_dropRole.isTreasurer, v2.skin === 'atc')
+      : null;
+    if (_dropRedir) {
+      v2.janineMessages.push({ role: 'user', text: `📎 ${file.name}` });
+      v2.janineMessages.push({ role: 'bot', text: _dropRedir });
+      if (input) input.value = '';
+      renderV2();
+      const _logD = document.getElementById('v2-janine-log');
+      if (_logD) _logD.scrollTop = _logD.scrollHeight;
+      return;
+    }
     const compressed = await compressDropImage(file, 1600, 0.82);
     if (!compressed || !compressed.dataUrl) return;
     const promptVal = (document.getElementById('v2-janine-input')?.value || '').toLowerCase();
@@ -3095,6 +3109,32 @@
     return out;
   }
 
+
+  // === v2.2.108 ASK JANINE FINANCIAL STATEMENT / CSV IMPORT GUARDRAIL ===
+  window.magbGetJanineImportRedirect = function(rawText, isTreasurer, isKevin) {
+    const t = String(rawText || '').trim().toLowerCase();
+    if (!t) return null;
+    const hasRockland = /estatement|e-statement|bank\s*statement/.test(t) || (/rockland/.test(t) && /statement|pdf|csv|import|upload|parse|reconcil|drop|attach|file|6440/.test(t));
+    const hasZeffy = /zeffy/.test(t) && /csv|export|statement|import|upload|parse|drop|attach|file|spreadsheet|sheet|report/.test(t);
+    const hasEtsy = /etsy/.test(t) && /csv|export|statement|import|upload|parse|drop|attach|file|monthly|order\s*report|orders/.test(t);
+    if (!hasRockland && !hasZeffy && !hasEtsy) return null;
+    const who = isKevin ? "Oh, good thing you caught me!" : "Hold on, sweetheart —";
+    const lines = [];
+    if (hasRockland) {
+      lines.push("• **Rockland Trust PDF / Statement:** Go to **Data & Reports → Rockland Trust Bank Statement Reconciler (PDF / AI)** (you can edit every row inline in the preview popup before importing).");
+    }
+    if (hasZeffy) {
+      lines.push("• **Zeffy CSV / Export:** Go to **Data & Reports → Import Zeffy / AI**.");
+    }
+    if (hasEtsy) {
+      lines.push("• **Etsy CSV / Export:** Go to **Data & Reports → Etsy Orders & Monthly Report Importer**.");
+    }
+    const roleNote = isTreasurer === false
+      ? "\n\nHeads up: bulk statement and CSV importing is Treasurer-only. If you just have a single receipt or purchase to turn in, use **Submit Expense** instead."
+      : "";
+    return `${who} I don't import financial statements or CSVs right from chat — I've got enough to answer at the front desk! Use the right importer instead:\n${lines.join('\n')}${roleNote}`;
+  };
+
   window.magbV2SendJanine = async () => {
     if (v2.janineThinking) return;
     const inp = document.getElementById('v2-janine-input');
@@ -3102,6 +3142,15 @@
     if (!q) return;
     inp.value = '';
     v2.janineMessages.push({ role: 'user', text: q });
+    const _roleInfo = (typeof getRoleInfo === 'function') ? getRoleInfo() : { isTreasurer: true };
+    const _redir = window.magbGetJanineImportRedirect(q, !!_roleInfo.isTreasurer, v2.skin === 'atc');
+    if (_redir) {
+      v2.janineMessages.push({ role: 'bot', text: _redir });
+      renderV2();
+      const _logR = document.getElementById('v2-janine-log');
+      if (_logR) _logR.scrollTop = _logR.scrollHeight;
+      return;
+    }
     v2.janineThinking = true;
     renderV2();
     const logPre = document.getElementById('v2-janine-log');
@@ -3226,7 +3275,7 @@
     }
   };
 
-  // --- Discreet Bug Report Modal (v2.2.106) ---
+  // --- Discreet Bug Report Modal (v2.2.108) ---
   window.magbV2OpenBugModal = () => {
     const existing = document.getElementById('v2-bug-modal');
     if (existing) existing.remove();
@@ -3337,7 +3386,7 @@
         action: 'reportAppBug',
         description: desc,
         appName: 'MAGB Executive Portal',
-        version: 'v2.2.106',
+        version: 'v2.2.108',
         skin: v2.skin,
         activeTile: v2.activeTile ? `${v2.activeTile} (sub ${v2.activeSubTab})` : 'Home',
         reporterName: (typeof getSignedInExecName === 'function' ? getSignedInExecName() : '') || role.email || 'Exec User',

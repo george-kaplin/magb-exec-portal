@@ -2572,17 +2572,63 @@
       if (umBox && umList) {
         umList.innerHTML = '';
         umBox.classList.toggle('hidden', unmatchedDues.length === 0);
-        const memberOpts = '<option value="">Select Member to Link...</option>' + duesEligible.map((m) => `<option value="${escapeHtml(m['Full Name'])}">${escapeHtml(m['Full Name'])}</option>`).join('');
+        let summaryEl = document.getElementById('dues-ai-match-summary');
+        if (!summaryEl && umList.parentElement) {
+          summaryEl = document.createElement('div');
+          summaryEl.id = 'dues-ai-match-summary';
+          summaryEl.className = 'hidden mb-2 px-2.5 py-1.5 rounded border border-sky-400/40 bg-sky-500/10 text-[11px] text-sky-200';
+          umList.parentElement.insertBefore(summaryEl, umList);
+        }
+        // Build dropdown from ALL roster members (incl. Paid, Inactive, Disgraced) so no valid payer is hidden
+        const allRosterForDues = (state.members || []).filter((m) => String(m['Full Name'] || '').trim());
+        const memberOpts = '<option value="">Select Member to Link...</option>' + allRosterForDues.map((m) => {
+          const fn = String(m['Full Name'] || '').trim();
+          const st = String(m['Status'] || '').trim();
+          const mt = String(m['Membership'] || '').trim();
+          const dp = String(m['Dues Paid'] || '');
+          const tags = [];
+          if (st && st.toLowerCase() !== 'active') tags.push(st);
+          else if (mt && !['member', 'executive'].includes(mt.toLowerCase())) tags.push(mt);
+          if (dp.includes(String(duesYearCheck))) tags.push('Paid ' + duesYearCheck);
+          const lbl = tags.length ? `${fn} (${tags.join(', ')})` : fn;
+          return `<option value="${escapeHtml(fn)}">${escapeHtml(lbl)}</option>`;
+        }).join('');
+        // Helper to detect possible duplicate against already-Matched rows in same Dues Year
+        const matchedDuesRows = (state.dues || []).filter((r) => String(r['Match Status'] || '').trim().toLowerCase() === 'matched');
+        const _normKey = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
         unmatchedDues.forEach((d) => {
-          const dIdx = state.dues.indexOf(d);
+          const dId = String(d['Dues ID'] || '').trim();
+          const dYr = String(d['Dues Year'] || duesYearCheck).trim();
+          const dNm = _normKey(d['Member Name']);
+          const dEm = _normKey(d['Payer Email']);
+          const aliasHit = (typeof window.magbResolveMemberAlias === 'function') ? window.magbResolveMemberAlias(d['Member Name'], d['Payer Email']) : null;
+          const dupMatch = matchedDuesRows.find((md) => {
+            if (String(md['Dues ID'] || '').trim() === dId) return false;
+            const mYr = String(md['Dues Year'] || '').trim();
+            if (mYr && dYr && mYr !== dYr) return false;
+            const mNm = _normKey(md['Member Name']);
+            const mEm = _normKey(md['Payer Email']);
+            if (dEm && mEm && dEm === mEm) return true;
+            if (dNm && mNm && dNm === mNm) return true;
+            if (aliasHit && mNm === _normKey(aliasHit.canonicalName)) return true;
+            return false;
+          });
+          const dupHtml = dupMatch
+            ? `<div class="mt-1 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-400/50 text-[10px] font-semibold text-amber-200">⚠ Possible duplicate of ${escapeHtml(dupMatch['Dues ID'] || 'Matched row')} (${escapeHtml(fmtMoney(dupMatch['Amount'] || 0))}, ${escapeHtml(String(dupMatch['Payment Date'] || '').slice(0, 10))})</div>`
+            : '';
+          const aliasHtml = aliasHit
+            ? `<div class="mt-1 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-400/40 text-[10px] text-sky-200">↪ Alias → ${escapeHtml(aliasHit.canonicalName)}</div>`
+            : '';
           const row = document.createElement('div');
-          row.className = 'flex flex-wrap items-center justify-between gap-2 bg-slate-950 border border-slate-800 p-2.5';
+          row.className = `flex flex-wrap items-center justify-between gap-2 bg-slate-950 border ${dupMatch ? 'border-amber-400/50' : 'border-slate-800'} p-2.5`;
+          row.setAttribute('data-dues-row-id', dId);
           row.innerHTML = `
             <div class="text-xs">
               <strong class="text-white">${escapeHtml(d['Member Name'] || 'Unknown')}</strong> (${escapeHtml(d['Payer Email'] || 'No email')}) • <span class="text-lime-300 font-bold">${fmtMoney(d['Amount'] || 0)}</span> • ${escapeHtml(d['Payment Date'] || '')}
+              ${dupHtml}${aliasHtml}
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <select class="bg-slate-900 border border-slate-700 px-2 py-1 text-xs text-white">${memberOpts}</select>
+              <select data-dues-id="${escapeHtml(dId)}" class="bg-slate-900 border border-slate-700 px-2 py-1 text-xs text-white max-w-[230px]">${memberOpts}</select>
               <button type="button" class="px-2.5 py-1 bg-lime-400 text-slate-950 font-bold text-xs">Link &amp; Mark Paid</button>
             </div>
           `;
