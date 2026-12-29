@@ -390,13 +390,24 @@
       const d = String(ev['End Date'] || ev['Start Date'] || ev.date || '').trim().slice(0, 10);
       if (d && d < todayIso) return false;
       const evName = String(ev['Event Name'] || ev.name || '').trim();
-      const evMap = rsvpsMap[evName] || {};
-      const hasResp = Object.keys(evMap).some(k => {
-        const kl = String(k || '').trim().toLowerCase();
-        const val = String(evMap[k] || '').trim();
-        if (!val) return false;
-        return (meName && meName !== 'executive' && (kl === meName || kl.includes(meName) || meName.includes(kl))) || (meEmail && kl === meEmail);
-      });
+      const evEntries = rsvpsMap[evName];
+      let hasResp = false;
+      if (Array.isArray(evEntries)) {
+        hasResp = evEntries.some(r => {
+          if (!r || typeof r !== 'object') return false;
+          const nm = String(r.name || r['Member Name'] || '').trim().toLowerCase();
+          const val = String(r.status || r['Response'] || r['Status'] || '').trim();
+          if (!val || !nm) return false;
+          return (meName && meName !== 'executive' && (nm === meName || nm.includes(meName) || meName.includes(nm))) || (meEmail && nm === meEmail);
+        });
+      } else if (evEntries && typeof evEntries === 'object') {
+        hasResp = Object.keys(evEntries).some(k => {
+          const kl = String(k || '').trim().toLowerCase();
+          const val = String(evEntries[k] || '').trim();
+          if (!val) return false;
+          return (meName && meName !== 'executive' && (kl === meName || kl.includes(meName) || meName.includes(kl))) || (meEmail && kl === meEmail);
+        });
+      }
       return !hasResp;
     }).length;
   }
@@ -1775,7 +1786,7 @@
 
   function renderRsvpPanel() {
     const esc = (x) => String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    const escJs = (x) => String(x == null ? '' : x).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    const escJs = (x) => String(x == null ? '' : x).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\r?\n/g, ' ');
     const st = getLiveState();
     const members = Array.isArray(st.members) ? st.members : [];
     const activeNames = members
@@ -1813,6 +1824,7 @@
 
     const buildCard = (evt, cardIdx) => {
       const title = String(evt['Event Name'] || 'Untitled Event').trim();
+      const isInterestCheck = /tentative/i.test(String(evt['Status'] || '').trim()) && (evt['Gauge Interest'] === true || /^(yes|true|1)$/i.test(String(evt['Gauge Interest'] || '').trim()));
       const dt = typeof formatDate === 'function' ? formatDate(evt['Start Date']) : String(evt['Start Date'] || 'Date TBD');
       const loc = [evt['Venue'], evt['City']].filter(Boolean).join(' • ') || String(evt['Location'] || 'Location TBD');
       const needed = parseInt(String(evt['Crew Needed'] || '').trim(), 10) || 0;
@@ -1872,14 +1884,22 @@
               <div style="font-size:14.5px;font-weight:900;color:#fff;line-height:1.25;">${esc(title)}</div>
               <div style="font-size:11.5px;color:#cbd5e1;margin-top:3px;">${esc(dt)} • ${esc(loc)}</div>
             </div>
-            ${staffBadge}
+            <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;">
+              ${isInterestCheck ? `<span style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:999px;font-size:10px;font-weight:900;background:rgba(245,158,11,0.2);color:#fde68a;border:1px solid rgba(251,191,36,0.55);letter-spacing:.03em;">INTEREST CHECK</span>` : ''}
+              ${staffBadge}
+            </div>
           </div>
 
+          ${isInterestCheck ? `
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;">
+            <button type="button" onclick="window.magbV2QuickRsvp('${escJs(title)}','Yes')" style="padding:9px 6px;border-radius:8px;font-size:11.5px;cursor:pointer;${btnStyle(myStatus === 'Yes', '#22c55e', '#052e16', '#4ade80')}">✓ Interested / Yes</button>
+            <button type="button" onclick="window.magbV2QuickRsvp('${escJs(title)}','No')" style="padding:9px 6px;border-radius:8px;font-size:11.5px;cursor:pointer;${btnStyle(myStatus === 'No', '#ef4444', '#fff', '#f87171')}">✕ Can't Make It / No</button>
+          </div>` : `
           <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
             <button type="button" onclick="window.magbV2QuickRsvp('${escJs(title)}','Yes')" style="padding:8px 6px;border-radius:8px;font-size:12px;cursor:pointer;${btnStyle(myStatus === 'Yes', '#22c55e', '#052e16', '#4ade80')}">✓ Going</button>
             <button type="button" onclick="window.magbV2QuickRsvp('${escJs(title)}','Tentative')" style="padding:8px 6px;border-radius:8px;font-size:12px;cursor:pointer;${btnStyle(myStatus === 'Tentative', '#f59e0b', '#451a03', '#fbbf24')}">? Maybe</button>
             <button type="button" onclick="window.magbV2QuickRsvp('${escJs(title)}','No')" style="padding:8px 6px;border-radius:8px;font-size:12px;cursor:pointer;${btnStyle(myStatus === 'No', '#ef4444', '#fff', '#f87171')}">✕ Out</button>
-          </div>
+          </div>`}
 
           <div style="display:flex;gap:6px;align-items:center;">
             <input id="${guestInputId}" type="text" placeholder="Add family / guest name..." style="flex:1;min-width:0;padding:6px 9px;border-radius:7px;font-size:11.5px;background:rgba(2,6,23,0.72);color:#fff;border:1px solid rgba(148,163,184,0.3);" onkeydown="if(event.key==='Enter'){event.preventDefault();window.magbV2AddGuestRsvp('${escJs(title)}','${guestInputId}');}" />
@@ -2536,7 +2556,7 @@
             </div>
           </div>
           <div class="home-footer-meta">
-            <span>MAGB Executive Portal v2.2.115 • 5 Skins • Native Pixel Scaling</span>
+            <span>MAGB Executive Portal v2.2.116 • 5 Skins • Native Pixel Scaling</span>
             <span style="display:inline-flex;align-items:center;gap:8px;"><span>501(c)(3) Nonprofit</span><span style="opacity:0.4;">•</span><button type="button" class="v2-bug-link" onclick="window.magbV2OpenBugModal()" title="Report a bug to the app team"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.3 3.8 1.9 3.8 4"/></svg>Report a bug</button></span>
           </div>
         </div>
@@ -3239,7 +3259,7 @@
   }
 
 
-  // === v2.2.115 ASK JANINE FINANCIAL STATEMENT / CSV IMPORT GUARDRAIL ===
+  // === v2.2.116 ASK JANINE FINANCIAL STATEMENT / CSV IMPORT GUARDRAIL ===
   window.magbGetJanineImportRedirect = function(rawText, isTreasurer, isKevin) {
     const t = String(rawText || '').trim().toLowerCase();
     if (!t) return null;
@@ -3404,7 +3424,7 @@
     }
   };
 
-  // --- Discreet Bug Report Modal (v2.2.115) ---
+  // --- Discreet Bug Report Modal (v2.2.116) ---
   window.magbV2OpenBugModal = () => {
     const existing = document.getElementById('v2-bug-modal');
     if (existing) existing.remove();
@@ -3515,7 +3535,7 @@
         action: 'reportAppBug',
         description: desc,
         appName: 'MAGB Executive Portal',
-        version: 'v2.2.115',
+        version: 'v2.2.116',
         skin: v2.skin,
         activeTile: v2.activeTile ? `${v2.activeTile} (sub ${v2.activeSubTab})` : 'Home',
         reporterName: (typeof getSignedInExecName === 'function' ? getSignedInExecName() : '') || role.email || 'Exec User',

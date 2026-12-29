@@ -1554,7 +1554,7 @@ body.v2-active {
   .subnav-hero-title { font-size: 14px; }
 }
 
-/* v2.2.115 iOS Safari button tap & anti-selection hardening */
+/* v2.2.116 iOS Safari button tap & anti-selection hardening */
 .hq-btn,
 .v2-btn,
 .subtab,
@@ -1570,7 +1570,7 @@ body.v2-active {
   cursor: pointer;
 }
 
-/* === SUBTLE ACTIVE SUB-NAV TINT ACCENTS (v2.2.115 / v2.2.74) === */
+/* === SUBTLE ACTIVE SUB-NAV TINT ACCENTS (v2.2.116 / v2.2.74) === */
 .tr-card-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1627,7 +1627,7 @@ body.v2-active {
   border-color: rgba(163, 230, 53, 0.48);
 }
 
-/* === v2.2.115 / v2.2.76 UX UPGRADES: Animated Alerts, Action Strip & Chrome Banner Fallback === */
+/* === v2.2.116 / v2.2.76 UX UPGRADES: Animated Alerts, Action Strip & Chrome Banner Fallback === */
 body.skin-gb1984 .hero-banner    { background: linear-gradient(180deg, #0b1322 0%, #162436 60%, #090d14 100%); }
 body.skin-synthwave .hero-banner { background: linear-gradient(180deg, #1b0a32 0%, #4b1557 52%, #0d0821 100%); }
 body.skin-rgb .hero-banner       { background: linear-gradient(180deg, #0c1b3a 0%, #163b64 58%, #0a1426 100%); }
