@@ -9,16 +9,16 @@
   <meta name="apple-mobile-web-app-title" content="MAGB Exec" />
   <meta name="theme-color" content="#090d16" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="icon" type="image/png" href="./icons/exec-icon-512.png?v=2.2.111" />
-  <link rel="apple-touch-icon" href="./icons/exec-icon-512.png?v=2.2.111" />
+  <link rel="icon" type="image/png" href="./icons/exec-icon-512.png?v=2.2.112" />
+  <link rel="apple-touch-icon" href="./icons/exec-icon-512.png?v=2.2.112" />
   <title>Massachusetts Ghostbusters — Executive Portal</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Cinzel:wght@900&family=IBM+Plex+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Bungee&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=2.2.111" />
-  <link rel="stylesheet" href="./styles-v2.css?v=2.2.111" />
+  <link rel="stylesheet" href="./styles.css?v=2.2.112" />
+  <link rel="stylesheet" href="./styles-v2.css?v=2.2.112" />
   <!-- Firebase Firestore (Firestore + FCM Push Bridge v2.0.0) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -874,6 +874,20 @@
     </div>
   </div>
 
+  <!-- Styled In-App Confirmation Modal (v2.2.112 — replaces native browser dialogs) -->
+  <div id="magb-confirm-modal" class="hidden fixed inset-0 z-[95] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="magb-confirm-title">
+    <div id="magb-confirm-card" class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl">
+      <div>
+        <h3 id="magb-confirm-title" class="text-lg font-bold text-white">Confirm Action</h3>
+        <p id="magb-confirm-msg" class="text-xs text-slate-300 mt-1.5 leading-relaxed whitespace-pre-line"></p>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button id="magb-confirm-cancel" type="button" class="px-3.5 py-2 rounded-lg border border-slate-700 text-xs font-medium text-slate-200 hover:text-pink-300">Cancel</button>
+        <button id="magb-confirm-ok" type="button" class="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white font-bold text-xs">Confirm</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Delete Confirmation Modal -->
   <div id="delete-confirm-modal" class="hidden fixed inset-0 z-[90] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
     <div id="delete-modal-card" class="bg-slate-900 border border-red-500/40 rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl">
@@ -1468,7 +1482,7 @@
   </div>
 
 
-  <!-- Manual Log Etsy Sale Modal (v2.2.111) -->
+  <!-- Manual Log Etsy Sale Modal (v2.2.112) -->
   <div id="manual-etsy-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4" role="dialog" aria-modal="true">
     <div class="bg-slate-900 border border-amber-400/50 rounded-xl w-full max-w-md p-4 space-y-3 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-800 pb-2">
@@ -1716,12 +1730,12 @@
     </div>
   </div>
 
-  <script src="./js/core.js?v=2.2.111"></script>
-  <script src="./js/views.js?v=2.2.111"></script>
-  <script src="./js/modals-ai.js?v=2.2.111"></script>
-  <script src="./js/ops-tasks.js?v=2.2.111"></script>
-  <script src="./js/firebase.js?v=2.2.111"></script>
-  <script src="./js/switchboard-v2.js?v=2.2.111"></script>
+  <script src="./js/core.js?v=2.2.112"></script>
+  <script src="./js/views.js?v=2.2.112"></script>
+  <script src="./js/modals-ai.js?v=2.2.112"></script>
+  <script src="./js/ops-tasks.js?v=2.2.112"></script>
+  <script src="./js/firebase.js?v=2.2.112"></script>
+  <script src="./js/switchboard-v2.js?v=2.2.112"></script>
 <script>
 if ('serviceWorker' in navigator) {
   let _magbExecSwReloaded = false;

@@ -547,24 +547,54 @@
           return { ok: true, col: 'tasks', docId: safeTid, source: 'firestore' };
         }
 
-        if (act === 'deleteTask' && body.taskId) {
-          const safeTid = String(body.taskId).trim().replace(/[\/\s]+/g, '_');
-          await window.magbDb.collection('tasks').doc(safeTid).delete();
-          return { ok: true, col: 'tasks', docId: safeTid, source: 'firestore' };
+        if (act === 'deleteTask' && (body.taskId || body.docId)) {
+          const delIds = new Set();
+          if (body.docId) delIds.add(String(body.docId).trim().replace(/[\/\s]+/g, '_'));
+          if (body.taskId) delIds.add(String(body.taskId).trim().replace(/[\/\s]+/g, '_'));
+          const batch = window.magbDb.batch();
+          delIds.forEach((id) => {
+            if (id) batch.delete(window.magbDb.collection('tasks').doc(id));
+          });
+          if (delIds.size > 0) await batch.commit();
+          return { ok: true, status: 'ok', col: 'tasks', docId: Array.from(delIds)[0] || '', deleted: delIds.size, source: 'firestore' };
         }
 
         if (act === 'deleteTaskGroup' && body.groupId) {
           const targetG = String(body.groupId).trim();
-          const batch = window.magbDb.batch();
-          let count = 0;
+          const docIds = new Set();
+          (Array.isArray(body.docIds) ? body.docIds : []).forEach((id) => {
+            const s = String(id || '').trim().replace(/[\/\s]+/g, '_');
+            if (s) docIds.add(s);
+          });
+          (Array.isArray(body.taskIds) ? body.taskIds : []).forEach((id) => {
+            const s = String(id || '').trim().replace(/[\/\s]+/g, '_');
+            if (s) docIds.add(s);
+          });
           (state.tasks || []).forEach((t, idx) => {
             if (String(t['Group ID'] || '').trim() === targetG) {
-              const docId = fbSafeDocId(t, 'tasks', idx);
-              if (docId) { batch.delete(window.magbDb.collection('tasks').doc(docId)); count++; }
+              const rawDoc = t._docId ? String(t._docId).trim() : fbSafeDocId(t, 'tasks', idx);
+              const safe = String(rawDoc || '').trim().replace(/[\/\s]+/g, '_');
+              if (safe) docIds.add(safe);
+              const tid = String(t['Task ID'] || '').trim().replace(/[\/\s]+/g, '_');
+              if (tid) docIds.add(tid);
             }
           });
+          // Live Firestore query ensures no assignee rows survive even if local state was already pruned
+          try {
+            const snap = await window.magbDb.collection('tasks').where('Group ID', '==', targetG).get();
+            if (snap && Array.isArray(snap.docs)) {
+              snap.docs.forEach((d) => { if (d && d.id) docIds.add(d.id); });
+            }
+          } catch (_qErr) {
+            console.warn('deleteTaskGroup Firestore query fallback warn:', _qErr);
+          }
+          const batch = window.magbDb.batch();
+          let count = 0;
+          docIds.forEach((docId) => {
+            if (docId) { batch.delete(window.magbDb.collection('tasks').doc(docId)); count++; }
+          });
           if (count > 0) await batch.commit();
-          return { ok: true, col: 'tasks', deleted: count, source: 'firestore' };
+          return { ok: true, status: 'ok', col: 'tasks', deleted: count, source: 'firestore' };
         }
 
         if (act === 'saveMemberTileConfig' && body.toggles) {
@@ -873,7 +903,7 @@
       return 'Firestore: Signed in — ready to sync';
     };
 
-    // === v2.2.111 FIRESTORE-FIRST AUTO-LOADER WITH FEEDBACK & SHEET FALLBACK ===
+    // === v2.2.112 FIRESTORE-FIRST AUTO-LOADER WITH FEEDBACK & SHEET FALLBACK ===
     window.magbLoadFromFirestore = async function magbLoadFromFirestore(opts = {}) {
       const silent = !!opts.silent;
       const skipFallback = !!opts.skipFallback;

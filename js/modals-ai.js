@@ -1,9 +1,9 @@
-// === v2.2.111 MEMBER ALIAS RESOLUTION (Stephanie Smith -> Stephanie Silva) ===
+// === v2.2.112 MEMBER ALIAS RESOLUTION (Stephanie Smith -> Stephanie Silva) ===
 window.MAGB_MEMBER_ALIASES = window.MAGB_MEMBER_ALIASES || [
   { names: ['stephanie smith'], emails: ['stephaniekeaysmith@gmail.com'], canonicalName: 'Stephanie Silva', canonicalMemberId: 'MEM-007' }
 ];
 
-// === v2.2.111 SAFE AUTO-MERGE OF DUPLICATE MANUAL DUES ROWS ===
+// === v2.2.112 SAFE AUTO-MERGE OF DUPLICATE MANUAL DUES ROWS ===
 window.magbExtractZeffyTxnId = function(row) {
   if (!row) return '';
   const direct = String(row['Zeffy Payment ID'] || '').trim();
@@ -2325,7 +2325,7 @@ window.magbResolveMemberAlias = function(name, email) {
       showToast(`Imported ${imported} statement transactions!`);
     });
 
-    // Smart Zeffy Dues AI Matcher (v2.2.111: instant local exact match + alias + duesId + Email Address)
+    // Smart Zeffy Dues AI Matcher (v2.2.112: instant local exact match + alias + duesId + Email Address)
     window.magbRunSmartDuesMatch = async function(opts) {
       const skipAi = !!(opts && opts.skipAi);
       const unmatchedDues = (state.dues || []).filter((d) => String(d['Match Status'] || '').toLowerCase() === 'unmatched');
@@ -4085,7 +4085,7 @@ window.magbResolveMemberAlias = function(name, email) {
     });
 
 
-    // === v2.2.111 UNIFIED BULK IMPORTERS: STATEMENT OPENER, DUPLICATE RECONCILER & MANUAL ETSY LOG ===
+    // === v2.2.112 UNIFIED BULK IMPORTERS: STATEMENT OPENER, DUPLICATE RECONCILER & MANUAL ETSY LOG ===
     window.magbOpenStatementImporter = function(source) {
       const src = source === 'zeffy' ? 'zeffy' : 'rockland';
       const sel = document.getElementById('ai-stmt-source');
@@ -4115,7 +4115,7 @@ window.magbResolveMemberAlias = function(name, email) {
       modal?.classList.remove('hidden');
     };
 
-    // === v2.2.111 RFC-4180 CSV PARSER, ZEFFY HEADER MAPPER & EVENT ROLL-UP RECONCILER ===
+    // === v2.2.112 RFC-4180 CSV PARSER, ZEFFY HEADER MAPPER & EVENT ROLL-UP RECONCILER ===
     window.magbParseCsvRfc4180 = function(text) {
       const s = String(text || '').replace(/^\uFEFF/, '');
       const rows = [];

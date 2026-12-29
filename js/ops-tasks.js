@@ -348,7 +348,7 @@
       return out;
     }
 
-    function submitAnnouncement(sendEmail) {
+    async function submitAnnouncement(sendEmail) {
       const title = (document.getElementById('ann-title-input')?.value || '').trim();
       const ed = document.getElementById('ann-rich-editor');
       const rawHtml = ed ? ed.innerHTML.trim() : '';
@@ -365,7 +365,7 @@
         showToast('No matching member email addresses found for ' + aud + '.', true);
         return;
       }
-      if (sendEmail && !confirm(`Post this announcement AND email ${recipients.length} ${aud === 'Execs Only' ? 'executive' : 'crew'} recipient${recipients.length === 1 ? '' : 's'} (sent via BCC)?`)) {
+      if (sendEmail && !(await window.magbConfirm({ title: 'Post & Email Announcement', message: `Post this announcement AND email ${recipients.length} ${aud === 'Execs Only' ? 'executive' : 'crew'} recipient${recipients.length === 1 ? '' : 's'} (sent via BCC)?`, confirmText: 'Post & Email', danger: false }))) {
         return;
       }
       if (!Array.isArray(state.alerts)) state.alerts = [];
@@ -1733,49 +1733,61 @@
       }
       const delG = e.target.closest('[data-task-delete-group]');
       if (delG) {
-        const groupId = delG.dataset.taskDeleteGroup;
-        if (!confirm('Delete this entire group task for all assignees? This cannot be undone.')) return;
+        const groupId = String(delG.dataset.taskDeleteGroup || '').trim();
+        const confirmed = await window.magbConfirm({
+          title: 'Delete Group Work Order',
+          message: 'Delete this entire group task for all assignees? This cannot be undone.',
+          confirmText: 'Delete Group Task',
+          danger: true
+        });
+        if (!confirmed) return;
         const prevTasks = (state.tasks || []).slice();
-        const removed = prevTasks.filter((t) => String(t['Group ID'] || '') === String(groupId));
-        state.tasks = prevTasks.filter((t) => String(t['Group ID'] || '') !== String(groupId));
+        const removed = prevTasks.filter((t) => String(t['Group ID'] || '').trim() === groupId);
+        const taskIds = removed.map((t) => String(t['Task ID'] || '').trim()).filter(Boolean);
+        const docIds = removed.map((t) => String(t._docId || t['Task ID'] || '').trim()).filter(Boolean);
+        state.tasks = prevTasks.filter((t) => String(t['Group ID'] || '').trim() !== groupId);
         saveState();
         renderExecTasks();
-        showToast('Deleted group task.');
-        if (window.magbDb && window.magbFbIsLive && window.magbFbIsLive()) {
-          removed.forEach((t) => {
-            const tid = String(t['Task ID'] || '').trim();
-            if (tid) window.magbDb.collection('tasks').doc(tid).delete().catch(() => {});
-          });
-        }
-        const res = await postSheetAction({ action: 'deleteTaskGroup', groupId });
-        if (!res || res.status !== 'ok') {
+        const res = await postSheetAction({ action: 'deleteTaskGroup', groupId, taskIds, docIds });
+        const ok = Boolean(res && (res.ok === true || res.status === 'ok'));
+        if (ok) {
+          showToast(`Deleted group task (${removed.length} assignee row${removed.length === 1 ? '' : 's'}).`);
+        } else {
           state.tasks = prevTasks;
           saveState();
           renderExecTasks();
-          showToast('Could not delete group task on Sheet — restored.', true);
+          const errMsg = (res && (res.message || res.error)) ? (res.message || res.error) : 'Could not delete group task — restored.';
+          showToast(errMsg, true);
         }
         return;
       }
       const del = e.target.closest('[data-task-delete]');
       if (del) {
-        const taskId = del.dataset.taskDelete;
-        const target = (state.tasks || []).find((t) => String(t['Task ID'] || '') === String(taskId));
+        const taskId = String(del.dataset.taskDelete || '').trim();
+        const target = (state.tasks || []).find((t) => String(t['Task ID'] || '').trim() === taskId);
         const tLabel = target ? (target['Task'] || target['Title'] || 'this task') : 'this task';
-        if (!confirm(`Delete "${tLabel}"? This cannot be undone.`)) return;
+        const confirmed = await window.magbConfirm({
+          title: 'Delete Task',
+          message: `Delete "${tLabel}"? This cannot be undone.`,
+          confirmText: 'Delete Task',
+          danger: true
+        });
+        if (!confirmed) return;
         const prevTasks = (state.tasks || []).slice();
-        state.tasks = prevTasks.filter((t) => String(t['Task ID'] || '') !== String(taskId));
+        const docId = target ? String(target._docId || target['Task ID'] || '').trim() : taskId;
+        state.tasks = prevTasks.filter((t) => String(t['Task ID'] || '').trim() !== taskId);
         saveState();
         renderExecTasks();
-        showToast('Task deleted.');
-        if (window.magbDb && window.magbFbIsLive && window.magbFbIsLive()) {
-          window.magbDb.collection('tasks').doc(String(taskId)).delete().catch(() => {});
-        }
-        const res = await postSheetAction({ action: 'deleteTask', taskId });
-        if (!res || res.status !== 'ok') {
+        const res = await postSheetAction({ action: 'deleteTask', taskId, docId });
+        const ok = Boolean(res && (res.ok === true || res.status === 'ok'));
+        if (ok) {
+          showToast('Task deleted.');
+        } else {
           state.tasks = prevTasks;
           saveState();
           renderExecTasks();
-          showToast('Could not delete task on Sheet — restored.', true);
+          const errMsg = (res && (res.message || res.error)) ? (res.message || res.error) : 'Could not delete task — restored.';
+          showToast(errMsg, true);
         }
       }
     });

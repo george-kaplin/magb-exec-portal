@@ -1,4 +1,4 @@
-    const APP_VERSION = 'v2.2.111';
+    const APP_VERSION = 'v2.2.112';
     const CURRENT_YEAR = String(new Date().getFullYear());
     document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
     (() => {
@@ -715,6 +715,62 @@
       }
     }
 
+    // === v2.2.112 STYLED IN-APP CONFIRMATION MODAL (replaces native window.confirm) ===
+    window.magbConfirm = function(opts) {
+      const cfg = (typeof opts === 'string') ? { message: opts } : (opts || {});
+      const title = cfg.title || (cfg.danger ? 'Confirm Delete' : 'Confirm Action');
+      const message = cfg.message || '';
+      const confirmText = cfg.confirmText || (cfg.danger ? 'Delete' : 'Confirm');
+      const cancelText = cfg.cancelText || 'Cancel';
+      const isDanger = Boolean(cfg.danger);
+
+      const modal = document.getElementById('magb-confirm-modal');
+      const card = document.getElementById('magb-confirm-card');
+      const titleEl = document.getElementById('magb-confirm-title');
+      const msgEl = document.getElementById('magb-confirm-msg');
+      const okBtn = document.getElementById('magb-confirm-ok');
+      const cancelBtn = document.getElementById('magb-confirm-cancel');
+      if (!modal || !okBtn || !cancelBtn) {
+        return Promise.resolve(false);
+      }
+
+      if (titleEl) titleEl.textContent = title;
+      if (msgEl) msgEl.textContent = message;
+      okBtn.textContent = confirmText;
+      cancelBtn.textContent = cancelText;
+      if (card) {
+        card.className = 'bg-slate-900 border rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl ' +
+          (isDanger ? 'border-red-500/50' : 'border-sky-400/50');
+      }
+      okBtn.className = 'px-4 py-2 rounded-lg font-bold text-xs ' +
+        (isDanger ? 'bg-red-600 hover:bg-red-500 text-white' : 'bg-lime-400 hover:bg-lime-300 text-slate-950');
+
+      modal.classList.remove('hidden');
+      try { okBtn.focus(); } catch (_e) {}
+
+      return new Promise((resolve) => {
+        let settled = false;
+        const finish = (val) => {
+          if (settled) return;
+          settled = true;
+          modal.classList.add('hidden');
+          okBtn.removeEventListener('click', onOk);
+          cancelBtn.removeEventListener('click', onCancel);
+          modal.removeEventListener('click', onBackdrop);
+          document.removeEventListener('keydown', onKey);
+          resolve(Boolean(val));
+        };
+        const onOk = () => finish(true);
+        const onCancel = () => finish(false);
+        const onBackdrop = (ev) => { if (ev.target === modal) finish(false); };
+        const onKey = (ev) => { if (ev.key === 'Escape') finish(false); };
+        okBtn.addEventListener('click', onOk);
+        cancelBtn.addEventListener('click', onCancel);
+        modal.addEventListener('click', onBackdrop);
+        document.addEventListener('keydown', onKey);
+      });
+    };
+
     async function postSheetAction(body, opts) {
       if (!syncUrl) return;
       if (!navigator.onLine) {
@@ -791,7 +847,7 @@
                   keepalive: true
                 }).catch(() => {});
               } catch (_bgErr) {}
-              return { ok: true, source: 'firestore', col: fsRes.col, id: fsRes.docId || fsRes.id };
+              return { ok: true, status: 'ok', source: 'firestore', col: fsRes.col, id: fsRes.docId || fsRes.id, deleted: fsRes.deleted };
             }
           } else if (!isReadOnlyAct && typeof window.magbFbDualWrite === 'function') {
             try { window.magbFbDualWrite(body); } catch (_fbErr) { console.warn('Firestore dual-write error:', _fbErr); }
@@ -1412,7 +1468,7 @@
 
 
 
-    // === v2.2.111 EVENTS <-> DONATIONS TWO-WAY SYNC (Direction B: Donation -> Event) ===
+    // === v2.2.112 EVENTS <-> DONATIONS TWO-WAY SYNC (Direction B: Donation -> Event) ===
     function magbParseMoneyNum(v) {
       if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
       const s = String(v === null || v === undefined ? '' : v).replace(/[$,\s]/g, '').trim();
