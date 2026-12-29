@@ -873,7 +873,7 @@
       return 'Firestore: Signed in — ready to sync';
     };
 
-    // === v2.2.92 FIRESTORE-FIRST AUTO-LOADER WITH FEEDBACK & SHEET FALLBACK ===
+    // === v2.2.95 FIRESTORE-FIRST AUTO-LOADER WITH FEEDBACK & SHEET FALLBACK ===
     window.magbLoadFromFirestore = async function magbLoadFromFirestore(opts = {}) {
       const silent = !!opts.silent;
       const skipFallback = !!opts.skipFallback;

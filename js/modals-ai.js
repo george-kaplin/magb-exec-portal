@@ -43,7 +43,7 @@
       }
       if (bucket === 'donations') {
         if (colName === 'Donation Method') {
-          const baseMethods = dd.donationMethods || ['Cash', 'Zeffy', 'Appearance Fee', 'Benevity / Corporate Match', 'Website Donation', 'Fundraiser', 'Etsy Merch / Payout', 'PayPal / Zelle', 'Physical Check'];
+          const baseMethods = ['Cash', 'Zeffy / Online', 'Appearance Fee', 'Etsy', 'Check', 'Square / Digital', 'Other'];
           return { key: 'donationMethods', options: baseMethods };
         }
         if (colName === 'Designation') {
@@ -965,6 +965,9 @@
         }
       }
       postSheetAction({ action: 'deleteRow', sheetName: SHEET_MAP[bucket], rowIndex: rec._row || null, rowObj: rec });
+      if (bucket === 'donations' && typeof magbSyncDonationChannelToEvent === 'function') {
+        magbSyncDonationChannelToEvent(rec['Associated Event'], rec['Event ID'], rec['Donation Method']);
+      }
       if (bucket === 'storageLocations') {
         state.locations = Array.from(new Set((state.storageLocations || []).map((x) => String(x['Location Name'] || '').trim()).filter((n) => n && n !== '__ADD_NEW__'))).sort((a, b) => a.localeCompare(b));
         refreshDatalists();
@@ -1022,6 +1025,7 @@
         }
         obj[el.dataset.col] = v;
       });
+      const prevDonationForSync = (bucket === 'donations' && index >= 0 && state.donations[index]) ? { ...state.donations[index] } : null;
       if (index >= 0) {
         state[bucket][index] = obj;
       } else {
@@ -1035,14 +1039,26 @@
           }, 0);
           obj['Donation ID'] = 'DON-' + String(maxD + 1).padStart(3, '0');
         }
-        const mLow = String(obj['Donation Method'] || '').toLowerCase();
         const evName = String(obj['Associated Event'] || '').trim();
-        if (mLow.includes('appearance') && evName && evName !== 'General / Unassigned') {
-          const targetEv = (state.events || []).find((ev) => String(ev['Event Name'] || '').trim().toLowerCase() === evName.toLowerCase());
-          if (targetEv) {
-            targetEv['Appearance Paid?'] = 'Yes';
-            postSheetAction({ action: 'upsertRow', sheetName: 'Events', rowIndex: targetEv._row || null, rowObj: targetEv });
+        const matchedEv = (typeof magbFindEventForDonation === 'function') ? magbFindEventForDonation(evName, obj['Event ID']) : null;
+        if (matchedEv) {
+          obj['Event ID'] = String(matchedEv['Event ID'] || '').trim();
+          obj['Associated Event'] = String(matchedEv['Event Name'] || evName).trim();
+        } else {
+          obj['Event ID'] = '';
+          if (evName === 'General / Unassigned') obj['Associated Event'] = '';
+        }
+        if (typeof magbSyncDonationChannelToEvent === 'function') {
+          if (prevDonationForSync) {
+            const prevCh = magbDonationChannelForMethod(prevDonationForSync['Donation Method']);
+            const curCh = magbDonationChannelForMethod(obj['Donation Method']);
+            const prevKey = `${prevDonationForSync['Event ID'] || prevDonationForSync['Associated Event'] || ''}|${prevCh ? prevCh.channel : ''}`;
+            const curKey = `${obj['Event ID'] || obj['Associated Event'] || ''}|${curCh ? curCh.channel : ''}`;
+            if (prevKey !== curKey) {
+              magbSyncDonationChannelToEvent(prevDonationForSync['Associated Event'], prevDonationForSync['Event ID'], prevDonationForSync['Donation Method']);
+            }
           }
+          magbSyncDonationChannelToEvent(obj['Associated Event'], obj['Event ID'], obj['Donation Method']);
         }
       }
       if (bucket === 'members' && index < 0) {
@@ -3020,9 +3036,9 @@
       }
       const mSel = document.getElementById('qd-method');
       if (mSel) {
-        mSel.innerHTML = qdChannel === 'cash'
-          ? '<option value="Cash">Cash</option><option value="Physical Check">Physical Check</option>'
-          : '<option value="Zeffy">Zeffy</option><option value="Website Donation">Website Donation</option><option value="PayPal / Zelle">PayPal / Zelle</option><option value="Benevity / Corporate Match">Corporate Match</option>';
+        const qdOpts = ['Cash', 'Zeffy / Online', 'Appearance Fee', 'Etsy', 'Check', 'Square / Digital', 'Other'];
+        mSel.innerHTML = qdOpts.map((opt) => `<option value="${escapeHtml(opt)}">${escapeHtml(opt)}</option>`).join('');
+        mSel.value = qdChannel === 'zeffy' ? 'Zeffy / Online' : 'Cash';
       }
     };
     document.getElementById('qd-tab-cash')?.addEventListener('click', () => setQdChannel('cash'));
@@ -3032,9 +3048,22 @@
       setQdChannel('cash');
       const sel = document.getElementById('qd-event');
       if (sel) {
-        const uniq = Array.from(new Set((state.events || []).map((e) => String(e['Event Name'] || '').trim()).filter(Boolean)));
-        sel.innerHTML = '<option value="">None (Website / Random Cash or Check)</option>'
-          + uniq.map((n) => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+        const seen = new Set();
+        const evOpts = (state.events || []).filter((e) => {
+          const n = String(e['Event Name'] || '').trim();
+          const id = String(e['Event ID'] || '').trim();
+          if (!n) return false;
+          const k = id || n.toLowerCase();
+          if (seen.has(k)) return false;
+          seen.add(k);
+          return true;
+        });
+        sel.innerHTML = '<option value="">(None / General)</option>'
+          + evOpts.map((e) => {
+              const n = String(e['Event Name'] || '').trim();
+              const id = String(e['Event ID'] || '').trim();
+              return `<option value="${escapeHtml(n)}" data-event-id="${escapeHtml(id)}">${escapeHtml(n)}${id ? ' (' + escapeHtml(id) + ')' : ''}</option>`;
+            }).join('');
       }
       if (document.getElementById('qd-date')) document.getElementById('qd-date').value = new Date().toISOString().slice(0, 10);
       if (document.getElementById('qd-amount')) document.getElementById('qd-amount').value = '';
@@ -3048,8 +3077,11 @@
     document.getElementById('btn-save-qd')?.addEventListener('click', () => {
       const amt = parseFloat(document.getElementById('qd-amount')?.value || '0') || 0;
       const dt = (document.getElementById('qd-date')?.value || new Date().toISOString().slice(0, 10)).trim();
-      const method = (document.getElementById('qd-method')?.value || (qdChannel === 'zeffy' ? 'Zeffy' : 'Cash')).trim();
-      const evName = (document.getElementById('qd-event')?.value || '').trim();
+      const method = (document.getElementById('qd-method')?.value || (qdChannel === 'zeffy' ? 'Zeffy / Online' : 'Cash')).trim();
+      const evSel = document.getElementById('qd-event');
+      const evName = (evSel?.value || '').trim();
+      const selOpt = evSel && evSel.selectedOptions && evSel.selectedOptions[0];
+      const evId = (selOpt && selOpt.dataset && selOpt.dataset.eventId ? selOpt.dataset.eventId : '').trim();
       const donorInput = (document.getElementById('qd-donor')?.value || '').trim();
       const notes = (document.getElementById('qd-notes')?.value || '').trim();
       if (amt <= 0) { showToast('Enter a donation amount.', true); return; }
@@ -3061,12 +3093,16 @@
         'Amount': amt.toFixed(2),
         'Donation Method': method,
         'Associated Event': evName,
-        'Designation': evName ? 'Show / Event' : 'General Fund',
+        'Event ID': evId,
+        'Designation': evName ? 'General Fund' : 'General Fund',
         'Notes': notes
       };
       state.donations.unshift(rec);
       saveState();
       postSheetAction({ action: 'upsertRow', sheetName: 'Donations', rowIndex: null, rowObj: rec });
+      if (evName && typeof magbSyncDonationChannelToEvent === 'function') {
+        magbSyncDonationChannelToEvent(evName, evId, method);
+      }
       if (typeof playProtonPowerUp === 'function') playProtonPowerUp();
       document.getElementById('quick-donation-modal')?.classList.add('hidden');
       renderTreasury();

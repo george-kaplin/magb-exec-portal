@@ -1,4 +1,4 @@
-    const APP_VERSION = 'v2.2.92';
+    const APP_VERSION = 'v2.2.95';
     const CURRENT_YEAR = String(new Date().getFullYear());
     document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
     (() => {
@@ -1408,3 +1408,82 @@
       'Official membership patch distributed at 2nd event'
     ];
 
+
+
+    // === v2.2.95 EVENTS <-> DONATIONS TWO-WAY SYNC (Direction B: Donation -> Event) ===
+    function magbParseMoneyNum(v) {
+      if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
+      const s = String(v === null || v === undefined ? '' : v).replace(/[$,\s]/g, '').trim();
+      if (!s) return 0;
+      const n = parseFloat(s);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function magbDonationChannelForMethod(method) {
+      const m = String(method || '').trim().toLowerCase();
+      if (!m) return null;
+      if (m.includes('appearance')) {
+        return { channel: 'appearance', field: 'Appearance Fee', suffix: 'APPEARANCE' };
+      }
+      if (/zeffy|online|website|paypal|zelle|benevity|corporate|stripe|venmo|square/.test(m)) {
+        return { channel: 'zeffy', field: 'Digital Donations', suffix: 'ZEFFY' };
+      }
+      if (m === 'cash' || m.includes('cash')) {
+        return { channel: 'cash', field: 'Cash Collected', suffix: 'CASH' };
+      }
+      // Etsy, Check, Other do not mutate Event card income totals directly
+      return null;
+    }
+
+    function magbFindEventForDonation(evName, eventId) {
+      const idStr = String(eventId || '').trim();
+      if (idStr) {
+        const byId = (state.events || []).find((ev) => String(ev['Event ID'] || '').trim() === idStr);
+        if (byId) return byId;
+      }
+      const nameStr = String(evName || '').trim();
+      if (!nameStr || nameStr === 'General / Unassigned' || nameStr === '(None / General)') return null;
+      const nameLow = nameStr.toLowerCase();
+      return (state.events || []).find((ev) => String(ev['Event Name'] || '').trim().toLowerCase() === nameLow) || null;
+    }
+
+    function magbSyncDonationChannelToEvent(evName, eventId, method) {
+      const ch = magbDonationChannelForMethod(method);
+      if (!ch) return null;
+      const targetEv = magbFindEventForDonation(evName, eventId);
+      if (!targetEv) return null;
+      const evId = String(targetEv['Event ID'] || '').trim();
+      const evNameLow = String(targetEv['Event Name'] || '').trim().toLowerCase();
+
+      const total = Math.round((state.donations || []).reduce((sum, d) => {
+        if (!d) return sum;
+        const dCh = magbDonationChannelForMethod(d['Donation Method']);
+        if (!dCh || dCh.channel !== ch.channel) return sum;
+        const dEvId = String(d['Event ID'] || '').trim();
+        const dEvNameLow = String(d['Associated Event'] || '').trim().toLowerCase();
+        const matches = dEvId
+          ? (evId && dEvId === evId)
+          : (evNameLow && dEvNameLow === evNameLow);
+        return matches ? (sum + magbParseMoneyNum(d['Amount'])) : sum;
+      }, 0) * 100) / 100;
+
+      targetEv[ch.field] = total > 0 ? total.toFixed(2) : '0';
+      if (ch.channel === 'appearance') {
+        targetEv['Appearance Paid?'] = total > 0 ? 'Yes' : 'No';
+      }
+      saveState();
+      if (typeof postSheetAction === 'function') {
+        postSheetAction({
+          action: 'upsertRow',
+          sheetName: 'Events',
+          rowIndex: targetEv._row || null,
+          rowObj: targetEv,
+          _skipDonationMirror: true
+        });
+      }
+      return { eventId: evId, eventName: targetEv['Event Name'], field: ch.field, total };
+    }
+    window.magbParseMoneyNum = magbParseMoneyNum;
+    window.magbDonationChannelForMethod = magbDonationChannelForMethod;
+    window.magbFindEventForDonation = magbFindEventForDonation;
+    window.magbSyncDonationChannelToEvent = magbSyncDonationChannelToEvent;
