@@ -2638,6 +2638,8 @@
 
       const formatDonationDisplayMeta = (d) => {
         const rawNotes = String((d && d['Notes']) || '');
+        const donId = String((d && d['Donation ID']) || '').trim();
+        const donorName = String((d && d['Donor Name']) || '').trim();
         const tagSet = new Set();
         if (d && Array.isArray(d.zeffyIds)) {
           d.zeffyIds.forEach((id) => { const v = String(id || '').trim(); if (v) tagSet.add(v); });
@@ -2648,16 +2650,37 @@
           const v = String(mTag[1] || '').trim();
           if (v) tagSet.add(v);
         }
-        const cleanNotes = rawNotes
-          .replace(/\[zeffy:[^\]]+\]/gi, '')
-          .replace(/\s{2,}/g, ' ')
-          .replace(/(?:\s*[•|]\s*)+$/g, '')
-          .trim();
+        const webMatch = donId.match(/^DON-WEB-(\d{4})-ZEFFY$/i) || donorName.match(/^Website Donations\s*\((\d{4})\)/i);
+        let cleanNotes = '';
+        if (webMatch) {
+          cleanNotes = `Synced from Zeffy Website Donations (${webMatch[1]})`;
+        } else {
+          cleanNotes = rawNotes
+            .replace(/\[zeffy:[^\]]+\]/gi, '')
+            .replace(/\bnull\s+null\s*[-–—]\s*null\b/gi, '')
+            .replace(/\bnull\s+null\b/gi, '')
+            .replace(/\s*[-–—]\s*null\b/gi, '')
+            .replace(/^\s*null\s*$/i, '')
+            .replace(/\s*\|\s*\|\s*/g, ' | ')
+            .replace(/\s*•\s*•\s*/g, ' • ')
+            .replace(/\s{2,}/g, ' ')
+            .replace(/^\s*[•|–—-]+\s*|\s*[•|–—-]+\s*$/g, '')
+            .trim();
+        }
+        const isCashCanonical = /^DON-[A-Z0-9_-]+-CASH$/i.test(donId);
+        const notePipeCnt = (rawNotes.match(/\|/g) || []).length;
+        const cashMergedCount = isCashCanonical ? Math.max(Number((d && d.cashMergedCount) || 0), notePipeCnt) : 0;
+        if (isCashCanonical && cashMergedCount >= 1) {
+          const evLabel = String((d && d['Associated Event']) || '').trim() || donorName.replace(/^Event:\s*/i, '').trim() || 'Event';
+          cleanNotes = `Cash collected (${evLabel})`;
+        }
         const zeffyCount = tagSet.size;
         const zeffyPill = zeffyCount > 0
           ? `<span class="px-1.5 py-0.5 text-[10px] font-bold bg-indigo-500/20 text-indigo-200 border border-indigo-400/35 rounded">${zeffyCount} Zeffy txn${zeffyCount === 1 ? '' : 's'} synced</span>`
-          : '';
-        return { zeffyCount, zeffyPill, cleanNotes };
+          : (cashMergedCount > 0
+              ? `<span class="px-1.5 py-0.5 text-[10px] font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/35 rounded">${cashMergedCount} cash ${cashMergedCount === 1 ? 'entry' : 'entries'} merged</span>`
+              : '');
+        return { zeffyCount, cashMergedCount, zeffyPill, cleanNotes };
       };
       const donEl = document.getElementById('donations-list');
       if (donEl) {

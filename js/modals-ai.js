@@ -1000,6 +1000,177 @@
       document.getElementById('split-modal').classList.remove('hidden');
     }
 
+    window.magbTryAutoMergeStandaloneZeffyDonation = function(obj, index, rowNum, prevDonation) {
+      if (!obj || index < 0) return false;
+      const donId = String(obj['Donation ID'] || '').trim();
+      const isCanonical = /^DON-[A-Z0-9_-]+-(CASH|ZEFFY|APPEARANCE)$/i.test(donId) || /^DON-WEB-\d{4}-ZEFFY$/i.test(donId);
+      if (isCanonical) return false;
+      const method = String(obj['Donation Method'] || '').trim().toLowerCase();
+      if (!method.includes('zeffy') && !method.includes('online')) return false;
+      const evId = String(obj['Event ID'] || '').trim();
+      const evName = String(obj['Associated Event'] || '').trim();
+      if (!evId || !evName) return false;
+
+      const canonicalId = 'DON-' + evId + '-ZEFFY';
+      const oldIdx = state.donations.indexOf(obj);
+      let rollup = (state.donations || []).find((d) => String(d['Donation ID'] || '').trim() === canonicalId);
+      const dt = String(obj['Donation Date'] || TODAY_ISO).trim();
+      if (!rollup) {
+        rollup = {
+          'Donation ID': canonicalId,
+          'Donation Date': dt,
+          'Donor Name': 'Event: ' + evName,
+          'Associated Event': evName,
+          'Event ID': evId,
+          'Amount': '0.00',
+          'Donation Method': 'Zeffy / Online',
+          'Designation': 'General Fund',
+          'zeffyIds': [],
+          'Notes': `Synced from Zeffy (${evName})`
+        };
+        state.donations.unshift(rollup);
+      }
+
+      const extractTags = (rec) => {
+        const set = new Set();
+        if (rec && Array.isArray(rec.zeffyIds)) rec.zeffyIds.forEach((t) => { const v = String(t || '').trim(); if (v) set.add(v); });
+        const n = String((rec && rec['Notes']) || '');
+        const re = /\[zeffy:([^\]]+)\]/gi;
+        let m;
+        while ((m = re.exec(n)) !== null) { const v = String(m[1] || '').trim(); if (v) set.add(v); }
+        return Array.from(set);
+      };
+      const cleanStr = (s) => String(s || '')
+        .replace(/\bnull\s+null\s*[-–—]\s*null\b/gi, '')
+        .replace(/\bnull\s+null\b/gi, '')
+        .replace(/\s*[-–—]\s*null\b/gi, '')
+        .replace(/^\s*null\s*$/i, '')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+
+      const existingTags = extractTags(rollup);
+      const existingSet = new Set(existingTags);
+      const strayTags = extractTags(obj);
+      const newTags = strayTags.filter((t) => !existingSet.has(t));
+      const allDupes = strayTags.length > 0 && newTags.length === 0;
+
+      const amt = parseFloat(String(obj['Amount'] || '0').replace(/[^0-9.-]/g, '')) || 0;
+      if (!allDupes) {
+        const prevAmt = parseFloat(String(rollup['Amount'] || '0').replace(/[^0-9.-]/g, '')) || 0;
+        rollup['Amount'] = (Math.round((prevAmt + amt) * 100) / 100).toFixed(2);
+        newTags.forEach((t) => { existingTags.push(t); existingSet.add(t); });
+        rollup.zeffyIds = existingTags;
+        const donor = cleanStr(obj['Donor Name']);
+        let rNotes = cleanStr(rollup['Notes']);
+        if (donor && !/^(unknown donor|zeffy supporter)$/i.test(donor) && !donor.startsWith('Event: ')) {
+          const snippet = ` | ${dt}: ${donor} $${amt.toFixed(2)}`;
+          if (!rNotes.includes(snippet.trim())) rNotes += snippet;
+        }
+        const tagSuffix = newTags.map((t) => `[zeffy:${t}]`).join(' ');
+        if (tagSuffix) rNotes = `${rNotes} ${tagSuffix}`.trim();
+        rollup['Notes'] = rNotes;
+      }
+
+      // Remove standalone doc from state & Firestore/Sheet
+      const rmIdx = state.donations.indexOf(obj);
+      if (rmIdx >= 0) state.donations.splice(rmIdx, 1);
+
+      if (typeof saveState === 'function') saveState();
+      if (typeof postSheetAction === 'function') {
+        postSheetAction({ action: 'upsertRow', sheetName: 'Donations', rowIndex: rollup._row || null, rowObj: rollup });
+        postSheetAction({ action: 'deleteRow', sheetName: 'Donations', rowIndex: rowNum || obj._row || null, idField: 'Donation ID', idValue: donId });
+      }
+      if (typeof magbSyncDonationChannelToEvent === 'function') {
+        if (prevDonation && (prevDonation['Event ID'] || prevDonation['Associated Event'])) {
+          const prevEvId = String(prevDonation['Event ID'] || '').trim();
+          if (prevEvId && prevEvId !== evId) {
+            magbSyncDonationChannelToEvent(prevDonation['Associated Event'], prevEvId, prevDonation['Donation Method']);
+          }
+        }
+        magbSyncDonationChannelToEvent(evName, evId, 'Zeffy / Online');
+      }
+      return true;
+    };
+
+    window.magbTryAutoMergeStandaloneCashDonation = function(obj, index, rowNum, prevDonation) {
+      if (!obj || index < 0) return false;
+      const donId = String(obj['Donation ID'] || '').trim();
+      const isCanonical = /^DON-[A-Z0-9_-]+-(CASH|ZEFFY|APPEARANCE)$/i.test(donId) || /^DON-WEB-\d{4}-ZEFFY$/i.test(donId);
+      if (isCanonical) return false;
+      const method = String(obj['Donation Method'] || '').trim().toLowerCase();
+      // Strictly Cash only (leave Check separate)
+      if (!(method === 'cash' || (method.includes('cash') && !method.includes('check')))) return false;
+      const evId = String(obj['Event ID'] || '').trim();
+      const evName = String(obj['Associated Event'] || '').trim();
+      if (!evId || !evName) return false;
+
+      const canonicalId = 'DON-' + evId + '-CASH';
+      let rollup = (state.donations || []).find((d) => String(d['Donation ID'] || '').trim() === canonicalId);
+      const dt = String(obj['Donation Date'] || TODAY_ISO).trim();
+      if (!rollup) {
+        rollup = {
+          'Donation ID': canonicalId,
+          'Donation Date': dt,
+          'Donor Name': 'Event: ' + evName,
+          'Associated Event': evName,
+          'Event ID': evId,
+          'Amount': '0.00',
+          'Donation Method': 'Cash',
+          'Designation': 'General Fund',
+          'cashMergedCount': 0,
+          'Notes': `Cash collected (${evName})`
+        };
+        state.donations.unshift(rollup);
+      }
+
+      const cleanStr = (s) => String(s || '')
+        .replace(/\bnull\s+null\s*[-–—]\s*null\b/gi, '')
+        .replace(/\bnull\s+null\b/gi, '')
+        .replace(/\s*[-–—]\s*null\b/gi, '')
+        .replace(/^\s*null\s*$/i, '')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+
+      const amt = parseFloat(String(obj['Amount'] || '0').replace(/[^0-9.-]/g, '')) || 0;
+      const prevAmt = parseFloat(String(rollup['Amount'] || '0').replace(/[^0-9.-]/g, '')) || 0;
+      rollup['Amount'] = (Math.round((prevAmt + amt) * 100) / 100).toFixed(2);
+      const prevCnt = Number(rollup.cashMergedCount || 0);
+      const notePipes = (String(rollup['Notes'] || '').match(/\|/g) || []).length;
+      rollup.cashMergedCount = Math.max(prevCnt, notePipes) + 1;
+
+      const donor = cleanStr(obj['Donor Name']) || 'Cash Donor';
+      const origNotes = cleanStr(obj['Notes']);
+      const detailParts = [dt, donor + ' $' + amt.toFixed(2)];
+      if (origNotes && origNotes.toLowerCase() !== donor.toLowerCase()) detailParts.push(origNotes);
+      const snippet = ' | ' + detailParts.join(' ');
+      let rNotes = cleanStr(rollup['Notes']);
+      if (!rNotes.includes(snippet.trim())) {
+        rNotes = (rNotes + snippet).trim();
+      }
+      rollup['Notes'] = rNotes;
+
+      // Remove standalone doc from state
+      const rmIdx = state.donations.indexOf(obj);
+      if (rmIdx >= 0) state.donations.splice(rmIdx, 1);
+
+      if (typeof saveState === 'function') saveState();
+      if (typeof postSheetAction === 'function') {
+        postSheetAction({ action: 'upsertRow', sheetName: 'Donations', rowIndex: rollup._row || null, rowObj: rollup });
+        postSheetAction({ action: 'deleteRow', sheetName: 'Donations', rowIndex: rowNum || obj._row || null, idField: 'Donation ID', idValue: donId });
+      }
+      if (typeof magbSyncDonationChannelToEvent === 'function') {
+        if (prevDonation && (prevDonation['Event ID'] || prevDonation['Associated Event'])) {
+          const prevEvId = String(prevDonation['Event ID'] || '').trim();
+          const prevEvName = String(prevDonation['Associated Event'] || '').trim();
+          if ((prevEvId && prevEvId !== evId) || (!prevEvId && prevEvName && prevEvName.toLowerCase() !== evName.toLowerCase())) {
+            magbSyncDonationChannelToEvent(prevEvName, prevEvId, 'Cash');
+          }
+        }
+        magbSyncDonationChannelToEvent(evName, evId, 'Cash');
+      }
+      return true;
+    };
+
     document.getElementById('record-form').addEventListener('submit', (e) => {
       e.preventDefault();
       if (!modalCtx) return;
@@ -1047,6 +1218,24 @@
         } else {
           obj['Event ID'] = '';
           if (evName === 'General / Unassigned') obj['Associated Event'] = '';
+        }
+        if (index >= 0 && typeof window.magbTryAutoMergeStandaloneZeffyDonation === 'function') {
+          if (window.magbTryAutoMergeStandaloneZeffyDonation(obj, index, rowNum, prevDonationForSync)) {
+            refreshDatalists();
+            document.getElementById('record-modal').classList.add('hidden');
+            showToast(`Merged into ${obj['Associated Event']} Zeffy roll-up!`);
+            render();
+            return;
+          }
+        }
+        if (index >= 0 && typeof window.magbTryAutoMergeStandaloneCashDonation === 'function') {
+          if (window.magbTryAutoMergeStandaloneCashDonation(obj, index, rowNum, prevDonationForSync)) {
+            refreshDatalists();
+            document.getElementById('record-modal').classList.add('hidden');
+            showToast(`Merged into ${obj['Associated Event']} Cash roll-up!`);
+            render();
+            return;
+          }
         }
         if (typeof magbSyncDonationChannelToEvent === 'function') {
           if (prevDonationForSync) {
@@ -1718,8 +1907,33 @@
             : `<div class="p-2 mb-2 rounded-lg border border-amber-400/40 bg-amber-500/10 text-[11px] text-amber-200"><strong>⚠ Some files had issues:</strong> ${res.warnings.map((w) => escapeHtml(w)).join(' • ')}</div>`)
         : '';
       const _dupeNote = res.dupesRemoved ? ` • <strong class="text-sky-300">${res.dupesRemoved} duplicate${res.dupesRemoved === 1 ? '' : 's'} skipped across files</strong>` : '';
+      const _mirrorReplaceNotes = [];
+      if (source === 'zeffy' && aiStmtParsed.length) {
+        const _evSums = {};
+        _annotated.forEach(({ tx, matchedEvent }) => {
+          if (!matchedEvent || tx.type === 'dues') return;
+          const eId = String(matchedEvent['Event ID'] || '').trim();
+          if (!eId) return;
+          const amt = parseFloat(String(tx.amount || 0).replace(/[^0-9.-]/g, '')) || 0;
+          if (!_evSums[eId]) _evSums[eId] = { name: matchedEvent['Event Name'] || eId, sum: 0 };
+          _evSums[eId].sum = Math.round((_evSums[eId].sum + amt) * 100) / 100;
+        });
+        Object.keys(_evSums).forEach((eId) => {
+          const canId = 'DON-' + eId + '-ZEFFY';
+          const existing = (state.donations || []).find((d) => String(d['Donation ID'] || '').trim() === canId);
+          if (!existing) return;
+          const hasTags = (Array.isArray(existing.zeffyIds) && existing.zeffyIds.length > 0) || /\[zeffy:/i.test(String(existing['Notes'] || ''));
+          const curAmt = parseFloat(String(existing['Amount'] || 0).replace(/[^0-9.-]/g, '')) || 0;
+          if (!hasTags && curAmt > 0) {
+            _mirrorReplaceNotes.push(`${escapeHtml(_evSums[eId].name)}: replaces untagged mirror <strong>${fmtMoney(curAmt)}</strong> with Zeffy sum <strong>${fmtMoney(_evSums[eId].sum)}</strong>`);
+          }
+        });
+      }
+      const _mirrorBanner = _mirrorReplaceNotes.length
+        ? `<div class="p-2 mb-2 rounded-lg border border-indigo-400/40 bg-indigo-500/15 text-[11px] text-indigo-100"><strong>↺ Untangling mirror totals:</strong> ${_mirrorReplaceNotes.join(' • ')}</div>`
+        : '';
       const _summaryBanner = aiStmtParsed.length
-        ? `<div class="p-2 mb-2 rounded-lg border border-sky-400/35 bg-sky-500/10 text-[11px] text-slate-200">Reconciled <strong>${aiStmtParsed.length}</strong> lines from <strong>${res.scannedCount}</strong> file${res.scannedCount === 1 ? '' : 's'}: <strong class="text-lime-300">${_newCnt} new (pre-checked)</strong> • <strong class="text-slate-400">${_loggedCnt} already logged / covered (unchecked)</strong>${_dupeNote}</div>`
+        ? `<div class="p-2 mb-2 rounded-lg border border-sky-400/35 bg-sky-500/10 text-[11px] text-slate-200">Reconciled <strong>${aiStmtParsed.length}</strong> lines from <strong>${res.scannedCount}</strong> file${res.scannedCount === 1 ? '' : 's'}: <strong class="text-lime-300">${_newCnt} new (pre-checked)</strong> • <strong class="text-slate-400">${_loggedCnt} already logged / covered (unchecked)</strong>${_dupeNote}</div>${_mirrorBanner}`
         : '';
       listEl.innerHTML = _warnBanner + (aiStmtParsed.length ? (_summaryBanner + _annotated.map(({ tx, i, logged, badge, matchedEvent }) => {
         const badgeHtml = logged
@@ -1751,6 +1965,7 @@
     document.getElementById('btn-ai-stmt-import')?.addEventListener('click', async () => {
       const boxes = Array.from(document.querySelectorAll('#ai-stmt-list [data-stmt-idx]:checked'));
       let imported = 0;
+      const _replacedUntaggedMirrors = new Set();
       for (const b of boxes) {
         const tx = aiStmtParsed[Number(b.dataset.stmtIdx)];
         if (!tx) continue;
@@ -1800,7 +2015,14 @@
             if (zid && (zArr.includes(zid) || rNotes.includes(`[zeffy:${zid}]`))) {
               continue; // already imported — zero double-counting!
             }
-            const prevAmt = parseFloat(String(rollup['Amount'] || '0').replace(/[^0-9.-]/g, '')) || 0;
+            const hasExistingTags = zArr.length > 0 || /\[zeffy:/i.test(rNotes);
+            const rawPrevAmt = parseFloat(String(rollup['Amount'] || '0').replace(/[^0-9.-]/g, '')) || 0;
+            let prevAmt = rawPrevAmt;
+            if (!hasExistingTags && !_replacedUntaggedMirrors.has(canonicalId)) {
+              // Untagged mirror card from Event backfill/save — replace instead of double-counting!
+              prevAmt = 0;
+              _replacedUntaggedMirrors.add(canonicalId);
+            }
             rollup['Amount'] = (Math.round((prevAmt + amt) * 100) / 100).toFixed(2);
             if (zid) {
               zArr.push(zid);
@@ -3476,7 +3698,7 @@
     });
 
 
-    // === v2.2.99 UNIFIED BULK IMPORTERS: STATEMENT OPENER, DUPLICATE RECONCILER & MANUAL ETSY LOG ===
+    // === v2.2.102 UNIFIED BULK IMPORTERS: STATEMENT OPENER, DUPLICATE RECONCILER & MANUAL ETSY LOG ===
     window.magbOpenStatementImporter = function(source) {
       const src = source === 'zeffy' ? 'zeffy' : 'rockland';
       const sel = document.getElementById('ai-stmt-source');
@@ -3506,7 +3728,7 @@
       modal?.classList.remove('hidden');
     };
 
-    // === v2.2.99 RFC-4180 CSV PARSER, ZEFFY HEADER MAPPER & EVENT ROLL-UP RECONCILER ===
+    // === v2.2.102 RFC-4180 CSV PARSER, ZEFFY HEADER MAPPER & EVENT ROLL-UP RECONCILER ===
     window.magbParseCsvRfc4180 = function(text) {
       const s = String(text || '').replace(/^\uFEFF/, '');
       const rows = [];
@@ -3589,19 +3811,28 @@
         const campStr = get(cCamp);
         const descStr = get(cDesc);
         if (typeStr.includes('payout') || typeStr.includes('transfer')) continue;
-        const nameJoined = [get(cFirst), get(cLast)].filter(Boolean).join(' ').trim();
+        const cleanVal = (v) => { const s = String(v || '').trim(); return (!s || /^null$/i.test(s)) ? '' : s; };
+        const cleanNotesVal = (v) => String(v || '')
+          .replace(/\bnull\s+null\s*[-–—]\s*null\b/gi, '')
+          .replace(/\bnull\s+null\b/gi, '')
+          .replace(/\s*[-–—]\s*null\b/gi, '')
+          .replace(/^\s*null\s*$/i, '')
+          .replace(/\s{2,}/g, ' ')
+          .trim();
+        const nameJoined = [cleanVal(get(cFirst)), cleanVal(get(cLast))].filter(Boolean).join(' ').trim();
+        const emailClean = cleanVal(get(cEmail));
         const isDues = /membership|annual dues|\bdues\b/i.test(`${catStr} ${campStr} ${descStr}`);
         out.push({
           type: isDues ? 'dues' : 'donation',
           date: window.magbNormalizeDateIso(get(cDate)),
           name: nameJoined || 'Unknown Donor',
-          email: get(cEmail),
+          email: emailClean,
           orderId: get(cId),
           campaign: campStr || catStr || 'Zeffy',
           event: campStr,
           amount: amt.toFixed(2),
           category: campStr || catStr || 'Zeffy',
-          notes: descStr || campStr || catStr || 'Imported from Zeffy CSV'
+          notes: cleanNotesVal(descStr || campStr || catStr) || 'Imported from Zeffy CSV'
         });
       }
       return out;
@@ -3664,6 +3895,10 @@
       const cCompact = window.magbZeffyCompact(c);
       const cTokens = window.magbZeffyTokens(c);
       if (!cTokens.length && !cCompact) return null;
+      if (cCompact && (cCompact.includes('hanscomicon') || cCompact.includes('hansconcon'))) {
+        const aliasEv = (state.events || []).find((ev) => String(ev['Event ID'] || '').trim().toUpperCase() === 'EVT-014');
+        if (aliasEv) return aliasEv;
+      }
       let best = null;
       let bestScore = 0;
       (state.events || []).forEach((ev) => {
