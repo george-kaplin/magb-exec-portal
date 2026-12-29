@@ -409,7 +409,12 @@
     return false;
   }
 
+  function isExecIdentityReady(idInfo) {
+    return Boolean(idInfo && ((idInfo.email && idInfo.email.includes('@')) || (idInfo.name && idInfo.name !== 'executive')));
+  }
+
   function getUnrsvpdConfirmedEventsCount(st, idInfo) {
+    if (!window.__magbExecLiveHydrated || !window.__magbExecRsvpsLoaded || !isExecIdentityReady(idInfo)) return 0;
     const events = Array.isArray(st.events) ? st.events : [];
     const rsvpsMap = (st.rsvps && typeof st.rsvps === 'object') ? st.rsvps : {};
     const todayIso = new Date().toISOString().slice(0, 10);
@@ -445,24 +450,32 @@
   function getLiveCounts() {
     const st = getLiveState();
     const idInfo = getCurrentExecIdentity();
+    const hydrated = !!window.__magbExecLiveHydrated;
+    const idReady = isExecIdentityReady(idInfo);
     const readAlerts = getExecReadAlertsSet();
-    const intakes = Array.isArray(st.intake) ? st.intake.filter(r => /new|pending|inquiry/i.test(String(r.Stage || r.Status || ''))).length : 0;
-    const recruits = Array.isArray(st.members) ? st.members.filter(m => /pending|applicant|recruit/i.test(String(m.Status || '')) && !/^rookie$/i.test(String(m.Status || ''))).length : 0;
-    const openTasksList = getUserOpenTasks(st, idInfo);
+    const dismissedSet = getExecDismissedDispatch();
+    const intakes = hydrated && Array.isArray(st.intake) ? st.intake.filter(r => /new|pending|inquiry/i.test(String(r.Stage || r.Status || ''))).length : 0;
+    const recruits = hydrated && Array.isArray(st.members) ? st.members.filter(m => /pending|applicant|recruit/i.test(String(m.Status || '')) && !/^rookie$/i.test(String(m.Status || ''))).length : 0;
+    const openTasksList = (hydrated && idReady) ? getUserOpenTasks(st, idInfo) : [];
     const tasksOpen = openTasksList.length;
     const tasksOverdue = openTasksList.filter(isTaskOverdue).length;
-    const unreadAlerts = Array.isArray(st.alerts)
+    const todayIso = new Date().toISOString().slice(0, 10);
+    const unreadAlerts = hydrated && Array.isArray(st.alerts)
       ? st.alerts.filter(a => {
-          if (!a || a.expired || /archived/i.test(String(a.Status || ''))) return false;
+          if (!a || a.expired || /archived|expired|closed|inactive/i.test(String(a.Status || ''))) return false;
+          const exp = String(a['Expires'] || '').trim();
+          if (exp && /^\d{4}-\d{2}-\d{2}$/.test(exp) && exp < todayIso) return false;
           const k = String(a['Alert ID'] || a._row || '');
+          const dKey = 'alt:' + String(a['Alert ID'] || a._row || a['Title'] || '') + ':' + String(a['Timestamp'] || '');
+          if (dismissedSet.has(dKey)) return false;
           return !k || !readAlerts.has(k);
         }).length
       : 0;
-    const polls = Array.isArray(st.polls)
+    const polls = (hydrated && idReady && Array.isArray(st.polls))
       ? st.polls.filter(p => !/closed|ended/i.test(String(p.Status || '')) && !hasExecVotedPoll(p, idInfo)).length
       : 0;
     const unrsvpdEvents = getUnrsvpdConfirmedEventsCount(st, idInfo);
-    const approvals = Array.isArray(st.pendingUpdates) ? st.pendingUpdates.filter(x => String(x.Status || 'Pending').trim().toLowerCase() === 'pending').length : 0;
+    const approvals = hydrated && Array.isArray(st.pendingUpdates) ? st.pendingUpdates.filter(x => String(x.Status || 'Pending').trim().toLowerCase() === 'pending').length : 0;
     const totalActionable = tasksOpen + polls + unrsvpdEvents;
     const total = totalActionable + intakes + recruits + unreadAlerts + approvals;
     try {
@@ -478,6 +491,7 @@
       tasksOpen,
       tasksOverdue,
       unreadAlerts,
+      unreadAnns: unreadAlerts,
       polls,
       unrsvpdEvents,
       roster: recruits,
@@ -555,24 +569,28 @@
     const isDispatch = t.id === 'dispatch';
     const isRsvp = t.id === 'rsvp';
     const isPolls = t.id === 'polls';
+    const hasSoftNew = isDispatch && (counts.tasksOpen || 0) === 0 && (counts.unreadAnns || 0) > 0;
     const hasTileAction = (isDispatch && (counts.tasksOpen || 0) > 0) || (isRsvp && (counts.rsvp || 0) > 0) || (isPolls && (counts.polls || 0) > 0);
     const isUrgent = isDispatch && (counts.tasksOverdue || 0) > 0;
     let badgeText = String(badge);
     if (isDispatch && (counts.tasksOpen || 0) > 0) {
       badgeText = (counts.tasksOverdue || 0) > 0 ? `${counts.tasksOverdue} DUE` : `${counts.tasksOpen} YOURS`;
+    } else if (hasSoftNew) {
+      badgeText = `${counts.unreadAnns} NEW`;
     } else if (isRsvp && (counts.rsvp || 0) > 0) {
       badgeText = `${counts.rsvp} RSVP`;
     } else if (isPolls && (counts.polls || 0) > 0) {
       badgeText = `${counts.polls} POLL`;
     }
-    const pulseCls = isUrgent ? 'has-urgent-pulse' : (hasTileAction ? 'has-action-pulse' : '');
+    const showBadge = hasBadge || hasSoftNew;
+    const pulseCls = isUrgent ? 'has-urgent-pulse' : (hasTileAction ? 'has-action-pulse' : (hasSoftNew ? 'has-new-notice' : ''));
     return `
-      <button type="button" class="switch-key ${hasBadge ? 'has-badge' : ''} ${pulseCls}" data-v2-tile="${t.id}"
+      <button type="button" class="switch-key ${showBadge ? 'has-badge' : ''} ${pulseCls}" data-v2-tile="${t.id}"
         onclick="window.magbV2TileClick('${t.id}')">
         <span class="key-cursor">▶</span>
         ${hasTileAction && !v2.jiggleMode ? `<span class="tile-beacon ${isUrgent ? 'urgent' : ''}"></span>` : ''}
         ${v2.jiggleMode ? `<span class="hide-pill" title="Hide tile" onclick="event.stopPropagation();window.magbV2HideTile('${t.id}')">−</span>` : ''}
-        ${hasBadge && !v2.jiggleMode ? `<span class="badge key-badge">${badgeText}</span>` : ''}
+        ${showBadge && !v2.jiggleMode ? `<span class="badge key-badge${hasSoftNew ? ' is-soft-new' : ''}">${badgeText}</span>` : ''}
         <img src="${iconSrc(t.id)}" alt="${tileLabel(t)}" />
         <span class="switch-title">${tileLabel(t)}</span>
         <span class="switch-sub">${t.sub}</span>
@@ -2510,7 +2528,14 @@
         <div class="dispatch-banner" style="flex-direction:column;align-items:stretch;gap:8px;cursor:default;">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
             <button type="button" onclick="window.magbV2ToggleDispatch()" style="flex:1;min-width:0;display:flex;align-items:center;gap:6px;text-align:left;background:none;border:0;color:inherit;cursor:pointer;padding:0;font-size:12.5px;">
-              <span><span class="alert-led"></span><strong>FIREHOUSE DISPATCH:</strong> ${dispatchFeed.length ? `${dispatchFeed.length} open item${dispatchFeed.length === 1 ? '' : 's'}` : 'All clear'}</span>
+              <span><span class="alert-led"></span><strong>FIREHOUSE DISPATCH:</strong> ${(() => {
+                const actCnt = (counts.rsvp || 0) + (counts.tasksOpen || 0) + (counts.polls || 0);
+                const noticeCnt = Math.max(0, dispatchFeed.length - ((counts.tasksOpen || 0) + (counts.polls || 0)));
+                const parts = [];
+                if (actCnt > 0) parts.push(`${actCnt} action item${actCnt === 1 ? '' : 's'}`);
+                if (noticeCnt > 0) parts.push(`${noticeCnt} notice${noticeCnt === 1 ? '' : 's'}`);
+                return parts.length ? parts.join(' • ') : 'All clear';
+              })()}</span>
               <span style="font-size:11px;color:#fde047;font-weight:900;margin-left:4px;">${dispatchFeed.length ? (dispatchExpanded ? '▲ Hide' : '▼ Show') : ''}</span>
             </button>
             ${dispatchFeed.length ? `<button type="button" onclick="window.magbV2ClearAllDispatch(event)" style="padding:3px 7px;font-size:10px;font-weight:800;background:rgba(15,23,42,.7);color:#cbd5e1;border:1px solid rgba(148,163,184,.35);border-radius:4px;cursor:pointer;white-space:nowrap;">Clear All</button>` : ''}
@@ -2584,7 +2609,7 @@
             </div>
           </div>
           <div class="home-footer-meta">
-            <button type="button" onclick="window.magbV2OpenWhatsNew()" style="background:rgba(132,204,22,0.12);border:1px solid rgba(132,204,22,0.38);color:#bef264;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;cursor:pointer;" title="See what's new">MAGB Executive Portal v2.2.122 • What's New</button>
+            <button type="button" onclick="window.magbV2OpenWhatsNew()" style="background:rgba(132,204,22,0.12);border:1px solid rgba(132,204,22,0.38);color:#bef264;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;cursor:pointer;" title="See what's new">MAGB Executive Portal v2.2.123 • What's New</button>
             <span style="display:inline-flex;align-items:center;gap:8px;"><span>501(c)(3) Nonprofit</span><span style="opacity:0.4;">•</span><button type="button" class="v2-bug-link" onclick="window.magbV2OpenBugModal()" title="Report a bug to the app team"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.3 3.8 1.9 3.8 4"/></svg>Report a bug</button></span>
           </div>
         </div>
@@ -3296,7 +3321,7 @@
   }
 
 
-  // === v2.2.122 ASK JANINE FINANCIAL STATEMENT / CSV IMPORT GUARDRAIL ===
+  // === v2.2.123 ASK JANINE FINANCIAL STATEMENT / CSV IMPORT GUARDRAIL ===
   window.magbGetJanineImportRedirect = function(rawText, isTreasurer, isKevin) {
     const t = String(rawText || '').trim().toLowerCase();
     if (!t) return null;
@@ -3461,7 +3486,7 @@
     }
   };
 
-  // --- Discreet Bug Report Modal (v2.2.122) ---
+  // --- Discreet Bug Report Modal (v2.2.123) ---
   window.magbV2OpenWhatsNew = () => {
     const existing = document.getElementById('magb-whats-new-modal');
     if (existing) existing.remove();
@@ -3470,7 +3495,7 @@
     wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,0.8);display:flex;align-items:center;justify-content:center;padding:16px;';
     wrap.innerHTML = `<div style="max-width:420px;width:100%;background:var(--surface,#0f172a);border:1.5px solid var(--accent,#84cc16);border-radius:14px;padding:18px;color:#f8fafc;box-shadow:0 20px 50px rgba(0,0,0,0.6);">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
-        <h3 style="margin:0;font-size:15px;font-weight:900;color:#bef264;">What's New — v2.2.122</h3>
+        <h3 style="margin:0;font-size:15px;font-weight:900;color:#bef264;">What's New — v2.2.123</h3>
         <button type="button" onclick="document.getElementById('magb-whats-new-modal')?.remove()" style="background:rgba(15,23,42,0.8);color:#cbd5e1;border:1px solid rgba(148,163,184,0.35);border-radius:6px;padding:3px 8px;font-size:12px;font-weight:800;cursor:pointer;">✕</button>
       </div>
       <ul style="margin:0 0 14px;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:12.5px;line-height:1.45;color:#e2e8f0;">
@@ -3595,7 +3620,7 @@
         action: 'reportAppBug',
         description: desc,
         appName: 'MAGB Executive Portal',
-        version: 'v2.2.122',
+        version: 'v2.2.123',
         skin: v2.skin,
         activeTile: v2.activeTile ? `${v2.activeTile} (sub ${v2.activeSubTab})` : 'Home',
         reporterName: (typeof getSignedInExecName === 'function' ? getSignedInExecName() : '') || role.email || 'Exec User',

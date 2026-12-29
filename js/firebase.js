@@ -730,8 +730,9 @@
       return 'Firestore: Signed in — ready to sync';
     };
 
-    // === v2.2.122 FIRESTORE-FIRST AUTO-LOADER WITH FEEDBACK & SHEET FALLBACK ===
+    // === v2.2.123 FIRESTORE-FIRST AUTO-LOADER WITH FEEDBACK & SHEET FALLBACK ===
     window.magbLoadFromFirestore = async function magbLoadFromFirestore(opts = {}) {
+      window.__magbExecFbHydrating = true;
       const silent = !!opts.silent;
       const skipFallback = !!opts.skipFallback;
       const currentUser = opts.user || (window.magbAuth && window.magbAuth.currentUser);
@@ -797,9 +798,10 @@
           if (meta.headers && Object.keys(meta.headers).length) state.headers = meta.headers;
           if (meta.dropdowns && Object.keys(meta.dropdowns).length) state.dropdowns = meta.dropdowns;
           if (Array.isArray(meta.locations) && meta.locations.length) state.locations = meta.locations;
-          if (meta.rsvps) state.rsvps = meta.rsvps;
+          if (meta.rsvps) { state.rsvps = meta.rsvps; window.__magbExecRsvpsLoaded = true; }
         }
         const ms = Math.round(performance.now() - t0);
+        window.__magbExecFbHydrating = false;
         window.__magbExecLiveHydrated = true;
         window.__magbLastFbDocCount = total;
         setV2FbStatus_(`Firestore: Connected (${total} docs)`, '#a3e635');
@@ -821,6 +823,7 @@
           fbLog(`❌ Load error: ${err && err.message ? err.message : String(err)}`);
           if (typeof showToast === 'function') showToast('Firestore reload failed — loaded Sheet data instead.', true);
         }
+        window.__magbExecFbHydrating = false;
         if (!skipFallback && typeof syncFromSheet === 'function') syncFromSheet(false);
         return false;
       }

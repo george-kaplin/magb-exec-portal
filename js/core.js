@@ -1,4 +1,4 @@
-    const APP_VERSION = 'v2.2.122';
+    const APP_VERSION = 'v2.2.123';
     const CURRENT_YEAR = String(new Date().getFullYear());
     document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
     (() => {
@@ -463,7 +463,7 @@
         serverRole = (p.role === 'treasurer') ? 'treasurer' : 'exec';
         currentRole = serverRole;
         applyExecRolePermissions();
-        const fbLiveActive = (typeof window.magbFbIsLive === 'function' && window.magbFbIsLive() && !!window.__magbExecLiveHydrated);
+        const fbLiveActive = (typeof window.magbFbIsLive === 'function' && window.magbFbIsLive() && (!!window.__magbExecLiveHydrated || !!window.__magbExecFbHydrating));
         if (Array.isArray(p.pendingUpdates)) state.pendingUpdates = p.pendingUpdates;
         if (!fbLiveActive) {
           const _flt = (col, rows) => (typeof window.magbFilterTombstones === 'function') ? window.magbFilterTombstones(col, rows) : rows;
@@ -489,6 +489,7 @@
               });
             });
             state.rsvps = map;
+            window.__magbExecRsvpsLoaded = true;
           }
           if (Array.isArray(p.vendors)) { state.vendors = _flt('vendors', p.vendors); if (state.vendors[0]) state.headers.vendors = Object.keys(state.vendors[0]).filter((k) => k !== '_row'); }
           if (Array.isArray(p.dues)) state.dues = _flt('dues', p.dues);
@@ -649,7 +650,7 @@
       }
     }
 
-    // === v2.2.122 STYLED IN-APP CONFIRMATION MODAL (replaces native window.confirm) ===
+    // === v2.2.123 STYLED IN-APP CONFIRMATION MODAL (replaces native window.confirm) ===
     window.magbConfirm = function(opts) {
       const cfg = (typeof opts === 'string') ? { message: opts } : (opts || {});
       const title = cfg.title || (cfg.danger ? 'Confirm Delete' : 'Confirm Action');
@@ -705,7 +706,7 @@
       });
     };
 
-    // === v2.2.122 STYLED IN-APP PROMPT MODAL (replaces native window.prompt) ===
+    // === v2.2.123 STYLED IN-APP PROMPT MODAL (replaces native window.prompt) ===
     window.magbPrompt = function(opts) {
       const cfg = (typeof opts === 'string') ? { message: opts } : (opts || {});
       const title = cfg.title || 'Enter Value';
@@ -901,7 +902,7 @@
     }
 
 
-    // === LAZY-LOADED HEIC -> JPG CONVERTER (v2.2.122) ===
+    // === LAZY-LOADED HEIC -> JPG CONVERTER (v2.2.123) ===
     window.magbConvertHeicIfNeeded = async function(file) {
       if (!file) return file;
       const name = String(file.name || '');
@@ -1536,7 +1537,7 @@
 
 
 
-    // === v2.2.122 EVENTS <-> DONATIONS TWO-WAY SYNC (Direction B: Donation -> Event) ===
+    // === v2.2.123 EVENTS <-> DONATIONS TWO-WAY SYNC (Direction B: Donation -> Event) ===
     function magbParseMoneyNum(v) {
       if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
       const s = String(v === null || v === undefined ? '' : v).replace(/[$,\s]/g, '').trim();
