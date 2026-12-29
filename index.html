@@ -9,16 +9,16 @@
   <meta name="apple-mobile-web-app-title" content="MAGB Exec" />
   <meta name="theme-color" content="#090d16" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="icon" type="image/png" href="./icons/exec-icon-512.png?v=2.2.108" />
-  <link rel="apple-touch-icon" href="./icons/exec-icon-512.png?v=2.2.108" />
+  <link rel="icon" type="image/png" href="./icons/exec-icon-512.png?v=2.2.111" />
+  <link rel="apple-touch-icon" href="./icons/exec-icon-512.png?v=2.2.111" />
   <title>Massachusetts Ghostbusters — Executive Portal</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Cinzel:wght@900&family=IBM+Plex+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Bungee&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=2.2.108" />
-  <link rel="stylesheet" href="./styles-v2.css?v=2.2.108" />
+  <link rel="stylesheet" href="./styles.css?v=2.2.111" />
+  <link rel="stylesheet" href="./styles-v2.css?v=2.2.111" />
   <!-- Firebase Firestore (Firestore + FCM Push Bridge v2.0.0) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -333,14 +333,14 @@
                 <span class="text-slate-300">Collected: <strong id="stat-dues-total" class="text-lime-300">$0.00</strong></span>
                 <span class="text-slate-300">Paid: <strong id="stat-dues-paid" class="text-sky-300">0</strong></span>
                 <span class="text-slate-300">Unpaid: <strong id="stat-dues-unpaid" class="text-amber-300">0</strong></span>
-                <span class="text-slate-300">Unmatched: <strong id="stat-dues-unmatched" class="text-pink-300">0</strong></span>
+                <span class="text-slate-300">Unlinked: <strong id="stat-dues-unmatched" class="text-pink-300">0</strong></span>
               </div>
               <button id="btn-add-dues" type="button" class="px-3 py-1.5 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs">+ Log Cash / Venmo Dues</button>
             </div>
             <div id="dues-unmatched-box" class="hidden bg-pink-950/30 border border-pink-500/40 rounded-lg p-3 space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <p class="text-xs font-bold text-pink-300">Unmatched Zeffy Dues Payments</p>
-                <button id="btn-ai-match-dues" type="button" class="px-2.5 py-1 rounded bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-[11px]">✨ AI Match Members</button>
+                <p class="text-xs font-bold text-pink-300">Unlinked Zeffy Dues Payments</p>
+                <button id="btn-ai-match-dues" type="button" class="px-2.5 py-1 rounded bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-[11px]">✨ AI Link Members</button>
               </div>
               <div id="dues-unmatched-list" class="space-y-2"></div>
             </div>
@@ -1297,7 +1297,7 @@
 
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
           <summary class="font-bold text-lime-300 cursor-pointer">6. Finance — Zeffy Email Sync, Bank Balance &amp; AI Receipt Scan</summary>
-          <p class="mt-2 text-slate-300">Enable <strong>⚡ Enable Hourly Zeffy Sync</strong> once to auto-import Zeffy donations and membership dues from Gmail. Update your <strong>Verified Bank Balance</strong> manually or via <strong>📄 Scan Statement (Rockland / Zeffy)</strong>. With your free Gemini key in <em>Settings ⚙️</em>, you also get <strong>✨ AI Scan Receipt</strong>, <strong>✨ Auto-Fill Inquiry</strong>, <strong>✨ Draft Post</strong>, <strong>✨ AI Board Summary</strong>, and <strong>✨ AI Match Members</strong>.</p>
+          <p class="mt-2 text-slate-300">Enable <strong>⚡ Enable Hourly Zeffy Sync</strong> once to auto-import Zeffy donations and membership dues from Gmail. Update your <strong>Verified Bank Balance</strong> manually or via <strong>📄 Scan Statement (Rockland / Zeffy)</strong>. With your free Gemini key in <em>Settings ⚙️</em>, you also get <strong>✨ AI Scan Receipt</strong>, <strong>✨ Auto-Fill Inquiry</strong>, <strong>✨ Draft Post</strong>, <strong>✨ AI Board Summary</strong>, and <strong>✨ AI Link Members</strong>.</p>
           <details class="group mt-2.5 pt-2 border-t border-slate-800/80">
             <summary class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300 hover:text-sky-200 cursor-pointer select-none list-none"><span class="group-open:hidden">▸ Learn more — Auto-Synced vs. Manual</span><span class="hidden group-open:inline">▾ Hide details</span></summary>
             <ul class="mt-2 space-y-1.5 text-[11px] text-slate-400 list-disc pl-4">
@@ -1468,7 +1468,7 @@
   </div>
 
 
-  <!-- Manual Log Etsy Sale Modal (v2.2.108) -->
+  <!-- Manual Log Etsy Sale Modal (v2.2.111) -->
   <div id="manual-etsy-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4" role="dialog" aria-modal="true">
     <div class="bg-slate-900 border border-amber-400/50 rounded-xl w-full max-w-md p-4 space-y-3 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-800 pb-2">
@@ -1716,12 +1716,12 @@
     </div>
   </div>
 
-  <script src="./js/core.js?v=2.2.108"></script>
-  <script src="./js/views.js?v=2.2.108"></script>
-  <script src="./js/modals-ai.js?v=2.2.108"></script>
-  <script src="./js/ops-tasks.js?v=2.2.108"></script>
-  <script src="./js/firebase.js?v=2.2.108"></script>
-  <script src="./js/switchboard-v2.js?v=2.2.108"></script>
+  <script src="./js/core.js?v=2.2.111"></script>
+  <script src="./js/views.js?v=2.2.111"></script>
+  <script src="./js/modals-ai.js?v=2.2.111"></script>
+  <script src="./js/ops-tasks.js?v=2.2.111"></script>
+  <script src="./js/firebase.js?v=2.2.111"></script>
+  <script src="./js/switchboard-v2.js?v=2.2.111"></script>
 <script>
 if ('serviceWorker' in navigator) {
   let _magbExecSwReloaded = false;

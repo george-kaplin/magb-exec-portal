@@ -1,7 +1,77 @@
-// === v2.2.108 MEMBER ALIAS RESOLUTION (Stephanie Smith -> Stephanie Silva) ===
+// === v2.2.111 MEMBER ALIAS RESOLUTION (Stephanie Smith -> Stephanie Silva) ===
 window.MAGB_MEMBER_ALIASES = window.MAGB_MEMBER_ALIASES || [
   { names: ['stephanie smith'], emails: ['stephaniekeaysmith@gmail.com'], canonicalName: 'Stephanie Silva', canonicalMemberId: 'MEM-007' }
 ];
+
+// === v2.2.111 SAFE AUTO-MERGE OF DUPLICATE MANUAL DUES ROWS ===
+window.magbExtractZeffyTxnId = function(row) {
+  if (!row) return '';
+  const direct = String(row['Zeffy Payment ID'] || '').trim();
+  if (direct) return direct;
+  const notes = String(row['Notes'] || '');
+  const m = notes.match(/(?:zeffy:|txn_)[A-Za-z0-9_-]+/i);
+  return m ? m[0].replace(/^zeffy:/i, '') : '';
+};
+window.magbFindMergeableManualDues = function(zeffyRow, targetMemberName) {
+  if (!zeffyRow || !Array.isArray(state.dues)) return null;
+  const norm = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  const toAmt = (v) => parseFloat(String(v || 0).replace(/[^0-9.-]/g, '')) || 0;
+  const zId = String(zeffyRow['Dues ID'] || '').trim();
+  const zYr = String(zeffyRow['Dues Year'] || (typeof CURRENT_YEAR !== 'undefined' ? CURRENT_YEAR : new Date().getFullYear())).trim();
+  const zAmt = toAmt(zeffyRow['Amount']);
+  if (zAmt <= 0) return null;
+  const zEmail = norm(zeffyRow['Payer Email']);
+  const zMem = norm(targetMemberName || zeffyRow['Member Name']);
+  const zTxn = window.magbExtractZeffyTxnId(zeffyRow);
+  const memObj = (state.members || []).find((mm) => norm(mm['Full Name']) === zMem);
+  const zMemId = memObj ? String(memObj['Member ID'] || '').trim() : '';
+
+  return (state.dues || []).find((cand) => {
+    const cId = String(cand['Dues ID'] || '').trim();
+    if (!cId || cId === zId) return false;
+    if (String(cand['Match Status'] || '').trim().toLowerCase() !== 'matched') return false;
+    const cYr = String(cand['Dues Year'] || zYr).trim();
+    if (cYr && zYr && cYr !== zYr) return false;
+    const cAmt = toAmt(cand['Amount']);
+    if (Math.abs(cAmt - zAmt) > 0.01) return false;
+    // Never auto-merge two genuinely different Zeffy transactions!
+    const cTxn = window.magbExtractZeffyTxnId(cand);
+    if (zTxn && cTxn && zTxn !== cTxn) return false;
+    if (cTxn && !zTxn && /^DUE-AI-/i.test(cId)) return false;
+    if (/^DUE-AI-/i.test(cId) && cTxn) return false;
+    const cMem = norm(cand['Member Name']);
+    const cEmail = norm(cand['Payer Email']);
+    const cMemId = String(cand['Member ID'] || '').trim();
+    const sameMember = (zMem && cMem && zMem === cMem) || (zMemId && cMemId && zMemId === cMemId) || (zEmail && cEmail && zEmail === cEmail);
+    return sameMember;
+  }) || null;
+};
+window.magbMergeDuplicateManualDues = function(zeffyRow, targetMemberName) {
+  const dup = window.magbFindMergeableManualDues(zeffyRow, targetMemberName);
+  if (!dup) return { merged: false, mergedId: '' };
+  const dupId = String(dup['Dues ID'] || '').trim();
+  const dupNotes = String(dup['Notes'] || '').trim();
+  const curNotes = String(zeffyRow['Notes'] || '').trim();
+  const tag = `Merged duplicate manual row ${dupId}`;
+  const extra = (dupNotes && dupNotes !== 'Logged from Executive Portal' && !curNotes.includes(dupNotes)) ? ` (${dupNotes})` : '';
+  if (!curNotes.includes(tag)) {
+    zeffyRow['Notes'] = (curNotes ? curNotes + ' | ' : '') + tag + extra;
+  }
+  const idx = state.dues.indexOf(dup);
+  if (idx !== -1) state.dues.splice(idx, 1);
+  if (typeof postSheetAction === 'function') {
+    postSheetAction({
+      action: 'deleteRow',
+      sheetName: 'Membership Dues',
+      rowIndex: dup._row || null,
+      idField: 'Dues ID',
+      idValue: dupId,
+      rowObj: dup
+    });
+  }
+  return { merged: true, mergedId: dupId, mergedAmt: dup['Amount'], mergedDate: dup['Payment Date'] };
+};
+
 window.magbResolveMemberAlias = function(name, email) {
   const n = String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
   const e = String(email || '').trim().toLowerCase();
@@ -2255,12 +2325,12 @@ window.magbResolveMemberAlias = function(name, email) {
       showToast(`Imported ${imported} statement transactions!`);
     });
 
-    // Smart Zeffy Dues AI Matcher (v2.2.108: instant local exact match + alias + duesId + Email Address)
+    // Smart Zeffy Dues AI Matcher (v2.2.111: instant local exact match + alias + duesId + Email Address)
     window.magbRunSmartDuesMatch = async function(opts) {
       const skipAi = !!(opts && opts.skipAi);
       const unmatchedDues = (state.dues || []).filter((d) => String(d['Match Status'] || '').toLowerCase() === 'unmatched');
       if (!unmatchedDues.length) {
-        if (typeof showToast === 'function') showToast('No unmatched Zeffy dues right now.');
+        if (typeof showToast === 'function') showToast('No unlinked Zeffy dues right now.');
         return { ok: true, exactMatches: 0, aliasMatches: 0, aiMatches: 0, duplicates: 0, notOnRoster: 0, selections: [] };
       }
       const norm = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
@@ -2275,6 +2345,7 @@ window.magbResolveMemberAlias = function(name, email) {
         if (opt) { sel.value = opt.value; return true; }
         return false;
       };
+      window.__magbDuesMatchSuggestions = window.__magbDuesMatchSuggestions || {};
       let exactMatches = 0, aliasMatches = 0, aiMatches = 0, duplicates = 0;
       const selections = [];
       const ambiguous = [];
@@ -2314,6 +2385,12 @@ window.magbResolveMemberAlias = function(name, email) {
         });
         if (isDup) duplicates++;
         if (targetName) {
+          window.__magbDuesMatchSuggestions[dId] = {
+            memberName: targetName,
+            memberId: memHit ? String(memHit['Member ID'] || '').trim() : (aliasHit ? aliasHit.canonicalMemberId : ''),
+            isAlias: how === 'alias',
+            isDup: !!isDup
+          };
           applySelect(dId, targetName);
           if (how === 'alias') aliasMatches++; else exactMatches++;
           selections.push({ duesId: dId, matchedName: targetName, method: how || 'alias', isDuplicate: isDup });
@@ -2336,9 +2413,18 @@ window.magbResolveMemberAlias = function(name, email) {
           res.matches.forEach((mt) => {
             if (!mt || !mt.suggestedMember) return;
             const dId = String(mt.duesId || '').trim();
-            if (dId && applySelect(dId, mt.suggestedMember)) {
-              aiMatches++;
-              selections.push({ duesId: dId, matchedName: mt.suggestedMember, method: 'ai', isDuplicate: false });
+            if (dId) {
+              const memObj = allMembers.find((mm) => String(mm['Full Name'] || '').trim() === mt.suggestedMember);
+              window.__magbDuesMatchSuggestions[dId] = {
+                memberName: mt.suggestedMember,
+                memberId: memObj ? String(memObj['Member ID'] || '').trim() : '',
+                isAlias: false,
+                isDup: false
+              };
+              if (applySelect(dId, mt.suggestedMember)) {
+                aiMatches++;
+                selections.push({ duesId: dId, matchedName: mt.suggestedMember, method: 'ai', isDuplicate: false });
+              }
             } else if (mt.payerName) {
               const rowFallback = selects.find((s) => (s.closest('div')?.parentElement?.textContent || '').includes(mt.payerName));
               if (rowFallback) {
@@ -2361,9 +2447,53 @@ window.magbResolveMemberAlias = function(name, email) {
       parts.push(`${duplicates} possible duplicate${duplicates === 1 ? '' : 's'}`);
       parts.push(`${notOnRoster} not on roster`);
       const summaryMsg = parts.join(' • ') + (aiError ? ` (AI skipped: ${aiError})` : '');
+      window.__magbDuesMatchSummary = summaryMsg;
       const sumEl = document.getElementById('dues-ai-match-summary');
       if (sumEl) { sumEl.textContent = summaryMsg; sumEl.classList.remove('hidden'); }
+      const safeBtn = document.getElementById('btn-link-all-safe-dues');
+      if (safeBtn) {
+        const safeCnt = unmatchedDues.filter((dd) => {
+          const s = window.__magbDuesMatchSuggestions[String(dd['Dues ID'] || '').trim()];
+          return s && s.memberName && !s.isDup;
+        }).length;
+        safeBtn.textContent = `✓ Link All Safe Matches (${safeCnt})`;
+        safeBtn.classList.toggle('hidden', safeCnt === 0);
+      }
       return { ok: true, exactMatches, aliasMatches, aiMatches, duplicates, notOnRoster, selections, message: summaryMsg };
+    };
+
+
+    // Batch-link all non-duplicate pre-selected matches (leaves possible duplicates untouched!)
+    window.magbLinkAllSafeDuesMatches = function() {
+      const sugMap = window.__magbDuesMatchSuggestions || {};
+      const unmatched = (state.dues || []).filter((d) => String(d['Match Status'] || '').toLowerCase() === 'unmatched');
+      let linked = 0, skippedDups = 0;
+      unmatched.forEach((d) => {
+        const dId = String(d['Dues ID'] || '').trim();
+        const sug = sugMap[dId];
+        if (!sug || !sug.memberName) return;
+        if (sug.isDup) { skippedDups++; return; }
+        d['Member Name'] = sug.memberName;
+        d['Match Status'] = 'Matched';
+        const mem = (state.members || []).find((mm) => String(mm['Full Name'] || '').trim() === sug.memberName);
+        if (mem) {
+          if (typeof toggleMemberDuesYear === 'function') {
+            mem['Dues Paid'] = toggleMemberDuesYear(mem['Dues Paid'], d['Dues Year'] || (typeof CURRENT_YEAR !== 'undefined' ? CURRENT_YEAR : String(new Date().getFullYear())), true);
+          }
+          postSheetAction({ action: 'upsertRow', sheetName: 'Members', rowIndex: mem._row, rowObj: mem });
+        }
+        delete sugMap[dId];
+        postSheetAction({ action: 'upsertRow', sheetName: 'Membership Dues', rowIndex: d._row || null, rowObj: d });
+        linked++;
+      });
+      if (linked > 0) {
+        if (typeof saveState === 'function') saveState();
+        if (typeof playProtonPowerUp === 'function') playProtonPowerUp();
+        window.__magbDuesMatchSummary = `Linked ${linked} safe match${linked === 1 ? '' : 'es'}` + (skippedDups ? ` • ${skippedDups} possible duplicate${skippedDups === 1 ? '' : 's'} left for review` : '');
+        if (typeof renderTreasury === 'function') renderTreasury();
+        if (typeof showToast === 'function') showToast(window.__magbDuesMatchSummary);
+      }
+      return { ok: true, linked, skippedDups };
     };
 
     document.getElementById('btn-ai-match-dues')?.addEventListener('click', async () => {
@@ -3955,7 +4085,7 @@ window.magbResolveMemberAlias = function(name, email) {
     });
 
 
-    // === v2.2.108 UNIFIED BULK IMPORTERS: STATEMENT OPENER, DUPLICATE RECONCILER & MANUAL ETSY LOG ===
+    // === v2.2.111 UNIFIED BULK IMPORTERS: STATEMENT OPENER, DUPLICATE RECONCILER & MANUAL ETSY LOG ===
     window.magbOpenStatementImporter = function(source) {
       const src = source === 'zeffy' ? 'zeffy' : 'rockland';
       const sel = document.getElementById('ai-stmt-source');
@@ -3985,7 +4115,7 @@ window.magbResolveMemberAlias = function(name, email) {
       modal?.classList.remove('hidden');
     };
 
-    // === v2.2.108 RFC-4180 CSV PARSER, ZEFFY HEADER MAPPER & EVENT ROLL-UP RECONCILER ===
+    // === v2.2.111 RFC-4180 CSV PARSER, ZEFFY HEADER MAPPER & EVENT ROLL-UP RECONCILER ===
     window.magbParseCsvRfc4180 = function(text) {
       const s = String(text || '').replace(/^\uFEFF/, '');
       const rows = [];

@@ -2572,6 +2572,7 @@
       if (umBox && umList) {
         umList.innerHTML = '';
         umBox.classList.toggle('hidden', unmatchedDues.length === 0);
+        window.__magbDuesMatchSuggestions = window.__magbDuesMatchSuggestions || {};
         let summaryEl = document.getElementById('dues-ai-match-summary');
         if (!summaryEl && umList.parentElement) {
           summaryEl = document.createElement('div');
@@ -2579,6 +2580,42 @@
           summaryEl.className = 'hidden mb-2 px-2.5 py-1.5 rounded border border-sky-400/40 bg-sky-500/10 text-[11px] text-sky-200';
           umList.parentElement.insertBefore(summaryEl, umList);
         }
+        if (summaryEl) {
+          if (unmatchedDues.length && window.__magbDuesMatchSummary) {
+            summaryEl.textContent = window.__magbDuesMatchSummary;
+            summaryEl.classList.remove('hidden');
+          } else {
+            summaryEl.classList.add('hidden');
+          }
+        }
+        // Create / update "Link All Safe Matches (N)" button right beside #btn-ai-match-dues
+        let safeBtn = document.getElementById('btn-link-all-safe-dues');
+        const aiBtnRef = document.getElementById('btn-ai-match-dues');
+        if (!safeBtn && aiBtnRef && aiBtnRef.parentElement) {
+          safeBtn = document.createElement('button');
+          safeBtn.id = 'btn-link-all-safe-dues';
+          safeBtn.type = 'button';
+          safeBtn.className = 'hidden px-2.5 py-1 rounded bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-[11px]';
+          aiBtnRef.parentElement.appendChild(safeBtn);
+          safeBtn.addEventListener('click', () => {
+            if (typeof window.magbLinkAllSafeDuesMatches === 'function') window.magbLinkAllSafeDuesMatches();
+          });
+        }
+        const _countSafePending = () => {
+          let c = 0;
+          unmatchedDues.forEach((dd) => {
+            const id = String(dd['Dues ID'] || '').trim();
+            const sug = window.__magbDuesMatchSuggestions[id];
+            if (sug && sug.memberName && !sug.isDup) c++;
+          });
+          return c;
+        };
+        const _syncSafeBtn = () => {
+          if (!safeBtn) return;
+          const cnt = _countSafePending();
+          safeBtn.textContent = `✓ Link All Safe Matches (${cnt})`;
+          safeBtn.classList.toggle('hidden', cnt === 0);
+        };
         // Build dropdown from ALL roster members (incl. Paid, Inactive, Disgraced) so no valid payer is hidden
         const allRosterForDues = (state.members || []).filter((m) => String(m['Full Name'] || '').trim());
         const memberOpts = '<option value="">Select Member to Link...</option>' + allRosterForDues.map((m) => {
@@ -2613,8 +2650,11 @@
             if (aliasHit && mNm === _normKey(aliasHit.canonicalName)) return true;
             return false;
           });
+          const _mergeCand = (typeof window.magbFindMergeableManualDues === 'function')
+            ? window.magbFindMergeableManualDues(d, (aliasHit ? aliasHit.canonicalName : d['Member Name']))
+            : null;
           const dupHtml = dupMatch
-            ? `<div class="mt-1 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-400/50 text-[10px] font-semibold text-amber-200">⚠ Possible duplicate of ${escapeHtml(dupMatch['Dues ID'] || 'Matched row')} (${escapeHtml(fmtMoney(dupMatch['Amount'] || 0))}, ${escapeHtml(String(dupMatch['Payment Date'] || '').slice(0, 10))})</div>`
+            ? `<div class="mt-1 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-400/50 text-[10px] font-semibold text-amber-200">⚠ ${_mergeCand ? 'Will merge duplicate' : 'Possible duplicate of'} ${escapeHtml(dupMatch['Dues ID'] || 'Linked row')} (${escapeHtml(fmtMoney(dupMatch['Amount'] || 0))}, ${escapeHtml(String(dupMatch['Payment Date'] || '').slice(0, 10))})${_mergeCand ? ' when linked' : ''}</div>`
             : '';
           const aliasHtml = aliasHit
             ? `<div class="mt-1 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-400/40 text-[10px] text-sky-200">↪ Alias → ${escapeHtml(aliasHit.canonicalName)}</div>`
@@ -2632,24 +2672,54 @@
               <button type="button" class="px-2.5 py-1 bg-lime-400 text-slate-950 font-bold text-xs">Link &amp; Mark Paid</button>
             </div>
           `;
+          const rowSel = row.querySelector('select');
+          if (rowSel) {
+            const savedSug = window.__magbDuesMatchSuggestions[dId];
+            if (savedSug && savedSug.memberName) {
+              const matchedOpt = Array.from(rowSel.options || []).find((o) => o.value === savedSug.memberName);
+              if (matchedOpt) rowSel.value = matchedOpt.value;
+            }
+            rowSel.addEventListener('change', () => {
+              const picked = String(rowSel.value || '').trim();
+              if (picked) {
+                const memObj = (state.members || []).find((mm) => String(mm['Full Name'] || '').trim() === picked);
+                window.__magbDuesMatchSuggestions[dId] = {
+                  memberName: picked,
+                  memberId: memObj ? String(memObj['Member ID'] || '').trim() : '',
+                  isAlias: !!aliasHit,
+                  isDup: !!dupMatch
+                };
+              } else {
+                delete window.__magbDuesMatchSuggestions[dId];
+              }
+              _syncSafeBtn();
+            });
+          }
           row.querySelector('button').addEventListener('click', () => {
             const targetName = row.querySelector('select').value;
             if (!targetName) return;
             d['Member Name'] = targetName;
             d['Match Status'] = 'Matched';
+            const mergeRes = (typeof window.magbMergeDuplicateManualDues === 'function')
+              ? window.magbMergeDuplicateManualDues(d, targetName)
+              : { merged: false, mergedId: '' };
             const mem = state.members.find((m) => m['Full Name'] === targetName);
             if (mem) {
               mem['Dues Paid'] = toggleMemberDuesYear(mem['Dues Paid'], d['Dues Year'] || CURRENT_YEAR, true);
               postSheetAction({ action: 'upsertRow', sheetName: 'Members', rowIndex: mem._row, rowObj: mem });
             }
+            delete window.__magbDuesMatchSuggestions[dId];
             saveState();
             postSheetAction({ action: 'upsertRow', sheetName: 'Membership Dues', rowIndex: d._row || null, rowObj: d });
             playProtonPowerUp();
             renderTreasury();
-            showToast(`Linked payment to ${targetName}!`);
+            showToast(mergeRes && mergeRes.merged
+              ? `Linked to ${targetName} & merged duplicate ${mergeRes.mergedId}!`
+              : `Linked payment to ${targetName}!`);
           });
           umList.appendChild(row);
         });
+        _syncSafeBtn();
       }
 
       renderInvoices();
@@ -2668,7 +2738,7 @@
               <div>
                 <div class="flex flex-wrap items-center gap-2">
                   <p class="text-sm font-bold text-white">${escapeHtml(d['Member Name'] || 'Member')} (${escapeHtml(d['Dues Year'] || CURRENT_YEAR)})</p>
-                  <span class="px-2 py-0.5 text-[10px] font-semibold border ${isMatched ? 'bg-lime-400/15 text-lime-300 border-lime-400/30' : 'bg-pink-500/20 text-pink-300 border-pink-500/40'}">${escapeHtml(d['Match Status'] || 'Matched')}</span>
+                  <span class="px-2 py-0.5 text-[10px] font-semibold border ${isMatched ? 'bg-lime-400/15 text-lime-300 border-lime-400/30' : 'bg-pink-500/20 text-pink-300 border-pink-500/40'}">${isMatched ? 'Linked' : 'Unlinked'}</span>
                 </div>
                 <p class="text-xs text-slate-400 mt-0.5">${escapeHtml(d['Payment Date'] || '')} • ${escapeHtml(d['Payment Method'] || 'Zeffy')}${d['Payer Email'] ? ' • ' + escapeHtml(d['Payer Email']) : ''}</p>
                 ${d['Notes'] ? `<p class="text-xs text-slate-500 mt-0.5">${escapeHtml(d['Notes'])}</p>` : ''}
