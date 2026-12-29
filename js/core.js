@@ -1,4 +1,4 @@
-    const APP_VERSION = 'v2.2.98';
+    const APP_VERSION = 'v2.2.99';
     const CURRENT_YEAR = String(new Date().getFullYear());
     document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
     (() => {
@@ -715,7 +715,7 @@
       }
     }
 
-    async function postSheetAction(body) {
+    async function postSheetAction(body, opts) {
       if (!syncUrl) return;
       if (!navigator.onLine) {
         if (body && EXEC_LIVE_ONLY_ACTIONS.has(body.action)) {
@@ -796,11 +796,13 @@
           } else if (!isReadOnlyAct && typeof window.magbFbDualWrite === 'function') {
             try { window.magbFbDualWrite(body); } catch (_fbErr) { console.warn('Firestore dual-write error:', _fbErr); }
           }
-          const resp = await fetch(syncUrl, {
+          const fetchOpts = {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify(execIdToken ? Object.assign({}, body, { idToken: execIdToken }) : body)
-          });
+          };
+          if (opts && opts.signal) fetchOpts.signal = opts.signal;
+          const resp = await fetch(syncUrl, fetchOpts);
           let parsed = null;
           try { parsed = await resp.json(); } catch (jsonErr) {}
           if (parsed && parsed.ok === false) {
@@ -1410,7 +1412,7 @@
 
 
 
-    // === v2.2.98 EVENTS <-> DONATIONS TWO-WAY SYNC (Direction B: Donation -> Event) ===
+    // === v2.2.99 EVENTS <-> DONATIONS TWO-WAY SYNC (Direction B: Donation -> Event) ===
     function magbParseMoneyNum(v) {
       if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
       const s = String(v === null || v === undefined ? '' : v).replace(/[$,\s]/g, '').trim();

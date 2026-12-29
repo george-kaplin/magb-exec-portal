@@ -1739,6 +1739,9 @@
     const listPagerState = {
       expenses: { page: 1, size: 25 },
       donations: { page: 1, size: 25 },
+      cashDonations: { page: 1, size: 25 },
+      zeffyDonations: { page: 1, size: 25 },
+      shows: { page: 1, size: 25 },
       deposits: { page: 1, size: 25 },
       disbursements: { page: 1, size: 25 },
       merch: { page: 1, size: 25 },
@@ -1746,7 +1749,8 @@
     };
 
     function paginateItems(key, items, listEl, rerenderFn) {
-      const st = listPagerState[key] || { page: 1, size: 25 };
+      if (!listPagerState[key]) listPagerState[key] = { page: 1, size: 25 };
+      const st = listPagerState[key];
       const total = items.length;
       const size = st.size === 'ALL' ? Math.max(1, total) : Number(st.size || 25);
       const totalPages = Math.max(1, Math.ceil(total / size));
@@ -2632,6 +2636,29 @@
         depEl.appendChild(card);
       });
 
+      const formatDonationDisplayMeta = (d) => {
+        const rawNotes = String((d && d['Notes']) || '');
+        const tagSet = new Set();
+        if (d && Array.isArray(d.zeffyIds)) {
+          d.zeffyIds.forEach((id) => { const v = String(id || '').trim(); if (v) tagSet.add(v); });
+        }
+        const reTag = /\[zeffy:([^\]]+)\]/gi;
+        let mTag;
+        while ((mTag = reTag.exec(rawNotes)) !== null) {
+          const v = String(mTag[1] || '').trim();
+          if (v) tagSet.add(v);
+        }
+        const cleanNotes = rawNotes
+          .replace(/\[zeffy:[^\]]+\]/gi, '')
+          .replace(/\s{2,}/g, ' ')
+          .replace(/(?:\s*[•|]\s*)+$/g, '')
+          .trim();
+        const zeffyCount = tagSet.size;
+        const zeffyPill = zeffyCount > 0
+          ? `<span class="px-1.5 py-0.5 text-[10px] font-bold bg-indigo-500/20 text-indigo-200 border border-indigo-400/35 rounded">${zeffyCount} Zeffy txn${zeffyCount === 1 ? '' : 's'} synced</span>`
+          : '';
+        return { zeffyCount, zeffyPill, cleanNotes };
+      };
       const donEl = document.getElementById('donations-list');
       if (donEl) {
         donEl.innerHTML = '';
@@ -2644,6 +2671,7 @@
         });
         paginateItems('donations', filteredDons, donEl, renderTreasury).forEach((d) => {
           const idx = state.donations.indexOf(d);
+          const _meta = formatDonationDisplayMeta(d);
           const card = document.createElement('div');
           card.className = 'bg-slate-900 border border-slate-800 p-4 flex flex-col justify-between h-full gap-3';
           card.innerHTML = `
@@ -2652,8 +2680,9 @@
                 <p class="text-sm font-bold text-white">${escapeHtml(d['Donor Name'] || 'Donor')}</p>
                 ${d['Donation Method'] ? `<span class="px-1.5 py-0.5 text-[10px] font-bold bg-sky-400/15 text-sky-300 border border-sky-400/35 rounded">${escapeHtml(d['Donation Method'])}</span>` : ''}
                 ${d['Designation'] ? `<span class="px-1.5 py-0.5 text-[10px] font-semibold bg-slate-800 text-slate-300 border border-slate-700 rounded">${escapeHtml(d['Designation'])}</span>` : ''}
+                ${_meta.zeffyPill}
               </div>
-              <p class="text-xs text-slate-400 mt-0.5">${escapeHtml(d['Donation Date'] || '')}${d['Associated Event'] ? ` • ${escapeHtml(d['Associated Event'])}` : ''}${d['Notes'] ? ` • ${escapeHtml(d['Notes'])}` : ''}</p>
+              <p class="text-xs text-slate-400 mt-0.5">${escapeHtml(d['Donation Date'] || '')}${d['Associated Event'] ? ` • ${escapeHtml(d['Associated Event'])}` : ''}${_meta.cleanNotes ? ` • ${escapeHtml(_meta.cleanNotes)}` : ''}</p>
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <span class="text-base font-bold text-pink-300">${fmtMoney(d['Amount'])}</span>
@@ -2716,6 +2745,7 @@
           }
           paginateItems(pagerKey, rows, box, renderTreasury).forEach((d) => {
             const idx = state.donations.indexOf(d);
+            const _meta = formatDonationDisplayMeta(d);
             const card = document.createElement('div');
             card.className = 'bg-slate-900 border border-slate-800 p-4 flex flex-col justify-between h-full gap-3';
             card.innerHTML = `
@@ -2724,8 +2754,9 @@
                   <p class="text-sm font-bold text-white">${escapeHtml(d['Donor Name'] || d['Associated Event'] || 'Donation')}</p>
                   ${d['Donation Method'] ? `<span class="px-1.5 py-0.5 text-[10px] font-bold bg-sky-400/15 text-sky-300 border border-sky-400/35 rounded">${escapeHtml(d['Donation Method'])}</span>` : ''}
                   ${d['Associated Event'] ? `<span class="px-1.5 py-0.5 text-[10px] font-semibold bg-lime-400/15 text-lime-300 border border-lime-400/30 rounded">${escapeHtml(d['Associated Event'])}</span>` : ''}
+                  ${_meta.zeffyPill}
                 </div>
-                <p class="text-xs text-slate-400 mt-0.5">${escapeHtml(d['Donation Date'] || '')}${d['Notes'] ? ' • ' + escapeHtml(d['Notes']) : ''}</p>
+                <p class="text-xs text-slate-400 mt-0.5">${escapeHtml(d['Donation Date'] || '')}${_meta.cleanNotes ? ' • ' + escapeHtml(_meta.cleanNotes) : ''}</p>
               </div>
               <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
                 <span class="text-base font-bold ${accentCls}">${fmtMoney(d['Amount'])}</span>
@@ -2752,6 +2783,7 @@
           } else {
             paginateItems('shows', showRows, showsEl, renderTreasury).forEach((d) => {
               const idx = state.donations.indexOf(d);
+              const _meta = formatDonationDisplayMeta(d);
               const meth = String(d['Donation Method'] || '').trim() || 'Show';
               const isZeffy = /zeffy|online/i.test(meth);
               const card = document.createElement('div');
@@ -2761,8 +2793,9 @@
                   <div class="flex flex-wrap items-center gap-1.5">
                     <p class="text-sm font-bold text-white">${escapeHtml(d['Associated Event'] || d['Donor Name'] || 'Show Earnings')}</p>
                     <span class="px-1.5 py-0.5 text-[10px] font-bold rounded border ${isZeffy ? 'bg-sky-400/15 text-sky-300 border-sky-400/35' : 'bg-emerald-400/15 text-emerald-300 border-emerald-400/35'}">${escapeHtml(meth)}</span>
+                    ${_meta.zeffyPill}
                   </div>
-                  <p class="text-xs text-slate-400 mt-0.5">${escapeHtml(d['Donation Date'] || '')}${d['Donor Name'] && d['Donor Name'] !== d['Associated Event'] ? ' • ' + escapeHtml(d['Donor Name']) : ''}${d['Notes'] ? ' • ' + escapeHtml(d['Notes']) : ''}</p>
+                  <p class="text-xs text-slate-400 mt-0.5">${escapeHtml(d['Donation Date'] || '')}${d['Donor Name'] && d['Donor Name'] !== d['Associated Event'] ? ' • ' + escapeHtml(d['Donor Name']) : ''}${_meta.cleanNotes ? ' • ' + escapeHtml(_meta.cleanNotes) : ''}</p>
                 </div>
                 <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
                   <span class="text-base font-bold text-lime-300">${fmtMoney(d['Amount'])}</span>

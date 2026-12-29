@@ -1563,7 +1563,7 @@
       const controller = (typeof AbortController === 'function') ? new AbortController() : null;
       let timer = null;
       try {
-        const aiPromise = postSheetAction({ action: 'aiParseStatement', source, dataUrl, rawText });
+        const aiPromise = postSheetAction({ action: 'aiParseStatement', source, dataUrl, rawText }, controller ? { signal: controller.signal } : undefined);
         const timeoutPromise = new Promise((_, reject) => {
           timer = setTimeout(() => {
             if (controller) { try { controller.abort(); } catch (_ae) {} }
@@ -1620,8 +1620,16 @@
           fileRes = { ok: false, message: (err && err.message) ? err.message : 'Scan failed.' };
         }
         if (!fileRes || !fileRes.ok) {
-          warnings.push(`${f.name || 'File ' + (i + 1)}: ${(fileRes && fileRes.message) ? fileRes.message : 'Scan failed'}`);
+          const errCode = String((fileRes && fileRes.error) || '').trim();
+          const errMsg = String((fileRes && (fileRes.message || fileRes.error)) || 'Scan failed').trim();
+          warnings.push(`${f.name || 'File ' + (i + 1)}: ${errMsg}`);
           allLocalCsv = false;
+          if (fileRes && (fileRes.missingKey || errCode === 'UNAUTHORIZED' || errCode === 'TREASURER_ONLY')) {
+            if (i + 1 < files.length) {
+              warnings.push(`Stopped batch early (${files.length - i - 1} remaining file${files.length - i - 1 === 1 ? '' : 's'} skipped due to fatal error: ${errMsg}).`);
+            }
+            break;
+          }
           continue;
         }
         if (!fileRes.localCsv) allLocalCsv = false;
@@ -1682,10 +1690,12 @@
         btn.textContent = orig;
       }
 
-      if ((!res || !res.ok) && (!res || !res.transactions || !res.transactions.length)) {
-        const msg = (res && res.warnings && res.warnings.length) ? res.warnings[0] : ((res && res.message) ? res.message : 'Statement scan failed.');
-        showToast(msg, true);
-        return;
+      const _allFailed = (!res || !res.ok) && (!res || !res.transactions || !res.transactions.length);
+      if (_allFailed) {
+        res = res || { ok: false, transactions: [], scannedCount: queued.length, warnings: ['Statement scan failed.'] };
+        if (!Array.isArray(res.warnings) || !res.warnings.length) {
+          res.warnings = [(res.message || res.error || 'Statement scan failed.')];
+        }
       }
 
       aiStmtParsed = res.transactions || [];
@@ -1703,7 +1713,9 @@
       const _loggedCnt = _reconciled.loggedCount;
       const listEl = document.getElementById('ai-stmt-list');
       const _warnBanner = (res.warnings && res.warnings.length)
-        ? `<div class="p-2 mb-2 rounded-lg border border-amber-400/40 bg-amber-500/10 text-[11px] text-amber-200"><strong>⚠ Some files had issues:</strong> ${res.warnings.map((w) => escapeHtml(w)).join(' • ')}</div>`
+        ? (_allFailed
+            ? `<div class="p-3 mb-2 rounded-lg border border-red-400/50 bg-red-500/15 text-[11px] text-red-100 space-y-1"><p class="font-bold text-red-200">✕ Statement scan failed (${res.warnings.length} error${res.warnings.length === 1 ? '' : 's'}):</p><ul class="list-disc pl-4 space-y-0.5">${res.warnings.map((w) => `<li>${escapeHtml(w)}</li>`).join('')}</ul></div>`
+            : `<div class="p-2 mb-2 rounded-lg border border-amber-400/40 bg-amber-500/10 text-[11px] text-amber-200"><strong>⚠ Some files had issues:</strong> ${res.warnings.map((w) => escapeHtml(w)).join(' • ')}</div>`)
         : '';
       const _dupeNote = res.dupesRemoved ? ` • <strong class="text-sky-300">${res.dupesRemoved} duplicate${res.dupesRemoved === 1 ? '' : 's'} skipped across files</strong>` : '';
       const _summaryBanner = aiStmtParsed.length
@@ -1726,7 +1738,7 @@
             <p class="text-[11px] text-slate-400">${escapeHtml(tx.date || '')} • <span class="uppercase">${escapeHtml(tx.type || '')}</span> • ${escapeHtml(tx.campaign || tx.category || '')}${evTag}${srcTag}</p>
           </div>
         </label>`;
-      }).join('')) : '<p class="text-xs text-slate-400 italic">No transactions detected.</p>');
+      }).join('')) : (_allFailed ? '' : '<p class="text-xs text-slate-400 italic">No transactions detected.</p>'));
       document.getElementById('ai-stmt-results').classList.remove('hidden');
       document.getElementById('btn-ai-stmt-import').classList.toggle('hidden', aiStmtParsed.length === 0);
       if (res.warnings && res.warnings.length) showToast(`${res.warnings.length} file(s) had warnings — check banner.`, true);
@@ -1799,6 +1811,42 @@
             if (typeof magbSyncDonationChannelToEvent === 'function') {
               magbSyncDonationChannelToEvent(evName, evId, 'Zeffy / Online');
             }
+          } else if (typeof window.magbIsWebsiteDonationsCampaign === 'function' && window.magbIsWebsiteDonationsCampaign([tx.campaign, tx.category, tx.notes, tx.name].filter(Boolean).join(' '))) {
+            // Year-scoped Website Donations roll-up doc DON-WEB-<YEAR>-ZEFFY
+            const webYear = (dt && /^\d{4}/.test(dt)) ? dt.slice(0, 4) : String(new Date().getFullYear());
+            const webCanonicalId = 'DON-WEB-' + webYear + '-ZEFFY';
+            let webRollup = (state.donations || []).find((d) => String(d['Donation ID'] || '').trim() === webCanonicalId);
+            if (!webRollup) {
+              webRollup = {
+                'Donation ID': webCanonicalId,
+                'Donation Date': dt,
+                'Donor Name': `Website Donations (${webYear})`,
+                'Associated Event': '',
+                'Event ID': '',
+                'Amount': '0.00',
+                'Donation Method': 'Zeffy / Online',
+                'Designation': 'General Fund',
+                'zeffyIds': [],
+                'Notes': `Synced from Zeffy Website Donations (${webYear})`
+              };
+              state.donations.unshift(webRollup);
+            }
+            const wzArr = Array.isArray(webRollup.zeffyIds) ? webRollup.zeffyIds.slice() : [];
+            const wNotes = String(webRollup['Notes'] || '');
+            if (zid && (wzArr.includes(zid) || wNotes.includes(`[zeffy:${zid}]`))) {
+              continue;
+            }
+            const prevWebAmt = parseFloat(String(webRollup['Amount'] || '0').replace(/[^0-9.-]/g, '')) || 0;
+            webRollup['Amount'] = (Math.round((prevWebAmt + amt) * 100) / 100).toFixed(2);
+            const donorTxt = (tx.name && !/^unknown donor$/i.test(tx.name)) ? ` | ${dt}: ${tx.name} $${amt.toFixed(2)}` : '';
+            let nextWebNotes = wNotes + donorTxt;
+            if (zid) {
+              wzArr.push(zid);
+              webRollup.zeffyIds = wzArr;
+              nextWebNotes = `${nextWebNotes} [zeffy:${zid}]`.trim();
+            }
+            webRollup['Notes'] = nextWebNotes;
+            postSheetAction({ action: 'upsertRow', sheetName: 'Donations', rowIndex: webRollup._row || null, rowObj: webRollup });
           } else {
             const noteParts = [tx.notes || tx.campaign || tx.category || 'Imported from Zeffy statement'];
             if (zid) noteParts.push(`[zeffy:${zid}]`);
@@ -3428,7 +3476,7 @@
     });
 
 
-    // === v2.2.98 UNIFIED BULK IMPORTERS: STATEMENT OPENER, DUPLICATE RECONCILER & MANUAL ETSY LOG ===
+    // === v2.2.99 UNIFIED BULK IMPORTERS: STATEMENT OPENER, DUPLICATE RECONCILER & MANUAL ETSY LOG ===
     window.magbOpenStatementImporter = function(source) {
       const src = source === 'zeffy' ? 'zeffy' : 'rockland';
       const sel = document.getElementById('ai-stmt-source');
@@ -3458,7 +3506,7 @@
       modal?.classList.remove('hidden');
     };
 
-    // === v2.2.98 RFC-4180 CSV PARSER, ZEFFY HEADER MAPPER & EVENT ROLL-UP RECONCILER ===
+    // === v2.2.99 RFC-4180 CSV PARSER, ZEFFY HEADER MAPPER & EVENT ROLL-UP RECONCILER ===
     window.magbParseCsvRfc4180 = function(text) {
       const s = String(text || '').replace(/^\uFEFF/, '');
       const rows = [];
@@ -3596,6 +3644,15 @@
         .filter((t) => t && t.length >= 2 && !stop.has(t));
     };
 
+    window.magbZeffyCompact = function(s) {
+      return String(s || '').toLowerCase().replace(/\[zeffy:[^\]]+\]/gi, ' ').replace(/20\d\d/g, '').replace(/[^a-z0-9]+/g, '');
+    };
+
+    window.magbIsWebsiteDonationsCampaign = function(str) {
+      const norm = String(str || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+      return Boolean(norm && norm.includes('website donation'));
+    };
+
     window.magbFindEventForZeffyCampaign = function(campaignOrEvent, eventId) {
       const idStr = String(eventId || '').trim();
       if (idStr) {
@@ -3604,14 +3661,33 @@
       }
       const c = String(campaignOrEvent || '').trim().toLowerCase();
       if (!c || c.includes('website') || c.includes('dues') || c.includes('membership') || c.includes('general')) return null;
+      const cCompact = window.magbZeffyCompact(c);
       const cTokens = window.magbZeffyTokens(c);
-      if (!cTokens.length) return null;
+      if (!cTokens.length && !cCompact) return null;
       let best = null;
       let bestScore = 0;
       (state.events || []).forEach((ev) => {
         const evName = String(ev['Event Name'] || '').trim();
         if (!evName) return;
         if (evName.toLowerCase() === c) { best = ev; bestScore = 999; return; }
+        const eCompact = window.magbZeffyCompact(evName);
+        if (cCompact && cCompact.length >= 5 && eCompact && eCompact.length >= 5) {
+          if (eCompact === cCompact) {
+            if (900 > bestScore) { bestScore = 900; best = ev; }
+            return;
+          }
+          if (eCompact.includes(cCompact) || cCompact.includes(eCompact)) {
+            const cScore = 100 + Math.min(cCompact.length, eCompact.length);
+            if (cScore > bestScore) { bestScore = cScore; best = ev; }
+            return;
+          }
+          const eFirstTwo = window.magbZeffyTokens(evName).slice(0, 2).join('');
+          if (eFirstTwo.length >= 6 && cCompact.includes(eFirstTwo)) {
+            const fScore = 90 + eFirstTwo.length;
+            if (fScore > bestScore) { bestScore = fScore; best = ev; }
+            return;
+          }
+        }
         const eSet = new Set(window.magbZeffyTokens(evName));
         let hits = 0;
         let strongHit = false;
