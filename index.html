@@ -9,16 +9,16 @@
   <meta name="apple-mobile-web-app-title" content="MAGB Exec" />
   <meta name="theme-color" content="#090d16" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="icon" type="image/png" href="./icons/exec-icon-512.png?v=2.2.95" />
-  <link rel="apple-touch-icon" href="./icons/exec-icon-512.png?v=2.2.95" />
+  <link rel="icon" type="image/png" href="./icons/exec-icon-512.png?v=2.2.96" />
+  <link rel="apple-touch-icon" href="./icons/exec-icon-512.png?v=2.2.96" />
   <title>Massachusetts Ghostbusters — Executive Portal</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Cinzel:wght@900&family=IBM+Plex+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Bungee&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=2.2.95" />
-  <link rel="stylesheet" href="./styles-v2.css?v=2.2.95" />
+  <link rel="stylesheet" href="./styles.css?v=2.2.96" />
+  <link rel="stylesheet" href="./styles-v2.css?v=2.2.96" />
   <!-- Firebase Firestore (Firestore + FCM Push Bridge v2.0.0) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -1462,6 +1462,55 @@
     </div>
   </div>
 
+
+  <!-- Manual Log Etsy Sale Modal (v2.2.96) -->
+  <div id="manual-etsy-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="bg-slate-900 border border-amber-400/50 rounded-xl w-full max-w-md p-4 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+        <h3 class="text-sm font-bold text-amber-300">🛍️ Manual Log Etsy Sale</h3>
+        <button id="btn-close-me" type="button" class="text-slate-400 hover:text-white text-sm font-bold px-2">✕</button>
+      </div>
+      <div class="space-y-2.5 text-xs">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-slate-300 font-semibold mb-1">Gross / Net Amount ($)</label>
+            <input id="me-amount" type="number" step="0.01" min="0" placeholder="0.00" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-white font-bold" />
+          </div>
+          <div>
+            <label class="block text-slate-300 font-semibold mb-1">Date</label>
+            <input id="me-date" type="date" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-white" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1">Buyer / Order # (optional)</label>
+          <input id="me-buyer" type="text" placeholder="e.g., Jane Doe • Order #3491204" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-white" />
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div class="col-span-2">
+            <label class="block text-slate-300 font-semibold mb-1">Item / Merch (optional)</label>
+            <select id="me-item" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-white"></select>
+          </div>
+          <div>
+            <label class="block text-slate-300 font-semibold mb-1">Qty</label>
+            <input id="me-qty" type="number" step="1" min="1" value="1" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-white font-bold" />
+          </div>
+        </div>
+        <label class="inline-flex items-center gap-2 text-[11px] font-semibold text-lime-300 cursor-pointer">
+          <input id="me-deduct-stock" type="checkbox" checked class="w-4 h-4 accent-lime-400" />
+          <span>Deduct sold qty from Inventory stock</span>
+        </label>
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1">Notes (optional)</label>
+          <input id="me-notes" type="text" placeholder="Optional order or payout note..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-white" />
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+        <button id="btn-cancel-me" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-semibold">Cancel</button>
+        <button id="btn-save-me" type="button" class="px-4 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold">Save Etsy Sale</button>
+      </div>
+    </div>
+  </div>
+
   <!-- AI Statement Scanner Modal (Rockland & Zeffy) -->
   <div id="ai-statement-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl">
@@ -1485,7 +1534,13 @@
         </div>
         <textarea id="ai-stmt-paste" rows="4" placeholder="Or paste statement / CSV text here..." class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400"></textarea>
         <div class="flex items-center justify-between gap-2">
-          <span id="ai-stmt-bal-note" class="text-xs text-lime-300 font-semibold"></span>
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-sky-300 cursor-pointer">
+              <input id="ai-stmt-use-ai" type="checkbox" checked class="w-3.5 h-3.5 accent-sky-400" />
+              <span>✨ AI Parser (recommended for PDFs / scans / odd layouts)</span>
+            </label>
+            <span id="ai-stmt-bal-note" class="text-xs text-lime-300 font-semibold"></span>
+          </div>
           <button id="btn-ai-stmt-scan" type="button" class="px-4 py-1.5 rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 text-xs font-bold">✨ Scan Statement</button>
         </div>
         <div id="ai-stmt-results" class="hidden space-y-2 pt-2 border-t border-slate-800">
@@ -1655,12 +1710,12 @@
     </div>
   </div>
 
-  <script src="./js/core.js?v=2.2.95"></script>
-  <script src="./js/views.js?v=2.2.95"></script>
-  <script src="./js/modals-ai.js?v=2.2.95"></script>
-  <script src="./js/ops-tasks.js?v=2.2.95"></script>
-  <script src="./js/firebase.js?v=2.2.95"></script>
-  <script src="./js/switchboard-v2.js?v=2.2.95"></script>
+  <script src="./js/core.js?v=2.2.96"></script>
+  <script src="./js/views.js?v=2.2.96"></script>
+  <script src="./js/modals-ai.js?v=2.2.96"></script>
+  <script src="./js/ops-tasks.js?v=2.2.96"></script>
+  <script src="./js/firebase.js?v=2.2.96"></script>
+  <script src="./js/switchboard-v2.js?v=2.2.96"></script>
 <script>
 if ('serviceWorker' in navigator) {
   let _magbExecSwReloaded = false;

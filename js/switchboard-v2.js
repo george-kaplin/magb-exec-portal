@@ -1148,22 +1148,24 @@
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:12px;">
             ${card(
               'Etsy Orders & Monthly Report Importer',
-              'Import Etsy CSVs, PDFs, or order reports (with optional AI parsing) to log Etsy sales and deduct merch stock.',
+              'Import Etsy CSVs, PDFs, or order reports (with optional AI parsing) or manually log an Etsy sale and deduct merch stock.',
               'CSV / AI',
-              `<button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;border-color:#000;" onclick="document.getElementById('btn-open-etsy-import')?.click()">📥 Import Etsy / ✨ AI</button>`
+              `<button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;border-color:#000;" onclick="document.getElementById('btn-open-etsy-import')?.click()">📥 Import Etsy / ✨ AI</button>
+               <button type="button" class="hq-btn" onclick="window.magbOpenManualEtsyModal && window.magbOpenManualEtsyModal()">➕ Manual Log Etsy Sale</button>`
             )}
             ${role.isTreasurer ? card(
-              'Bank Statement PDF Reconciler (Monthly / Year-End)',
-              'Upload a Rockland Trust PDF statement at month-end or year-end. Already-logged entries are auto-unchecked so you only import what is missing.',
-              'Reconciler',
-              `<button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;border-color:#000;" onclick="document.getElementById('btn-open-ai-statement')?.click()">📄 Upload &amp; Reconcile PDF</button>`
+              'Bank Statement PDF Reconciler (Rockland Trust)',
+              'Upload a Rockland Trust PDF/CSV statement with optional AI parsing. Already-logged entries are auto-unchecked so you only import what is missing.',
+              'PDF / AI',
+              `<button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;border-color:#000;" onclick="window.magbOpenStatementImporter ? window.magbOpenStatementImporter('rockland') : document.getElementById('btn-open-ai-statement')?.click()">📄 Upload &amp; Reconcile PDF / AI</button>`
             ) : ''}
             ${role.isTreasurer ? card(
-              'Zeffy Gmail Sync & Hourly Auto-Sync',
-              'Pull recent Zeffy donation & membership dues confirmation emails from Gmail, or enable hourly background auto-sync.',
+              'Zeffy Importer & Hourly Auto-Sync',
+              'Pull recent Zeffy emails from Gmail, or upload a Zeffy CSV/PDF/report with AI parsing and duplicate reconciliation (Donations vs. Dues vs. Events).',
               zeffyBadge,
               `<button type="button" class="hq-btn" onclick="window.magbTriggerZeffySync(this, false)">🔄 Sync Zeffy Now</button>
-               <button type="button" class="hq-btn" onclick="window.magbTriggerZeffySync(this, true)">${syncMeta.triggerActive ? '✓ Hourly Sync Active' : '⚡ Enable Hourly Sync'}</button>`
+               <button type="button" class="hq-btn" onclick="window.magbTriggerZeffySync(this, true)">${syncMeta.triggerActive ? '✓ Hourly Sync Active' : '⚡ Enable Hourly Sync'}</button>
+               <button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;border-color:#000;" onclick="window.magbOpenStatementImporter ? window.magbOpenStatementImporter('zeffy') : document.getElementById('btn-open-ai-statement')?.click()">📥 Import Zeffy / ✨ AI</button>`
             ) : ''}
           </div>
         </details>
@@ -2223,7 +2225,7 @@
             </div>
           </div>
           <div class="home-footer-meta">
-            <span>MAGB Executive Portal v2.2.95 • 5 Skins • Native Pixel Scaling</span>
+            <span>MAGB Executive Portal v2.2.96 • 5 Skins • Native Pixel Scaling</span>
             <span style="display:inline-flex;align-items:center;gap:8px;"><span>501(c)(3) Nonprofit</span><span style="opacity:0.4;">•</span><button type="button" class="v2-bug-link" onclick="window.magbV2OpenBugModal()" title="Report a bug to the app team"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.3 3.8 1.9 3.8 4"/></svg>Report a bug</button></span>
           </div>
         </div>
@@ -3029,7 +3031,7 @@
     }
   };
 
-  // --- Discreet Bug Report Modal (v2.2.95) ---
+  // --- Discreet Bug Report Modal (v2.2.96) ---
   window.magbV2OpenBugModal = () => {
     const existing = document.getElementById('v2-bug-modal');
     if (existing) existing.remove();
@@ -3140,7 +3142,7 @@
         action: 'reportAppBug',
         description: desc,
         appName: 'MAGB Executive Portal',
-        version: 'v2.2.95',
+        version: 'v2.2.96',
         skin: v2.skin,
         activeTile: v2.activeTile ? `${v2.activeTile} (sub ${v2.activeSubTab})` : 'Home',
         reporterName: (typeof getSignedInExecName === 'function' ? getSignedInExecName() : '') || role.email || 'Exec User',

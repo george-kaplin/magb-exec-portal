@@ -1493,33 +1493,49 @@
       const btn = document.getElementById('btn-ai-stmt-scan');
       const orig = btn.textContent;
       btn.disabled = true; btn.textContent = '⏳ Scanning...';
-      const res = await postSheetAction({ action: 'aiParseStatement', source, dataUrl: aiStmtDataUrl, rawText });
+      const useAi = document.getElementById('ai-stmt-use-ai') ? !!document.getElementById('ai-stmt-use-ai').checked : true;
+      let res = null;
+      if (!useAi && rawText && !aiStmtDataUrl) {
+        // Lightweight local CSV fallback when AI Parser toggle is unchecked
+        const csvLines = rawText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        const parsedTx = [];
+        for (let li = 1; li < csvLines.length; li++) {
+          const cols = csvLines[li].split(',').map((c) => c.replace(/^"|"$/g, '').trim());
+          if (cols.length < 3) continue;
+          const numRaw = cols.find((c) => /^-?\$?\d+(\.\d{1,2})?$/.test(c.replace(/,/g, ''))) || '0';
+          const amtNum = parseFloat(numRaw.replace(/[^0-9.-]/g, '')) || 0;
+          if (!amtNum) continue;
+          const dtCol = cols.find((c) => /\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}\/\d{2,4}/.test(c)) || TODAY_ISO;
+          const txtJoined = cols.join(' ');
+          const inferredType = source === 'zeffy'
+            ? (/membership|dues/i.test(txtJoined) || Math.abs(amtNum - 100) < 0.01 ? 'dues' : 'donation')
+            : (amtNum < 0 ? 'expense' : 'deposit');
+          parsedTx.push({
+            type: inferredType,
+            date: dtCol,
+            name: cols[1] || cols[0] || (source === 'zeffy' ? 'Zeffy Supporter' : 'Transaction'),
+            email: cols.find((c) => c.includes('@')) || '',
+            amount: Math.abs(amtNum).toFixed(2),
+            category: cols[2] || (source === 'zeffy' ? 'Zeffy' : 'Other'),
+            notes: 'Parsed locally from CSV'
+          });
+        }
+        res = { ok: true, transactions: parsedTx };
+      } else {
+        res = await postSheetAction({ action: 'aiParseStatement', source, dataUrl: aiStmtDataUrl, rawText });
+      }
       btn.disabled = false; btn.textContent = orig;
       if (!res || !res.ok) { showToast((res && res.message) ? res.message : 'Statement scan failed.', true); return; }
       aiStmtParsed = res.transactions || [];
       aiStmtEndBal = res.endingBalance || '';
       aiStmtAsOf = res.asOfDate || '';
       document.getElementById('ai-stmt-bal-note').textContent = aiStmtEndBal ? `Ending Balance: ${fmtMoney(aiStmtEndBal)}${aiStmtAsOf ? ' (' + aiStmtAsOf + ')' : ''}` : '';
-      const _pAmt = (v) => Math.abs(parseFloat(String(v || 0).replace(/[^0-9.-]/g, '')) || 0);
-      const _pDay = (s) => { const t = Date.parse(String(s || '').trim()); return isNaN(t) ? null : t; };
-      const _existingPool = [
-        ...(state.deposits || []).map((r) => ({ dt: _pDay(r['Date']), amt: _pAmt(r['Amount']) })),
-        ...(state.expenses || []).map((r) => ({ dt: _pDay(r['Date']), amt: _pAmt(r['Amount']) })),
-        ...(state.donations || []).map((r) => ({ dt: _pDay(r['Donation Date'] || r['Date']), amt: _pAmt(r['Amount']) })),
-        ...(state.disbursements || []).map((r) => ({ dt: _pDay(r['Date']), amt: _pAmt(r['Amount']) }))
-      ];
-      const _isAlreadyLogged = (tx) => {
-        const amt = _pAmt(tx.amount);
-        if (!amt) return false;
-        const dt = _pDay(tx.date);
-        return _existingPool.some((ex) => Math.abs(ex.amt - amt) <= 0.02 && (dt === null || ex.dt === null || Math.abs(ex.dt - dt) <= 4 * 86400000));
-      };
-      let _missingCnt = 0, _loggedCnt = 0;
-      const _annotated = aiStmtParsed.map((tx, i) => {
-        const logged = _isAlreadyLogged(tx);
-        if (logged) _loggedCnt++; else _missingCnt++;
-        return { tx, i, logged };
-      });
+      const _reconciled = (typeof window.magbReconcileStatementRows === 'function')
+        ? window.magbReconcileStatementRows(aiStmtParsed, source)
+        : { annotated: aiStmtParsed.map((tx, i) => ({ tx, i, logged: false, matchedEvent: null })), missingCount: aiStmtParsed.length, loggedCount: 0 };
+      const _annotated = _reconciled.annotated;
+      const _missingCnt = _reconciled.missingCount;
+      const _loggedCnt = _reconciled.loggedCount;
       const listEl = document.getElementById('ai-stmt-list');
       const _summaryBanner = aiStmtParsed.length
         ? `<div class="p-2 mb-2 rounded-lg border border-sky-400/35 bg-sky-500/10 text-[11px] text-slate-200">Reconciled <strong>${aiStmtParsed.length}</strong> lines: <strong class="text-lime-300">${_missingCnt} missing (pre-checked)</strong> • <strong class="text-slate-400">${_loggedCnt} already logged (unchecked)</strong></div>`
@@ -1566,9 +1582,29 @@
           state.dues.unshift(row);
           postSheetAction({ action: 'upsertRow', sheetName: 'Membership Dues', rowIndex: null, rowObj: row });
         } else {
-          const row = { 'Donation ID': 'DON-AI-' + Date.now().toString().slice(-4) + imported, 'Donation Date': dt, 'Date': dt, 'Year': dt.slice(0, 4), 'Donor / Source': tx.name || 'Zeffy Supporter', 'Channel': 'Zeffy', 'Donation Type': 'Zeffy', 'Amount': amt.toFixed(2), 'Notes': tx.notes || tx.category || 'Imported from Zeffy statement' };
+          const matchedEv = (typeof magbFindEventForDonation === 'function')
+            ? magbFindEventForDonation(tx.event || tx.category || '', tx.eventId || '')
+            : null;
+          const evName = matchedEv ? String(matchedEv['Event Name'] || '').trim() : '';
+          const evId = matchedEv ? String(matchedEv['Event ID'] || '').trim() : '';
+          const noteParts = [tx.notes || tx.category || 'Imported from Zeffy statement'];
+          if (tx.orderId) noteParts.push('Order #' + tx.orderId);
+          const row = {
+            'Donation ID': 'DON-AI-' + Date.now().toString(36).toUpperCase() + '-' + imported + '-' + Math.random().toString(36).slice(2, 4).toUpperCase(),
+            'Donation Date': dt,
+            'Donor Name': tx.name || 'Zeffy Supporter',
+            'Associated Event': evName,
+            'Event ID': evId,
+            'Amount': amt.toFixed(2),
+            'Donation Method': 'Zeffy / Online',
+            'Designation': 'General Fund',
+            'Notes': noteParts.filter(Boolean).join(' • ')
+          };
           state.donations.unshift(row);
           postSheetAction({ action: 'upsertRow', sheetName: 'Donations', rowIndex: null, rowObj: row });
+          if (evName && typeof magbSyncDonationChannelToEvent === 'function') {
+            magbSyncDonationChannelToEvent(evName, evId, 'Zeffy / Online');
+          }
         }
         imported++;
       }
@@ -3177,4 +3213,152 @@
           showToast(`Added "${nm}" to Charities and selected it!`);
         });
       }, 30);
+    });
+
+
+    // === v2.2.96 UNIFIED BULK IMPORTERS: STATEMENT OPENER, DUPLICATE RECONCILER & MANUAL ETSY LOG ===
+    window.magbOpenStatementImporter = function(source) {
+      const src = source === 'zeffy' ? 'zeffy' : 'rockland';
+      const sel = document.getElementById('ai-stmt-source');
+      if (sel) sel.value = src;
+      const modal = document.getElementById('ai-statement-modal');
+      const titleEl = modal ? modal.querySelector('h3') : null;
+      if (titleEl) {
+        titleEl.textContent = src === 'zeffy'
+          ? '📥 Import Zeffy CSV / PDF / AI Statement'
+          : '📄 Rockland Trust Bank Statement Reconciler (PDF / AI)';
+      }
+      aiStmtDataUrl = '';
+      aiStmtParsed = [];
+      aiStmtEndBal = '';
+      aiStmtAsOf = '';
+      if (document.getElementById('ai-stmt-filename')) document.getElementById('ai-stmt-filename').textContent = '';
+      if (document.getElementById('ai-stmt-paste')) document.getElementById('ai-stmt-paste').value = '';
+      if (document.getElementById('ai-stmt-bal-note')) document.getElementById('ai-stmt-bal-note').textContent = '';
+      if (document.getElementById('ai-stmt-list')) document.getElementById('ai-stmt-list').innerHTML = '';
+      if (document.getElementById('ai-stmt-results')) document.getElementById('ai-stmt-results').classList.add('hidden');
+      if (document.getElementById('btn-ai-stmt-import')) document.getElementById('btn-ai-stmt-import').classList.add('hidden');
+      if (document.getElementById('ai-stmt-use-ai')) document.getElementById('ai-stmt-use-ai').checked = true;
+      modal?.classList.remove('hidden');
+    };
+
+    window.magbReconcileStatementRows = function(txList, source) {
+      const _pAmt = (v) => Math.abs(parseFloat(String(v || 0).replace(/[^0-9.-]/g, '')) || 0);
+      const _pDay = (s) => { const t = Date.parse(String(s || '').trim()); return isNaN(t) ? null : t; };
+      const _existingPool = [
+        ...(state.deposits || []).map((r) => ({ kind: 'deposit', dt: _pDay(r['Date']), amt: _pAmt(r['Amount']), id: String(r['Deposit ID'] || ''), notes: String(r['Notes'] || '').toLowerCase() })),
+        ...(state.expenses || []).map((r) => ({ kind: 'expense', dt: _pDay(r['Expense Date'] || r['Date']), amt: _pAmt(r['Amount']), id: String(r['Expense ID'] || ''), notes: String(r['Purpose / Event Description'] || r['Notes'] || '').toLowerCase() })),
+        ...(state.donations || []).map((r) => ({ kind: 'donation', dt: _pDay(r['Donation Date'] || r['Date']), amt: _pAmt(r['Amount']), id: String(r['Donation ID'] || ''), notes: String(r['Notes'] || '').toLowerCase() })),
+        ...(state.dues || []).map((r) => ({ kind: 'dues', dt: _pDay(r['Payment Date'] || r['Date']), amt: _pAmt(r['Amount']), id: String(r['Zeffy ID'] || r['Dues ID'] || ''), notes: String(r['Notes'] || '').toLowerCase() })),
+        ...(state.disbursements || []).map((r) => ({ kind: 'disbursement', dt: _pDay(r['Date']), amt: _pAmt(r['Amount']), id: String(r['Disbursement ID'] || ''), notes: String(r['Notes'] || '').toLowerCase() }))
+      ];
+      let missingCount = 0;
+      let loggedCount = 0;
+      const annotated = (txList || []).map((tx, i) => {
+        const amt = _pAmt(tx && tx.amount);
+        const dt = _pDay(tx && tx.date);
+        const oid = String((tx && tx.orderId) || '').trim().toLowerCase();
+        const logged = amt > 0 && _existingPool.some((ex) => {
+          if (oid && (ex.id.toLowerCase() === oid || ex.notes.includes(oid))) return true;
+          return Math.abs(ex.amt - amt) <= 0.02 && (dt === null || ex.dt === null || Math.abs(ex.dt - dt) <= 4 * 86400000);
+        });
+        if (logged) loggedCount++; else missingCount++;
+        const matchedEvent = (source === 'zeffy' && tx && tx.type !== 'dues' && typeof magbFindEventForDonation === 'function')
+          ? magbFindEventForDonation(tx.event || tx.category || '', tx.eventId || '')
+          : null;
+        return { tx, i, logged, matchedEvent };
+      });
+      return { annotated, missingCount, loggedCount };
+    };
+
+    window.magbOpenManualEtsyModal = function() {
+      const sel = document.getElementById('me-item');
+      if (sel) {
+        const items = (state.inventory || []).map((it, idx) => ({
+          idx,
+          name: String(it['Item Name'] || it['Name'] || it['Item'] || '').trim(),
+          sku: String(it['Item SKU'] || it['SKU'] || '').trim(),
+          qty: it['Quantity'] !== undefined ? it['Quantity'] : (it['Qty'] !== undefined ? it['Qty'] : it['Stock'])
+        })).filter((x) => x.name);
+        sel.innerHTML = '<option value="">(None — cash/payout only)</option>'
+          + items.map((x) => `<option value="${x.idx}">${escapeHtml(x.name)}${x.sku ? ' (' + escapeHtml(x.sku) + ')' : ''}${x.qty !== undefined && x.qty !== '' ? ' — ' + escapeHtml(String(x.qty)) + ' in stock' : ''}</option>`).join('');
+      }
+      if (document.getElementById('me-date')) document.getElementById('me-date').value = new Date().toISOString().slice(0, 10);
+      if (document.getElementById('me-amount')) document.getElementById('me-amount').value = '';
+      if (document.getElementById('me-buyer')) document.getElementById('me-buyer').value = '';
+      if (document.getElementById('me-qty')) document.getElementById('me-qty').value = '1';
+      if (document.getElementById('me-deduct-stock')) document.getElementById('me-deduct-stock').checked = true;
+      if (document.getElementById('me-notes')) document.getElementById('me-notes').value = '';
+      document.getElementById('manual-etsy-modal')?.classList.remove('hidden');
+    };
+
+    window.magbLogManualEtsySale = function(payload) {
+      const amt = parseFloat(String((payload && payload.amount) || '0').replace(/[^0-9.-]/g, '')) || 0;
+      if (amt <= 0) return { ok: false, reason: 'invalid_amount' };
+      const dt = String((payload && payload.date) || new Date().toISOString().slice(0, 10)).trim();
+      const buyer = String((payload && payload.buyer) || '').trim();
+      const notesIn = String((payload && payload.notes) || '').trim();
+      const qty = Math.max(1, parseInt(String((payload && payload.qty) || '1'), 10) || 1);
+      const itemIdx = (payload && payload.itemIdx !== '' && payload.itemIdx !== null && payload.itemIdx !== undefined) ? Number(payload.itemIdx) : -1;
+      const deductStock = !!(payload && payload.deductStock);
+
+      let itemName = '';
+      let stockDeducted = false;
+      let invUpdated = null;
+      if (itemIdx >= 0 && state.inventory && state.inventory[itemIdx]) {
+        const inv = state.inventory[itemIdx];
+        itemName = String(inv['Item Name'] || inv['Name'] || inv['Item'] || '').trim();
+        if (deductStock) {
+          const qtyKey = inv['Quantity'] !== undefined ? 'Quantity' : (inv['Qty'] !== undefined ? 'Qty' : (inv['Stock'] !== undefined ? 'Stock' : 'Quantity'));
+          const curQty = parseInt(String(inv[qtyKey] || '0').replace(/[^0-9-]/g, ''), 10) || 0;
+          inv[qtyKey] = String(Math.max(0, curQty - qty));
+          stockDeducted = true;
+          invUpdated = inv;
+          if (typeof postSheetAction === 'function') {
+            postSheetAction({ action: 'upsertRow', sheetName: 'Inventory', rowIndex: inv._row || null, rowObj: inv });
+          }
+        }
+      }
+
+      const noteParts = [];
+      if (itemName) noteParts.push(`${qty}x ${itemName}${stockDeducted ? ' (stock deducted)' : ''}`);
+      if (notesIn) noteParts.push(notesIn);
+      const rec = {
+        'Donation ID': 'DON-ETSY-' + Date.now().toString(36).toUpperCase(),
+        'Donation Date': dt,
+        'Donor Name': buyer || 'Etsy Sale',
+        'Associated Event': '',
+        'Event ID': '',
+        'Amount': amt.toFixed(2),
+        'Donation Method': 'Etsy',
+        'Designation': 'General Fund',
+        'Notes': noteParts.join(' • ') || 'Manual Etsy sale'
+      };
+      if (!Array.isArray(state.donations)) state.donations = [];
+      state.donations.unshift(rec);
+      if (typeof saveState === 'function') saveState();
+      if (typeof postSheetAction === 'function') {
+        postSheetAction({ action: 'upsertRow', sheetName: 'Donations', rowIndex: null, rowObj: rec });
+      }
+      return { ok: true, donation: rec, stockDeducted, invUpdated };
+    };
+
+    ['btn-close-me', 'btn-cancel-me'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('click', () => document.getElementById('manual-etsy-modal')?.classList.add('hidden'));
+    });
+    document.getElementById('btn-save-me')?.addEventListener('click', () => {
+      const res = window.magbLogManualEtsySale({
+        amount: document.getElementById('me-amount')?.value || '0',
+        date: document.getElementById('me-date')?.value || '',
+        buyer: document.getElementById('me-buyer')?.value || '',
+        itemIdx: document.getElementById('me-item')?.value ?? '',
+        qty: document.getElementById('me-qty')?.value || '1',
+        deductStock: !!document.getElementById('me-deduct-stock')?.checked,
+        notes: document.getElementById('me-notes')?.value || ''
+      });
+      if (!res.ok) { showToast('Enter a valid Etsy sale amount.', true); return; }
+      if (typeof playProtonPowerUp === 'function') playProtonPowerUp();
+      document.getElementById('manual-etsy-modal')?.classList.add('hidden');
+      if (typeof render === 'function') render();
+      showToast(`Logged Etsy sale ${fmtMoney(res.donation['Amount'])}${res.stockDeducted ? ' & deducted stock' : ''}!`);
     });
