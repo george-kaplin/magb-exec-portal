@@ -1,4 +1,4 @@
-    const APP_VERSION = 'v2.2.124';
+    const APP_VERSION = 'v2.2.126';
     const CURRENT_YEAR = String(new Date().getFullYear());
     document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
     (() => {
@@ -650,7 +650,7 @@
       }
     }
 
-    // === v2.2.124 STYLED IN-APP CONFIRMATION MODAL (replaces native window.confirm) ===
+    // === v2.2.126 STYLED IN-APP CONFIRMATION MODAL (replaces native window.confirm) ===
     window.magbConfirm = function(opts) {
       const cfg = (typeof opts === 'string') ? { message: opts } : (opts || {});
       const title = cfg.title || (cfg.danger ? 'Confirm Delete' : 'Confirm Action');
@@ -706,7 +706,7 @@
       });
     };
 
-    // === v2.2.124 STYLED IN-APP PROMPT MODAL (replaces native window.prompt) ===
+    // === v2.2.126 STYLED IN-APP PROMPT MODAL (replaces native window.prompt) ===
     window.magbPrompt = function(opts) {
       const cfg = (typeof opts === 'string') ? { message: opts } : (opts || {});
       const title = cfg.title || 'Enter Value';
@@ -902,7 +902,7 @@
     }
 
 
-    // === LAZY-LOADED HEIC -> JPG CONVERTER (v2.2.124) ===
+    // === LAZY-LOADED HEIC -> JPG CONVERTER (v2.2.126) ===
     window.magbConvertHeicIfNeeded = async function(file) {
       if (!file) return file;
       const name = String(file.name || '');
@@ -1039,16 +1039,20 @@
         const active = b.dataset.spSub === spSubTab;
         b.className = active ? 'px-3 py-1.5 text-xs font-semibold bg-lime-400 text-slate-950' : 'px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-lime-300';
       });
-      document.getElementById('panel-props').classList.toggle('hidden', spSubTab !== 'props');
-      document.getElementById('panel-projects').classList.toggle('hidden', spSubTab !== 'projects');
+      document.getElementById('panel-props')?.classList.toggle('hidden', spSubTab !== 'props');
+      document.getElementById('panel-projects')?.classList.toggle('hidden', spSubTab !== 'projects');
       document.getElementById('panel-storage')?.classList.toggle('hidden', spSubTab !== 'storage');
       const fullV = document.getElementById('projects-full-view');
       const budV = document.getElementById('projects-budget-view');
       if (fullV) fullV.classList.remove('hidden');
       if (budV) budV.classList.add('hidden');
-      if (spSubTab === 'props') renderProps();
-      else if (spSubTab === 'storage') renderStorageLocations();
-      else renderProjects();
+      try {
+        if (spSubTab === 'props') renderProps();
+        else if (spSubTab === 'storage') renderStorageLocations();
+        else renderProjects();
+      } catch (err) {
+        console.warn('switchSetsProjectsSubTab render:', err);
+      }
     }
 
     let incomeSubPill = 'donations';
@@ -1127,7 +1131,7 @@
           ? 'nav-tab w-full xl:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap bg-lime-400 text-slate-950'
           : 'nav-tab w-full xl:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300';
       });
-      ['events', 'merch', 'props', 'raffles', 'expenses', 'treasury', 'members', 'docs', 'announcements', 'polls', 'tasks', 'approvals', 'projects', 'storage'].forEach((name) => {
+      ['events', 'merch', 'vendors', 'props', 'raffles', 'expenses', 'treasury', 'members', 'docs', 'announcements', 'polls', 'tasks', 'approvals', 'projects', 'storage'].forEach((name) => {
         document.getElementById('panel-' + name)?.classList.add('hidden');
       });
       if (typeof syncProtonTaskAlert === 'function') syncProtonTaskAlert();
@@ -1537,7 +1541,7 @@
 
 
 
-    // === v2.2.124 EVENTS <-> DONATIONS TWO-WAY SYNC (Direction B: Donation -> Event) ===
+    // === v2.2.126 EVENTS <-> DONATIONS TWO-WAY SYNC (Direction B: Donation -> Event) ===
     function magbParseMoneyNum(v) {
       if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
       const s = String(v === null || v === undefined ? '' : v).replace(/[$,\s]/g, '').trim();
