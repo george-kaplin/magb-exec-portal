@@ -1,5 +1,5 @@
-// MAGB Offline Service Worker (magb-exec-v2.2.129)
-const CACHE_NAME = 'magb-exec-v2.2.129';
+// MAGB Offline Service Worker (magb-exec-v2.2.130)
+const CACHE_NAME = 'magb-exec-v2.2.130';
 const CORE_ASSETS = [
   './',
   './index.html',

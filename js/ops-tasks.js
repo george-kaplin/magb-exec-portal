@@ -1422,7 +1422,7 @@
       }
       const isMyEmailMatch = (val) => !!myEmail && String(val || '').trim().toLowerCase() === myEmail;
       const isTaskRowMine = (row) => isMyEmailMatch(row['Assigned To Email'] || row.assignedToEmail) || isMyEmailMatch(row['Assigned To Secondary Email'] || row.assignedToSecondaryEmail);
-      const canToggleTaskRow = (row) => isTaskRowMine(row) || isMyEmailMatch(row['Assigned By Email']);
+      const canToggleTaskRow = (row) => isTaskRowMine(row) || isMyEmailMatch(row['Assigned By Email'] || row.assignedByEmail);
       const myOpenTaskIds = new Set(getMyOpenExecTasks().map((t) => String(t['Task ID'] || '').trim()).filter(Boolean));
       const isItemForMe = (it) => it.isGroup
         ? it.rows.some((r) => myOpenTaskIds.has(String(r['Task ID'] || '').trim()))
@@ -1544,7 +1544,7 @@
                 : 'Each crew member marks their own name complete — only you or the task creator can toggle your status.')}</p>
             <div class="space-y-1.5">
               ${doneRows.length ? `<div class="flex flex-wrap items-center gap-1.5"><span class="text-[10px] font-bold uppercase tracking-wider text-lime-300 mr-1">Done:</span>${doneRows.map((r) => {
-                const nm = escapeHtml(r['Assigned To Name'] || r['Assigned To Email'] || 'Crew');
+                const nm = escapeHtml(r['Assigned To Name'] || r.assignedToName || r['Assigned To Email'] || r.assignedToEmail || 'Crew');
                 const dt = r['Completed Date'] ? ` (${escapeHtml(String(r['Completed Date']).slice(5))})` : '';
                 const mine = isTaskRowMine(r);
                 return canToggleTaskRow(r)
@@ -1552,7 +1552,7 @@
                   : `<span class="px-2 py-0.5 text-[11px] font-semibold bg-lime-500/10 border border-lime-400/25 text-lime-300/80 cursor-default" title="Only ${nm} or the task creator can change this">✓ ${nm}${dt}</span>`;
               }).join('')}</div>` : ''}
               ${openRows.length ? `<div class="flex flex-wrap items-center gap-1.5"><span class="text-[10px] font-bold uppercase tracking-wider text-red-300 mr-1">Still Waiting:</span>${openRows.map((r) => {
-                const nm = escapeHtml(r['Assigned To Name'] || r['Assigned To Email'] || 'Crew');
+                const nm = escapeHtml(r['Assigned To Name'] || r.assignedToName || r['Assigned To Email'] || r.assignedToEmail || 'Crew');
                 const mine = isTaskRowMine(r);
                 return canToggleTaskRow(r)
                   ? `<button type="button" data-task-toggle="${escapeHtml(r['Task ID'] || '')}" data-next-status="Done" class="px-2 py-0.5 text-[11px] font-semibold ${mine ? 'bg-lime-400/20 hover:bg-lime-400/35 border-lime-400 text-lime-200 ring-1 ring-lime-400/60' : 'bg-red-500/20 hover:bg-red-500/35 border-red-400/50 text-red-200'} border cursor-pointer" title="${mine ? 'Click your name to mark yourself Done' : 'Task creator: click to mark Done'}">${mine ? '👉 ' : '⏳ '}${nm}${mine ? ' (Click to complete)' : ''}</button>`
@@ -1731,7 +1731,22 @@
       if (rem) {
         const taskId = rem.dataset.taskRemind;
         rem.disabled = true;
-        const res = await postSheetAction({ action: 'remindTask', taskId });
+        const rRow = (state.tasks || []).find((r) => String(r['Task ID'] || r.taskId || '').trim() === String(taskId).trim()) || null;
+        const rSnap = rRow ? {
+          taskId: String(rRow['Task ID'] || rRow.taskId || taskId).trim(),
+          title: String(rRow['Title'] || rRow.title || '').trim(),
+          details: String(rRow['Details'] || rRow.details || '').trim(),
+          assignedToName: String(rRow['Assigned To Name'] || rRow.assignedToName || '').trim(),
+          assignedToEmail: String(rRow['Assigned To Email'] || rRow.assignedToEmail || '').trim(),
+          assignedToSecondaryEmail: String(rRow['Assigned To Secondary Email'] || rRow.assignedToSecondaryEmail || '').trim(),
+          assignedByName: String(rRow['Assigned By Name'] || rRow.assignedByName || '').trim(),
+          assignedByEmail: String(rRow['Assigned By Email'] || rRow.assignedByEmail || '').trim(),
+          dueDate: String(rRow['Due Date'] || rRow.dueDate || '').trim(),
+          eventName: String(rRow['Event Name'] || rRow.eventName || '').trim(),
+          groupId: String(rRow['Group ID'] || rRow.groupId || '').trim(),
+          status: String(rRow['Status'] || rRow.status || 'Open').trim() || 'Open'
+        } : undefined;
+        const res = await postSheetAction(rSnap ? { action: 'remindTask', taskId, task: rSnap } : { action: 'remindTask', taskId });
         rem.disabled = false;
         if (res && res.status === 'ok') {
           showToast('Reminder emailed!');
@@ -1742,7 +1757,7 @@
       if (copyG) {
         const groupId = copyG.dataset.taskCopyGroup;
         const openRowsG = (state.tasks || []).filter((r) => String(r['Group ID'] || '').trim() === groupId && !/done|complete|closed/i.test(String(r['Status'] || '')));
-        const names = openRowsG.map((r) => String(r['Assigned To Name'] || r['Assigned To Email'] || '').trim()).filter(Boolean);
+        const names = openRowsG.map((r) => String(r['Assigned To Name'] || r.assignedToName || r['Assigned To Email'] || r.assignedToEmail || '').trim()).filter(Boolean);
         if (typeof window.magbCopyUnanswered === 'function') window.magbCopyUnanswered(names, 'work order');
         return;
       }
@@ -2096,7 +2111,7 @@
     });
 
   
-    // === v2.2.129 EDIT EXISTING TASKS (verbatim text editing + camelCase recovery + full assignee management) ===
+    // === v2.2.130 EDIT EXISTING TASKS (verbatim text editing + camelCase recovery + full assignee management) ===
     let editTaskCtx = null;
     function getTaskField(t, titleKey, camelKey) {
       if (!t || typeof t !== 'object') return '';
@@ -2368,6 +2383,21 @@
 
       try {
         if (toUpdate.length) {
+          const updateSnapshots = toUpdate.map(({ row }) => ({
+            taskId: String(getTaskField(row, 'Task ID', 'taskId')).trim(),
+            title,
+            details,
+            assignedToName: getTaskField(row, 'Assigned To Name', 'assignedToName').trim(),
+            assignedToEmail: getTaskField(row, 'Assigned To Email', 'assignedToEmail').trim(),
+            assignedToSecondaryEmail: getTaskField(row, 'Assigned To Secondary Email', 'assignedToSecondaryEmail').trim(),
+            assignedByName: assignerName,
+            assignedByEmail: assignerEmail,
+            dueDate,
+            eventName,
+            status: getTaskField(row, 'Status', 'status').trim() || 'Open',
+            groupId: resolvedGrp,
+            attachmentsJson: typeof row['Attachments JSON'] === 'string' && row['Attachments JSON'].trim() ? row['Attachments JSON'] : attachJson
+          }));
           await postSheetAction({
             action: 'updateTaskDetails',
             taskId: targetTid,
@@ -2375,12 +2405,14 @@
             title,
             dueDate,
             eventName,
-            details
+            details,
+            tasks: updateSnapshots
           });
           if (emailNow) {
-            for (const { row } of toUpdate) {
-              const tid = String(getTaskField(row, 'Task ID', 'taskId')).trim();
-              if (tid) postSheetAction({ action: 'remindTask', taskId: tid }).catch(() => {});
+            for (const snap of updateSnapshots) {
+              if (snap.taskId) {
+                postSheetAction({ action: 'remindTask', taskId: snap.taskId, task: snap }).catch(() => {});
+              }
             }
           }
         }
