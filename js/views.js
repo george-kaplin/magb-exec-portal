@@ -29,6 +29,19 @@
       const items = parsePipelineSteps(rawStr, defaults);
       return { done: items.filter((x) => x.done).length, total: items.length };
     }
+    function formatNextCommsStep(items) {
+      const list = Array.isArray(items) && items.length
+        ? items
+        : (getPipelineDefaults('event') || []).map((label) => ({ label, done: false }));
+      if (!list.length) return { complete: true, text: '✓ Closeout complete', shortTitle: 'All steps complete' };
+      const firstOpenIdx = list.findIndex((x) => !x || !x.done);
+      if (firstOpenIdx === -1) {
+        return { complete: true, text: '✓ Closeout complete', shortTitle: 'All steps checked off — tap to view Communications' };
+      }
+      const lbl = String((list[firstOpenIdx] && list[firstOpenIdx].label) || '').trim() || `Step ${firstOpenIdx + 1}`;
+      const text = `Next (${firstOpenIdx + 1}/${list.length}): ${lbl}`;
+      return { complete: false, text, shortTitle: `${text} — tap to open Communications` };
+    }
 
     let intakeFilter = 'all';
     function getWishListReminderInfo(r) {
@@ -907,6 +920,11 @@
                 ${moneyPills}
               </div>` : ''}
 
+              ${(() => {
+                const nxt = formatNextCommsStep(commsItems);
+                return `<button type="button" data-action="open-comms-next" data-comms-next title="${escapeHtml(nxt.shortTitle)}" class="block w-full text-left truncate text-[11px] leading-tight cursor-pointer transition-colors ${nxt.complete ? 'text-lime-400/90 hover:text-lime-300 font-semibold' : 'text-slate-400 hover:text-sky-300'}">${escapeHtml(nxt.text)}</button>`;
+              })()}
+
               <div class="grid grid-cols-4 gap-1">
                 <button type="button" data-sec-pill="info" class="px-1.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-950/80 hover:bg-slate-800 text-sky-300 border border-slate-700/80 text-center leading-tight">Info</button>
                 <button type="button" data-sec-pill="comms" class="px-1.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-950/80 hover:bg-slate-800 text-lime-300 border border-slate-700/80 text-center leading-tight">Comms <span data-comms-count>${cp.done}/${cp.total}</span></button>
@@ -1035,6 +1053,17 @@
         card.querySelectorAll('[data-action="comms-evt"]').forEach((commsBtn) => {
           commsBtn.addEventListener('click', () => openPipelineModal('event', state.events.indexOf(evt)));
         });
+        const nextBtn = card.querySelector('[data-action="open-comms-next"]');
+        if (nextBtn) {
+          nextBtn.addEventListener('click', () => {
+            const commsPill = card.querySelector('[data-sec-pill="comms"]');
+            const commsPanel = card.querySelector('[data-sec-panel="comms"]');
+            if (commsPill && commsPanel) {
+              if (commsPanel.classList.contains('hidden')) commsPill.click();
+              commsPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+          });
+        }
         card.querySelectorAll('[data-comms-chk]').forEach((chkEl) => {
           chkEl.addEventListener('change', (e) => {
             const stepIdx = Number(e.target.dataset.commsChk);
@@ -1080,6 +1109,17 @@
             if (cntEl) cntEl.textContent = `${doneCnt}/${totCnt}`;
             const sumEl = card.querySelector('[data-comms-summary]');
             if (sumEl) sumEl.textContent = `Communications (${doneCnt}/${totCnt} complete)`;
+            const nxtEl = card.querySelector('[data-comms-next]');
+            if (nxtEl) {
+              const nxt = formatNextCommsStep(items);
+              nxtEl.textContent = nxt.text;
+              nxtEl.title = nxt.shortTitle;
+              nxtEl.classList.toggle('text-lime-400/90', nxt.complete);
+              nxtEl.classList.toggle('hover:text-lime-300', nxt.complete);
+              nxtEl.classList.toggle('font-semibold', nxt.complete);
+              nxtEl.classList.toggle('text-slate-400', !nxt.complete);
+              nxtEl.classList.toggle('hover:text-sky-300', !nxt.complete);
+            }
             updatePipelineBadges();
             renderIntake();
           });

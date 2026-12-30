@@ -9,16 +9,16 @@
   <meta name="apple-mobile-web-app-title" content="MAGB Exec" />
   <meta name="theme-color" content="#090d16" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="icon" type="image/png" href="./icons/exec-icon-512.png?v=2.2.141" />
-  <link rel="apple-touch-icon" href="./icons/exec-icon-512.png?v=2.2.141" />
+  <link rel="icon" type="image/png" href="./icons/exec-icon-512.png?v=2.2.142" />
+  <link rel="apple-touch-icon" href="./icons/exec-icon-512.png?v=2.2.142" />
   <title>Massachusetts Ghostbusters — Executive Portal</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Cinzel:wght@900&family=IBM+Plex+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Bungee&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=2.2.141" />
-  <link rel="stylesheet" href="./styles-v2.css?v=2.2.141" />
+  <link rel="stylesheet" href="./styles.css?v=2.2.142" />
+  <link rel="stylesheet" href="./styles-v2.css?v=2.2.142" />
   <!-- Firebase Firestore (Firestore + FCM Push Bridge v2.0.0) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -874,7 +874,7 @@
     </div>
   </div>
 
-  <!-- Styled In-App Confirmation Modal (v2.2.141 — replaces native browser dialogs) -->
+  <!-- Styled In-App Confirmation Modal (v2.2.142 — replaces native browser dialogs) -->
   <div id="magb-confirm-modal" class="hidden fixed inset-0 z-[95] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="magb-confirm-title">
     <div id="magb-confirm-card" class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl">
       <div>
@@ -888,7 +888,7 @@
     </div>
   </div>
 
-  <!-- Styled In-App Prompt Modal (v2.2.141 — replaces native window.prompt) -->
+  <!-- Styled In-App Prompt Modal (v2.2.142 — replaces native window.prompt) -->
   <div id="magb-prompt-modal" class="hidden fixed inset-0 z-[96] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="magb-prompt-title">
     <div id="magb-prompt-card" class="bg-slate-900 border border-sky-400/50 rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl">
       <div>
@@ -1249,7 +1249,7 @@
       <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-2">
         <div>
           <h3 class="text-base font-bold text-white">MAGB Executive Portal — Quick Manual</h3>
-          <p class="text-xs text-slate-400"><strong>v2.2.141</strong> (Backend <code>Code_Exec.gs v2.2.127</code>) • Quick Start checklists + exact tile map.</p>
+          <p class="text-xs text-slate-400"><strong>v2.2.142</strong> (Backend <code>Code_Exec.gs v2.2.127</code>) • Role playbooks + exact tile map.</p>
         </div>
         <button id="btn-close-guide" type="button" class="text-slate-400 hover:text-white text-sm px-2 py-1">✕</button>
       </div>
@@ -1259,56 +1259,188 @@
           <p><strong>iPhone (Safari):</strong> Share → Add to Home Screen (keep <em>Open as Web App</em> ON). <strong>Android (Chrome):</strong> ⋮ → Install app. When a new version drops, tap the <strong>↻ Update ready — tap to refresh</strong> pill (no forced mid-boot reloads).</p>
         </div>
 
-        <p class="text-[11px] font-bold uppercase tracking-wider text-lime-300 pt-1">Part 1 — Quick Start Checklists</p>
+        <p class="text-[11px] font-bold uppercase tracking-wider text-lime-300 pt-1">Part 1 — Step-by-Step Job Playbooks (By Role / Department)</p>
 
-        <details open class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-          <summary class="font-bold text-white cursor-pointer">1. Onboarding a New Event</summary>
-          <ol class="mt-2 space-y-1 text-[11px] text-slate-300 list-decimal pl-5">
-            <li>Open <strong>Events → Event Intake &amp; Leads</strong> (Hire Us form submissions land here automatically, or paste an email/DM).</li>
-            <li>Review mission fit, date conflicts, and compensation/fundraising details.</li>
-            <li>Click <strong>Promote to Event</strong> — defaults to <strong>Tentative</strong> with <strong>Gauge Interest: No</strong> and switches the year filter.</li>
-            <li>Fill in <strong>Street Address</strong>, <strong>City</strong>, <strong>State</strong>, and <strong>Crew Needed</strong>, then click <strong>Save</strong>.</li>
-          </ol>
+        <details open class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2">
+          <summary class="font-bold text-white cursor-pointer">1. Events Team — End-to-End Event Playbook (Steps A–G)</summary>
+          <div class="pt-1 space-y-2.5 text-[11px] text-slate-300">
+            <div>
+              <p class="font-bold text-lime-300">Step A: Receiving &amp; Logging the Request</p>
+              <ol class="list-decimal pl-5 space-y-0.5 mt-1">
+                <li>Tap <strong>Events → Event Intake &amp; Leads</strong>. Hire Us Google Form inquiries land here automatically as <em>New Request</em> cards.</li>
+                <li>For an email or DM inquiry, tap <strong>+ New Request</strong> (or <strong>+ Wish List Idea</strong>) and paste the message into AI Intake to auto-fill fields (includes timeout + local fallback).</li>
+                <li>Check the <em>Event Intake SOP</em> rules with the Board: date conflicts, Ghostbusters territory overlap, mission fit, pay/donation expectations, fundraising rules, and gear/booth needs.</li>
+              </ol>
+            </div>
+            <div>
+              <p class="font-bold text-lime-300">Step B: Promoting to an Official Event (Tentative)</p>
+              <ol class="list-decimal pl-5 space-y-0.5 mt-1">
+                <li>Tap <strong>Promote to Official Event</strong> on the lead card. It starts as <strong>Tentative</strong> with <strong>Gauge Interest: No</strong>, copies all details verbatim, and switches the year filter automatically.</li>
+                <li>Fill in <strong>Street Address</strong>, <strong>City</strong>, <strong>State</strong>, <strong>Crew Needed</strong>, <strong>Lead Coordinator</strong>, and <strong>Co-Coordinator</strong>, then tap <strong>Save</strong> (shows cleanly as <em>Venue • City, State</em>).</li>
+                <li>Promoted by mistake? Tap <strong>Demote to Request</strong> (asks confirmation first).</li>
+              </ol>
+            </div>
+            <div>
+              <p class="font-bold text-lime-300">Step C: Gauging Interest / Crew Check</p>
+              <ol class="list-decimal pl-5 space-y-0.5 mt-1">
+                <li>Open <strong>Events → Troop Calendar &amp; Details</strong>, edit the event, and check <strong>Gauge Interest / Push to Crew</strong> (<em>Yes</em>).</li>
+                <li>Keep Status as <strong>Tentative</strong> while unconfirmed, or switch to <strong>Booked</strong> once official. Post in <strong>Dispatch → Announcements</strong> if desired (no automated emails are sent).</li>
+                <li>Check <strong>RSVP</strong>: <strong>Red border = needs crew • Green border = fully staffed</strong> (guests count).</li>
+                <li><strong>Copy Unanswered</strong> copies the list of members who haven’t voted yet to your clipboard — it does <strong>NOT</strong> email, text, or alert them; paste it into Discord, text, or email yourself.</li>
+              </ol>
+            </div>
+            <div>
+              <p class="font-bold text-lime-300">Step D: Working the 10-Step Communications Checklist</p>
+              <p class="mt-0.5 text-amber-200/90"><strong>Important:</strong> Check off each step as you finish it so the rest of the Board can see exact event progress at a glance — this is the single place everyone checks status. Every event card also shows a thin clickable <strong>Next:</strong> line right above the <em>Info / Comms / RSVP / Sets</em> row pointing to the first unchecked step (or <em>✓ Closeout complete</em> when all 10 are checked).</p>
+              <ol class="list-decimal pl-5 space-y-0.5 mt-1">
+                <li>Initial request received &amp; organizer contact logged</li>
+                <li>Replied for more details (fee, charity, gear)</li>
+                <li>Member availability checked</li>
+                <li>Event Lead &amp; Backup Board Member assigned</li>
+                <li>Contract drafted &amp; sent</li>
+                <li>Signed contract received</li>
+                <li>Invoice sent (if applicable)</li>
+                <li>Payment / deposit received</li>
+                <li>Confirmation email sent &amp; Drive/Discord/Zeffy set up</li>
+                <li>Post-event closeout (photos, receipts &amp; final financials)</li>
+              </ol>
+            </div>
+            <div>
+              <p class="font-bold text-lime-300">Step E: Assigning Sets/Props &amp; Checking Storage</p>
+              <ol class="list-decimal pl-5 space-y-0.5 mt-1">
+                <li>Open the <strong>Sets Checklist</strong> drawer on the event card to assign MAGB-owned gear.</li>
+                <li>Check <strong>Workshop → Sets &amp; Props</strong> for <em>Operational Condition</em>, <em>Primary Handler</em>, and <em>Storage Location</em>.</li>
+                <li>Check <strong>Workshop → Storage Locations</strong> to coordinate pickup.</li>
+              </ol>
+            </div>
+            <div>
+              <p class="font-bold text-lime-300">Step F: Locking In (Booked, Contract &amp; Invoice)</p>
+              <ol class="list-decimal pl-5 space-y-0.5 mt-1">
+                <li>Change Status from <strong>Tentative</strong> to <strong>Booked</strong> once confirmed.</li>
+                <li>Under <strong>Treasury</strong>, click <strong>Generate Doc</strong> (creates the Google Doc without emailing), review it, then click <strong>Email PDF</strong>.</li>
+                <li>When paid, click <strong>Mark Paid</strong> — automatically logs an <em>Appearance Fee</em> donation and marks <em>Appearance Paid?</em>.</li>
+              </ol>
+            </div>
+            <div>
+              <p class="font-bold text-lime-300">Step G: Day-Of, Photos &amp; Post-Event Wrap-Up</p>
+              <ol class="list-decimal pl-5 space-y-0.5 mt-1">
+                <li>Track actual attendance and collect any day-of cash/donations.</li>
+                <li>Tap <strong>Photos</strong> on the event card to upload resized phone shots to Shared Drive.</li>
+                <li>Log expenses in <strong>Expenses</strong> and donations in <strong>Treasury → Donations</strong> linked to the <em>Associated Event</em>.</li>
+                <li>Read crew notes in <strong>Events → Event Feedback</strong> and check off Step 10 of the Comms Checklist.</li>
+              </ol>
+            </div>
+          </div>
+        </details>
+
+        <details class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2">
+          <summary class="font-bold text-white cursor-pointer">2. Member Onboarding &amp; Roster Team — Playbook (Steps A–E)</summary>
+          <div class="pt-1 space-y-2.5 text-[11px] text-slate-300">
+            <div>
+              <p class="font-bold text-lime-300">Step A: Reviewing Pending Recruits</p>
+              <ol class="list-decimal pl-5 space-y-0.5 mt-1">
+                <li>Open <strong>Roster → Pending Recruits</strong>. Check recruitment emails at least every <strong>3 days</strong> and reply to confirm receipt.</li>
+                <li>Delete accidental duplicate or test entries instead of approving them so no duplicate rows are created.</li>
+              </ol>
+            </div>
+            <div>
+              <p class="font-bold text-lime-300">Step B: Interview &amp; Orientation (9-Step Onboarding Modal)</p>
+              <ol class="list-decimal pl-5 space-y-0.5 mt-1">
+                <li>Application received &amp; receipt confirmed</li>
+                <li>Ongoing email follow-up (3-day check)</li>
+                <li>Google Meet interview scheduled (2+ Execs)</li>
+                <li>Interview conducted &amp; Rookie status approved</li>
+                <li>Added to Discord with Rookie role</li>
+                <li>Attended first official MAGB event (with buddy)</li>
+                <li>Executive Board review completed</li>
+                <li>$100 annual dues collected &amp; Discord role updated</li>
+                <li>Official membership patch distributed at 2nd event</li>
+              </ol>
+            </div>
+            <div>
+              <p class="font-bold text-lime-300">Step C: Approving &amp; Setting Up Their Roster Profile</p>
+              <ol class="list-decimal pl-5 space-y-0.5 mt-1">
+                <li>Click <strong>✓ Approve → Rookie</strong> on the Pending Recruit card (or <strong>✓ Approve &amp; Apply</strong> in <strong>Sign-Off</strong> for profile edits).</li>
+                <li>Open their card in <strong>Roster → Active &amp; Rookies</strong> → <strong>Edit</strong> and verify: <strong>Full Name</strong> (no middle-initial variations that break RSVP dropdowns), <strong>Operational Role</strong>, <strong>Status</strong>, <strong>Membership</strong>, <strong>Email Address</strong> (Primary), <strong>Secondary Email</strong>, Phone, Address, Discord Name, Year Joined, and Equipment &amp; Pack.</li>
+                <li>Check off <strong>Achievements &amp; Dues</strong> inside Edit: <strong>Member Patch (One-Time)</strong> (check ONLY after handed out at 2nd event), <strong>Give Back Patch (One-Time)</strong>, <strong>[Current Year] Charity Chevron</strong> (rolls over Jan 1), and <strong>Dues Paid</strong> ($100/yr due March 1; no prorating; <em>Friends &amp; Family</em> exempt; Zeffy dues emails auto-match).</li>
+              </ol>
+            </div>
+            <div>
+              <p class="font-bold text-lime-300">Step D: Getting Them Signed Into Member Hub</p>
+              <ol class="list-decimal pl-5 space-y-0.5 mt-1">
+                <li>Send them the Member Hub link and their Primary email on file (zero automated welcome emails).</li>
+                <li>Have them enter the <strong>6-digit one-time passcode (OTP)</strong> from their inbox and confirm their locked name appears in the top-right pill.</li>
+              </ol>
+            </div>
+            <div>
+              <p class="font-bold text-lime-300">Step E: Ongoing Milestone Follow-Ups</p>
+              <p class="mt-0.5">Pair Rookies with a buddy at their 1st event (convention passes not guaranteed) → Board review after 1st event → confirm $100 dues &amp; Discord role → hand out official Member Patch in person at 2nd event (left arm) and check <em>Member Patch (One-Time)</em>.</p>
+            </div>
+          </div>
         </details>
 
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-          <summary class="font-bold text-white cursor-pointer">2. Sending an Interest Check</summary>
-          <ol class="mt-2 space-y-1 text-[11px] text-slate-300 list-decimal pl-5">
-            <li>Open the event card in <strong>Events → Troop Calendar &amp; Details</strong>.</li>
-            <li>Toggle <strong>Gauge Interest: Yes</strong> (keep <strong>Tentative</strong> if unconfirmed or <strong>Booked</strong> if official).</li>
-            <li>Optionally post an announcement in <strong>Dispatch → Announcements</strong> (zero auto-email spam).</li>
-            <li>Use <strong>Copy Unanswered</strong> anytime to nudge crew who haven’t voted yet.</li>
-          </ol>
+          <summary class="font-bold text-white cursor-pointer">3. Workshop / Props &amp; Merch Team</summary>
+          <ul class="mt-2 space-y-1 text-[11px] text-slate-300 list-disc pl-4">
+            <li><strong>Workshop → Sets &amp; Props:</strong> Track <em>MAGB-owned</em> gear only (Equipment / Prop Name, Category, Primary Handler, Storage Location, Operational Condition, Notes).</li>
+            <li><strong>Workshop → Workshop Builds:</strong> Track troop projects (Priority, Status, Owner, Volunteers, Help Wanted, Due Date, Expected Cost, Allocated Budget, Funding Decision).</li>
+            <li><strong>Workshop → Storage Locations:</strong> Keep pickup locations current for coordinators.</li>
+            <li><strong>Merch → Merch Inventory &amp; Sales:</strong> Track Quantity in Stock, Unit Cost, Retail Price, Storage Location, Vendor / Store, and Reorder URL.</li>
+            <li><strong>Merch → Raffles &amp; Prize Draws / Vendors:</strong> Manage raffle items, packages/baskets, auction items, and supplier reorder info.</li>
+          </ul>
         </details>
 
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-          <summary class="font-bold text-white cursor-pointer">3. Onboarding a New Member</summary>
-          <ol class="mt-2 space-y-1 text-[11px] text-slate-300 list-decimal pl-5">
-            <li>Open <strong>Roster → Pending Recruits</strong> and review the applicant.</li>
-            <li>Click <strong>Approve</strong> once ready for Rookie or Active status.</li>
-            <li>Verify <strong>Primary / Secondary email</strong>, role, and annual dues status.</li>
-            <li>Send them the Member Hub link and Quick Start info (no automated email spam).</li>
-          </ol>
+          <summary class="font-bold text-white cursor-pointer">4. Comms / Dispatch &amp; Work Orders</summary>
+          <ul class="mt-2 space-y-1 text-[11px] text-slate-300 list-disc pl-4">
+            <li><strong>Alerted Tiles:</strong> Active tiles show a reverse yellow fill, animated rotating glow border, and top-right badge (no small top-left green dot).</li>
+            <li><strong>Announcements:</strong> Post rich-text Standard Bulletins or <em>Code Red</em> notices. Choose <em>Post in App Only</em> or <em>Post &amp; Email</em> (sends from <code>app@maghostbusters.com</code>, BCC Exec primary).</li>
+            <li><strong>Polls:</strong> Yes/No or custom write-in polls with <em>Share with Members</em> toggle. <strong>Copy Unanswered</strong> copies names to your clipboard only — it does <strong>NOT</strong> email, text, or alert them.</li>
+            <li><strong>Work Orders:</strong> Multi-person assignments consolidate into one shared card with a single chronological thread and <strong>Reply All</strong>. Zero auto-emails — Edit Task’s email toggle defaults <strong>OFF</strong>; manual reminders go to Primary + Secondary emails.</li>
+          </ul>
+        </details>
+
+        <details class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2">
+          <summary class="font-bold text-white cursor-pointer">5. Treasurer &amp; Finance Team — Playbook (Steps A–G)</summary>
+          <div class="pt-1 space-y-2.5 text-[11px] text-slate-300">
+            <div>
+              <p class="font-bold text-lime-300">Step A: Logging Cash &amp; Online Donations</p>
+              <p class="mt-0.5">Go to <strong>Treasury → Donations</strong> → tap <strong>+ Log Donation (Cash / Check or Zeffy)</strong>. Pick <strong>Cash / Check</strong> or <strong>Online / Zeffy</strong>, enter <strong>Amount ($)</strong>, <strong>Date</strong>, <strong>Type</strong> (<em>Cash, Zeffy / Online, Appearance Fee, Etsy, Check, Square / Digital, Other</em>), link <strong>Show / Event</strong> (leave blank for general/website), optional <strong>Donor / Source</strong> &amp; <strong>Notes</strong>, then tap <strong>Save Donation</strong>. For Zeffy emails, open <strong>Data &amp; Reports</strong> → tap <strong>Sync Zeffy Now</strong> (or <strong>Enable Hourly Sync</strong>).</p>
+            </div>
+            <div>
+              <p class="font-bold text-lime-300">Step B: Recording Bank Deposits &amp; Balance</p>
+              <p class="mt-0.5">Go to <strong>Treasury → Bank</strong> → tap <strong>+ Log Bank Transaction</strong>. To avoid double-counting, tap <strong>→ Donation</strong> on a deposit card to promote it instead of entering twice. Update <strong>Rockland Trust Balance</strong> by tapping <strong>Edit ▾ → Save Balance</strong>, or reconcile a PDF/CSV in <strong>Data &amp; Reports → Upload &amp; Reconcile PDF / AI → Scan Statement</strong>.</p>
+            </div>
+            <div>
+              <p class="font-bold text-lime-300">Step C: Making a Charity Disbursement</p>
+              <p class="mt-0.5">Go to <strong>Treasury → Charity</strong>. Add new charities in <strong>Saved Charities Directory → + Add Charity</strong> (including <strong>SONY Approved</strong>). Record payouts with <strong>+ Log Charity Disbursement</strong>. If a charity payout was entered as an expense by mistake, reclassify it under <strong>Treasury → Expenses</strong>.</p>
+            </div>
+            <div>
+              <p class="font-bold text-lime-300">Step D: Invoices / Contracts &amp; Marking Paid</p>
+              <p class="mt-0.5">Go to <strong>Treasury → Donations → Appearance &amp; Sponsor Invoices → + New Invoice</strong>. Click <strong>Generate Doc</strong> (review in Drive, does NOT email), then <strong>Email PDF</strong> when ready. When paid, click <strong>Mark Paid</strong> — auto-logs an <em>Appearance Fee</em> donation and marks the event Paid.</p>
+            </div>
+            <div>
+              <p class="font-bold text-lime-300">Step E: Logging &amp; Approving Expenses</p>
+              <p class="mt-0.5">Tap <strong>Expenses → + Add Expense</strong>, attach receipt photo/PDF, and tap <strong>AI Scan Receipt</strong>. Leave <strong>Needs Reimbursement</strong> unchecked for Rockland Debit / pre-approved buys (defaults to <strong>Approved</strong>). Check it only for out-of-pocket claims; Treasurers review and approve under <strong>Treasury → Expenses</strong>.</p>
+            </div>
+            <div>
+              <p class="font-bold text-lime-300">Step F: Tracking $100 Annual Membership Dues</p>
+              <p class="mt-0.5">Go to <strong>Treasury → Donations → Membership Dues</strong>. Dues are $100/yr due March 1 (no prorating; <em>Friends &amp; Family</em> exempt). Zeffy sync auto-matches paid emails; fix unmatched rows under <strong>Unlinked Zeffy Dues Payments</strong> using <strong>AI Link Members</strong> or <strong>Link &amp; Mark Paid</strong>. Log manual dues with <strong>+ Log Cash / Venmo Dues</strong>.</p>
+            </div>
+            <div>
+              <p class="font-bold text-lime-300">Step G: Year-End 501(c)(3) Reports &amp; Etsy</p>
+              <p class="mt-0.5">Go to <strong>Data &amp; Reports</strong>, pick <strong>Report Year</strong>, import Etsy files via <strong>Import Etsy / AI</strong> (or <strong>Manual Log Etsy Sale</strong>), and export <strong>Expenses &amp; Receipts Packet</strong>, <strong>Year-End 501(c)(3) Financial Summary</strong>, or <strong>AI Board Financial Summary</strong> (CSV / Print / PDF / Email).</p>
+            </div>
+          </div>
         </details>
 
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-          <summary class="font-bold text-white cursor-pointer">4. Assigning &amp; Managing a Work Order</summary>
-          <ol class="mt-2 space-y-1 text-[11px] text-slate-300 list-decimal pl-5">
-            <li>Open <strong>Dispatch → Work Orders</strong> and create a task.</li>
-            <li>Pick one or more assignees — multi-person tasks consolidate into one shared card.</li>
-            <li>Leave the optional email toggle unchecked unless you want to send an email notice now.</li>
-            <li>Track progress and answer in the shared thread using <strong>Reply All</strong>.</li>
-          </ol>
-        </details>
-
-        <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-          <summary class="font-bold text-white cursor-pointer">5. Sharing / Hiding a Doc</summary>
-          <ol class="mt-2 space-y-1 text-[11px] text-slate-300 list-decimal pl-5">
-            <li>Open the <strong>Docs</strong> tile.</li>
-            <li>Tap <strong>Share to Members</strong> or <strong>Unshare</strong> (Exec Only).</li>
-            <li>Wait for the confirmation toast — Drive sharing syncs automatically (<em>Anyone with link → View</em> vs. <em>Restricted</em>).</li>
-            <li>If a warning toast appears about Shared Drive folder inheritance (<code>Shared_Assets → Documents</code>), restrict that file directly in Drive if needed.</li>
-          </ol>
+          <summary class="font-bold text-white cursor-pointer">6. Docs, Data &amp; Settings</summary>
+          <ul class="mt-2 space-y-1 text-[11px] text-slate-300 list-disc pl-4">
+            <li><strong>Docs (Drive-Permission Auto-Sync):</strong> Toggling <strong>Share to Members</strong> vs. <strong>Unshare</strong> (Exec Only) syncs Firestore + Sheets and updates actual Google Drive sharing (<em>Anyone with link → View</em> vs. <em>Restricted</em>). Watch for a warning toast if Shared Drive folder inheritance (<code>Shared_Assets → Documents</code>) keeps link access.</li>
+            <li><strong>Ask Janine:</strong> AI helper &amp; quick drop for parsing inquiries, receipts, or notes.</li>
+            <li><strong>Settings &amp; Updates:</strong> Pick from <strong>5 skins</strong>, manage Firebase Fast Database &amp; Admin settings (Admin-only), and tap the <strong>↻ Update ready — tap to refresh</strong> pill whenever a new version drops.</li>
+          </ul>
         </details>
 
         <p class="text-[11px] font-bold uppercase tracking-wider text-sky-300 pt-2">Part 2 — App Map by Tile</p>
@@ -1316,33 +1448,33 @@
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
           <summary class="font-bold text-amber-300 cursor-pointer">FIELD OPS (3 Tiles)</summary>
           <ul class="mt-2 space-y-1.5 text-[11px] text-slate-300 list-disc pl-4">
-            <li><strong>Events</strong> — 3 sub-tabs: <em>Troop Calendar &amp; Details</em> (event cards, Comms checklist, rollups), <em>Event Intake &amp; Leads</em> (Hire Us form, Wish List, Promote to Tentative), and <em>Event Feedback</em> (post-show debriefs).</li>
-            <li><strong>RSVP</strong> — Quick Event RSVP cards showing <code>TENTATIVE</code> / <code>BOOKED</code> / <code>INTEREST CHECK</code> / <code>NEEDS X MORE</code> badges, staffing borders (<strong>Red = needs crew • Green = fully staffed</strong>), real <em>Venue • City, State</em> locations, and <strong>+ Guest</strong>.</li>
-            <li><strong>Photos</strong> — Shared Drive gallery auto-organized by <em>Year / Event</em>; browse or upload resized phone shots.</li>
+            <li><strong>Events</strong> — <em>Troop Calendar &amp; Details</em> (includes clickable <code>Next:</code> checklist line), <em>Event Intake &amp; Leads</em>, <em>Event Feedback</em>.</li>
+            <li><strong>RSVP</strong> — Quick Event RSVP cards with <code>TENTATIVE</code> / <code>BOOKED</code> / <code>INTEREST CHECK</code> / <code>NEEDS X MORE</code> badges, staffing borders, real <em>Venue • City, State</em> locations, and <strong>+ Guest</strong>.</li>
+            <li><strong>Photos</strong> — Shared Drive gallery auto-organized by <em>Year / Event</em>.</li>
           </ul>
         </details>
 
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
           <summary class="font-bold text-amber-300 cursor-pointer">FIREHOUSE (9 Tiles)</summary>
           <ul class="mt-2 space-y-1.5 text-[11px] text-slate-300 list-disc pl-4">
-            <li><strong>Dispatch</strong> — Unified banner (active tiles get a reverse yellow fill, animated rotating glow border, and top-right badge) with 3 sub-tabs: <em>Announcements</em>, <em>Polls</em>, and <em>Work Orders</em> (consolidated multi-person cards, <em>Reply All</em>).</li>
-            <li><strong>Ask Janine</strong> — AI helper &amp; quick drop for parsing inquiries, receipts, or notes.</li>
-            <li><strong>Polls</strong> — Quick jump to Crew Voting and custom write-in polls.</li>
-            <li><strong>Roster</strong> — 2 sub-tabs: <em>Active &amp; Rookies</em> (patches, chevrons, dues, onboarding steps) and <em>Pending Recruits</em> (review &amp; approve).</li>
-            <li><strong>Merch</strong> — 3 sub-tabs: <em>Merch Inventory &amp; Sales</em> (stock, Etsy sync), <em>Raffles &amp; Prize Draws</em> (items, baskets, auctions), and <em>Vendors</em>.</li>
-            <li><strong>Workshop</strong> — 3 sub-tabs: <em>Sets &amp; Props</em> (MAGB-owned gear), <em>Workshop Builds</em> (projects), and <em>Storage Locations</em>.</li>
-            <li><strong>Expenses</strong> — Submit receipts with AI receipt scan, tag to event/project, mark reimbursement needs.</li>
-            <li><strong>Docs</strong> — Tobin’s Guide &amp; SOP hub with <em>Share to Members</em> / <em>Unshare</em> Drive-permission auto-sync.</li>
-            <li><strong>Settings</strong> — Skins &amp; layout (5 themes), Firebase Fast Database controls, offline mode, and Admin tools (Admin-only).</li>
+            <li><strong>Dispatch</strong> — <em>Announcements</em>, <em>Polls</em>, and <em>Work Orders</em> (consolidated shared thread, <em>Reply All</em>).</li>
+            <li><strong>Ask Janine</strong> — AI helper &amp; quick drop.</li>
+            <li><strong>Polls</strong> — Crew Voting &amp; write-in polls.</li>
+            <li><strong>Roster</strong> — <em>Active &amp; Rookies</em> and <em>Pending Recruits</em>.</li>
+            <li><strong>Merch</strong> — <em>Merch Inventory &amp; Sales</em>, <em>Raffles &amp; Prize Draws</em>, and <em>Vendors</em>.</li>
+            <li><strong>Workshop</strong> — <em>Sets &amp; Props</em>, <em>Workshop Builds</em>, and <em>Storage Locations</em>.</li>
+            <li><strong>Expenses</strong> — Submit receipts with AI scan &amp; reimbursement flag.</li>
+            <li><strong>Docs</strong> — Tobin’s Guide &amp; SOP hub with Drive-permission auto-sync.</li>
+            <li><strong>Settings</strong> — 5 skins, Firebase Fast Database, offline mode, Admin controls.</li>
           </ul>
         </details>
 
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
           <summary class="font-bold text-amber-300 cursor-pointer">COMMAND (3 Tiles)</summary>
           <ul class="mt-2 space-y-1.5 text-[11px] text-slate-300 list-disc pl-4">
-            <li><strong>Treasury</strong> <em>(Treasurer-only)</em> — 4 sub-tabs: <em>Donations</em> (cash, Zeffy, appearance fees), <em>Bank</em> (Verified Rockland balance &amp; deposits), <em>Charity</em> (payouts &amp; directory), and <em>Expenses</em> (full audit &amp; approvals).</li>
-            <li><strong>Sign-Off</strong> — Chief approvals queue for profile updates, expenses, and sign-offs.</li>
-            <li><strong>Data &amp; Reports</strong> <em>(Treasurer-only)</em> — Imports, Year-End 501(c)(3) exports, Etsy CSV/PDF AI parsing, and app usage analytics.</li>
+            <li><strong>Treasury</strong> <em>(Treasurer-only)</em> — <em>Donations</em>, <em>Bank</em>, <em>Charity</em>, and <em>Expenses</em>.</li>
+            <li><strong>Sign-Off</strong> — Chief approvals queue.</li>
+            <li><strong>Data &amp; Reports</strong> <em>(Treasurer-only)</em> — Etsy/Bank/Zeffy importers, 501(c)(3) exports, usage analytics.</li>
           </ul>
         </details>
       </div>
@@ -1429,7 +1561,7 @@
   </div>
 
 
-  <!-- Manual Log Etsy Sale Modal (v2.2.141) -->
+  <!-- Manual Log Etsy Sale Modal (v2.2.142) -->
   <div id="manual-etsy-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4" role="dialog" aria-modal="true">
     <div class="bg-slate-900 border border-amber-400/50 rounded-xl w-full max-w-md p-4 space-y-3 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-800 pb-2">
@@ -1582,7 +1714,7 @@
 
 
 
-  <!-- Edit Existing Task Modal (v2.2.141: camelCase recovery + full assignee management) -->
+  <!-- Edit Existing Task Modal (v2.2.142: camelCase recovery + full assignee management) -->
   <div id="edit-task-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="edit-task-modal-title">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-4 shadow-2xl">
       <div class="flex items-start justify-between gap-4">
@@ -1695,12 +1827,12 @@
     </div>
   </div>
 
-  <script src="./js/core.js?v=2.2.141"></script>
-  <script src="./js/views.js?v=2.2.141"></script>
-  <script src="./js/modals-ai.js?v=2.2.141"></script>
-  <script src="./js/ops-tasks.js?v=2.2.141"></script>
-  <script src="./js/firebase.js?v=2.2.141"></script>
-  <script src="./js/switchboard-v2.js?v=2.2.141"></script>
+  <script src="./js/core.js?v=2.2.142"></script>
+  <script src="./js/views.js?v=2.2.142"></script>
+  <script src="./js/modals-ai.js?v=2.2.142"></script>
+  <script src="./js/ops-tasks.js?v=2.2.142"></script>
+  <script src="./js/firebase.js?v=2.2.142"></script>
+  <script src="./js/switchboard-v2.js?v=2.2.142"></script>
 <script>
 if ('serviceWorker' in navigator) {
   let _magbExecSwHadController = !!navigator.serviceWorker.controller;
