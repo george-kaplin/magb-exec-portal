@@ -1,9 +1,109 @@
-// === v2.2.133 MEMBER ALIAS RESOLUTION (Stephanie Smith -> Stephanie Silva) ===
+    // === v2.2.136 AI TIMEOUT & LOCAL INQUIRY FALLBACK HELPERS ===
+    async function runAiActionWithTimeout(body, timeoutMs) {
+      const limit = Number(timeoutMs) || 18000;
+      const controller = (typeof AbortController === 'function') ? new AbortController() : null;
+      let timer = null;
+      try {
+        const aiPromise = postSheetAction(body, controller ? { signal: controller.signal } : undefined);
+        const timeoutPromise = new Promise((_, reject) => {
+          timer = setTimeout(() => {
+            if (controller) { try { controller.abort(); } catch (_ae) {} }
+            const err = new Error(`AI request timed out after ${Math.round(limit / 1000)}s.`);
+            err.isTimeout = true;
+            reject(err);
+          }, limit);
+        });
+        return await Promise.race([aiPromise, timeoutPromise]);
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+
+    function extractInquiryFieldsLocal(rawText) {
+      const txt = String(rawText || '').trim();
+      if (!txt) return {};
+      const lines = txt.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      const out = {};
+
+      const emailMatch = txt.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
+      if (emailMatch) out.contactEmail = emailMatch[0];
+
+      const phoneMatch = txt.match(/(?:\+?1[\s.-]?)?(?:\(?\d{3}\)?[\s.-]*)\d{3}[\s.-]*\d{4}/);
+      if (phoneMatch) out.contactPhone = phoneMatch[0].trim();
+
+      const isoDates = txt.match(/\b(20\d{2}-\d{2}-\d{2})\b/g);
+      if (isoDates && isoDates.length) {
+        out.startDate = isoDates[0];
+        if (isoDates.length > 1) out.endDate = isoDates[1];
+      } else {
+        const slashDate = txt.match(/\b(\d{1,2})\/(\d{1,2})\/(20\d{2})\b/);
+        if (slashDate) {
+          out.startDate = `${slashDate[3]}-${slashDate[1].padStart(2, '0')}-${slashDate[2].padStart(2, '0')}`;
+        } else {
+          const monthMap = { jan:'01', january:'01', feb:'02', february:'02', mar:'03', march:'03', apr:'04', april:'04', may:'05', jun:'06', june:'06', jul:'07', july:'07', aug:'08', august:'08', sep:'09', sept:'09', september:'09', oct:'10', october:'10', nov:'11', november:'11', dec:'12', december:'12' };
+          const textDate = txt.match(/\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(20\d{2})\b/i);
+          if (textDate) {
+            const mo = monthMap[textDate[1].toLowerCase()];
+            if (mo) out.startDate = `${textDate[3]}-${mo}-${textDate[2].padStart(2, '0')}`;
+          }
+        }
+      }
+
+      const cityState = txt.match(/\b([A-Za-z][A-Za-z .'-]{1,28}),\s*(MA|NH|RI|CT|ME|VT|NY)\b/);
+      if (cityState) {
+        out.city = cityState[1].trim();
+        out.state = cityState[2].toUpperCase();
+      }
+
+      const streetLine = lines.find((l) => /^\d{1,6}\s+[A-Za-z0-9.'\s-]+\b(st|street|ave|avenue|rd|road|blvd|boulevard|dr|drive|ln|lane|way|ct|court|pl|place|pkwy|parkway|sq|square|hwy)\b/i.test(l));
+      if (streetLine) out.streetAddress = streetLine;
+
+      const specificVenueRe = /\b(commons|center|centre|hall|library|school|museum|park|theater|theatre|arena|hotel|church|plaza|bldg|building|fairgrounds|armory|pavilion|auditorium|convention)\b/i;
+      const baseVenueRe = /\b(afb|base)\b/i;
+      const venueLine = lines.find((l) => specificVenueRe.test(l) && l !== streetLine) || lines.find((l) => baseVenueRe.test(l) && l !== streetLine);
+      if (venueLine) out.venue = venueLine;
+
+      out.notes = txt.length > 600 ? txt.slice(0, 600) : txt;
+      return out;
+    }
+
+    function applyInquiryFieldsToForm(fieldsDiv, f) {
+      if (!fieldsDiv || !f) return 0;
+      let filled = 0;
+      const setF = (col, v) => {
+        if (!v) return;
+        const el = fieldsDiv.querySelector(`[data-col="${col}"]`);
+        if (!el) return;
+        if (el.tagName === 'SELECT') {
+          const opt = Array.from(el.options).find((o) => o.value.toLowerCase() === String(v).toLowerCase());
+          if (opt) { el.value = opt.value; filled++; }
+        } else {
+          el.value = v;
+          filled++;
+        }
+      };
+      setF('Event Name', f.eventName);
+      setF('Event Date Start', f.startDate);
+      setF('Event Date End', f.endDate || f.startDate);
+      setF('Venue', f.venue);
+      setF('Street Address', f.streetAddress);
+      setF('City', f.city);
+      setF('State', f.state);
+      setF('Event Type', f.eventType);
+      setF('Estimated Fee / Donation', f.estFee);
+      setF('Organizer / Contact', f.contactName);
+      setF('Contact Email', f.contactEmail);
+      setF('Contact Phone', f.contactPhone);
+      setF('Notes', f.notes);
+      return filled;
+    }
+
+// === v2.2.136 MEMBER ALIAS RESOLUTION (Stephanie Smith -> Stephanie Silva) ===
 window.MAGB_MEMBER_ALIASES = window.MAGB_MEMBER_ALIASES || [
   { names: ['stephanie smith'], emails: ['stephaniekeaysmith@gmail.com'], canonicalName: 'Stephanie Silva', canonicalMemberId: 'MEM-007' }
 ];
 
-// === v2.2.133 SAFE AUTO-MERGE OF DUPLICATE MANUAL DUES ROWS ===
+// === v2.2.136 SAFE AUTO-MERGE OF DUPLICATE MANUAL DUES ROWS ===
 window.magbExtractZeffyTxnId = function(row) {
   if (!row) return '';
   const direct = String(row['Zeffy Payment ID'] || '').trim();
@@ -404,41 +504,37 @@ window.magbResolveMemberAlias = function(name, email) {
         aiBox.querySelector('#btn-ai-parse-inquiry').addEventListener('click', async () => {
           const txt = aiBox.querySelector('#ai-inquiry-paste').value.trim();
           if (!txt) { showToast('Paste an inquiry email or DM first.', true); return; }
-          if (!syncUrl) { showToast('Connect Apps Script Sync first.', true); return; }
           const btn = aiBox.querySelector('#btn-ai-parse-inquiry');
           const orig = btn.textContent;
-          btn.disabled = true; btn.textContent = '⏳ Parsing...';
-          const res = await postSheetAction({ action: 'aiParseInquiry', text: txt });
-          btn.disabled = false; btn.textContent = orig;
-          if (!res || !res.ok || !res.fields) {
-            showToast((res && res.message) ? res.message : 'Could not parse inquiry.', true);
+          if (!syncUrl) {
+            const local = extractInquiryFieldsLocal(txt);
+            const n = applyInquiryFieldsToForm(fieldsDiv, local);
+            showToast(n ? `Apps Script not connected — filled ${n} field${n === 1 ? '' : 's'} locally.` : 'Connect Apps Script Sync first.', true);
             return;
           }
-          const f = res.fields;
-          const setF = (col, v) => {
-            if (!v) return;
-            const el = fieldsDiv.querySelector(`[data-col="${col}"]`);
-            if (!el) return;
-            if (el.tagName === 'SELECT') {
-              const m = Array.from(el.options).find((o) => o.value.toLowerCase() === String(v).toLowerCase());
-              if (m) el.value = m.value;
-            } else el.value = v;
-          };
-          setF('Event Name', f.eventName);
-          setF('Event Date Start', f.startDate);
-          setF('Event Date End', f.endDate || f.startDate);
-          setF('Venue', f.venue);
-          setF('Street Address', f.streetAddress);
-          setF('City', f.city);
-          setF('State', f.state);
-          setF('Event Type', f.eventType);
-          setF('Estimated Fee / Donation', f.estFee);
-          setF('Organizer / Contact', f.contactName);
-          setF('Contact Email', f.contactEmail);
-          setF('Contact Phone', f.contactPhone);
-          setF('Notes', f.notes);
-          playProtonPowerUp();
-          showToast('Form auto-filled from inquiry!');
+          btn.disabled = true; btn.textContent = '⏳ Parsing...';
+          let res = null;
+          let errMsg = '';
+          let timedOut = false;
+          try {
+            res = await runAiActionWithTimeout({ action: 'aiParseInquiry', text: txt }, 18000);
+          } catch (err) {
+            timedOut = !!(err && err.isTimeout);
+            errMsg = (err && err.message) ? err.message : 'AI parse request failed.';
+          } finally {
+            btn.disabled = false;
+            btn.textContent = orig;
+          }
+          if (res && res.ok && res.fields) {
+            applyInquiryFieldsToForm(fieldsDiv, res.fields);
+            if (typeof playProtonPowerUp === 'function') playProtonPowerUp();
+            showToast('Form auto-filled from inquiry!');
+            return;
+          }
+          const local = extractInquiryFieldsLocal(txt);
+          const n = applyInquiryFieldsToForm(fieldsDiv, local);
+          const reason = timedOut ? 'AI parser timed out (18s)' : ((res && res.message) ? res.message : (errMsg || 'AI parser unavailable'));
+          showToast(n ? `${reason} — filled ${n} field${n === 1 ? '' : 's'} locally.` : `${reason} — could not parse inquiry.`, true);
         });
       }
 
@@ -846,11 +942,18 @@ window.magbResolveMemberAlias = function(name, email) {
               const origTxt = aiScanBtn.textContent;
               aiScanBtn.disabled = true;
               aiScanBtn.textContent = '⏳ Scanning...';
-              const res = await postSheetAction({ action: 'scanReceiptWithGemini', dataUrl });
-              aiScanBtn.disabled = false;
-              aiScanBtn.textContent = origTxt;
+              let res = null;
+              let scanErr = '';
+              try {
+                res = await runAiActionWithTimeout({ action: 'scanReceiptWithGemini', dataUrl }, 25000);
+              } catch (err) {
+                scanErr = (err && err.message) ? err.message : 'Receipt scan failed.';
+              } finally {
+                aiScanBtn.disabled = false;
+                aiScanBtn.textContent = origTxt;
+              }
               if (!res || !res.ok) {
-                showToast((res && res.message) ? res.message : 'Could not scan receipt.', true);
+                showToast((res && res.message) ? res.message : (scanErr || 'Could not scan receipt.'), true);
                 return;
               }
               const setField = (col, v) => {
@@ -1717,14 +1820,28 @@ window.magbResolveMemberAlias = function(name, email) {
         const title = evt['Event Name'] || '';
         const rsvpNames = (state.rsvps || []).filter((r) => String(r['Event Name'] || '').trim().toLowerCase() === title.trim().toLowerCase() && String(r['Response'] || '').toLowerCase() === 'yes').map((r) => r['Member Name']);
         const propNames = String(evt['Checklist'] || '').split('|').map((s) => s.split(':')[0].trim()).filter(Boolean);
-        const res = await postSheetAction({ action: 'aiDraftEventPost', mode: aiOutputCtx.mode, eventObj: evt, rsvpNames, propNames });
-        setAiOutputLoader(false);
-        txtEl.value = (res && res.ok) ? res.draft : ((res && res.message) ? res.message : 'Could not generate draft.');
+        let res = null;
+        let draftErr = '';
+        try {
+          res = await runAiActionWithTimeout({ action: 'aiDraftEventPost', mode: aiOutputCtx.mode, eventObj: evt, rsvpNames, propNames }, 25000);
+        } catch (err) {
+          draftErr = (err && err.message) ? err.message : 'Could not generate draft.';
+        } finally {
+          setAiOutputLoader(false);
+        }
+        txtEl.value = (res && res.ok) ? res.draft : ((res && res.message) ? res.message : (draftErr || 'Could not generate draft.'));
       } else if (aiOutputCtx.type === 'boardSummary') {
         modeBar.classList.add('hidden');
-        const res = await postSheetAction({ action: 'aiSummarizeBoardReport', kind: aiOutputCtx.kind, itemsSummary: aiOutputCtx.itemsSummary });
-        setAiOutputLoader(false);
-        const summaryText = (res && res.ok) ? res.summary : ((res && res.message) ? res.message : 'Could not generate summary.');
+        let res = null;
+        let sumErr = '';
+        try {
+          res = await runAiActionWithTimeout({ action: 'aiSummarizeBoardReport', kind: aiOutputCtx.kind, itemsSummary: aiOutputCtx.itemsSummary }, 25000);
+        } catch (err) {
+          sumErr = (err && err.message) ? err.message : 'Could not generate summary.';
+        } finally {
+          setAiOutputLoader(false);
+        }
+        const summaryText = (res && res.ok) ? res.summary : ((res && res.message) ? res.message : (sumErr || 'Could not generate summary.'));
         txtEl.value = summaryText;
         if (res && res.ok && aiOutputCtx.autoEmailTo) {
           const target = aiOutputCtx.autoEmailTo;
@@ -2365,7 +2482,7 @@ window.magbResolveMemberAlias = function(name, email) {
       showToast(`Imported ${imported} statement transactions!`);
     });
 
-    // Smart Zeffy Dues AI Matcher (v2.2.133: instant local exact match + alias + duesId + Email Address)
+    // Smart Zeffy Dues AI Matcher (v2.2.136: instant local exact match + alias + duesId + Email Address)
     window.magbRunSmartDuesMatch = async function(opts) {
       const skipAi = !!(opts && opts.skipAi);
       const unmatchedDues = (state.dues || []).filter((d) => String(d['Match Status'] || '').toLowerCase() === 'unmatched');
@@ -3146,10 +3263,17 @@ window.magbResolveMemberAlias = function(name, email) {
       const prevTxt = btn.textContent;
       btn.disabled = true;
       btn.textContent = '✨ Parsing with Gemini...';
-      const res = await postSheetAction({ action: 'aiParseStatement', source: 'etsy', dataUrl: etsyAiDataUrl, rawText });
-      btn.disabled = false;
-      btn.textContent = prevTxt;
-      if (!res || !res.ok) { showToast((res && res.message) || 'AI Etsy parse failed.', true); return; }
+      let res = null;
+      let etsyErr = '';
+      try {
+        res = await runAiActionWithTimeout({ action: 'aiParseStatement', source: 'etsy', dataUrl: etsyAiDataUrl, rawText }, 25000);
+      } catch (err) {
+        etsyErr = (err && err.message) ? err.message : 'AI Etsy parse failed.';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = prevTxt;
+      }
+      if (!res || !res.ok) { showToast((res && res.message) || etsyErr || 'AI Etsy parse failed.', true); return; }
       const orders = (res.orders || []).map((o) => ({
         orderId: String(o.orderId || '').replace(/[^0-9]/g, ''),
         date: String(o.date || '').trim(),
@@ -4118,7 +4242,7 @@ window.magbResolveMemberAlias = function(name, email) {
     });
 
 
-    // === v2.2.133 UNIFIED BULK IMPORTERS: STATEMENT OPENER, DUPLICATE RECONCILER & MANUAL ETSY LOG ===
+    // === v2.2.136 UNIFIED BULK IMPORTERS: STATEMENT OPENER, DUPLICATE RECONCILER & MANUAL ETSY LOG ===
     window.magbOpenStatementImporter = function(source) {
       const src = source === 'zeffy' ? 'zeffy' : 'rockland';
       const sel = document.getElementById('ai-stmt-source');
@@ -4148,7 +4272,7 @@ window.magbResolveMemberAlias = function(name, email) {
       modal?.classList.remove('hidden');
     };
 
-    // === v2.2.133 RFC-4180 CSV PARSER, ZEFFY HEADER MAPPER & EVENT ROLL-UP RECONCILER ===
+    // === v2.2.136 RFC-4180 CSV PARSER, ZEFFY HEADER MAPPER & EVENT ROLL-UP RECONCILER ===
     window.magbParseCsvRfc4180 = function(text) {
       const s = String(text || '').replace(/^\uFEFF/, '');
       const rows = [];

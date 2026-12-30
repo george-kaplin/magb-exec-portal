@@ -1870,7 +1870,11 @@
       const title = String(evt['Event Name'] || 'Untitled Event').trim();
       const isInterestCheck = /tentative/i.test(String(evt['Status'] || '').trim()) && (evt['Gauge Interest'] === true || /^(yes|true|1)$/i.test(String(evt['Gauge Interest'] || '').trim()));
       const dt = typeof formatDate === 'function' ? formatDate(evt['Start Date']) : String(evt['Start Date'] || 'Date TBD');
-      const loc = [evt['Venue'], evt['City']].filter(Boolean).join(' • ') || String(evt['Location'] || 'Location TBD');
+      const _evVenue = String(evt['Venue'] || '').trim();
+      const _evCS = [String(evt['City'] || '').trim(), String(evt['State'] || '').trim()].filter(Boolean).join(', ');
+      const _evRawLoc = String(evt['Location'] || '').trim();
+      const _locSec = _evCS || _evRawLoc;
+      const loc = [_evVenue, (_locSec && _locSec.toLowerCase() !== _evVenue.toLowerCase()) ? _locSec : ''].filter(Boolean).join(' • ') || 'Location TBD';
       const needed = parseInt(String(evt['Crew Needed'] || '').trim(), 10) || 0;
       const rawEntries = (st.rsvps && st.rsvps[title]) ? st.rsvps[title] : [];
       const entries = Array.isArray(rawEntries) ? rawEntries : (rawEntries && typeof rawEntries === 'object' ? Object.keys(rawEntries).map((nm) => ({ name: nm, status: String(rawEntries[nm] || '') })) : []);
@@ -2608,7 +2612,7 @@
             </div>
           </div>
           <div class="home-footer-meta">
-            <button type="button" onclick="window.magbV2OpenWhatsNew()" style="background:rgba(132,204,22,0.12);border:1px solid rgba(132,204,22,0.38);color:#bef264;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;cursor:pointer;" title="See what's new">MAGB Executive Portal v2.2.133 • What's New</button>
+            <button type="button" onclick="window.magbV2OpenWhatsNew()" style="background:rgba(132,204,22,0.12);border:1px solid rgba(132,204,22,0.38);color:#bef264;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;cursor:pointer;" title="See what's new">MAGB Executive Portal v2.2.136 • What's New</button>
             <span style="display:inline-flex;align-items:center;gap:8px;"><span>501(c)(3) Nonprofit</span><span style="opacity:0.4;">•</span><button type="button" class="v2-bug-link" onclick="window.magbV2OpenBugModal()" title="Report a bug to the app team"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.3 3.8 1.9 3.8 4"/></svg>Report a bug</button></span>
           </div>
         </div>
@@ -3366,7 +3370,7 @@
   }
 
 
-  // === v2.2.133 ASK JANINE FINANCIAL STATEMENT / CSV IMPORT GUARDRAIL ===
+  // === v2.2.136 ASK JANINE FINANCIAL STATEMENT / CSV IMPORT GUARDRAIL ===
   window.magbGetJanineImportRedirect = function(rawText, isTreasurer, isKevin) {
     const t = String(rawText || '').trim().toLowerCase();
     if (!t) return null;
@@ -3531,7 +3535,7 @@
     }
   };
 
-  // --- Discreet Bug Report Modal (v2.2.133) ---
+  // --- Discreet Bug Report Modal (v2.2.136) ---
   window.magbV2OpenWhatsNew = () => {
     const existing = document.getElementById('magb-whats-new-modal');
     if (existing) existing.remove();
@@ -3540,7 +3544,7 @@
     wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,0.8);display:flex;align-items:center;justify-content:center;padding:16px;';
     wrap.innerHTML = `<div style="max-width:420px;width:100%;background:var(--surface,#0f172a);border:1.5px solid var(--accent,#84cc16);border-radius:14px;padding:18px;color:#f8fafc;box-shadow:0 20px 50px rgba(0,0,0,0.6);">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
-        <h3 style="margin:0;font-size:15px;font-weight:900;color:#bef264;">What's New — v2.2.133</h3>
+        <h3 style="margin:0;font-size:15px;font-weight:900;color:#bef264;">What's New — v2.2.136</h3>
         <button type="button" onclick="document.getElementById('magb-whats-new-modal')?.remove()" style="background:rgba(15,23,42,0.8);color:#cbd5e1;border:1px solid rgba(148,163,184,0.35);border-radius:6px;padding:3px 8px;font-size:12px;font-weight:800;cursor:pointer;">✕</button>
       </div>
       <ul style="margin:0 0 14px;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:12.5px;line-height:1.45;color:#e2e8f0;">
@@ -3665,7 +3669,7 @@
         action: 'reportAppBug',
         description: desc,
         appName: 'MAGB Executive Portal',
-        version: 'v2.2.133',
+        version: 'v2.2.136',
         skin: v2.skin,
         activeTile: v2.activeTile ? `${v2.activeTile} (sub ${v2.activeSubTab})` : 'Home',
         reporterName: (typeof getSignedInExecName === 'function' ? getSignedInExecName() : '') || role.email || 'Exec User',

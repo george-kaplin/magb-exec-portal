@@ -196,42 +196,55 @@
     function promoteIntakeToEvent(idx) {
       const r = state.intake[idx];
       if (!r) return;
-      const evtId = 'EVT-' + String((state.events || []).length + 1).padStart(3, '0');
+      if (!Array.isArray(state.events)) state.events = [];
+      const evtId = (typeof nextUniqueEventId === 'function')
+        ? nextUniqueEventId()
+        : ('EVT-' + String(state.events.length + 1).padStart(3, '0'));
+      const startDt = String(r['Event Date Start'] || r['Start Date'] || r['Proposed Date'] || '').trim();
+      const endDt = String(r['Event Date End'] || r['End Date'] || startDt).trim();
+      const yr = (startDt.length >= 4 && /^\d{4}/.test(startDt)) ? startDt.slice(0, 4) : CURRENT_YEAR;
+      const venueVal = String(r['Location / Venue'] || r['Venue'] || r['Location'] || '').trim();
+      const notesVal = String(r['Notes'] || r['Additional Information'] || '').trim();
       const newEvt = {
         'Event ID': evtId,
-        'Event Name': r['Event Name'] || 'New Event',
-        'Start Date': r['Event Date Start'] || r['Proposed Date'] || '',
-        'End Date': r['Event Date End'] || r['End Date'] || r['Event Date Start'] || r['Proposed Date'] || '',
-        'Status': 'Booked',
-        'Year': (((r['Event Date Start'] || r['Proposed Date'] || '').slice(0, 4)) || CURRENT_YEAR),
-        'Appearance Fee': r['Estimated Fee / Donation'] || '0',
-        'Lead Coordinator': r['Lead Coordinator'] || '',
-        'Event Type': r['Event Type'] || '',
-        'Venue': r['Location / Venue'] || '',
-        'Location': r['Location / Venue'] || '',
-        'Event Contact Name': r['Organizer / Contact'] || '',
-        'Event Contact Email': r['Contact Email'] || '',
-        'Event Contact Phone': r['Contact Phone'] || '',
-        'Notes': r['Notes'] || ''
+        'Event Name': String(r['Event Name'] || 'New Event').trim(),
+        'Start Date': startDt,
+        'End Date': endDt,
+        'Status': 'Tentative',
+        'Gauge Interest': 'No',
+        'Year': yr,
+        'Appearance Fee': String(r['Estimated Fee / Donation'] || r['Appearance Fee'] || '0').trim(),
+        'Lead Coordinator': String(r['Lead Coordinator'] || '').trim(),
+        'Event Type': String(r['Event Type'] || '').trim(),
+        'Venue': venueVal,
+        'Location': venueVal,
+        'Street Address': String(r['Street Address'] || '').trim(),
+        'City': String(r['City'] || '').trim(),
+        'State': String(r['State'] || '').trim(),
+        'Event Contact Name': String(r['Organizer / Contact'] || r['Event Contact Name'] || '').trim(),
+        'Event Contact Email': String(r['Contact Email'] || r['Event Contact Email'] || '').trim(),
+        'Event Contact Phone': String(r['Contact Phone'] || r['Event Contact Phone'] || '').trim(),
+        'Notes': notesVal,
+        'Additional Information': notesVal
       };
       state.events.push(newEvt);
       state.events.sort((a, b) => (normIsoDate(a['Start Date']) || '9999-12-31').localeCompare(normIsoDate(b['Start Date']) || '9999-12-31'));
+      const newIdx = state.events.indexOf(newEvt);
       r['Stage'] = 'Promoted';
       r['Target Event ID'] = evtId;
+      if (typeof eventYear !== 'undefined' && yr) eventYear = yr;
+      if (typeof populateYearSelect === 'function') populateYearSelect();
+      const yrSel = document.getElementById('event-year-select');
+      if (yrSel && yr) yrSel.value = yr;
       saveState();
       postSheetAction({ action: 'upsertRow', sheetName: 'Events', rowIndex: null, rowObj: newEvt }).then((res) => { if (res && res.row) { newEvt._row = res.row; saveState(); } });
       postSheetAction({ action: 'upsertRow', sheetName: 'Event Intake', rowIndex: r._row || null, rowObj: r }).then((res) => { if (res && res.row) { r._row = res.row; saveState(); } });
-      playProtonPowerUp();
-      showToast(`Promoted "${newEvt['Event Name']}" to Official Events (${evtId})!`);
+      if (typeof playProtonPowerUp === 'function') playProtonPowerUp();
+      showToast(`Promoted "${newEvt['Event Name']}" to Official Events as Tentative (${evtId})!`);
       switchEventSubTab('official');
-      requestConfirm({
-        title: 'Email Crew to RSVP?',
-        message: `Send an email notification to all Active & Rookie members about "${newEvt['Event Name']}"?`,
-        confirmLabel: '📣 Email Crew Now',
-        cancelLabel: 'Skip for Now',
-        tone: 'info',
-        onConfirm: () => notifyCrewForEvent(newEvt, true)
-      });
+      if (typeof openRecordModal === 'function' && newIdx >= 0) {
+        openRecordModal('events', newIdx);
+      }
     }
 
     async function notifyCrewForEvent(evt, skipConfirm) {
@@ -633,7 +646,7 @@
       }
     }
 
-    // === v2.2.133 SYSTEMIC POST-HYDRATION FULL RENDER (prevents empty-on-first-visit tabs) ===
+    // === v2.2.136 SYSTEMIC POST-HYDRATION FULL RENDER (prevents empty-on-first-visit tabs) ===
     function renderAllPanels() {
       const calls = [
         () => { if (typeof updatePipelineBadges === 'function') updatePipelineBadges(); },
@@ -757,9 +770,13 @@
         const title = evt['Event Name'] || 'Untitled Event';
         const addrParts = [evt['Street Address'], evt['City'], evt['State']].filter(Boolean).join(', ');
         const cityState = [evt['City'], evt['State']].filter(Boolean).join(', ');
-        const loc = [evt['Venue'], cityState || evt['Location']].filter(Boolean).join(' • ') || 'Location TBD';
-        const fullLoc = [evt['Venue'], addrParts || evt['Location']].filter(Boolean).join(', ') || 'Location TBD';
-        const mapLoc = [evt['Venue'], addrParts || evt['Location']].filter(Boolean).join(', ') || 'Massachusetts';
+        const _evVenue = String(evt['Venue'] || '').trim();
+        const _evRawLoc = String(evt['Location'] || '').trim();
+        const _locSec = cityState || _evRawLoc;
+        const _fullSec = addrParts || _evRawLoc;
+        const loc = [_evVenue, (_locSec && _locSec.toLowerCase() !== _evVenue.toLowerCase()) ? _locSec : ''].filter(Boolean).join(' • ') || 'Location TBD';
+        const fullLoc = [_evVenue, (_fullSec && _fullSec.toLowerCase() !== _evVenue.toLowerCase()) ? _fullSec : ''].filter(Boolean).join(', ') || 'Location TBD';
+        const mapLoc = fullLoc !== 'Location TBD' ? fullLoc : 'Massachusetts';
         const _rsvpMap = (state.rsvps && typeof state.rsvps === 'object') ? state.rsvps : {};
         const entries = Array.isArray(_rsvpMap[title]) ? _rsvpMap[title] : [];
         const going = entries.filter((r) => r.status === 'Yes' || r.status === 'Tentative');

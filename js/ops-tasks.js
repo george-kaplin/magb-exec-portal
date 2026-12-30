@@ -2185,7 +2185,7 @@
     });
 
   
-    // === v2.2.133 EDIT EXISTING TASKS (verbatim text editing + camelCase recovery + full assignee management) ===
+    // === v2.2.136 EDIT EXISTING TASKS (verbatim text editing + camelCase recovery + full assignee management) ===
     let editTaskCtx = null;
     function getTaskField(t, titleKey, camelKey) {
       if (!t || typeof t !== 'object') return '';
