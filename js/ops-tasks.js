@@ -1322,9 +1322,9 @@
       const myName = me ? String(me['Full Name'] || '').trim().toLowerCase() : '';
       return tasks.filter((t) => {
         if (String(t['Status'] || 'Open').trim().toLowerCase() === 'done') return false;
-        const tEmail = String(t['Assigned To Email'] || '').trim().toLowerCase();
-        const tSec = String(t['Assigned To Secondary Email'] || '').trim().toLowerCase();
-        const tName = String(t['Assigned To Name'] || '').trim().toLowerCase();
+        const tEmail = String(t['Assigned To Email'] || t.assignedToEmail || '').trim().toLowerCase();
+        const tSec = String(t['Assigned To Secondary Email'] || t.assignedToSecondaryEmail || '').trim().toLowerCase();
+        const tName = String(t['Assigned To Name'] || t.assignedToName || '').trim().toLowerCase();
         return (tEmail && tEmail === myEmail) || (tSec && tSec === myEmail) || (myName && tName && tName === myName);
       });
     }
@@ -1421,7 +1421,7 @@
         });
       }
       const isMyEmailMatch = (val) => !!myEmail && String(val || '').trim().toLowerCase() === myEmail;
-      const isTaskRowMine = (row) => isMyEmailMatch(row['Assigned To Email']) || isMyEmailMatch(row['Assigned To Secondary Email']);
+      const isTaskRowMine = (row) => isMyEmailMatch(row['Assigned To Email'] || row.assignedToEmail) || isMyEmailMatch(row['Assigned To Secondary Email'] || row.assignedToSecondaryEmail);
       const canToggleTaskRow = (row) => isTaskRowMine(row) || isMyEmailMatch(row['Assigned By Email']);
       const myOpenTaskIds = new Set(getMyOpenExecTasks().map((t) => String(t['Task ID'] || '').trim()).filter(Boolean));
       const isItemForMe = (it) => it.isGroup
@@ -1443,32 +1443,36 @@
       const renderCard = (t, isDone) => {
         const tid = String(t['Task ID'] || '').trim();
         const isMine = !isDone && myOpenTaskIds.has(tid);
-        const due = String(t['Due Date'] || '').trim();
+        const due = String(t['Due Date'] || t.dueDate || '').trim();
         const isOverdue = !isDone && due && /^\d{4}-\d{2}-\d{2}$/.test(due) && due < today;
         const borderCls = isDone
           ? 'border-slate-800 opacity-80'
           : (isOverdue
             ? 'border-red-500 bg-red-950/20' + (isMine ? ' border-l-4 border-l-lime-400 shadow-[0_0_16px_rgba(163,230,53,0.16)]' : '')
             : (isMine ? 'border-lime-400/70 border-l-4 border-l-lime-400 bg-lime-950/15 shadow-[0_0_16px_rgba(163,230,53,0.14)]' : 'border-slate-700'));
-        const evName = String(t['Event Name'] || '').trim();
+        const evName = String(t['Event Name'] || t.eventName || '').trim();
+        const tTitle = String(t['Title'] || t.title || '').trim();
+        const tDetails = String(t['Details'] || t.details || '').trim();
+        const tAssignee = String(t['Assigned To Name'] || t.assignedToName || t['Assigned To Email'] || t.assignedToEmail || '').trim();
+        const tAssigner = String(t['Assigned By Name'] || t.assignedByName || '').trim();
         const replies = parseTaskReplies(t['Replies JSON']);
-        const reminded = String(t['Last Reminded'] || '').trim();
+        const reminded = String(t['Last Reminded'] || t.lastReminded || '').trim();
         return `
           <div class="bg-slate-900 border ${borderCls} p-4 space-y-2.5">
             <div class="flex flex-wrap items-start justify-between gap-2">
               <div class="space-y-1">
                 <div class="flex flex-wrap items-center gap-2">
-                  <span class="text-sm font-bold ${isDone ? 'line-through text-slate-400' : 'text-white'}">${escapeHtml(t['Title'] || 'Untitled Task')}</span>
+                  <span class="text-sm font-bold ${isDone ? 'line-through text-slate-400' : 'text-white'}">${escapeHtml(tTitle || 'Untitled Task')}</span>
                   ${isMine ? '<span class="px-1.5 py-0.5 text-[10px] font-extrabold bg-lime-400 text-slate-950 tracking-wide">⚡ ASSIGNED TO YOU</span>' : ''}
                   ${isOverdue ? '<span class="px-1.5 py-0.5 text-[10px] font-bold bg-red-500 text-white">OVERDUE</span>' : ''}
                   ${evName ? `<span class="px-1.5 py-0.5 text-[10px] font-semibold bg-amber-400/20 border border-amber-400/40 text-amber-200">📅 ${escapeHtml(evName)}</span>` : ''}
                 </div>
                 <p class="text-xs text-slate-300">
-                  Assigned to <strong class="text-lime-300">${escapeHtml(t['Assigned To Name'] || t['Assigned To Email'] || 'Unassigned')}</strong>
-                  ${t['Assigned By Name'] ? ` • By ${escapeHtml(t['Assigned By Name'])}` : ''}
+                  Assigned to <strong class="text-lime-300">${escapeHtml(tAssignee || 'Unassigned')}</strong>
+                  ${tAssigner ? ` • By ${escapeHtml(tAssigner)}` : ''}
                   ${due ? ` • Due <strong class="${isOverdue ? 'text-red-300' : 'text-slate-100'}">${escapeHtml(due)}</strong>` : ''}
                 </p>
-                ${t['Details'] ? `<p class="text-xs text-slate-400 whitespace-pre-wrap">${escapeHtml(t['Details'])}</p>` : ''}
+                ${tDetails ? `<p class="text-xs text-slate-400 whitespace-pre-wrap">${escapeHtml(tDetails)}</p>` : ''}
                 ${renderTaskAttachmentLinks(t['Attachments JSON'])}
                 ${reminded ? `<p class="text-[11px] text-sky-300/80">Last emailed/reminded: ${escapeHtml(reminded)}</p>` : ''}
               </div>
@@ -1482,7 +1486,7 @@
               </div>
             </div>
             <div class="pt-2 border-t border-slate-800 space-y-2">
-              ${replies.length ? replies.map((r) => `<div class="text-xs bg-slate-950/70 border border-slate-800 px-2.5 py-1.5"><strong class="${r.role === 'member' ? 'text-pink-300' : 'text-sky-300'}">${escapeHtml(r.author || 'User')}</strong> <span class="text-slate-500 text-[10px]">${escapeHtml(String(r.timestamp || '').slice(0, 16).replace('T', ' '))}</span><div class="text-slate-200 mt-0.5">${escapeHtml(r.text || '')}</div></div>`).join('') : '<div class="text-[11px] text-slate-500">No replies yet.</div>'}
+              ${replies.length ? replies.map((r) => `<div class="text-xs bg-slate-950/70 border border-slate-800 px-2.5 py-1.5"><strong class="${r.role === 'member' ? 'text-pink-300' : 'text-sky-300'}">${escapeHtml(r.author || r.by || 'User')}</strong> <span class="text-slate-500 text-[10px]">${escapeHtml(String(r.timestamp || r.at || '').slice(0, 16).replace('T', ' '))}</span><div class="text-slate-200 mt-0.5">${escapeHtml(r.text || '')}</div></div>`).join('') : '<div class="text-[11px] text-slate-500">No replies yet.</div>'}
               <form class="flex gap-1.5" data-task-reply-form="${escapeHtml(tid)}">
                 <input type="text" placeholder="Reply to assignee..." class="flex-1 bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white" required />
                 <button type="submit" class="px-3 py-1.5 bg-slate-800 hover:bg-sky-500 hover:text-slate-950 border border-slate-700 text-xs font-bold text-slate-200 cursor-pointer">Reply</button>
@@ -1495,7 +1499,7 @@
         const t = g.lead;
         const gid = g.groupId;
         const isMine = !allDone && g.rows.some((r) => myOpenTaskIds.has(String(r['Task ID'] || '').trim()));
-        const due = String(t['Due Date'] || '').trim();
+        const due = String(t['Due Date'] || t.dueDate || '').trim();
         const isOverdue = !allDone && due && /^\d{4}-\d{2}-\d{2}$/.test(due) && due < today;
         const borderCls = allDone
           ? 'border-slate-800 opacity-85'
@@ -1512,7 +1516,7 @@
             <div class="flex flex-wrap items-start justify-between gap-2">
               <div class="space-y-1">
                 <div class="flex flex-wrap items-center gap-2">
-                  <span class="text-sm font-bold ${allDone ? 'line-through text-slate-400' : 'text-white'}">${escapeHtml(t['Title'] || 'Untitled Group Task')}</span>
+                  <span class="text-sm font-bold ${allDone ? 'line-through text-slate-400' : 'text-white'}">${escapeHtml(t['Title'] || t.title || 'Untitled Group Task')}</span>
                   ${isMine ? '<span class="px-1.5 py-0.5 text-[10px] font-extrabold bg-lime-400 text-slate-950 tracking-wide">⚡ ASSIGNED TO YOU</span>' : ''}
                   <span class="px-1.5 py-0.5 text-[10px] font-bold bg-sky-500/20 border border-sky-400/40 text-sky-200">👥 ${doneRows.length}/${g.rows.length} DONE</span>
                   ${isOverdue ? '<span class="px-1.5 py-0.5 text-[10px] font-bold bg-red-500 text-white">OVERDUE</span>' : ''}
@@ -1521,7 +1525,7 @@
                 <p class="text-xs text-slate-300">
                   Group task (${g.rows.length} crew)${t['Assigned By Name'] ? ` • By ${escapeHtml(t['Assigned By Name'])}` : ''}${due ? ` • Due <strong class="${isOverdue ? 'text-red-300' : 'text-slate-100'}">${escapeHtml(due)}</strong>` : ''}
                 </p>
-                ${t['Details'] ? `<p class="text-xs text-slate-400 whitespace-pre-wrap">${escapeHtml(t['Details'])}</p>` : ''}
+                ${(t['Details'] || t.details) ? `<p class="text-xs text-slate-400 whitespace-pre-wrap">${escapeHtml(t['Details'] || t.details)}</p>` : ''}
                 ${renderTaskAttachmentLinks(t['Attachments JSON'])}
                 ${reminded ? `<p class="text-[11px] text-sky-300/80">Last emailed/reminded: ${escapeHtml(reminded)}</p>` : ''}
               </div>

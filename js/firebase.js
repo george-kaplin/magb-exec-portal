@@ -338,29 +338,101 @@
         }
 
         if (act === 'addFeedback' && body.text) {
-          const fbId = String(body.feedbackId || ('FB-' + nowMs)).trim().replace(/[\/\s]+/g, '_');
+          const fbId = String(body.feedbackId || ('FBK-' + nowMs)).trim().replace(/[\/\s]+/g, '_');
+          const fbType = String(body.type || body.category || 'Comment').trim();
           await window.magbDb.collection('feedback').doc(fbId).set({
             'Feedback ID': fbId,
+            'Timestamp': now,
             'Submitted At': now,
             'Event Name': String(body.eventName || '').trim(),
-            'Author': String(body.author || body.memberName || magbFbCurrentEmail_() || 'Executive').trim(),
-            'Category': String(body.category || 'General').trim(),
+            'Type': fbType,
+            'Category': fbType,
             'Text': String(body.text || '').trim(),
+            'Author': String(body.author || body.memberName || magbFbCurrentEmail_() || 'Executive').trim(),
+            'Status': 'Open',
+            'Source': 'Executive Portal',
             '_updatedAt': now
           }, { merge: true });
           return { ok: true, col: 'feedback', docId: fbId, source: 'firestore' };
         }
 
         if (act === 'upsertTask') {
-          const tObj = body.task || body.rowObj || body;
-          const rawId = String(tObj['Task ID'] || body.taskId || ('TSK-' + nowMs)).trim();
-          const safeTid = rawId.replace(/[\/\s]+/g, '_');
-          const clean = fbCleanObject(tObj);
-          delete clean.action; delete clean.token; delete clean.idToken;
-          clean['Task ID'] = rawId;
-          clean._updatedAt = now;
-          await window.magbDb.collection('tasks').doc(safeTid).set(clean, { merge: true });
-          return { ok: true, col: 'tasks', docId: safeTid, source: 'firestore' };
+          const tObj = body.task || body.rowObj || body || {};
+          const title = String(tObj['Title'] || tObj.title || '').trim();
+          if (!title) return { ok: false, error: 'Task title is required.' };
+          const details = String(tObj['Details'] || tObj.details || '').trim();
+          const dueDate = String(tObj['Due Date'] || tObj.dueDate || '').trim();
+          const eventName = String(tObj['Event Name'] || tObj.eventName || '').trim();
+          const todayStr = now.slice(0, 10);
+          const actorEmail = String(magbFbCurrentEmail_() || '').trim().toLowerCase();
+          const assignerEmail = String(tObj['Assigned By Email'] || tObj.assignedByEmail || actorEmail).trim().toLowerCase();
+          const assignerName = String(tObj['Assigned By Name'] || tObj.assignedByName || assignerEmail || 'Executive').trim();
+          const lastReminded = (body.sendEmailNow === true) ? (todayStr + ' ' + now.slice(11, 16)) : String(tObj['Last Reminded'] || tObj.lastReminded || '').trim();
+          let attachJson = '[]';
+          if (typeof tObj['Attachments JSON'] === 'string' && tObj['Attachments JSON'].trim()) {
+            attachJson = tObj['Attachments JSON'];
+          } else if (Array.isArray(tObj.attachments) && tObj.attachments.length) {
+            const slimAtts = tObj.attachments
+              .filter((a) => a && (a.url || a.name))
+              .map((a) => ({ name: String(a.name || 'Attachment'), url: String(a.url || ''), type: String(a.type || '') }));
+            attachJson = JSON.stringify(slimAtts);
+          }
+          const rawList = (Array.isArray(tObj.assignees) && tObj.assignees.length)
+            ? tObj.assignees
+            : [{
+                name: tObj['Assigned To Name'] || tObj.assignedToName || '',
+                email: tObj['Assigned To Email'] || tObj.assignedToEmail || '',
+                secondaryEmail: tObj['Assigned To Secondary Email'] || tObj.assignedToSecondaryEmail || ''
+              }];
+          const resolved = [];
+          const seen = new Set();
+          rawList.forEach((rawA) => {
+            if (!rawA) return;
+            const aName = String(rawA.name || rawA['Assigned To Name'] || rawA.assignedToName || '').trim();
+            const aEmail = String(rawA.email || rawA['Assigned To Email'] || rawA.assignedToEmail || '').trim().toLowerCase();
+            const aSec = String(rawA.secondaryEmail || rawA['Assigned To Secondary Email'] || rawA.assignedToSecondaryEmail || '').trim().toLowerCase();
+            if (!aName && !aEmail) return;
+            const dk = (aName || aEmail).toLowerCase();
+            if (seen.has(dk)) return;
+            seen.add(dk);
+            resolved.push({ name: aName, email: aEmail, sec: aSec });
+          });
+          if (!resolved.length) return { ok: false, error: 'Please select at least one assignee.' };
+          const groupId = resolved.length > 1
+            ? (String(tObj['Group ID'] || tObj.groupId || '').trim() || ('GRP-' + nowMs.toString(36).toUpperCase()))
+            : String(tObj['Group ID'] || tObj.groupId || '').trim();
+          const createdIds = [];
+          const batch = window.magbDb.batch();
+          resolved.forEach((a, idx) => {
+            const rawId = (resolved.length === 1 && String(tObj['Task ID'] || tObj.taskId || body.taskId || '').trim())
+              ? String(tObj['Task ID'] || tObj.taskId || body.taskId).trim()
+              : ('TSK-' + nowMs.toString(36).toUpperCase() + (resolved.length > 1 ? ('-' + (idx + 1)) : ''));
+            const safeTid = rawId.replace(/[\/\s]+/g, '_');
+            const docData = {
+              'Task ID': rawId,
+              'Title': title,
+              'Details': details,
+              'Assigned To Name': a.name,
+              'Assigned To Email': a.email,
+              'Assigned To Secondary Email': a.sec,
+              'Assigned By Name': assignerName,
+              'Assigned By Email': assignerEmail,
+              'Due Date': dueDate,
+              'Event Name': eventName,
+              'Status': String(tObj['Status'] || tObj.status || 'Open').trim() || 'Open',
+              'Created Date': String(tObj['Created Date'] || tObj.createdDate || todayStr).trim() || todayStr,
+              'Completed Date': String(tObj['Completed Date'] || tObj.completedDate || '').trim(),
+              'Last Reminded': lastReminded,
+              'Replies JSON': typeof tObj['Replies JSON'] === 'string' && tObj['Replies JSON'].trim() ? tObj['Replies JSON'] : '[]',
+              'Group ID': groupId,
+              'Attachments JSON': attachJson,
+              '_updatedAt': now
+            };
+            batch.set(window.magbDb.collection('tasks').doc(safeTid), docData, { merge: true });
+            createdIds.push(safeTid);
+          });
+          await batch.commit();
+          return { ok: true, col: 'tasks', docId: createdIds[0], createdIds, groupId, source: 'firestore' };
         }
 
         if (act === 'toggleTaskStatus' && body.taskId) {
@@ -383,8 +455,9 @@
               : (typeof existing['Replies JSON'] === 'string' && existing['Replies JSON'].trim() ? JSON.parse(existing['Replies JSON']) : []);
           } catch (_e) { replies = []; }
           replies.push({
-            at: now,
-            by: String(body.author || body.by || magbFbCurrentEmail_() || 'Executive').trim(),
+            author: String(body.author || body.by || magbFbCurrentEmail_() || 'Executive').trim(),
+            role: String(body.role || 'exec').trim(),
+            timestamp: now,
             text: String(body.text || '').trim()
           });
           await tRef.set({
@@ -397,8 +470,21 @@
 
         if (act === 'updateTaskDetails' && body.taskId) {
           const safeTid = String(body.taskId).trim().replace(/[\/\s]+/g, '_');
-          const patch = fbCleanObject(body.updates || body.rowObj || body);
-          delete patch.action; delete patch.token; delete patch.idToken;
+          const rawPatch = fbCleanObject(body.updates || body.rowObj || body);
+          delete rawPatch.action; delete rawPatch.token; delete rawPatch.idToken;
+          const TASK_KEY_MAP = {
+            title: 'Title', details: 'Details', assignedToName: 'Assigned To Name',
+            assignedToEmail: 'Assigned To Email', assignedToSecondaryEmail: 'Assigned To Secondary Email',
+            assignedByName: 'Assigned By Name', assignedByEmail: 'Assigned By Email',
+            dueDate: 'Due Date', eventName: 'Event Name', status: 'Status',
+            createdDate: 'Created Date', completedDate: 'Completed Date',
+            lastReminded: 'Last Reminded', repliesJson: 'Replies JSON',
+            groupId: 'Group ID', attachmentsJson: 'Attachments JSON', taskId: 'Task ID'
+          };
+          const patch = {};
+          Object.entries(rawPatch).forEach(([k, v]) => {
+            patch[TASK_KEY_MAP[k] || k] = v;
+          });
           patch._updatedAt = now;
           await window.magbDb.collection('tasks').doc(safeTid).set(patch, { merge: true });
           return { ok: true, col: 'tasks', docId: safeTid, source: 'firestore' };
@@ -473,8 +559,9 @@
         }
 
         if (act === 'savePipelineTemplate' && Array.isArray(body.steps)) {
+          const cleanSteps = body.steps.filter((x) => x !== undefined && typeof x !== 'function');
           await window.magbDb.collection('meta').doc('appConfig').set({
-            pipelineTemplate: fbCleanObject(body.steps),
+            pipelineTemplate: cleanSteps,
             _updatedAt: now,
             updatedAt: now
           }, { merge: true });
@@ -482,8 +569,9 @@
         }
 
         if (act === 'saveProjectOrder' && Array.isArray(body.order)) {
+          const cleanOrder = body.order.filter((x) => x !== undefined && typeof x !== 'function');
           await window.magbDb.collection('meta').doc('appConfig').set({
-            projectOrder: fbCleanObject(body.order),
+            projectOrder: cleanOrder,
             _updatedAt: now,
             updatedAt: now
           }, { merge: true });
@@ -604,8 +692,19 @@
       } else if (body.action === 'updateTaskDetails' && body.taskId) {
         const safeTid = String(body.taskId).trim().replace(/[\/\s]+/g, '_');
         if (safeTid) {
-          const patch = fbCleanObject(body.updates || body.rowObj || body);
-          delete patch.action; delete patch.token; delete patch.idToken;
+          const rawPatch = fbCleanObject(body.updates || body.rowObj || body);
+          delete rawPatch.action; delete rawPatch.token; delete rawPatch.idToken;
+          const TASK_KEY_MAP = {
+            title: 'Title', details: 'Details', assignedToName: 'Assigned To Name',
+            assignedToEmail: 'Assigned To Email', assignedToSecondaryEmail: 'Assigned To Secondary Email',
+            assignedByName: 'Assigned By Name', assignedByEmail: 'Assigned By Email',
+            dueDate: 'Due Date', eventName: 'Event Name', status: 'Status',
+            createdDate: 'Created Date', completedDate: 'Completed Date',
+            lastReminded: 'Last Reminded', repliesJson: 'Replies JSON',
+            groupId: 'Group ID', attachmentsJson: 'Attachments JSON', taskId: 'Task ID'
+          };
+          const patch = {};
+          Object.entries(rawPatch).forEach(([k, v]) => { patch[TASK_KEY_MAP[k] || k] = v; });
           patch._updatedAt = now;
           window.magbDb.collection('tasks').doc(safeTid).set(patch, { merge: true }).catch((e) => magbReportFbWriteFailure('tasks', safeTid, e));
         }
@@ -730,7 +829,7 @@
       return 'Firestore: Signed in — ready to sync';
     };
 
-    // === v2.2.126 FIRESTORE-FIRST AUTO-LOADER WITH FEEDBACK & SHEET FALLBACK ===
+    // === v2.2.128 FIRESTORE-FIRST AUTO-LOADER WITH FEEDBACK & SHEET FALLBACK ===
     window.magbLoadFromFirestore = async function magbLoadFromFirestore(opts = {}) {
       window.__magbExecFbHydrating = true;
       const silent = !!opts.silent;
