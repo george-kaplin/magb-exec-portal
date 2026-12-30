@@ -2096,29 +2096,101 @@
     });
 
   
-    // === v1.7.69 EDIT EXISTING TASKS ===
+    // === v2.2.129 EDIT EXISTING TASKS (verbatim text editing + camelCase recovery + full assignee management) ===
     let editTaskCtx = null;
+    function getTaskField(t, titleKey, camelKey) {
+      if (!t || typeof t !== 'object') return '';
+      const v1 = t[titleKey];
+      if (v1 !== undefined && v1 !== null && String(v1).trim() !== '') return String(v1);
+      const v2 = t[camelKey];
+      if (v2 !== undefined && v2 !== null && String(v2).trim() !== '') return String(v2);
+      return '';
+    }
+    function updateEditTaskAssigneeCount() {
+      const cntEl = document.getElementById('edit-task-assignee-count');
+      if (!cntEl) return;
+      const checked = document.querySelectorAll('#edit-task-assignees-list input[type="checkbox"]:checked').length;
+      cntEl.textContent = `${checked} selected`;
+    }
+    function getEditTaskRoster() {
+      const active = (state.members || []).filter((m) => {
+        const st = String(m['Status'] || 'Active').trim().toLowerCase();
+        const mem = String(m['Membership'] || '').trim().toLowerCase();
+        return st === 'active' && (mem === 'executive' || mem === 'member');
+      });
+      return active.sort((a, b) => {
+        const ae = String(a['Membership'] || '').trim().toLowerCase() === 'executive' ? 0 : 1;
+        const be = String(b['Membership'] || '').trim().toLowerCase() === 'executive' ? 0 : 1;
+        if (ae !== be) return ae - be;
+        return String(a['Full Name'] || '').localeCompare(String(b['Full Name'] || ''));
+      });
+    }
     function openEditTaskModal(ctx) {
       editTaskCtx = ctx;
       const t = ctx.lead || {};
+      const rows = Array.isArray(ctx.rows) && ctx.rows.length ? ctx.rows : [t];
       const titleInp = document.getElementById('edit-task-title');
       const dueInp = document.getElementById('edit-task-due');
       const evSel = document.getElementById('edit-task-event');
       const detInp = document.getElementById('edit-task-details');
+      const emailChk = document.getElementById('edit-task-email-chk');
+      const listEl = document.getElementById('edit-task-assignees-list');
       const sub = document.getElementById('edit-task-modal-subtitle');
-      if (titleInp) titleInp.value = String(t['Title'] || '').trim();
-      if (dueInp) dueInp.value = String(t['Due Date'] || '').trim().slice(0, 10);
-      if (detInp) detInp.value = String(t['Details'] || '');
+      const tTitle = getTaskField(t, 'Title', 'title').trim();
+      const tDue = getTaskField(t, 'Due Date', 'dueDate').trim().slice(0, 10);
+      const tDetails = getTaskField(t, 'Details', 'details');
+      const tEvent = getTaskField(t, 'Event Name', 'eventName').trim();
+      const tGrp = String(ctx.groupId || getTaskField(t, 'Group ID', 'groupId')).trim();
+      if (titleInp) titleInp.value = tTitle;
+      if (dueInp) dueInp.value = tDue;
+      if (detInp) detInp.value = tDetails;
+      if (emailChk) emailChk.checked = false;
       if (evSel) {
-        const curEv = String(t['Event Name'] || '').trim();
-        const evNames = Array.from(new Set((state.events || []).map((ev) => String(ev['Event Name'] || '').trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b));
-        if (curEv && !evNames.includes(curEv)) evNames.unshift(curEv);
-        evSel.innerHTML = '<option value="">No event link</option>' + evNames.map((n) => `<option value="${escapeHtml(n)}" ${n === curEv ? 'selected' : ''}>${escapeHtml(n)}</option>`).join('');
+        const evNames = Array.from(new Set((state.events || []).map((ev) => String(ev['Event Name'] || ev.eventName || '').trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b));
+        if (tEvent && !evNames.includes(tEvent)) evNames.unshift(tEvent);
+        evSel.innerHTML = '<option value="">No event link</option>' + evNames.map((n) => `<option value="${escapeHtml(n)}" ${n === tEvent ? 'selected' : ''}>${escapeHtml(n)}</option>`).join('');
+      }
+      if (listEl) {
+        const currentNames = new Set();
+        const currentEmails = new Set();
+        rows.forEach((r) => {
+          const nm = getTaskField(r, 'Assigned To Name', 'assignedToName').trim().toLowerCase();
+          const em = getTaskField(r, 'Assigned To Email', 'assignedToEmail').trim().toLowerCase();
+          const sec = getTaskField(r, 'Assigned To Secondary Email', 'assignedToSecondaryEmail').trim().toLowerCase();
+          if (nm) currentNames.add(nm);
+          if (em) currentEmails.add(em);
+          if (sec) currentEmails.add(sec);
+        });
+        const roster = getEditTaskRoster();
+        const seenNames = new Set();
+        const items = [];
+        roster.forEach((m) => {
+          const full = String(m['Full Name'] || '').trim();
+          if (!full) return;
+          const em = String(m['Email Address'] || '').trim().toLowerCase();
+          const sec = String(m['Secondary Email'] || '').trim().toLowerCase();
+          const memType = String(m['Membership'] || '').trim();
+          const isExec = memType.toLowerCase() === 'executive';
+          const isChecked = currentNames.has(full.toLowerCase()) || (em && currentEmails.has(em)) || (sec && currentEmails.has(sec));
+          seenNames.add(full.toLowerCase());
+          items.push(`<label class="flex items-center gap-2 px-2 py-1 rounded hover:bg-slate-900 text-xs text-slate-200 cursor-pointer"><input type="checkbox" class="accent-lime-400" data-edit-assignee-name="${escapeHtml(full)}" data-edit-assignee-email="${escapeHtml(String(m['Email Address'] || '').trim())}" data-edit-assignee-sec="${escapeHtml(String(m['Secondary Email'] || '').trim())}" data-edit-assignee-exec="${isExec ? '1' : '0'}" ${isChecked ? 'checked' : ''} /><span class="truncate">${escapeHtml(full)}</span>${isExec ? '<span class="ml-auto text-[9px] font-bold text-lime-300 uppercase">Exec</span>' : ''}</label>`);
+        });
+        rows.forEach((r) => {
+          const nm = getTaskField(r, 'Assigned To Name', 'assignedToName').trim();
+          if (nm && !seenNames.has(nm.toLowerCase())) {
+            const em = getTaskField(r, 'Assigned To Email', 'assignedToEmail').trim();
+            const sec = getTaskField(r, 'Assigned To Secondary Email', 'assignedToSecondaryEmail').trim();
+            seenNames.add(nm.toLowerCase());
+            items.push(`<label class="flex items-center gap-2 px-2 py-1 rounded hover:bg-slate-900 text-xs text-slate-200 cursor-pointer"><input type="checkbox" class="accent-lime-400" data-edit-assignee-name="${escapeHtml(nm)}" data-edit-assignee-email="${escapeHtml(em)}" data-edit-assignee-sec="${escapeHtml(sec)}" data-edit-assignee-exec="0" checked /><span class="truncate">${escapeHtml(nm)}</span></label>`);
+          }
+        });
+        listEl.innerHTML = items.join('') || '<div class="text-xs text-slate-500 p-1">No active members loaded.</div>';
+        updateEditTaskAssigneeCount();
       }
       if (sub) {
-        sub.textContent = ctx.groupId
-          ? `Group task — changes update all ${ctx.rows.length} crew members while keeping everyone's completion status.`
-          : `Editing task for ${t['Assigned To Name'] || t['Assigned To Email'] || 'assignee'}.`;
+        sub.textContent = tGrp
+          ? `Group task — changes update all kept assignees (${rows.length} currently) while preserving replies & completion status.`
+          : `Editing task for ${getTaskField(t, 'Assigned To Name', 'assignedToName') || getTaskField(t, 'Assigned To Email', 'assignedToEmail') || 'assignee'}.`;
       }
       document.getElementById('edit-task-modal')?.classList.remove('hidden');
       titleInp?.focus();
@@ -2127,10 +2199,26 @@
       editTaskCtx = null;
       document.getElementById('edit-task-modal')?.classList.add('hidden');
     }
-    // Delegated listeners so Close/Cancel/Backdrop/Save ALWAYS work regardless of DOM order
     document.addEventListener('click', (e) => {
-      if (e.target && (e.target.closest('#btn-close-edit-task') || e.target.closest('#btn-cancel-edit-task') || e.target.id === 'edit-task-modal')) {
+      if (!e.target) return;
+      if (e.target.closest('#btn-close-edit-task') || e.target.closest('#btn-cancel-edit-task') || e.target.id === 'edit-task-modal') {
         closeEditTaskModal();
+        return;
+      }
+      const modeBtn = e.target.closest('[data-edit-assign-mode]');
+      if (modeBtn) {
+        const mode = modeBtn.dataset.editAssignMode;
+        document.querySelectorAll('#edit-task-assignees-list input[type="checkbox"]').forEach((cb) => {
+          if (mode === 'exec') cb.checked = cb.dataset.editAssigneeExec === '1';
+          else if (mode === 'member') cb.checked = true;
+          else if (mode === 'clear') cb.checked = false;
+        });
+        updateEditTaskAssigneeCount();
+      }
+    });
+    document.addEventListener('change', (e) => {
+      if (e.target && e.target.closest('#edit-task-assignees-list')) {
+        updateEditTaskAssigneeCount();
       }
     });
     document.addEventListener('keydown', (e) => {
@@ -2146,77 +2234,185 @@
       const dueDate = (document.getElementById('edit-task-due')?.value || '').trim();
       const eventName = (document.getElementById('edit-task-event')?.value || '').trim();
       const details = (document.getElementById('edit-task-details')?.value || '').trim();
-      const targetGrp = String(ctx.groupId || '').trim();
-      const targetTid = String(ctx.taskId || '').trim();
-      const prevTasks = (state.tasks || []).map((r) => Object.assign({}, r));
-      const matchedRows = [];
-      let updatedLocal = 0;
+      const emailNow = !!document.getElementById('edit-task-email-chk')?.checked;
+      const selectedAssignees = Array.from(document.querySelectorAll('#edit-task-assignees-list input[type="checkbox"]:checked')).map((cb) => ({
+        name: String(cb.dataset.editAssigneeName || '').trim(),
+        email: String(cb.dataset.editAssigneeEmail || '').trim().toLowerCase(),
+        secondaryEmail: String(cb.dataset.editAssigneeSec || '').trim().toLowerCase()
+      })).filter((a) => a.name || a.email);
+      if (!selectedAssignees.length) {
+        showToast('Select at least one assignee.', true);
+        return;
+      }
+      const lead = ctx.lead || {};
+      const origGrp = String(ctx.groupId || getTaskField(lead, 'Group ID', 'groupId')).trim();
+      const targetTid = String(ctx.taskId || getTaskField(lead, 'Task ID', 'taskId')).trim();
+      const existingEntries = [];
       (state.tasks || []).forEach((r, idx) => {
-        const rowTid = String(r['Task ID'] || '').trim();
-        const rowGrp = String(r['Group ID'] || '').trim();
-        const isMatch = targetGrp ? (rowGrp === targetGrp) : (targetTid && rowTid === targetTid);
-        if (isMatch) {
-          r['Title'] = title;
-          r['Due Date'] = dueDate;
-          r['Event Name'] = eventName;
-          r['Details'] = details;
-          matchedRows.push({ row: r, idx });
-          updatedLocal++;
-        }
+        const rowTid = String(getTaskField(r, 'Task ID', 'taskId')).trim();
+        const rowGrp = String(getTaskField(r, 'Group ID', 'groupId')).trim();
+        const isMatch = origGrp ? (rowGrp === origGrp) : (targetTid && rowTid === targetTid);
+        if (isMatch) existingEntries.push({ row: r, idx });
       });
-      if (!updatedLocal) {
+      if (!existingEntries.length) {
         showToast('Could not locate that task in local list.', true);
         return;
       }
-      // Instant optimistic UI update + save
+      const rowKey = (r) => {
+        const nm = getTaskField(r, 'Assigned To Name', 'assignedToName').trim().toLowerCase();
+        const em = getTaskField(r, 'Assigned To Email', 'assignedToEmail').trim().toLowerCase();
+        return nm || em;
+      };
+      const selMap = new Map();
+      selectedAssignees.forEach((a) => {
+        const k = (a.name || a.email).toLowerCase();
+        if (k) selMap.set(k, a);
+      });
+      const existingMap = new Map();
+      const toUpdate = [];
+      const toRemove = [];
+      existingEntries.forEach((entry) => {
+        const k = rowKey(entry.row);
+        const em = getTaskField(entry.row, 'Assigned To Email', 'assignedToEmail').trim().toLowerCase();
+        const matchedKey = selMap.has(k) ? k : (Array.from(selMap.keys()).find((sk) => em && selMap.get(sk).email === em) || '');
+        if (matchedKey) {
+          existingMap.set(matchedKey, entry);
+          toUpdate.push(entry);
+        } else {
+          toRemove.push(entry);
+        }
+      });
+      const toAdd = [];
+      selMap.forEach((a, k) => {
+        if (!existingMap.has(k)) toAdd.push(a);
+      });
+      if (toRemove.length > 0 && typeof confirm === 'function') {
+        const remNames = toRemove.map((e) => getTaskField(e.row, 'Assigned To Name', 'assignedToName') || getTaskField(e.row, 'Assigned To Email', 'assignedToEmail') || 'Unknown').join(', ');
+        if (!confirm(`Remove ${toRemove.length} assignee(s) (${remNames}) from this task? Their task row will be deleted while kept assignees keep their replies & status.`)) {
+          return;
+        }
+      }
+      const resolvedGrp = (toUpdate.length + toAdd.length > 1)
+        ? (origGrp || ('GRP-' + Date.now().toString(36).toUpperCase()))
+        : origGrp;
+      const nowIso = new Date().toISOString();
+      const todayStr = nowIso.slice(0, 10);
+      const prevTasks = (state.tasks || []).map((r) => Object.assign({}, r));
+
+      const fbLive = Boolean(window.magbDb && typeof window.magbFbIsLive === 'function' && window.magbFbIsLive());
+      toUpdate.forEach(({ row, idx }) => {
+        row['Title'] = title;
+        row['Due Date'] = dueDate;
+        row['Event Name'] = eventName;
+        row['Details'] = details;
+        if (resolvedGrp) row['Group ID'] = resolvedGrp;
+        if (fbLive) {
+          const docId = (typeof fbSafeDocId === 'function')
+            ? fbSafeDocId(row, 'tasks', idx)
+            : String(getTaskField(row, 'Task ID', 'taskId')).trim().replace(/[\/\s]+/g, '_');
+          if (docId) {
+            const patch = {
+              Title: title,
+              Details: details,
+              'Due Date': dueDate,
+              'Event Name': eventName,
+              _updatedAt: nowIso
+            };
+            if (resolvedGrp) patch['Group ID'] = resolvedGrp;
+            window.magbDb.collection('tasks').doc(docId).set(patch, { merge: true }).catch((fbErr) => console.warn('FB updateTaskDetails mirror:', fbErr));
+          }
+        }
+      });
+
+      if (toRemove.length) {
+        const remSet = new Set(toRemove.map((x) => x.row));
+        state.tasks = (state.tasks || []).filter((r) => !remSet.has(r));
+      }
+
+      const assignerEmail = getTaskField(lead, 'Assigned By Email', 'assignedByEmail') || (typeof getSignedInExecEmail === 'function' ? getSignedInExecEmail() : '');
+      const assignerName = getTaskField(lead, 'Assigned By Name', 'assignedByName') || assignerEmail || 'Executive';
+      const attachJson = typeof lead['Attachments JSON'] === 'string' && lead['Attachments JSON'].trim() ? lead['Attachments JSON'] : '[]';
+      const newLocalRows = toAdd.map((a, idx) => {
+        const newTid = 'TSK-' + Date.now().toString(36).toUpperCase() + '-A' + (idx + 1);
+        return {
+          'Task ID': newTid,
+          'Title': title,
+          'Details': details,
+          'Assigned To Name': a.name,
+          'Assigned To Email': a.email,
+          'Assigned To Secondary Email': a.secondaryEmail,
+          'Assigned By Name': assignerName,
+          'Assigned By Email': assignerEmail,
+          'Due Date': dueDate,
+          'Event Name': eventName,
+          'Status': 'Open',
+          'Created Date': todayStr,
+          'Completed Date': '',
+          'Last Reminded': emailNow ? (todayStr + ' ' + nowIso.slice(11, 16)) : '',
+          'Replies JSON': '[]',
+          'Group ID': resolvedGrp,
+          'Attachments JSON': attachJson
+        };
+      });
+      if (newLocalRows.length) state.tasks = (state.tasks || []).concat(newLocalRows);
+
       saveState();
       closeEditTaskModal();
       renderExecTasks();
-      // Mirror immediately to Firestore when Live Mode is ON
-      const fbLive = Boolean(window.magbDb && typeof window.magbFbIsLive === 'function' && window.magbFbIsLive());
-      if (fbLive) {
-        const nowIso = new Date().toISOString();
-        matchedRows.forEach(({ row, idx }) => {
-          const docId = (typeof fbSafeDocId === 'function')
-            ? fbSafeDocId(row, 'tasks', idx)
-            : String(row['Task ID'] || '').trim().replace(/[\/\s]+/g, '_');
-          if (!docId) return;
-          window.magbDb.collection('tasks').doc(docId).set({
-            Title: title,
-            Details: details,
-            'Due Date': dueDate,
-            'Event Name': eventName,
-            _updatedAt: nowIso
-          }, { merge: true }).catch((fbErr) => console.warn('FB updateTaskDetails mirror:', fbErr));
-        });
-      }
-      showToast(targetGrp ? `Updated group task (${updatedLocal} rows)!` : 'Task updated!');
-      // Persist to Google Sheet backup in background (no blocking 5s re-sync)
+
+      const parts = [];
+      if (toUpdate.length) parts.push(`${toUpdate.length} updated`);
+      if (toAdd.length) parts.push(`${toAdd.length} added`);
+      if (toRemove.length) parts.push(`${toRemove.length} removed`);
+      showToast(`Task saved (${parts.join(', ')})!`);
+
       try {
-        const res = await postSheetAction({
-          action: 'updateTaskDetails',
-          taskId: targetTid,
-          groupId: targetGrp,
-          title,
-          dueDate,
-          eventName,
-          details
-        });
-        if (res && (res.status === 'error' || res.ok === false)) {
-          if (!fbLive) {
-            state.tasks = prevTasks;
-            saveState();
-            renderExecTasks();
+        if (toUpdate.length) {
+          await postSheetAction({
+            action: 'updateTaskDetails',
+            taskId: targetTid,
+            groupId: resolvedGrp,
+            title,
+            dueDate,
+            eventName,
+            details
+          });
+          if (emailNow) {
+            for (const { row } of toUpdate) {
+              const tid = String(getTaskField(row, 'Task ID', 'taskId')).trim();
+              if (tid) postSheetAction({ action: 'remindTask', taskId: tid }).catch(() => {});
+            }
           }
-          showToast(res.message || res.error || 'Sheet backup could not update task.', true);
-        } else if (res && res.status !== 'ok') {
-          console.warn('updateTaskDetails Sheet response:', res);
-          if (!fbLive) {
-            showToast('Updated locally — deploy latest Code_Exec.gs to save edits to the Sheet.', true);
+        }
+        for (const nr of newLocalRows) {
+          await postSheetAction({
+            action: 'upsertTask',
+            sendEmailNow: emailNow,
+            task: {
+              taskId: nr['Task ID'],
+              groupId: resolvedGrp,
+              title,
+              details,
+              assignedToName: nr['Assigned To Name'],
+              assignedToEmail: nr['Assigned To Email'],
+              assignedToSecondaryEmail: nr['Assigned To Secondary Email'],
+              assignedByName: assignerName,
+              assignedByEmail: assignerEmail,
+              dueDate,
+              eventName,
+              attachmentsJson: attachJson
+            }
+          });
+        }
+        for (const { row } of toRemove) {
+          const tid = String(getTaskField(row, 'Task ID', 'taskId')).trim();
+          const docId = row._docId ? String(row._docId).trim() : tid;
+          if (tid || docId) {
+            await postSheetAction({ action: 'deleteTask', taskId: tid, docId });
           }
         }
       } catch (err) {
-        console.warn('updateTaskDetails error:', err);
+        console.warn('edit-task submit error:', err);
         if (!fbLive) {
           state.tasks = prevTasks;
           saveState();

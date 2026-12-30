@@ -371,6 +371,8 @@
           let attachJson = '[]';
           if (typeof tObj['Attachments JSON'] === 'string' && tObj['Attachments JSON'].trim()) {
             attachJson = tObj['Attachments JSON'];
+          } else if (typeof tObj.attachmentsJson === 'string' && tObj.attachmentsJson.trim()) {
+            attachJson = tObj.attachmentsJson;
           } else if (Array.isArray(tObj.attachments) && tObj.attachments.length) {
             const slimAtts = tObj.attachments
               .filter((a) => a && (a.url || a.name))
@@ -829,7 +831,7 @@
       return 'Firestore: Signed in — ready to sync';
     };
 
-    // === v2.2.128 FIRESTORE-FIRST AUTO-LOADER WITH FEEDBACK & SHEET FALLBACK ===
+    // === v2.2.129 FIRESTORE-FIRST AUTO-LOADER WITH FEEDBACK & SHEET FALLBACK ===
     window.magbLoadFromFirestore = async function magbLoadFromFirestore(opts = {}) {
       window.__magbExecFbHydrating = true;
       const silent = !!opts.silent;
