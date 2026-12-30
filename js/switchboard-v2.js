@@ -2608,7 +2608,7 @@
             </div>
           </div>
           <div class="home-footer-meta">
-            <button type="button" onclick="window.magbV2OpenWhatsNew()" style="background:rgba(132,204,22,0.12);border:1px solid rgba(132,204,22,0.38);color:#bef264;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;cursor:pointer;" title="See what's new">MAGB Executive Portal v2.2.131 • What's New</button>
+            <button type="button" onclick="window.magbV2OpenWhatsNew()" style="background:rgba(132,204,22,0.12);border:1px solid rgba(132,204,22,0.38);color:#bef264;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;cursor:pointer;" title="See what's new">MAGB Executive Portal v2.2.133 • What's New</button>
             <span style="display:inline-flex;align-items:center;gap:8px;"><span>501(c)(3) Nonprofit</span><span style="opacity:0.4;">•</span><button type="button" class="v2-bug-link" onclick="window.magbV2OpenBugModal()" title="Report a bug to the app team"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.3 3.8 1.9 3.8 4"/></svg>Report a bug</button></span>
           </div>
         </div>
@@ -2680,12 +2680,18 @@
         if (typeof evtSubTab !== 'undefined') evtSubTab = evSub;
         if (typeof switchTab === 'function') { try { switchTab('events'); } catch (e) { console.warn('switchTab(events):', e); } }
         if (typeof switchEventSubTab === 'function') { try { switchEventSubTab(evSub); } catch (e) { console.warn('switchEventSubTab:', e); } }
+        if (evSub === 'intake') { if (typeof renderIntake === 'function') renderIntake(); }
+        else { if (typeof renderEvents === 'function') renderEvents(); }
       } else if (tileId === 'dispatch') {
         if (subIdx === 0) {
           markExecAlertsRead();
+          if (typeof commsSubTab !== 'undefined') commsSubTab = 'announcements';
           if (typeof switchTab === 'function') switchTab('announcements');
+          if (typeof renderExecAnnouncements === 'function') renderExecAnnouncements();
         } else if (subIdx === 1) {
+          if (typeof commsSubTab !== 'undefined') commsSubTab = 'polls';
           if (typeof switchTab === 'function') switchTab('polls');
+          if (typeof renderPolls === 'function') renderPolls();
         } else {
           if (typeof commsSubTab !== 'undefined') commsSubTab = 'tasks';
           document.getElementById('panel-announcements')?.classList.add('hidden');
@@ -2697,14 +2703,31 @@
           if (typeof renderExecTasks === 'function') renderExecTasks();
         }
       } else if (tileId === 'polls') {
+        if (typeof commsSubTab !== 'undefined') commsSubTab = 'polls';
         if (typeof switchTab === 'function') switchTab('polls');
+        if (typeof renderPolls === 'function') renderPolls();
       } else if (tileId === 'roster') {
+        if (typeof memSubTab !== 'undefined' && !['all', 'executives', 'crew', 'family', 'friends', 'onboarding'].includes(memSubTab)) {
+          memSubTab = 'all';
+        }
+        const tierSel = document.getElementById('v2-member-tier-filter');
+        if (tierSel && typeof memSubTab !== 'undefined') tierSel.value = memSubTab;
         if (typeof switchTab === 'function') switchTab('members');
+        if (typeof renderMembers === 'function') renderMembers();
       } else if (tileId === 'merch') {
         const targetInv = subIdx === 2 ? 'vendors' : (subIdx === 1 ? 'raffles' : 'all');
         if (typeof invSubTab !== 'undefined') invSubTab = targetInv;
         if (typeof switchTab === 'function') { try { switchTab('inventory'); } catch (e) { console.warn('switchTab(inventory):', e); } }
         if (typeof switchInventorySubTab === 'function') { try { switchInventorySubTab(targetInv); } catch (e) { console.warn('switchInventorySubTab:', e); } }
+        if (targetInv === 'vendors') { if (typeof renderVendors === 'function') renderVendors(); }
+        else if (targetInv === 'raffles') {
+          if (typeof raffleSubTab !== 'undefined' && raffleSubTab === 'baskets' && typeof renderBaskets === 'function') renderBaskets();
+          else if (typeof raffleSubTab !== 'undefined' && raffleSubTab === 'auctions' && typeof renderAuctions === 'function') renderAuctions();
+          else if (typeof renderRaffles === 'function') renderRaffles();
+        } else {
+          if (typeof renderMerch === 'function') renderMerch();
+          if (typeof renderVendors === 'function') renderVendors();
+        }
       } else if (tileId === 'workshop') {
         const targetSp = subIdx === 2 ? 'storage' : (subIdx === 1 ? 'projects' : 'props');
         if (typeof spSubTab !== 'undefined') spSubTab = targetSp;
@@ -2714,22 +2737,31 @@
         document.getElementById('panel-storage')?.classList.toggle('hidden', targetSp !== 'storage');
         if (typeof switchTab === 'function') { try { switchTab('setsprojects'); } catch (e) { console.warn('switchTab(setsprojects):', e); } }
         if (typeof switchSetsProjectsSubTab === 'function') { try { switchSetsProjectsSubTab(targetSp); } catch (e) { console.warn('switchSetsProjectsSubTab:', e); } }
+        if (targetSp === 'props') { if (typeof renderProps === 'function') renderProps(); }
+        else if (targetSp === 'storage') { if (typeof renderStorageLocations === 'function') renderStorageLocations(); }
+        else { if (typeof renderProjects === 'function') renderProjects(); }
         // Guarantee final panel visibility matches active Workshop sub-tab even if a renderer warns
         document.getElementById('panel-props')?.classList.toggle('hidden', targetSp !== 'props');
         document.getElementById('panel-projects')?.classList.toggle('hidden', targetSp !== 'projects');
         document.getElementById('panel-storage')?.classList.toggle('hidden', targetSp !== 'storage');
       } else if (tileId === 'expenses') {
+        if (typeof finSubTab !== 'undefined') finSubTab = 'expenses';
         if (typeof switchTab === 'function') switchTab('finance');
         if (typeof switchFinanceSubTab === 'function') switchFinanceSubTab('expenses');
+        if (typeof renderExpenses === 'function') renderExpenses();
       } else if (tileId === 'treasury') {
         const targetSub = subIdx === 1 ? 'bank' : (subIdx === 2 ? 'charities' : 'donations');
         if (typeof finSubTab !== 'undefined') finSubTab = targetSub;
         if (typeof switchTab === 'function') switchTab('finance');
-        else if (typeof switchFinanceSubTab === 'function') switchFinanceSubTab(targetSub);
+        if (typeof switchFinanceSubTab === 'function') switchFinanceSubTab(targetSub);
+        if (typeof renderTreasury === 'function') renderTreasury();
       } else if (tileId === 'docs') {
         if (typeof switchTab === 'function') switchTab('docs');
+        if (typeof renderDocs === 'function') renderDocs();
       } else if (tileId === 'signoff') {
+        if (typeof commsSubTab !== 'undefined') commsSubTab = 'approvals';
         if (typeof switchTab === 'function') switchTab('approvals');
+        if (typeof renderApprovals === 'function') renderApprovals();
       }
     } catch (err) {
       console.warn('v2 routeUnderlyingLivePanel:', err);
@@ -3334,7 +3366,7 @@
   }
 
 
-  // === v2.2.131 ASK JANINE FINANCIAL STATEMENT / CSV IMPORT GUARDRAIL ===
+  // === v2.2.133 ASK JANINE FINANCIAL STATEMENT / CSV IMPORT GUARDRAIL ===
   window.magbGetJanineImportRedirect = function(rawText, isTreasurer, isKevin) {
     const t = String(rawText || '').trim().toLowerCase();
     if (!t) return null;
@@ -3499,7 +3531,7 @@
     }
   };
 
-  // --- Discreet Bug Report Modal (v2.2.131) ---
+  // --- Discreet Bug Report Modal (v2.2.133) ---
   window.magbV2OpenWhatsNew = () => {
     const existing = document.getElementById('magb-whats-new-modal');
     if (existing) existing.remove();
@@ -3508,7 +3540,7 @@
     wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,0.8);display:flex;align-items:center;justify-content:center;padding:16px;';
     wrap.innerHTML = `<div style="max-width:420px;width:100%;background:var(--surface,#0f172a);border:1.5px solid var(--accent,#84cc16);border-radius:14px;padding:18px;color:#f8fafc;box-shadow:0 20px 50px rgba(0,0,0,0.6);">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
-        <h3 style="margin:0;font-size:15px;font-weight:900;color:#bef264;">What's New — v2.2.131</h3>
+        <h3 style="margin:0;font-size:15px;font-weight:900;color:#bef264;">What's New — v2.2.133</h3>
         <button type="button" onclick="document.getElementById('magb-whats-new-modal')?.remove()" style="background:rgba(15,23,42,0.8);color:#cbd5e1;border:1px solid rgba(148,163,184,0.35);border-radius:6px;padding:3px 8px;font-size:12px;font-weight:800;cursor:pointer;">✕</button>
       </div>
       <ul style="margin:0 0 14px;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:12.5px;line-height:1.45;color:#e2e8f0;">
@@ -3633,7 +3665,7 @@
         action: 'reportAppBug',
         description: desc,
         appName: 'MAGB Executive Portal',
-        version: 'v2.2.131',
+        version: 'v2.2.133',
         skin: v2.skin,
         activeTile: v2.activeTile ? `${v2.activeTile} (sub ${v2.activeSubTab})` : 'Home',
         reporterName: (typeof getSignedInExecName === 'function' ? getSignedInExecName() : '') || role.email || 'Exec User',

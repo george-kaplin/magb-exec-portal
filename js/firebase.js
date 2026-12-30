@@ -446,28 +446,35 @@
           return { ok: true, col: 'tasks', docId: safeTid, source: 'firestore' };
         }
 
-        if (act === 'replyTask' && body.taskId && body.text) {
-          const safeTid = String(body.taskId).trim().replace(/[\/\s]+/g, '_');
-          const tRef = window.magbDb.collection('tasks').doc(safeTid);
-          const snap = await tRef.get();
-          const existing = (snap.exists && snap.data()) || {};
-          let replies = [];
-          try {
-            replies = Array.isArray(existing.Replies) ? existing.Replies.slice()
-              : (typeof existing['Replies JSON'] === 'string' && existing['Replies JSON'].trim() ? JSON.parse(existing['Replies JSON']) : []);
-          } catch (_e) { replies = []; }
-          replies.push({
+        if (act === 'replyTask' && (body.taskId || (Array.isArray(body.taskIds) && body.taskIds.length)) && body.text) {
+          const ids = (Array.isArray(body.taskIds) && body.taskIds.length ? body.taskIds : [body.taskId])
+            .map((id) => String(id || '').trim().replace(/[\/\s]+/g, '_'))
+            .filter(Boolean);
+          const repEntry = {
             author: String(body.author || body.by || magbFbCurrentEmail_() || 'Executive').trim(),
             role: String(body.role || 'exec').trim(),
             timestamp: now,
             text: String(body.text || '').trim()
-          });
-          await tRef.set({
-            'Replies JSON': JSON.stringify(replies),
-            Replies: replies,
-            _updatedAt: now
-          }, { merge: true });
-          return { ok: true, col: 'tasks', docId: safeTid, source: 'firestore' };
+          };
+          const batch = window.magbDb.batch();
+          for (const safeTid of ids) {
+            const tRef = window.magbDb.collection('tasks').doc(safeTid);
+            const snap = await tRef.get();
+            const existing = (snap.exists && snap.data()) || {};
+            let replies = [];
+            try {
+              replies = Array.isArray(existing.Replies) ? existing.Replies.slice()
+                : (typeof existing['Replies JSON'] === 'string' && existing['Replies JSON'].trim() ? JSON.parse(existing['Replies JSON']) : []);
+            } catch (_e) { replies = []; }
+            replies.push(repEntry);
+            batch.set(tRef, {
+              'Replies JSON': JSON.stringify(replies),
+              Replies: replies,
+              _updatedAt: now
+            }, { merge: true });
+          }
+          await batch.commit();
+          return { ok: true, col: 'tasks', docId: ids[0], count: ids.length, source: 'firestore' };
         }
 
         if (act === 'updateTaskDetails' && body.taskId) {
@@ -831,7 +838,7 @@
       return 'Firestore: Signed in — ready to sync';
     };
 
-    // === v2.2.131 FIRESTORE-FIRST AUTO-LOADER WITH FEEDBACK & SHEET FALLBACK ===
+    // === v2.2.133 FIRESTORE-FIRST AUTO-LOADER WITH FEEDBACK & SHEET FALLBACK ===
     window.magbLoadFromFirestore = async function magbLoadFromFirestore(opts = {}) {
       window.__magbExecFbHydrating = true;
       const silent = !!opts.silent;
@@ -914,7 +921,8 @@
         if (typeof saveState === 'function') saveState();
         if (typeof refreshDatalists === 'function') refreshDatalists();
         if (typeof populateYearSelect === 'function') populateYearSelect();
-        if (typeof render === 'function') render();
+        if (typeof renderAllPanels === 'function') renderAllPanels();
+        else if (typeof render === 'function') render();
         else if (typeof renderAll === 'function') renderAll();
         if (typeof renderExecTasks === 'function') renderExecTasks();
         if (typeof populateTaskDropdowns === 'function') populateTaskDropdowns();

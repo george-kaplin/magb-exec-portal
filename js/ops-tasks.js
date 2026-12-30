@@ -1381,23 +1381,37 @@
       const openTasks = tasks.filter((t) => String(t['Status'] || 'Open').trim().toLowerCase() !== 'done');
       const doneTasks = tasks.filter((t) => String(t['Status'] || '').trim().toLowerCase() === 'done');
 
+      const getTaskSig = (t) => {
+        const ti = String(t['Title'] || t.title || '').trim().toLowerCase().replace(/\s+/g, ' ');
+        const du = String(t['Due Date'] || t.dueDate || '').trim().slice(0, 10);
+        const de = String(t['Details'] || t.details || '').trim().toLowerCase().replace(/\s+/g, ' ').slice(0, 120);
+        return ti ? `${ti}||${du}||${de}` : '';
+      };
       const buildTaskItems = (list) => {
         const items = [];
-        const groupMap = new Map();
+        const gidMap = new Map();
+        const sigMap = new Map();
         list.forEach((t) => {
           const gid = String(t['Group ID'] || t.groupId || '').trim();
-          if (gid) {
-            if (!groupMap.has(gid)) {
-              const gObj = { isGroup: true, groupId: gid, rows: [], lead: t };
-              groupMap.set(gid, gObj);
-              items.push(gObj);
-            }
-            groupMap.get(gid).rows.push(t);
+          const sig = getTaskSig(t);
+          let bucket = (gid && gidMap.get(gid)) || (sig && sigMap.get(sig)) || null;
+          if (!bucket) {
+            bucket = { isGroup: Boolean(gid), groupId: gid || (sig ? ('SIG:' + sig) : ''), realGroupId: gid, sig, rows: [], lead: t };
+            items.push(bucket);
           } else {
-            items.push({ isGroup: false, row: t });
+            bucket.isGroup = true;
+            if (!bucket.realGroupId && gid) {
+              bucket.realGroupId = gid;
+              bucket.groupId = gid;
+            }
           }
+          bucket.rows.push(t);
+          if (gid) gidMap.set(gid, bucket);
+          if (sig) sigMap.set(sig, bucket);
         });
-        return items;
+        return items.map((b) => (b.isGroup || b.rows.length > 1)
+          ? { isGroup: true, groupId: b.realGroupId || b.groupId, rows: b.rows, lead: b.lead }
+          : { isGroup: false, row: b.rows[0] });
       };
       const allItems = buildTaskItems(tasks.slice().reverse());
       const openItemsAll = allItems.filter((it) => it.isGroup ? it.rows.some((r) => String(r['Status'] || 'Open').trim().toLowerCase() !== 'done') : String(it.row['Status'] || 'Open').trim().toLowerCase() !== 'done');
@@ -1567,6 +1581,34 @@
                   : `<span class="px-2 py-0.5 text-[11px] font-semibold bg-red-500/10 border border-red-400/25 text-red-200/65 cursor-default" title="Only ${nm} or the task creator can mark this Done">⏳ ${nm}</span>`;
               }).join('')}</div>` : ''}
             </div>
+            ${(() => {
+              const seenRep = new Set();
+              const mergedReps = [];
+              g.rows.forEach((r) => {
+                parseTaskReplies(r['Replies JSON']).forEach((rep) => {
+                  if (!rep) return;
+                  const au = String(rep.author || rep.by || 'User').trim();
+                  const ts = String(rep.timestamp || rep.at || '').trim();
+                  const tx = String(rep.text || '').trim();
+                  if (!tx) return;
+                  const rk = `${au.toLowerCase()}|${ts}|${tx.toLowerCase()}`;
+                  if (seenRep.has(rk)) return;
+                  seenRep.add(rk);
+                  mergedReps.push({ author: au, role: rep.role || 'exec', timestamp: ts, text: tx });
+                });
+              });
+              mergedReps.sort((a, b) => String(a.timestamp).localeCompare(String(b.timestamp)));
+              const grpTaskIds = g.rows.map((r) => String(r['Task ID'] || r.taskId || '').trim()).filter(Boolean);
+              const leadTid = grpTaskIds[0] || '';
+              return `
+                <div class="pt-2 border-t border-slate-800 space-y-2">
+                  ${mergedReps.length ? mergedReps.map((r) => `<div class="text-xs bg-slate-950/70 border border-slate-800 px-2.5 py-1.5"><strong class="${r.role === 'member' ? 'text-pink-300' : 'text-sky-300'}">${escapeHtml(r.author)}</strong> <span class="text-slate-500 text-[10px]">${escapeHtml(String(r.timestamp || '').slice(0, 16).replace('T', ' '))}</span><div class="text-slate-200 mt-0.5">${escapeHtml(r.text)}</div></div>`).join('') : '<div class="text-[11px] text-slate-500">No group replies yet.</div>'}
+                  <form class="flex gap-1.5" data-task-reply-form="${escapeHtml(leadTid)}" data-task-group-ids="${escapeHtml(grpTaskIds.join(','))}" data-task-group-id="${escapeHtml(String(gid || '').startsWith('SIG:') ? '' : gid)}">
+                    <input type="text" placeholder="Reply to entire group (${g.rows.length} crew)..." class="flex-1 bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white" required />
+                    <button type="submit" class="px-3 py-1.5 bg-slate-800 hover:bg-sky-500 hover:text-slate-950 border border-slate-700 text-xs font-bold text-slate-200 cursor-pointer">Reply All</button>
+                  </form>
+                </div>`;
+            })()}
           </div>`;
       };
 
@@ -1863,6 +1905,11 @@
       const text = (inp?.value || '').trim();
       if (!text) return;
       const taskId = form.dataset.taskReplyForm;
+      const groupIdsRaw = String(form.dataset.taskGroupIds || '').trim();
+      const targetGroupId = String(form.dataset.taskGroupId || '').trim();
+      const taskIds = groupIdsRaw ? groupIdsRaw.split(',').map((s) => s.trim()).filter(Boolean) : [String(taskId).trim()].filter(Boolean);
+      const isGroupReply = taskIds.length > 1;
+      const nowRep = new Date().toISOString();
       const replyEntry = {
         author: (() => {
           const em = (typeof getSignedInExecEmail === 'function' ? getSignedInExecEmail() : '') || '';
@@ -1871,30 +1918,49 @@
         })(),
         role: 'exec',
         text,
-        timestamp: new Date().toISOString()
+        timestamp: nowRep
       };
-      const tRow = (state.tasks || []).find((r) => String(r['Task ID'] || '').trim() === String(taskId).trim());
-      if (tRow) {
-        let arr = [];
-        try { arr = JSON.parse(tRow['Replies JSON'] || '[]'); } catch (_e) { arr = []; }
-        arr.push(replyEntry);
-        tRow['Replies JSON'] = JSON.stringify(arr);
+      const tidSet = new Set(taskIds);
+      const updatedRows = [];
+      (state.tasks || []).forEach((r) => {
+        const rid = String(r['Task ID'] || r.taskId || '').trim();
+        if (tidSet.has(rid)) {
+          let arr = [];
+          try { arr = JSON.parse(r['Replies JSON'] || '[]'); } catch (_e) { arr = []; }
+          if (!Array.isArray(arr)) arr = [];
+          arr.push(replyEntry);
+          r['Replies JSON'] = JSON.stringify(arr);
+          updatedRows.push({ rid, repliesJson: r['Replies JSON'], replies: arr });
+        }
+      });
+      if (updatedRows.length) {
         saveState();
         renderExecTasks();
         if (window.magbDb && typeof window.magbFbIsLive === 'function' && window.magbFbIsLive()) {
-          const safeTid = String(taskId).trim().replace(/[\/\s]+/g, '_');
-          if (safeTid) {
-            window.magbDb.collection('tasks').doc(safeTid).set({
-              'Replies JSON': tRow['Replies JSON'],
-              _updatedAt: new Date().toISOString()
-            }, { merge: true }).catch((_e) => console.warn('FB reply mirror:', _e));
-          }
+          updatedRows.forEach(({ rid, repliesJson, replies }) => {
+            const safeTid = rid.replace(/[\/\s]+/g, '_');
+            if (safeTid) {
+              window.magbDb.collection('tasks').doc(safeTid).set({
+                'Replies JSON': repliesJson,
+                Replies: replies,
+                _updatedAt: nowRep
+              }, { merge: true }).catch((_e) => console.warn('FB reply mirror:', _e));
+            }
+          });
         }
       }
       inp.value = '';
-      const res = await postSheetAction({ action: 'replyTask', taskId, text, notifyAssignee: true });
+      const res = await postSheetAction({
+        action: 'replyTask',
+        taskId: taskIds[0] || taskId,
+        taskIds,
+        groupId: targetGroupId,
+        author: replyEntry.author,
+        text,
+        notifyAssignee: !isGroupReply
+      });
       if (res && res.status === 'ok') {
-        showToast('Reply sent & emailed!');
+        showToast(isGroupReply ? `Reply posted to group (${taskIds.length} crew)!` : 'Reply sent & emailed!');
       } else showToast('Could not send reply.', true);
     });
 
@@ -2119,7 +2185,7 @@
     });
 
   
-    // === v2.2.131 EDIT EXISTING TASKS (verbatim text editing + camelCase recovery + full assignee management) ===
+    // === v2.2.133 EDIT EXISTING TASKS (verbatim text editing + camelCase recovery + full assignee management) ===
     let editTaskCtx = null;
     function getTaskField(t, titleKey, camelKey) {
       if (!t || typeof t !== 'object') return '';

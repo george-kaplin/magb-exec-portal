@@ -633,6 +633,36 @@
       }
     }
 
+    // === v2.2.133 SYSTEMIC POST-HYDRATION FULL RENDER (prevents empty-on-first-visit tabs) ===
+    function renderAllPanels() {
+      const calls = [
+        () => { if (typeof updatePipelineBadges === 'function') updatePipelineBadges(); },
+        () => { if (typeof updateExecAlertsBadge === 'function') updateExecAlertsBadge(); },
+        () => { if (typeof renderEvents === 'function') renderEvents(); },
+        () => { if (typeof renderIntake === 'function') renderIntake(); },
+        () => { if (typeof renderExecAnnouncements === 'function') renderExecAnnouncements(); },
+        () => { if (typeof renderPolls === 'function') renderPolls(); },
+        () => { if (typeof renderExecTasks === 'function') renderExecTasks(); },
+        () => { if (typeof renderApprovals === 'function') renderApprovals(); },
+        () => { if (typeof renderMembers === 'function') renderMembers(); },
+        () => { if (typeof renderMerch === 'function') renderMerch(); },
+        () => { if (typeof renderVendors === 'function') renderVendors(); },
+        () => { if (typeof renderRaffles === 'function') renderRaffles(); },
+        () => { if (typeof renderBaskets === 'function') renderBaskets(); },
+        () => { if (typeof renderAuctions === 'function') renderAuctions(); },
+        () => { if (typeof renderProps === 'function') renderProps(); },
+        () => { if (typeof renderProjects === 'function') renderProjects(); },
+        () => { if (typeof renderStorageLocations === 'function') renderStorageLocations(); },
+        () => { if (typeof renderExpenses === 'function') renderExpenses(); },
+        () => { if (typeof renderTreasury === 'function') renderTreasury(); },
+        () => { if (typeof renderInvoices === 'function') renderInvoices(); },
+        () => { if (typeof renderDocs === 'function') renderDocs(); }
+      ];
+      calls.forEach((fn) => {
+        try { fn(); } catch (err) { console.warn('renderAllPanels:', err); }
+      });
+    }
+
     function populateYearSelect() {
       const sel = document.getElementById('event-year-select');
       const years = new Set([CURRENT_YEAR, NEXT_YEAR]);
@@ -2128,15 +2158,24 @@
     }
 
     function updatePatchStockBar() {
-      const memItem = state.inventory.find((i) => i['Item SKU'] === 'MAGB-PAT-MEM');
-      const gbItem = state.inventory.find((i) => i['Item SKU'] === 'MAGB-PAT-GIVEBACK' || String(i['Item Name'] || '').toLowerCase().includes('give back'));
-      const chevItem = state.inventory.find((i) => i['Item SKU'] === 'MAGB-PAT-CHEV');
-      document.getElementById('stock-mem-patch').textContent = memItem ? (memItem['Quantity in Stock'] || '0') : '0';
-      if (document.getElementById('stock-giveback-patch')) document.getElementById('stock-giveback-patch').textContent = gbItem ? (gbItem['Quantity in Stock'] || '0') : '0';
-      document.getElementById('stock-chev-patch').textContent = chevItem ? (chevItem['Quantity in Stock'] || '0') : '0';
+      const inv = Array.isArray(state.inventory) ? state.inventory : [];
+      const memItem = inv.find((i) => i && i['Item SKU'] === 'MAGB-PAT-MEM');
+      const gbItem = inv.find((i) => i && (i['Item SKU'] === 'MAGB-PAT-GIVEBACK' || String(i['Item Name'] || '').toLowerCase().includes('give back')));
+      const chevItem = inv.find((i) => i && i['Item SKU'] === 'MAGB-PAT-CHEV');
+      const memEl = document.getElementById('stock-mem-patch');
+      const gbEl = document.getElementById('stock-giveback-patch');
+      const chevEl = document.getElementById('stock-chev-patch');
+      if (memEl) memEl.textContent = memItem ? (memItem['Quantity in Stock'] || '0') : '0';
+      if (gbEl) gbEl.textContent = gbItem ? (gbItem['Quantity in Stock'] || '0') : '0';
+      if (chevEl) chevEl.textContent = chevItem ? (chevItem['Quantity in Stock'] || '0') : '0';
     }
 
     function renderMembers() {
+      if (typeof memSubTab === 'undefined' || !['all', 'executives', 'crew', 'family', 'friends', 'onboarding'].includes(memSubTab)) {
+        memSubTab = 'all';
+      }
+      const tierSel = document.getElementById('v2-member-tier-filter');
+      if (tierSel && tierSel.value !== memSubTab) tierSel.value = memSubTab;
       updatePatchStockBar();
       const searchEl = document.getElementById('member-search');
       const q = String((searchEl && searchEl.value) || '').trim().toLowerCase();
