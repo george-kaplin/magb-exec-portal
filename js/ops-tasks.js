@@ -1385,7 +1385,7 @@
         const items = [];
         const groupMap = new Map();
         list.forEach((t) => {
-          const gid = String(t['Group ID'] || '').trim();
+          const gid = String(t['Group ID'] || t.groupId || '').trim();
           if (gid) {
             if (!groupMap.has(gid)) {
               const gObj = { isGroup: true, groupId: gid, rows: [], lead: t };
@@ -1411,13 +1411,21 @@
       const doneCount = document.getElementById('exec-tasks-done-count');
       if (doneCount) doneCount.textContent = String(doneItemsAll.length);
 
+      if (!['open', 'mine', 'overdue'].includes(execTaskFilter)) execTaskFilter = 'open';
       let filteredItems = openItemsAll;
       if (execTaskFilter === 'mine') {
-        filteredItems = filteredItems.filter((it) => String((it.isGroup ? it.lead : it.row)['Assigned By Email'] || '').toLowerCase() === myEmail);
+        filteredItems = filteredItems.filter((it) => {
+          if (!myEmail) return false;
+          const rowsToCheck = it.isGroup ? it.rows : [it.row];
+          return rowsToCheck.some((r) => String(r['Assigned By Email'] || r.assignedByEmail || '').trim().toLowerCase() === myEmail);
+        });
       } else if (execTaskFilter === 'overdue') {
         filteredItems = filteredItems.filter((it) => {
-          const d = String((it.isGroup ? it.lead : it.row)['Due Date'] || '').trim();
-          return d && /^\d{4}-\d{2}-\d{2}$/.test(d) && d < today;
+          const rowsToCheck = it.isGroup ? it.rows : [it.row];
+          return rowsToCheck.some((r) => {
+            const d = String(r['Due Date'] || r.dueDate || '').trim();
+            return d && /^\d{4}-\d{2}-\d{2}$/.test(d) && d < today;
+          });
         });
       }
       const isMyEmailMatch = (val) => !!myEmail && String(val || '').trim().toLowerCase() === myEmail;
@@ -2111,7 +2119,7 @@
     });
 
   
-    // === v2.2.130 EDIT EXISTING TASKS (verbatim text editing + camelCase recovery + full assignee management) ===
+    // === v2.2.131 EDIT EXISTING TASKS (verbatim text editing + camelCase recovery + full assignee management) ===
     let editTaskCtx = null;
     function getTaskField(t, titleKey, camelKey) {
       if (!t || typeof t !== 'object') return '';

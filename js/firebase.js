@@ -831,7 +831,7 @@
       return 'Firestore: Signed in — ready to sync';
     };
 
-    // === v2.2.130 FIRESTORE-FIRST AUTO-LOADER WITH FEEDBACK & SHEET FALLBACK ===
+    // === v2.2.131 FIRESTORE-FIRST AUTO-LOADER WITH FEEDBACK & SHEET FALLBACK ===
     window.magbLoadFromFirestore = async function magbLoadFromFirestore(opts = {}) {
       window.__magbExecFbHydrating = true;
       const silent = !!opts.silent;
@@ -916,6 +916,7 @@
         if (typeof populateYearSelect === 'function') populateYearSelect();
         if (typeof render === 'function') render();
         else if (typeof renderAll === 'function') renderAll();
+        if (typeof renderExecTasks === 'function') renderExecTasks();
         if (typeof populateTaskDropdowns === 'function') populateTaskDropdowns();
         if (!silent) {
           fbLog(`⚡ App refreshed directly from Firestore (${total} docs) in ${ms} ms!`, false);
