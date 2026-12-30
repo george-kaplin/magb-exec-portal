@@ -1563,8 +1563,12 @@ window.magbResolveMemberAlias = function(name, email) {
       refreshDatalists();
       const urlEl = document.querySelector('#record-fields [data-col="URL"]');
       const extraDocMeta = (bucket === 'docs' && urlEl && urlEl.dataset.docFileName) ? { docFileName: urlEl.dataset.docFileName, oldDocUrl: urlEl.dataset.oldDocUrl || '' } : {};
-      postSheetAction({ action: 'upsertRow', sheetName: SHEET_MAP[bucket], rowIndex: rowNum, rowObj: obj, ...extraDocMeta }).then((res) => {
+      const postOpts = bucket === 'docs' ? { awaitBackendResponse: true } : undefined;
+      postSheetAction({ action: 'upsertRow', sheetName: SHEET_MAP[bucket], rowIndex: rowNum, rowObj: obj, ...extraDocMeta }, postOpts).then((res) => {
         if (res && res.row) { obj._row = res.row; saveState(); }
+        if (bucket === 'docs' && res && res.ok !== false && res.driveMessage) {
+          showToast(res.driveMessage, res.driveSynced === false);
+        }
       });
       if (bucket === 'expenses') {
         const reimbChk = document.querySelector('#record-fields [data-exp-needs-reimb]');

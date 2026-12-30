@@ -823,6 +823,7 @@
           ]);
           const isFsFirstCandidate = Boolean(
             !isReadOnlyAct &&
+            !(opts && opts.awaitBackendResponse) &&
             body &&
             EXEC_FIRESTORE_FIRST_ACTIONS.has(body.action) &&
             typeof window.magbFbWriteFirst === 'function' &&

@@ -587,7 +587,7 @@
       <button type="button" class="switch-key ${showBadge ? 'has-badge' : ''} ${pulseCls}" data-v2-tile="${t.id}"
         onclick="window.magbV2TileClick('${t.id}')">
         <span class="key-cursor">▶</span>
-        ${hasTileAction && !v2.jiggleMode ? `<span class="tile-beacon ${isUrgent ? 'urgent' : ''}"></span>` : ''}
+        
         ${v2.jiggleMode ? `<span class="hide-pill" title="Hide tile" onclick="event.stopPropagation();window.magbV2HideTile('${t.id}')">−</span>` : ''}
         ${showBadge && !v2.jiggleMode ? `<span class="badge key-badge${hasSoftNew ? ' is-soft-new' : ''}">${badgeText}</span>` : ''}
         <img src="${iconSrc(t.id)}" alt="${tileLabel(t)}" />
@@ -2570,22 +2570,6 @@
                 </div>`;
               }).join('')}
             </div>` : ''}
-          ${(() => {
-            const chips = [];
-            if ((counts.tasksOpen || 0) > 0) {
-              const lbl = (counts.tasksOverdue || 0) > 0
-                ? `${counts.tasksOverdue} Overdue`
-                : `${counts.tasksOpen} Work Order${counts.tasksOpen === 1 ? '' : 's'}`;
-              chips.push(`<button type="button" class="hq-action-chip ${(counts.tasksOverdue || 0) > 0 ? 'urgent' : ''}" onclick="window.magbV2TileClick('dispatch');window.magbV2SelectSubTab(2);">📋 ${lbl}</button>`);
-            }
-            if ((counts.unrsvpdEvents || 0) > 0) {
-              chips.push(`<button type="button" class="hq-action-chip" onclick="window.magbV2TileClick('rsvp');">📅 ${counts.unrsvpdEvents} RSVP${counts.unrsvpdEvents === 1 ? '' : 's'}</button>`);
-            }
-            if ((counts.polls || 0) > 0) {
-              chips.push(`<button type="button" class="hq-action-chip" onclick="window.magbV2TileClick('polls');">🗳️ ${counts.polls} Poll${counts.polls === 1 ? '' : 's'}</button>`);
-            }
-            return chips.length ? `<div class="hq-action-strip" role="status" aria-live="polite" style="margin:0;padding:6px 0 0;border:0;border-top:1px solid rgba(255,255,255,.12);background:none;border-radius:0;">${chips.join('<span class="hq-action-sep">·</span>')}</div>` : '';
-          })()}
         </div>
         <div class="${v2.jiggleMode ? 'jiggle-active' : ''}">
           <div class="bank bank-field">

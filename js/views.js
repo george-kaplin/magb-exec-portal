@@ -2425,7 +2425,7 @@
               </div>
             </div>
           `;
-          card.querySelector('[data-action="toggle-share"]').addEventListener('click', () => {
+          card.querySelector('[data-action="toggle-share"]').addEventListener('click', async () => {
             const nextShared = isShared ? 'False' : 'True';
             const updated = {
               _row: doc._row,
@@ -2438,24 +2438,30 @@
             };
             state.docs[idx] = updated;
             saveState();
-            postSheetAction({
-              action: 'upsertRow',
-              sheetName: 'Docs',
-              rowIndex: doc._row || null,
-              rowObj: updated
-            });
-            if (typeof window.magbFbDualWrite === 'function') {
-              try {
-                window.magbFbDualWrite({
-                  action: 'upsertRow',
-                  sheetName: 'Docs',
-                  rowIndex: doc._row || null,
-                  rowObj: updated
-                });
-              } catch (_fbDocErr) { console.warn('Docs Firestore sync:', _fbDocErr); }
-            }
-            showToast(nextShared === 'True' ? `Shared "${title}" with Members!` : `Removed "${title}" from Member Docs.`);
             renderDocs();
+            const baseMsg = nextShared === 'True' ? `Shared "${title}" with Members.` : `Hidden "${title}" from Members (Exec-Only).`;
+            try {
+              const res = await postSheetAction({
+                action: 'upsertRow',
+                sheetName: 'Docs',
+                rowIndex: doc._row || null,
+                rowObj: updated
+              }, { awaitBackendResponse: true });
+              if (res && res.row) { updated._row = res.row; saveState(); }
+              if (res && res.ok === false) return;
+              if (res && res.driveMessage) {
+                if (res.driveSynced === false) {
+                  showToast(`${baseMsg} ${res.driveMessage}`, true);
+                } else {
+                  showToast(`${baseMsg} ${res.driveMessage}`);
+                }
+              } else {
+                showToast(baseMsg);
+              }
+            } catch (_docSyncErr) {
+              console.warn('Docs visibility/Drive sync error:', _docSyncErr);
+              showToast(`${baseMsg} Could not confirm Drive permission sync.`, true);
+            }
           });
           card.querySelector('[data-action="edit"]').addEventListener('click', () => {
             state.docs[idx] = {

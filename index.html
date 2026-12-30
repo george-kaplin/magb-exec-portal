@@ -9,16 +9,16 @@
   <meta name="apple-mobile-web-app-title" content="MAGB Exec" />
   <meta name="theme-color" content="#090d16" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="icon" type="image/png" href="./icons/exec-icon-512.png?v=2.2.137" />
-  <link rel="apple-touch-icon" href="./icons/exec-icon-512.png?v=2.2.137" />
+  <link rel="icon" type="image/png" href="./icons/exec-icon-512.png?v=2.2.141" />
+  <link rel="apple-touch-icon" href="./icons/exec-icon-512.png?v=2.2.141" />
   <title>Massachusetts Ghostbusters — Executive Portal</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Cinzel:wght@900&family=IBM+Plex+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Bungee&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=2.2.137" />
-  <link rel="stylesheet" href="./styles-v2.css?v=2.2.137" />
+  <link rel="stylesheet" href="./styles.css?v=2.2.141" />
+  <link rel="stylesheet" href="./styles-v2.css?v=2.2.141" />
   <!-- Firebase Firestore (Firestore + FCM Push Bridge v2.0.0) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -874,7 +874,7 @@
     </div>
   </div>
 
-  <!-- Styled In-App Confirmation Modal (v2.2.137 — replaces native browser dialogs) -->
+  <!-- Styled In-App Confirmation Modal (v2.2.141 — replaces native browser dialogs) -->
   <div id="magb-confirm-modal" class="hidden fixed inset-0 z-[95] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="magb-confirm-title">
     <div id="magb-confirm-card" class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl">
       <div>
@@ -888,7 +888,7 @@
     </div>
   </div>
 
-  <!-- Styled In-App Prompt Modal (v2.2.137 — replaces native window.prompt) -->
+  <!-- Styled In-App Prompt Modal (v2.2.141 — replaces native window.prompt) -->
   <div id="magb-prompt-modal" class="hidden fixed inset-0 z-[96] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="magb-prompt-title">
     <div id="magb-prompt-card" class="bg-slate-900 border border-sky-400/50 rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl">
       <div>
@@ -1249,169 +1249,101 @@
       <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-2">
         <div>
           <h3 class="text-base font-bold text-white">MAGB Executive Portal — Quick Manual</h3>
-          <p class="text-xs text-slate-400">Tap any section for quick steps, then expand <strong>Learn more</strong> for full details.</p>
+          <p class="text-xs text-slate-400"><strong>v2.2.141</strong> (Backend <code>Code_Exec.gs v2.2.127</code>) • Quick Start checklists + exact tile map.</p>
         </div>
         <button id="btn-close-guide" type="button" class="text-slate-400 hover:text-white text-sm px-2 py-1">✕</button>
       </div>
-      <div class="p-5 overflow-y-auto space-y-2.5 text-xs text-slate-200 leading-relaxed">
+      <div class="p-5 overflow-y-auto space-y-3 text-xs text-slate-200 leading-relaxed">
         <div class="bg-sky-950/40 border border-sky-500/40 rounded-xl p-3 text-xs text-sky-100 space-y-1">
-          <p class="font-bold text-sky-300">📱 Install as a Borderless Phone App (Offline-Ready)</p>
-          <p><strong>1.</strong> Open the web link in your phone’s browser while online and <strong>sign in once</strong> to cache the app and your latest data.<br/><strong>2. iPhone (Safari only):</strong> Open in <strong>Safari</strong> → tap <strong>Share</strong> (square with ↑) → <strong>Add to Home Screen</strong> → keep <strong>“Open as Web App” toggled ON</strong> → <strong>Add</strong> (turning it off opens in the browser instead of borderless mode).<br/><strong>3. Android (Chrome):</strong> Tap <strong>⋮</strong> (top right) → <strong>Install app</strong> (or <strong>Add to Home screen</strong>) → <strong>Install</strong>.</p>
+          <p class="font-bold text-sky-300">📱 Install on Phone &amp; App Updates</p>
+          <p><strong>iPhone (Safari):</strong> Share → Add to Home Screen (keep <em>Open as Web App</em> ON). <strong>Android (Chrome):</strong> ⋮ → Install app. When a new version drops, tap the <strong>↻ Update ready — tap to refresh</strong> pill (no forced mid-boot reloads).</p>
         </div>
 
+        <p class="text-[11px] font-bold uppercase tracking-wider text-lime-300 pt-1">Part 1 — Quick Start Checklists</p>
+
         <details open class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-          <summary class="font-bold text-lime-300 cursor-pointer">1. Events, RSVPs &amp; Editable Comms Checklist</summary>
-          <p class="mt-2 text-slate-300">Use the 3 Events sub-tabs—<strong>Events Overview</strong>, <strong>Intake &amp; Wish List</strong>, and <strong>Feedback</strong>. Each Overview card shows event details, coordinators, and finance totals up front, with collapsible drawers (closed by default) for <strong>Event Info &amp; Parking Notes</strong>, <strong>Communications</strong>, <strong>RSVPs</strong>, and <strong>Sets Checklist</strong>.</p>
-          <details class="group mt-2.5 pt-2 border-t border-slate-800/80">
-            <summary class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300 hover:text-sky-200 cursor-pointer select-none list-none"><span class="group-open:hidden">▸ Learn more — how Events &amp; Comms work</span><span class="hidden group-open:inline">▾ Hide details</span></summary>
-            <ul class="mt-2 space-y-1.5 text-[11px] text-slate-400 list-disc pl-4">
-              <li><strong>Upcoming vs. All Events:</strong> <em>Upcoming</em> auto-hides past shows; toggle <em>All Events</em> or use the Year dropdown to inspect prior years or next year’s bookings.</li>
-              <li><strong>Event Rollups:</strong> Cards display read-only totals for <em>Cash</em>, <em>Online / Zeffy</em>, and <em>Est. Appearance Fee</em> calculated live from <strong>Finance → Donations</strong>.</li>
-              <li><strong>Editable Comms Procedure:</strong> Normal view shows clean checkboxes only. Click <strong>✏️ Edit Procedure</strong> at the bottom of the checklist modal to add, rename inline, reorder (<strong>▲ / ▼</strong>), or remove steps.</li>
-              <li><strong>Local vs. Global Save:</strong> When done editing, choose <strong>Apply to This Event Only</strong> for a one-off adjustment, or <strong>Apply Globally (All + Future)</strong> to update the master template in the <em>Settings</em> tab and sync existing events without wiping completed checkmarks.</li>
-            </ul>
-          </details>
+          <summary class="font-bold text-white cursor-pointer">1. Onboarding a New Event</summary>
+          <ol class="mt-2 space-y-1 text-[11px] text-slate-300 list-decimal pl-5">
+            <li>Open <strong>Events → Event Intake &amp; Leads</strong> (Hire Us form submissions land here automatically, or paste an email/DM).</li>
+            <li>Review mission fit, date conflicts, and compensation/fundraising details.</li>
+            <li>Click <strong>Promote to Event</strong> — defaults to <strong>Tentative</strong> with <strong>Gauge Interest: No</strong> and switches the year filter.</li>
+            <li>Fill in <strong>Street Address</strong>, <strong>City</strong>, <strong>State</strong>, and <strong>Crew Needed</strong>, then click <strong>Save</strong>.</li>
+          </ol>
         </details>
 
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-          <summary class="font-bold text-lime-300 cursor-pointer">2. Event Intake, Wish List &amp; Outreach Reminders</summary>
-          <p class="mt-2 text-slate-300">Click <strong>+ Wish List Idea</strong> or <strong>+ New Request</strong> to track leads before they are official. Use the <strong>Intake &amp; Wish List</strong> sub-nav badge to see items needing outreach, and promote booked leads to Official Events in one click.</p>
-          <details class="group mt-2.5 pt-2 border-t border-slate-800/80">
-            <summary class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300 hover:text-sky-200 cursor-pointer select-none list-none"><span class="group-open:hidden">▸ Learn more — how Intake &amp; Rollover work</span><span class="hidden group-open:inline">▾ Hide details</span></summary>
-            <ul class="mt-2 space-y-1.5 text-[11px] text-slate-400 list-disc pl-4">
-              <li><strong>Clean Pipeline View:</strong> <em>All Pipeline</em> hides past <em>Promoted</em> and <em>Declined</em> items automatically; click the <strong>Promoted / Archive</strong> filter pill to review history.</li>
-              <li><strong>Google Form Auto-Intake &amp; Crew Email:</strong> Submissions from the embedded Hire Us Google Form email <code>events@maghostbusters.com</code> and land as <em>New Request</em> cards. Promoting an event (or clicking <strong>⋯ More → 📣 Notify Crew</strong>) emails all Active &amp; Rookie members to RSVP.</li>
-              <li><strong>+1 Yr Wish List &amp; Outreach:</strong> Roll over a recurring annual event from <em>Coordinators &amp; Comms</em> into next year’s Wish List with an automatic outreach reminder.</li>
-              <li><strong>Demote Safety Check:</strong> Clicking <strong>Demote to Request</strong> on a promoted item asks for confirmation before moving it back to Intake.</li>
-            </ul>
-          </details>
+          <summary class="font-bold text-white cursor-pointer">2. Sending an Interest Check</summary>
+          <ol class="mt-2 space-y-1 text-[11px] text-slate-300 list-decimal pl-5">
+            <li>Open the event card in <strong>Events → Troop Calendar &amp; Details</strong>.</li>
+            <li>Toggle <strong>Gauge Interest: Yes</strong> (keep <strong>Tentative</strong> if unconfirmed or <strong>Booked</strong> if official).</li>
+            <li>Optionally post an announcement in <strong>Dispatch → Announcements</strong> (zero auto-email spam).</li>
+            <li>Use <strong>Copy Unanswered</strong> anytime to nudge crew who haven’t voted yet.</li>
+          </ol>
         </details>
 
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-          <summary class="font-bold text-lime-300 cursor-pointer">3. Finance — Overview &amp; Bank, Reports &amp; Verified Balance</summary>
-          <p class="mt-2 text-slate-300"><strong>Treasurer-Only:</strong> In <strong>Finance → Overview &amp; Bank</strong>, view Total Expenses, Bank Deposits, Direct Donations, Charity Disbursed, <strong>Income by Channel</strong>, and your <strong>Verified Bank Balance</strong> alongside Rockland Trust deposits.</p>
-          <details class="group mt-2.5 pt-2 border-t border-slate-800/80">
-            <summary class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300 hover:text-sky-200 cursor-pointer select-none list-none"><span class="group-open:hidden">▸ Learn more — how Reports &amp; Bank Balance work</span><span class="hidden group-open:inline">▾ Hide details</span></summary>
-            <ul class="mt-2 space-y-1.5 text-[11px] text-slate-400 list-disc pl-4">
-              <li><strong>Year-End Exports:</strong> Use <strong>Reports &amp; Year-End Exports</strong> to export CSV, Print/PDF, or Email the <strong>Expenses &amp; Receipts Packet</strong> (bundles that year’s receipt files into a read-only Drive folder) and the <strong>Year-End 501(c)(3) Financial Summary</strong>.</li>
-              <li><strong>Verified Bank Balance:</strong> Clicking <strong>Update Balance</strong> saves your Rockland Trust balance and timestamp to the <em>Settings</em> tab so every Treasurer sees the same live figure.</li>
-            </ul>
-          </details>
+          <summary class="font-bold text-white cursor-pointer">3. Onboarding a New Member</summary>
+          <ol class="mt-2 space-y-1 text-[11px] text-slate-300 list-decimal pl-5">
+            <li>Open <strong>Roster → Pending Recruits</strong> and review the applicant.</li>
+            <li>Click <strong>Approve</strong> once ready for Rookie or Active status.</li>
+            <li>Verify <strong>Primary / Secondary email</strong>, role, and annual dues status.</li>
+            <li>Send them the Member Hub link and Quick Start info (no automated email spam).</li>
+          </ol>
         </details>
 
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-          <summary class="font-bold text-lime-300 cursor-pointer">4. Finance — Income (Donations, Dues &amp; Invoices)</summary>
-          <p class="mt-2 text-slate-300">Use <strong>Finance → Income</strong> to switch between <strong>Donations</strong>, <strong>Membership Dues</strong>, and <strong>Invoices</strong>. Link donations to an <strong>Associated Event</strong> or click <strong>→ Donation</strong> on any Bank Deposit to promote it directly.</p>
-          <details class="group mt-2.5 pt-2 border-t border-slate-800/80">
-            <summary class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300 hover:text-sky-200 cursor-pointer select-none list-none"><span class="group-open:hidden">▸ Learn more — how Donation Rollups work</span><span class="hidden group-open:inline">▾ Hide details</span></summary>
-            <ul class="mt-2 space-y-1.5 text-[11px] text-slate-400 list-disc pl-4">
-              <li><strong>Automatic Event Totals:</strong> Linking a donation to an event automatically updates its <em>Cash</em>, <em>Online / Zeffy</em>, or <em>Est. Appearance Fee</em> rollup on the Events card.</li>
-              <li><strong>Auto Paid Status:</strong> Logging an <em>Appearance Fee</em> donation linked to an event automatically marks that event <strong>✓ Paid</strong>.</li>
-              <li><strong>Custom Types:</strong> Choose from built-in channels (Cash, Zeffy, Benevity, Etsy, PayPal/Zelle, Check) or select <strong>+ Add new...</strong> to add a custom channel.</li>
-            </ul>
-          </details>
+          <summary class="font-bold text-white cursor-pointer">4. Assigning &amp; Managing a Work Order</summary>
+          <ol class="mt-2 space-y-1 text-[11px] text-slate-300 list-decimal pl-5">
+            <li>Open <strong>Dispatch → Work Orders</strong> and create a task.</li>
+            <li>Pick one or more assignees — multi-person tasks consolidate into one shared card.</li>
+            <li>Leave the optional email toggle unchecked unless you want to send an email notice now.</li>
+            <li>Track progress and answer in the shared thread using <strong>Reply All</strong>.</li>
+          </ol>
         </details>
 
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-          <summary class="font-bold text-lime-300 cursor-pointer">5. Finance — Expenses, Tagging &amp; Charities</summary>
-          <p class="mt-2 text-slate-300">Audit spending in <strong>Finance → Expenses</strong> using the <strong>Needs Event / Project Tag</strong> and <strong>Recurring / Annual</strong> pills, or manage charity payouts and the <strong>Saved Charities Directory</strong> drawer under <strong>Finance → Charities &amp; Payouts</strong>.</p>
-          <details class="group mt-2.5 pt-2 border-t border-slate-800/80">
-            <summary class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300 hover:text-sky-200 cursor-pointer select-none list-none"><span class="group-open:hidden">▸ Learn more — how Tagging &amp; Charities work</span><span class="hidden group-open:inline">▾ Hide details</span></summary>
-            <ul class="mt-2 space-y-1.5 text-[11px] text-slate-400 list-disc pl-4">
-              <li><strong>AI Receipt Scan:</strong> Click <strong>✨ AI Scan Receipt</strong> in the Expense modal to auto-fill vendor, date, amount, and category from a photo or PDF.</li>
-              <li><strong>Reclassification Safety:</strong> Moving an expense to Charity Disbursements prompts for confirmation before removing the expense row and creating the disbursement entry.</li>
-            </ul>
-          </details>
+          <summary class="font-bold text-white cursor-pointer">5. Sharing / Hiding a Doc</summary>
+          <ol class="mt-2 space-y-1 text-[11px] text-slate-300 list-decimal pl-5">
+            <li>Open the <strong>Docs</strong> tile.</li>
+            <li>Tap <strong>Share to Members</strong> or <strong>Unshare</strong> (Exec Only).</li>
+            <li>Wait for the confirmation toast — Drive sharing syncs automatically (<em>Anyone with link → View</em> vs. <em>Restricted</em>).</li>
+            <li>If a warning toast appears about Shared Drive folder inheritance (<code>Shared_Assets → Documents</code>), restrict that file directly in Drive if needed.</li>
+          </ol>
+        </details>
+
+        <p class="text-[11px] font-bold uppercase tracking-wider text-sky-300 pt-2">Part 2 — App Map by Tile</p>
+
+        <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+          <summary class="font-bold text-amber-300 cursor-pointer">FIELD OPS (3 Tiles)</summary>
+          <ul class="mt-2 space-y-1.5 text-[11px] text-slate-300 list-disc pl-4">
+            <li><strong>Events</strong> — 3 sub-tabs: <em>Troop Calendar &amp; Details</em> (event cards, Comms checklist, rollups), <em>Event Intake &amp; Leads</em> (Hire Us form, Wish List, Promote to Tentative), and <em>Event Feedback</em> (post-show debriefs).</li>
+            <li><strong>RSVP</strong> — Quick Event RSVP cards showing <code>TENTATIVE</code> / <code>BOOKED</code> / <code>INTEREST CHECK</code> / <code>NEEDS X MORE</code> badges, staffing borders (<strong>Red = needs crew • Green = fully staffed</strong>), real <em>Venue • City, State</em> locations, and <strong>+ Guest</strong>.</li>
+            <li><strong>Photos</strong> — Shared Drive gallery auto-organized by <em>Year / Event</em>; browse or upload resized phone shots.</li>
+          </ul>
         </details>
 
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-          <summary class="font-bold text-lime-300 cursor-pointer">6. Finance — Zeffy Email Sync, Bank Balance &amp; AI Receipt Scan</summary>
-          <p class="mt-2 text-slate-300">Enable <strong>⚡ Enable Hourly Zeffy Sync</strong> once to auto-import Zeffy donations and membership dues from Gmail. Update your <strong>Verified Bank Balance</strong> manually or via <strong>📄 Scan Statement (Rockland / Zeffy)</strong>. With your free Gemini key in <em>Settings ⚙️</em>, you also get <strong>✨ AI Scan Receipt</strong>, <strong>✨ Auto-Fill Inquiry</strong>, <strong>✨ Draft Post</strong>, <strong>✨ AI Board Summary</strong>, and <strong>✨ AI Link Members</strong>.</p>
-          <details class="group mt-2.5 pt-2 border-t border-slate-800/80">
-            <summary class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300 hover:text-sky-200 cursor-pointer select-none list-none"><span class="group-open:hidden">▸ Learn more — Auto-Synced vs. Manual</span><span class="hidden group-open:inline">▾ Hide details</span></summary>
-            <ul class="mt-2 space-y-1.5 text-[11px] text-slate-400 list-disc pl-4">
-              <li><strong>🟢 Auto-Synced (Zeffy):</strong> Zeffy donations and $100 annual dues emails sync automatically from Gmail and mark matching members paid.</li>
-              <li><strong>🟡 Manual + AI Scan:</strong> Rockland Bank balance/deposits, cash box counts, and expenses/receipts (auto-filled with your free Gemini key in <em>Settings ⚙️</em>).</li>
-              <li><strong>Separate Views:</strong> Rockland tracks actual cash in the bank; Zeffy + Cash Box track show-by-show attribution.</li>
-            </ul>
-          </details>
+          <summary class="font-bold text-amber-300 cursor-pointer">FIREHOUSE (9 Tiles)</summary>
+          <ul class="mt-2 space-y-1.5 text-[11px] text-slate-300 list-disc pl-4">
+            <li><strong>Dispatch</strong> — Unified banner (active tiles get a reverse yellow fill, animated rotating glow border, and top-right badge) with 3 sub-tabs: <em>Announcements</em>, <em>Polls</em>, and <em>Work Orders</em> (consolidated multi-person cards, <em>Reply All</em>).</li>
+            <li><strong>Ask Janine</strong> — AI helper &amp; quick drop for parsing inquiries, receipts, or notes.</li>
+            <li><strong>Polls</strong> — Quick jump to Crew Voting and custom write-in polls.</li>
+            <li><strong>Roster</strong> — 2 sub-tabs: <em>Active &amp; Rookies</em> (patches, chevrons, dues, onboarding steps) and <em>Pending Recruits</em> (review &amp; approve).</li>
+            <li><strong>Merch</strong> — 3 sub-tabs: <em>Merch Inventory &amp; Sales</em> (stock, Etsy sync), <em>Raffles &amp; Prize Draws</em> (items, baskets, auctions), and <em>Vendors</em>.</li>
+            <li><strong>Workshop</strong> — 3 sub-tabs: <em>Sets &amp; Props</em> (MAGB-owned gear), <em>Workshop Builds</em> (projects), and <em>Storage Locations</em>.</li>
+            <li><strong>Expenses</strong> — Submit receipts with AI receipt scan, tag to event/project, mark reimbursement needs.</li>
+            <li><strong>Docs</strong> — Tobin’s Guide &amp; SOP hub with <em>Share to Members</em> / <em>Unshare</em> Drive-permission auto-sync.</li>
+            <li><strong>Settings</strong> — Skins &amp; layout (5 themes), Firebase Fast Database controls, offline mode, and Admin tools (Admin-only).</li>
+          </ul>
         </details>
 
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-          <summary class="font-bold text-lime-300 cursor-pointer">7. Finance — Invoices, Contracts, Membership Dues &amp; Charities</summary>
-          <p class="mt-2 text-slate-300">Generate Google Doc <strong>Invoices &amp; Contracts</strong> directly to Drive, email them as PDFs when ready, and let Zeffy emails automatically mark annual <strong>$100 Membership Dues</strong> paid.</p>
-          <details class="group mt-2.5 pt-2 border-t border-slate-800/80">
-            <summary class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300 hover:text-sky-200 cursor-pointer select-none list-none"><span class="group-open:hidden">▸ Learn more — how Docs &amp; Dues work</span><span class="hidden group-open:inline">▾ Hide details</span></summary>
-            <ul class="mt-2 space-y-1.5 text-[11px] text-slate-400 list-disc pl-4">
-              <li><strong>Generate vs. Send:</strong> Clicking <strong>Generate Doc</strong> creates the Google Doc in Drive without emailing the client. Review it first, then click <strong>Email PDF</strong>.</li>
-              <li><strong>Mark Paid Automation:</strong> Clicking <strong>Mark Paid</strong> on an invoice automatically logs an <em>Appearance Fee</em> donation and marks the linked event Paid.</li>
-              <li><strong>Zeffy Dues Matching:</strong> Zeffy dues emails auto-check the member on the roster; any unrecognized email/name surfaces at the top of Dues for 1-click linking.</li>
-            </ul>
-          </details>
-        </details>
-
-        <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-          <summary class="font-bold text-lime-300 cursor-pointer">8. Members, Onboarding, Patches &amp; Chevrons</summary>
-          <p class="mt-2 text-slate-300">Manage the roster (sorted <strong>Role &amp; Tier — Execs First</strong> by default), track <strong>Applicants / Rookies</strong> with the customizable Onboarding checklist, and record <strong>Member Patches</strong>, <strong>Give Back Patches</strong>, <strong>Charity Chevrons</strong>, and <strong>Dues Paid</strong>.</p>
-          <details class="group mt-2.5 pt-2 border-t border-slate-800/80">
-            <summary class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300 hover:text-sky-200 cursor-pointer select-none list-none"><span class="group-open:hidden">▸ Learn more — how Member Onboarding &amp; Awards work</span><span class="hidden group-open:inline">▾ Hide details</span></summary>
-            <ul class="mt-2 space-y-1.5 text-[11px] text-slate-400 list-disc pl-4">
-              <li><strong>Editable Onboarding Steps:</strong> Just like Event Comms, click <strong>✏️ Edit Procedure</strong> inside any member’s Onboarding modal to add, rename, reorder, or delete steps and save for <em>This Member Only</em> or <em>Globally (All + Future)</em>.</li>
-              <li><strong>Annual Rollover:</strong> Charity Chevrons and Dues Paid track by the active year selector, which rolls forward automatically on January 1.</li>
-            </ul>
-          </details>
-        </details>
-
-        <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-          <summary class="font-bold text-lime-300 cursor-pointer">9. Inventory, MAGB-Owned Sets &amp; Props, Projects &amp; Storage</summary>
-          <p class="mt-2 text-slate-300">Use the single-row <strong>Inventory</strong> bar for <em>All / Merch / Patches / Slime Lab / Low Stock / Raffle Items / Baskets / Auctions</em> plus the inline <strong>📦 Vendors</strong> toggle. Under <strong>Sets &amp; Projects</strong>, manage <strong>MAGB-Owned Set Pieces &amp; Props</strong> (for organization-owned gear only — not personal equipment), <strong>Projects</strong>, and <strong>Storage Locations</strong>.</p>
-          <details class="group mt-2.5 pt-2 border-t border-slate-800/80">
-            <summary class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300 hover:text-sky-200 cursor-pointer select-none list-none"><span class="group-open:hidden">▸ Learn more — how Inventory, Props &amp; Etsy Sync work</span><span class="hidden group-open:inline">▾ Hide details</span></summary>
-            <ul class="mt-2 space-y-1.5 text-[11px] text-slate-400 list-disc pl-4">
-              <li><strong>MAGB-Owned Set Pieces &amp; Props:</strong> Tracks storage location, operational condition, primary handler, and event assignment for <em>MAGB-owned</em> props and sets only (not personal member gear).</li>
-              <li><strong>Combined Location Cards &amp; Compact Controls:</strong> Multi-location items appear on one card with separate per-location stock buttons and compact 📷 / 🗑️ icon controls.</li>
-              <li><strong>Merch Report &amp; Etsy AI Sync:</strong> Export CSV/PDF/Email live inventory valuations, or upload Etsy CSVs, monthly PDFs, or email screenshots via <strong>✨ AI Parse Report / File</strong> (checks Order #s for duplicates automatically).</li>
-            </ul>
-          </details>
-        </details>
-
-        <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-          <summary class="font-bold text-lime-300 cursor-pointer">10. 📡 Dispatch Hub (Bulletin Board, Polls, Work Orders &amp; Chief Sign-Off)</summary>
-          <p class="mt-2 text-slate-300">All crew communications live under <strong>📡 Dispatch</strong>: post rich-text bulletins on the <strong>📢 Bulletin Board</strong>, run <strong>🗳️ Crew Polls</strong>, assign <strong>📋 Work Orders</strong> (solo or group), and review <strong>🛡️ Chief Sign-Off</strong> approvals. Unread bulletins and open work orders trigger the <strong>FIREHOUSE DISPATCH</strong> (or <strong>🚨 CODE RED DISPATCH</strong>) banner at the top of both apps.</p>
-          <details class="group mt-2.5 pt-2 border-t border-slate-800/80">
-            <summary class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300 hover:text-sky-200 cursor-pointer select-none list-none"><span class="group-open:hidden">▸ Learn more — how Bulletins &amp; Work Orders work</span><span class="hidden group-open:inline">▾ Hide details</span></summary>
-            <ul class="mt-2 space-y-1.5 text-[11px] text-slate-400 list-disc pl-4">
-              <li><strong>Rich-Text Bulletin Board:</strong> Format posts with <strong>Bold</strong>, <em>Italic</em>, Underline, Headings, Bullet/Numbered Lists, and Links. Target <em>All Members</em> or <em>Executives</em>, set <em>📋 Standard Bulletin</em> or <em>🚨 Code Red</em>, pin posts to the top, or set an auto-expire date.</li>
-              <li><strong>Work Orders &amp; Instant Updates:</strong> Editing details, completing/reopening, replying, and deleting update immediately (0 ms) and sync to Firestore + Google Sheets in the background. Use <strong>📧 Remind</strong> to email both Primary and Secondary addresses.</li>
-              <li><strong>Bell Shortcut:</strong> Tapping the top-right <strong>🔔 Bell</strong> jumps straight to <em>Dispatch → Bulletin Board</em>.</li>
-            </ul>
-          </details>
-        </details>
-
-        <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-          <summary class="font-bold text-lime-300 cursor-pointer">11. 📸 Event Photo Gallery, Roles (Admin vs. Treasurer) &amp; Safety</summary>
-          <p class="mt-2 text-slate-300">Tap <strong>📸 Photos</strong> on any event card to view or upload show photos straight to your <strong>Event Photos</strong> Shared Drive (auto-organized by <em>Year / YYYY-MM-DD - Event Name</em>). Use the header <strong>📖</strong> button anytime for this manual; <strong>⚙️ Admin Settings</strong> are restricted strictly to the App Admin (<em>👑</em>), while Treasurers (<em>💰</em>) keep full Finance &amp; Treasury access.</p>
-          <details class="group mt-2.5 pt-2 border-t border-slate-800/80">
-            <summary class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300 hover:text-sky-200 cursor-pointer select-none list-none"><span class="group-open:hidden">▸ Learn more — how Event Photos, Roles &amp; Safety work</span><span class="hidden group-open:inline">▾ Hide details</span></summary>
-            <ul class="mt-2 space-y-1.5 text-[11px] text-slate-400 list-disc pl-4">
-              <li><strong>Event Photos &amp; Folder Sync:</strong> Uploads auto-resize in the browser for fast convention Wi-Fi, lazy-load Drive thumbnails with zero app bloat, and scan live so DSLR photos dropped into Drive show up automatically. Click <strong>📁 Sync Event Folders</strong> to pre-create current year event folders and the root <em>_READ_ME_FIRST</em> guide doc.</li>
-              <li><strong>Admin vs. Treasurer Separation:</strong> App Admin controls (API keys, Notification/Feature Config, Firebase controls, Triggers) are locked to <code>ADMIN_EMAILS</code>, while <code>TREASURER_EMAILS</code> keep full Finance access without backend clutter.</li>
-              <li><strong>Safety Confirmations &amp; Persistent Tabs:</strong> Every destructive action prompts for confirmation first, and both apps automatically remember your active main tab and sub-tab across reloads.</li>
-            </ul>
-          </details>
-        </details>
-
-        <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-          <summary class="font-bold text-lime-300 cursor-pointer">12. Fast Database (Firebase Firestore), Offline Mode &amp; Phone Install</summary>
-          <p class="mt-2 text-slate-300">Open <strong>Settings ⚙️ → 🔥 Fast Database (Firebase Firestore)</strong> to enable <strong>Live Mode</strong> on the shared <code>magb-suite</code> database for ~1s reads and instant dual-write saves, while Google Sheets remains synced as a live accounting backup.</p>
-          <details class="group mt-2.5 pt-2 border-t border-slate-800/80">
-            <summary class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300 hover:text-sky-200 cursor-pointer select-none list-none"><span class="group-open:hidden">▸ Learn more — how Firestore, Offline Sync &amp; Security work</span><span class="hidden group-open:inline">▾ Hide details</span></summary>
-            <ul class="mt-2 space-y-1.5 text-[11px] text-slate-400 list-disc pl-4">
-              <li><strong>Firebase Auth &amp; Security Rules:</strong> Click <strong>🔐 Sign In</strong> inside the Fast Database drawer with your <code>@maghostbusters.com</code> account to unlock live Firestore reads and writes.</li>
-              <li><strong>Offline Browsing &amp; Persistence:</strong> Both the Service Worker and Firestore offline persistence cache your data locally so you can browse and queue edits without signal at convention halls.</li>
-              <li><strong>Sign-Out Wipe:</strong> Clicking <em>Sign Out</em> immediately clears cached operational data and pending items from the device.</li>
-            </ul>
-          </details>
+          <summary class="font-bold text-amber-300 cursor-pointer">COMMAND (3 Tiles)</summary>
+          <ul class="mt-2 space-y-1.5 text-[11px] text-slate-300 list-disc pl-4">
+            <li><strong>Treasury</strong> <em>(Treasurer-only)</em> — 4 sub-tabs: <em>Donations</em> (cash, Zeffy, appearance fees), <em>Bank</em> (Verified Rockland balance &amp; deposits), <em>Charity</em> (payouts &amp; directory), and <em>Expenses</em> (full audit &amp; approvals).</li>
+            <li><strong>Sign-Off</strong> — Chief approvals queue for profile updates, expenses, and sign-offs.</li>
+            <li><strong>Data &amp; Reports</strong> <em>(Treasurer-only)</em> — Imports, Year-End 501(c)(3) exports, Etsy CSV/PDF AI parsing, and app usage analytics.</li>
+          </ul>
         </details>
       </div>
     </div>
@@ -1497,7 +1429,7 @@
   </div>
 
 
-  <!-- Manual Log Etsy Sale Modal (v2.2.137) -->
+  <!-- Manual Log Etsy Sale Modal (v2.2.141) -->
   <div id="manual-etsy-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4" role="dialog" aria-modal="true">
     <div class="bg-slate-900 border border-amber-400/50 rounded-xl w-full max-w-md p-4 space-y-3 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-800 pb-2">
@@ -1650,7 +1582,7 @@
 
 
 
-  <!-- Edit Existing Task Modal (v2.2.137: camelCase recovery + full assignee management) -->
+  <!-- Edit Existing Task Modal (v2.2.141: camelCase recovery + full assignee management) -->
   <div id="edit-task-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="edit-task-modal-title">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-4 shadow-2xl">
       <div class="flex items-start justify-between gap-4">
@@ -1763,12 +1695,12 @@
     </div>
   </div>
 
-  <script src="./js/core.js?v=2.2.137"></script>
-  <script src="./js/views.js?v=2.2.137"></script>
-  <script src="./js/modals-ai.js?v=2.2.137"></script>
-  <script src="./js/ops-tasks.js?v=2.2.137"></script>
-  <script src="./js/firebase.js?v=2.2.137"></script>
-  <script src="./js/switchboard-v2.js?v=2.2.137"></script>
+  <script src="./js/core.js?v=2.2.141"></script>
+  <script src="./js/views.js?v=2.2.141"></script>
+  <script src="./js/modals-ai.js?v=2.2.141"></script>
+  <script src="./js/ops-tasks.js?v=2.2.141"></script>
+  <script src="./js/firebase.js?v=2.2.141"></script>
+  <script src="./js/switchboard-v2.js?v=2.2.141"></script>
 <script>
 if ('serviceWorker' in navigator) {
   let _magbExecSwHadController = !!navigator.serviceWorker.controller;
