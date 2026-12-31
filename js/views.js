@@ -822,6 +822,20 @@
         const feePaid = linkedAppFee > 0 || ['yes','true'].includes(String(evt['Appearance Paid?'] || '').toLowerCase());
         const hasMoney = cashNum > 0 || zeffyNum > 0 || appFee > 0 || feePaid;
 
+        const rawComms = linkedComms ? linkedComms['Approval Checklist'] : (evt['Comms Checklist'] || '');
+        const commsItems = parsePipelineSteps(rawComms, getPipelineDefaults('event'));
+        const nxtComms = formatNextCommsStep(commsItems);
+        const coordName = String(evt['Lead Coordinator'] || '').trim();
+        const coCoordName = String(evt['Co-Coordinator'] || '').trim();
+        const showCoCoord = Boolean(coCoordName && coCoordName.toLowerCase() !== 'none');
+        const metaLineParts = [dateRange, loc, String(evt['Event Type'] || '').trim()].filter(Boolean);
+        const moneyPills = hasMoney ? [
+          cashNum > 0 ? `<span class="px-1.5 py-0.5 rounded bg-lime-400/10 text-lime-300 border border-lime-400/25">Cash <strong>${cashVal}</strong></span>` : '',
+          zeffyNum > 0 ? `<span class="px-1.5 py-0.5 rounded bg-sky-400/10 text-sky-300 border border-sky-400/25">Zeffy <strong>${zeffyVal}</strong></span>` : '',
+          appFee > 0 ? `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700">Fee <strong>${fmtMoney(appFee)}</strong></span>` : '',
+          (appFee > 0 || feePaid) ? (feePaid ? '<span class="px-1.5 py-0.5 text-[10px] font-bold bg-emerald-400/15 text-emerald-300 border border-emerald-400/40 rounded">✓ Paid</span>' : '<span class="px-1.5 py-0.5 text-[10px] font-bold bg-amber-400/15 text-amber-300 border border-amber-400/40 rounded">Unpaid</span>') : ''
+        ].filter(Boolean).join('') : '';
+
         const baseHeader = `
           <div class="min-w-0">
             <div class="flex flex-wrap items-start justify-between gap-1.5">
@@ -834,10 +848,12 @@
                     ? `<span class="px-2 py-0.5 text-[10px] font-extrabold tracking-wide bg-amber-500/20 text-amber-200 border border-amber-400/50">INTEREST CHECK</span>`
                     : '';
                 })()}
-                <span class="px-2 py-0.5 text-[10px] font-semibold ${evt['Status'] === 'Cancelled' ? 'bg-red-500/20 text-red-300 border border-red-500/50' : (['Tentative','Postponed'].includes(evt['Status']) ? 'bg-yellow-400/15 text-yellow-300 border border-yellow-400/40' : 'bg-lime-400/15 text-lime-300 border border-lime-400/30')}">${escapeHtml(evt['Status'] || 'Booked')}</span>
+                <span class="evt-status-pill px-2 py-0.5 text-[10px] font-semibold ${evt['Status'] === 'Cancelled' ? 'bg-red-500/20 text-red-300 border border-red-500/50' : (['Tentative','Postponed'].includes(evt['Status']) ? 'bg-yellow-400/15 text-yellow-300 border border-yellow-400/40' : 'bg-lime-400/15 text-lime-300 border border-lime-400/30')}">${escapeHtml(evt['Status'] || 'Booked')}</span>
               </div>
             </div>
-            <p class="text-xs text-slate-300 mt-0.5 leading-snug">${escapeHtml(dateRange)} • ${escapeHtml(loc)}</p>
+            ${evtSubTab !== 'feedback' ? `<button type="button" data-action="open-comms-next" data-comms-next title="${escapeHtml(nxtComms.shortTitle)}" class="evt-next-banner ${nxtComms.complete ? 'is-complete' : ''}"><span class="evt-next-dot" aria-hidden="true"></span><span data-comms-next-text class="truncate">${escapeHtml(nxtComms.text)}</span></button>` : ''}
+            <p class="text-xs text-slate-300 mt-1.5 leading-snug">${escapeHtml(metaLineParts.join(' • '))}</p>
+            ${(coordName || showCoCoord || moneyPills) ? `<div class="flex flex-wrap items-center gap-x-2 gap-y-1 mt-0.5 text-[11px] text-slate-300">${coordName ? `<span>Lead: <strong class="text-white">${escapeHtml(coordName)}</strong></span>` : ''}${showCoCoord ? `<span>Co: <strong class="text-slate-200">${escapeHtml(coCoordName)}</strong></span>` : ''}${moneyPills}</div>` : ''}
             ${(() => {
               const needed = parseInt(String(evt['Crew Needed'] || '').trim(), 10) || 0;
               if (needed <= 0) return '';
@@ -845,13 +861,12 @@
               const pct = Math.max(0, Math.min(100, Math.round((yesCnt / needed) * 100)));
               const met = yesCnt >= needed;
               const isTent = /tentative/i.test(String(evt['Status'] || '').trim());
-              return `<div class="mt-2 space-y-1.5">
-                <div class="flex items-center justify-between gap-2 text-[10.5px] font-semibold">
-                  <span class="${met ? 'text-lime-300' : 'text-amber-300'}">${met ? '✓ Quorum met' : 'Crew quorum building'}</span>
-                  <span class="flex items-center gap-1.5">
-                    <span class="${met ? 'text-lime-300' : 'text-amber-200'}">${yesCnt} / ${needed} needed</span>
-                    ${(met && isTent) ? `<button type="button" data-action="promote-confirmed" class="px-2 py-0.5 rounded bg-lime-400 hover:bg-lime-300 text-slate-950 font-extrabold text-[10px] cursor-pointer">✓ Confirm Event</button>` : ''}
-                    <button type="button" data-action="copy-unanswered-evt" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 font-bold text-[10px] cursor-pointer" title="Open Nudge Unanswered chooser (Copy, Announce, or opt-in BCC Email)">📣 Nudge Unanswered</button>
+              return `<div class="mt-2 space-y-1">
+                <div class="flex items-center justify-between gap-2 whitespace-nowrap text-[10.5px] font-semibold">
+                  <span class="${met ? 'text-lime-300' : 'text-amber-200'} shrink-0">${met ? '✓ ' : ''}${yesCnt}/${needed} crew</span>
+                  <span class="inline-flex items-center gap-1 shrink-0">
+                    ${(met && isTent) ? `<button type="button" data-action="promote-confirmed" class="px-1.5 py-0.5 rounded bg-lime-400 hover:bg-lime-300 text-slate-950 font-extrabold text-[10px] cursor-pointer whitespace-nowrap">✓ Confirm</button>` : ''}
+                    <button type="button" data-action="copy-unanswered-evt" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 font-bold text-[10px] cursor-pointer whitespace-nowrap" title="Open Nudge Unanswered chooser (Copy, Announce, or opt-in BCC Email)">📣 Nudge Unanswered</button>
                   </span>
                 </div>
                 <div class="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
@@ -859,11 +874,6 @@
                 </div>
               </div>`;
             })()}
-            <div class="flex flex-wrap items-center gap-1.5 mt-1.5 text-[11px]">
-              <a href="${buildCalUrl(title, evt['Start Date'], mapLoc)}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 bg-lime-400/10 border border-lime-400/30 font-semibold text-lime-300 hover:bg-lime-400/20 rounded">+ Cal</a>
-              <a href="${buildMapUrl(mapLoc)}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 bg-sky-400/10 border border-sky-400/30 font-semibold text-sky-300 hover:bg-sky-400/20 rounded">Map</a>
-              ${evt['Event Type'] ? `<span class="px-2 py-0.5 bg-slate-800/70 text-slate-300 rounded">${escapeHtml(evt['Event Type'])}</span>` : ''}
-            </div>
           </div>
         `;
 
@@ -897,33 +907,10 @@
             </div>
           `;
         } else {
-          const linkedComms = getEventCommsRecord(evt);
-          const rawComms = linkedComms ? linkedComms['Approval Checklist'] : (evt['Comms Checklist'] || '');
-          const commsItems = parsePipelineSteps(rawComms, getPipelineDefaults('event'));
-          const coordName = String(evt['Lead Coordinator'] || '').trim();
-          const coCoordName = String(evt['Co-Coordinator'] || '').trim();
-          const showCoCoord = Boolean(coCoordName && coCoordName.toLowerCase() !== 'none');
           const hasInfo = Boolean(addrParts || (evt['Additional Information'] || '').trim() || evt['Event Contact Name'] || evt['Event Contact Email'] || evt['Event Contact Phone']);
-          const moneyPills = hasMoney ? [
-            cashNum > 0 ? `<span class="px-2 py-0.5 rounded bg-lime-400/10 text-lime-300 border border-lime-400/25">Cash <strong>${cashVal}</strong></span>` : '',
-            zeffyNum > 0 ? `<span class="px-2 py-0.5 rounded bg-sky-400/10 text-sky-300 border border-sky-400/25">Zeffy <strong>${zeffyVal}</strong></span>` : '',
-            appFee > 0 ? `<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700">Fee <strong>${fmtMoney(appFee)}</strong></span>` : '',
-            (appFee > 0 || feePaid) ? (feePaid ? '<span class="px-1.5 py-0.5 text-[10px] font-bold bg-emerald-400/15 text-emerald-300 border border-emerald-400/40 rounded">✓ Paid</span>' : '<span class="px-1.5 py-0.5 text-[10px] font-bold bg-amber-400/15 text-amber-300 border border-amber-400/40 rounded">Unpaid</span>') : ''
-          ].filter(Boolean).join('') : '';
 
           bodyHtml = `
             <div class="pt-2 border-t border-slate-800/80 space-y-2">
-              ${(coordName || showCoCoord || moneyPills) ? `
-              <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-slate-300">
-                ${coordName ? `<span>Lead: <strong class="text-white">${escapeHtml(coordName)}</strong></span>` : ''}
-                ${showCoCoord ? `<span>Co: <strong class="text-slate-200">${escapeHtml(coCoordName)}</strong></span>` : ''}
-                ${moneyPills}
-              </div>` : ''}
-
-              ${(() => {
-                const nxt = formatNextCommsStep(commsItems);
-                return `<button type="button" data-action="open-comms-next" data-comms-next title="${escapeHtml(nxt.shortTitle)}" class="block w-full text-left truncate text-[11px] leading-tight cursor-pointer transition-colors ${nxt.complete ? 'text-lime-400/90 hover:text-lime-300 font-semibold' : 'text-slate-400 hover:text-sky-300'}">${escapeHtml(nxt.text)}</button>`;
-              })()}
 
               <div class="grid grid-cols-4 gap-1">
                 <button type="button" data-sec-pill="info" class="px-1.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-950/80 hover:bg-slate-800 text-sky-300 border border-slate-700/80 text-center leading-tight">Info</button>
@@ -1010,12 +997,15 @@
               <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
                 <button type="button" data-action="edit-evt" class="px-3 py-1 bg-lime-400 hover:bg-lime-300 text-slate-950 text-xs font-bold">Edit</button>
                 <button type="button" data-action="photos-evt" class="px-2.5 py-1 bg-amber-400/15 hover:bg-amber-400/25 text-amber-300 text-xs font-semibold border border-amber-400/40 cursor-pointer">📸 Photos</button>
-                ${evt['Contract URL'] ? `<a href="${escapeHtml(evt['Contract URL'])}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 bg-lime-400/15 hover:bg-lime-400/25 text-lime-300 text-xs font-semibold border border-lime-400/30">Contract</a>` : ''}
                 <details class="relative inline-block">
                   <summary class="list-none cursor-pointer px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 select-none">⋯ More</summary>
                   <div class="mt-1 flex flex-wrap gap-1.5 bg-slate-950 border border-slate-700 rounded-lg p-1.5 shadow-lg">
+                    <a href="${buildCalUrl(title, evt['Start Date'], mapLoc)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 bg-lime-400/10 hover:bg-lime-400/20 text-lime-300 text-xs font-semibold border border-lime-400/30">+ Cal</a>
+                    <a href="${buildMapUrl(mapLoc)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 bg-sky-400/10 hover:bg-sky-400/20 text-sky-300 text-xs font-semibold border border-sky-400/30">Map</a>
                     <button type="button" data-action="ai-draft-evt" class="px-2.5 py-1 bg-sky-400/15 hover:bg-sky-400/25 text-sky-300 text-xs font-semibold border border-sky-400/40">✨ Draft Post</button>
-                    ${!evt['Contract URL'] ? `<button type="button" data-action="contract-evt" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-emerald-300 text-xs font-semibold border border-slate-700">+ Contract</button>` : ''}
+                    ${evt['Contract URL']
+                      ? `<a href="${escapeHtml(evt['Contract URL'])}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 bg-lime-400/15 hover:bg-lime-400/25 text-lime-300 text-xs font-semibold border border-lime-400/30">Contract</a>`
+                      : `<button type="button" data-action="contract-evt" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-emerald-300 text-xs font-semibold border border-slate-700">+ Contract</button>`}
                     <button type="button" data-action="invoice-evt" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-pink-300 text-xs font-semibold border border-slate-700">+ Invoice</button>
                     <button type="button" data-action="notify-crew-evt" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-lime-300 text-xs font-semibold border border-slate-700">📣 Notify Crew</button>
                     <button type="button" data-action="copy-evt" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-semibold border border-slate-700">Copy</button>
@@ -1112,13 +1102,11 @@
             const nxtEl = card.querySelector('[data-comms-next]');
             if (nxtEl) {
               const nxt = formatNextCommsStep(items);
-              nxtEl.textContent = nxt.text;
+              const nxtTxt = nxtEl.querySelector('[data-comms-next-text]');
+              if (nxtTxt) nxtTxt.textContent = nxt.text;
+              else nxtEl.textContent = nxt.text;
               nxtEl.title = nxt.shortTitle;
-              nxtEl.classList.toggle('text-lime-400/90', nxt.complete);
-              nxtEl.classList.toggle('hover:text-lime-300', nxt.complete);
-              nxtEl.classList.toggle('font-semibold', nxt.complete);
-              nxtEl.classList.toggle('text-slate-400', !nxt.complete);
-              nxtEl.classList.toggle('hover:text-sky-300', !nxt.complete);
+              nxtEl.classList.toggle('is-complete', nxt.complete);
             }
             updatePipelineBadges();
             renderIntake();
