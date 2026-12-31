@@ -9,16 +9,16 @@
   <meta name="apple-mobile-web-app-title" content="MAGB Exec" />
   <meta name="theme-color" content="#090d16" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="icon" type="image/png" href="./icons/exec-icon-512.png?v=2.2.142" />
-  <link rel="apple-touch-icon" href="./icons/exec-icon-512.png?v=2.2.142" />
+  <link rel="icon" type="image/png" href="./icons/exec-icon-512.png?v=2.2.143" />
+  <link rel="apple-touch-icon" href="./icons/exec-icon-512.png?v=2.2.143" />
   <title>Massachusetts Ghostbusters — Executive Portal</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Cinzel:wght@900&family=IBM+Plex+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Bungee&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=2.2.142" />
-  <link rel="stylesheet" href="./styles-v2.css?v=2.2.142" />
+  <link rel="stylesheet" href="./styles.css?v=2.2.143" />
+  <link rel="stylesheet" href="./styles-v2.css?v=2.2.143" />
   <!-- Firebase Firestore (Firestore + FCM Push Bridge v2.0.0) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -335,7 +335,7 @@
                 <span class="text-slate-300">Unpaid: <strong id="stat-dues-unpaid" class="text-amber-300">0</strong></span>
                 <span class="text-slate-300">Unlinked: <strong id="stat-dues-unmatched" class="text-pink-300">0</strong></span>
               </div>
-              <button id="btn-add-dues" type="button" class="px-3 py-1.5 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs">+ Log Cash / Venmo Dues</button>
+              <button id="btn-add-dues" type="button" class="px-3 py-1.5 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs">+ Log Cash / Check Dues</button>
             </div>
             <div id="dues-unmatched-box" class="hidden bg-pink-950/30 border border-pink-500/40 rounded-lg p-3 space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-2">
@@ -740,8 +740,8 @@
     <section id="panel-approvals" class="hidden mt-4 space-y-4">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
-          <h2 class="text-base font-bold text-white">Member Update Approvals</h2>
-          <p class="text-xs text-slate-400">Review member profile edits, project requests, votes, and comments before they write to the live sheet. RSVPs stay instant.</p>
+          <h2 class="text-base font-bold text-white">Activity Log — Who Changed What</h2>
+          <p class="text-xs text-slate-400">Recent timestamped changes tied to authenticated OTP logins. Member profile &amp; workshop updates now save directly (the old Sign-Off / Chief Approvals queue has been retired).</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 shrink-0">
           <select id="approvals-status-filter" aria-label="Filter approvals" class="bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-2 text-xs font-semibold text-amber-300">
@@ -1360,7 +1360,7 @@
             <div>
               <p class="font-bold text-lime-300">Step C: Approving &amp; Setting Up Their Roster Profile</p>
               <ol class="list-decimal pl-5 space-y-0.5 mt-1">
-                <li>Click <strong>✓ Approve → Rookie</strong> on the Pending Recruit card (or <strong>✓ Approve &amp; Apply</strong> in <strong>Sign-Off</strong> for profile edits).</li>
+                <li>Click <strong>✓ Approve → Rookie</strong> on the Pending Recruit card. Profile edits from the Member Hub now save directly and appear in <strong>Activity Log</strong>.</li>
                 <li>Open their card in <strong>Roster → Active &amp; Rookies</strong> → <strong>Edit</strong> and verify: <strong>Full Name</strong> (no middle-initial variations that break RSVP dropdowns), <strong>Operational Role</strong>, <strong>Status</strong>, <strong>Membership</strong>, <strong>Email Address</strong> (Primary), <strong>Secondary Email</strong>, Phone, Address, Discord Name, Year Joined, and Equipment &amp; Pack.</li>
                 <li>Check off <strong>Achievements &amp; Dues</strong> inside Edit: <strong>Member Patch (One-Time)</strong> (check ONLY after handed out at 2nd event), <strong>Give Back Patch (One-Time)</strong>, <strong>[Current Year] Charity Chevron</strong> (rolls over Jan 1), and <strong>Dues Paid</strong> ($100/yr due March 1; no prorating; <em>Friends &amp; Family</em> exempt; Zeffy dues emails auto-match).</li>
               </ol>
@@ -1425,7 +1425,7 @@
             </div>
             <div>
               <p class="font-bold text-lime-300">Step F: Tracking $100 Annual Membership Dues</p>
-              <p class="mt-0.5">Go to <strong>Treasury → Donations → Membership Dues</strong>. Dues are $100/yr due March 1 (no prorating; <em>Friends &amp; Family</em> exempt). Zeffy sync auto-matches paid emails; fix unmatched rows under <strong>Unlinked Zeffy Dues Payments</strong> using <strong>AI Link Members</strong> or <strong>Link &amp; Mark Paid</strong>. Log manual dues with <strong>+ Log Cash / Venmo Dues</strong>.</p>
+              <p class="mt-0.5">Go to <strong>Treasury → Donations → Membership Dues</strong>. Dues are $100/yr due March 1 (no prorating; <em>Friends &amp; Family</em> exempt). Zeffy sync auto-matches paid emails; fix unmatched rows under <strong>Unlinked Zeffy Dues Payments</strong> using <strong>AI Link Members</strong> or <strong>Link &amp; Mark Paid</strong>. Log manual dues with <strong>+ Log Cash / Check Dues</strong>.</p>
             </div>
             <div>
               <p class="font-bold text-lime-300">Step G: Year-End 501(c)(3) Reports &amp; Etsy</p>
@@ -1473,7 +1473,23 @@
           <summary class="font-bold text-amber-300 cursor-pointer">COMMAND (3 Tiles)</summary>
           <ul class="mt-2 space-y-1.5 text-[11px] text-slate-300 list-disc pl-4">
             <li><strong>Treasury</strong> <em>(Treasurer-only)</em> — <em>Donations</em>, <em>Bank</em>, <em>Charity</em>, and <em>Expenses</em>.</li>
-            <li><strong>Sign-Off</strong> — Chief approvals queue.</li>
+            <li><strong>Activity Log</strong> (PKE Meter icon) — Timestamped log of who changed what and when. Replaced Sign-Off / Chief Approvals.</li>
+          <div class="bg-slate-950/90 border border-lime-400/35 rounded-xl p-3.5 space-y-2 text-xs text-slate-200">
+            <h3 class="text-sm font-bold text-lime-300">Updated Workflows &amp; Feature Reference (v2.2.143)</h3>
+            <ul class="list-disc pl-5 space-y-1.5 leading-relaxed">
+              <li><strong>Exact Email Routing:</strong> Hire Us / Event Intake → <code>events@maghostbusters.com</code> | Join Us / Recruits → <code>recruits@maghostbusters.com</code> | Automated App, OTP &amp; BCC Nudge emails → <code>app@maghostbusters.com</code> (Welcome emails use <code>Reply-To: recruits@maghostbusters.com</code> if no Send-As alias).</li>
+              <li><strong>Nudge Unanswered (Events, RSVP &amp; Polls):</strong> Click <strong>📣 Nudge Unanswered</strong> to open the chooser modal with checkboxes to exclude excused members, plus 3 actions: <strong>Copy Names</strong>, <strong>Post to Announcements</strong> (in-app only unless toggled), or opt-in <strong>Send BCC Email</strong> (via <code>app@maghostbusters.com</code>, unchecked by default) + <strong>✨ AI Draft</strong>.</li>
+              <li><strong>Step G.1 — Day-Of Attendance:</strong> Open <strong>Events → RSVP drawer → Reconcile Attendance</strong>. Use <strong>✓ Mark All Attended</strong>, toggle <strong>Attended / No-Show / Excused</strong>, add walk-ons via <strong>+ Add walk-on name...</strong>, then click <strong>Save Attendance</strong> (preserves attendance status and notes).</li>
+              <li><strong>Step G.3 — Ask Janine Receipt Pre-Fill:</strong> Attach a receipt photo in <strong>Ask Janine (📎)</strong> → <strong>Scan Receipt with Gemini</strong> → tap <strong>+ Use for Expense</strong> to open a pre-filled Expense form with Vendor, Total, Date, and photo attached.</li>
+              <li><strong>Onboarding Step A.1 &amp; D.1 (Member Hub Link):</strong> Website Join Us form emails <code>recruits@maghostbusters.com</code> and auto-adds a <strong>Pending Recruit</strong> row. Once approved, share <code>https://george-kaplin.github.io/magb-member-hub/</code> using <strong>Copy Invite Message</strong> or opt-in <strong>Send Welcome Email</strong>.</li>
+              <li><strong>Contracts &amp; Invoices:</strong> Use explicit <strong>Generate Contract</strong> / <strong>Generate Invoice</strong> buttons (with optional AI drafting for scope, line items, and terms — no member PII sent to free-tier prompts).</li>
+              <li><strong>Workshop Funding Tracking:</strong> Compare <strong>Expected Cost</strong> vs. <strong>Allocated Budget</strong> &amp; <strong>Funding Decision</strong>. Track actual spend by setting <strong>Expenses → Linked Event / Project</strong> to <code>Project: &lt;Exact Task Name&gt;</code>.</li>
+              <li><strong>Raffle Baskets &amp; Auctions:</strong> 2-step flow: <strong>Merch → Raffles &amp; Prize Draws → + New Basket</strong>, then <strong>Edit Items → Save Basket Items</strong> (auto-sums <strong>Estimated Value</strong>; strips <code>:</code>/<code>|</code> in item names). <strong>Mark Sold</strong> now asks for confirmation before deducting stock. Track silent auctions via <strong>+ Add Auction</strong>.</li>
+              <li><strong>Vendors Directory:</strong> <strong>Merch → Vendors → + Add Vendor</strong> (7 fields, shows <code>Vendor ID</code>, auto-adds <code>https://</code> on <strong>Open Store ↗</strong>). Feeds both <strong>Merch Inventory (Vendor / Store)</strong> and <strong>Expenses (Vendor / Payee)</strong> dropdowns.</li>
+              <li><strong>More Built-In Exec Tools:</strong> <strong>Split Inventory</strong> (split stock across storage locations on one card), <strong>Copy Event</strong> (clone annual shows), <strong>+1 Yr Wish List</strong> (roll next year), <strong>✨ Draft Post</strong> (social copy on event cards), <strong>✨ AI Feedback Summary</strong> (under <em>Events → Event Feedback</em>), <strong>Recurring Expenses / + Log Renewal</strong>, and <strong>Settings → Member Hub Tile Toggles &amp; Weekly Usage Report</strong>.</li>
+            </ul>
+          </div>
+
             <li><strong>Data &amp; Reports</strong> <em>(Treasurer-only)</em> — Etsy/Bank/Zeffy importers, 501(c)(3) exports, usage analytics.</li>
           </ul>
         </details>
@@ -1827,12 +1843,12 @@
     </div>
   </div>
 
-  <script src="./js/core.js?v=2.2.142"></script>
-  <script src="./js/views.js?v=2.2.142"></script>
-  <script src="./js/modals-ai.js?v=2.2.142"></script>
-  <script src="./js/ops-tasks.js?v=2.2.142"></script>
-  <script src="./js/firebase.js?v=2.2.142"></script>
-  <script src="./js/switchboard-v2.js?v=2.2.142"></script>
+  <script src="./js/core.js?v=2.2.143"></script>
+  <script src="./js/views.js?v=2.2.143"></script>
+  <script src="./js/modals-ai.js?v=2.2.143"></script>
+  <script src="./js/ops-tasks.js?v=2.2.143"></script>
+  <script src="./js/firebase.js?v=2.2.143"></script>
+  <script src="./js/switchboard-v2.js?v=2.2.143"></script>
 <script>
 if ('serviceWorker' in navigator) {
   let _magbExecSwHadController = !!navigator.serviceWorker.controller;
@@ -1855,5 +1871,175 @@ if ('serviceWorker' in navigator) {
   });
 }
 </script>
+
+  <div id="nudge-unanswered-modal" class="hidden fixed inset-0 z-[9990] bg-black/75 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-lime-400/50 rounded-xl w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-800 bg-slate-950">
+        <div>
+          <h3 class="text-sm font-extrabold text-lime-300">📣 Nudge Unanswered Crew</h3>
+          <p id="nudge-modal-subtitle" class="text-[11px] text-slate-400"></p>
+        </div>
+        <button type="button" id="nudge-modal-close" class="px-2.5 py-1 text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 rounded">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-3 text-xs">
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="font-bold text-slate-200">Unanswered Members (uncheck excused)</span>
+            <span id="nudge-selected-count" class="text-[11px] text-lime-300 font-semibold">0 selected</span>
+          </div>
+          <div id="nudge-members-list" class="max-h-36 overflow-y-auto space-y-1 bg-slate-950 border border-slate-800 rounded-lg p-2"></div>
+        </div>
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="nudge-message" class="font-bold text-slate-200">Message</label>
+            <button type="button" id="nudge-ai-draft-btn" class="px-2 py-0.5 rounded bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-300 font-bold text-[10px]">✨ AI Draft</button>
+          </div>
+          <textarea id="nudge-message" rows="3" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-xs text-white" placeholder="Friendly reminder to respond in the Member Hub..."></textarea>
+        </div>
+        <label class="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer">
+          <input type="checkbox" id="nudge-email-optin" class="w-4 h-4 accent-lime-400" />
+          <span>Also enable <strong>Send BCC Email</strong> via <code>app@maghostbusters.com</code> (opt-in — unchecked by default)</span>
+        </label>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-slate-800">
+          <button type="button" id="nudge-action-copy" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sky-300 font-bold">📋 Copy Names</button>
+          <button type="button" id="nudge-action-announce" class="px-3 py-2 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/40 text-amber-200 font-bold">📢 Post Announcement</button>
+          <button type="button" id="nudge-action-email" disabled class="px-3 py-2 rounded-lg bg-lime-400 hover:bg-lime-300 disabled:opacity-40 text-slate-950 font-bold">✉️ Send BCC Email</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (() => {
+    const HUB_URL = 'https://george-kaplin.github.io/magb-member-hub/';
+    let _nudgeCtx = { names: [], title: '' };
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function updateNudgeCount() {
+      const boxes = document.querySelectorAll('#nudge-members-list input[type="checkbox"]:checked');
+      const el = document.getElementById('nudge-selected-count');
+      if (el) el.textContent = `${boxes.length} selected`;
+    }
+
+    function getSelectedNudgeNames() {
+      return Array.from(document.querySelectorAll('#nudge-members-list input[type="checkbox"]:checked')).map(b => b.value).filter(Boolean);
+    }
+
+    function getEmailsForNames(names) {
+      const members = (typeof state !== 'undefined' && Array.isArray(state.members)) ? state.members : [];
+      const set = new Set(names.map(n => n.toLowerCase()));
+      return Array.from(new Set(members.filter(m => set.has(String(m['Full Name'] || '').trim().toLowerCase())).map(m => String(m['Primary Email'] || m['Email'] || '').trim()).filter(e => e.includes('@'))));
+    }
+
+    window.magbCopyUnanswered = function(names, title) {
+      const list = Array.isArray(names) ? names.filter(Boolean) : [];
+      _nudgeCtx = { names: list, title: String(title || 'event/poll') };
+      const modal = document.getElementById('nudge-unanswered-modal');
+      if (!modal) return;
+      document.getElementById('nudge-modal-subtitle').textContent = _nudgeCtx.title;
+      document.getElementById('nudge-message').value = `Quick reminder! Please RSVP or vote for "${_nudgeCtx.title}" in the Member Hub: ${HUB_URL}`;
+      const optIn = document.getElementById('nudge-email-optin');
+      const emailBtn = document.getElementById('nudge-action-email');
+      if (optIn) optIn.checked = false;
+      if (emailBtn) emailBtn.disabled = true;
+      const box = document.getElementById('nudge-members-list');
+      box.innerHTML = list.length ? list.map(n => `<label class="flex items-center gap-2 text-slate-200 cursor-pointer"><input type="checkbox" checked value="${esc(n)}" class="accent-lime-400" /><span>${esc(n)}</span></label>`).join('') : '<p class="text-slate-400">Everyone has responded!</p>';
+      box.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.addEventListener('change', updateNudgeCount));
+      updateNudgeCount();
+      modal.classList.remove('hidden');
+    };
+
+    document.getElementById('nudge-modal-close')?.addEventListener('click', () => document.getElementById('nudge-unanswered-modal')?.classList.add('hidden'));
+    document.getElementById('nudge-email-optin')?.addEventListener('change', (e) => {
+      const btn = document.getElementById('nudge-action-email');
+      if (btn) btn.disabled = !e.target.checked;
+    });
+    document.getElementById('nudge-action-copy')?.addEventListener('click', async () => {
+      const names = getSelectedNudgeNames();
+      if (!names.length) return;
+      const text = `${names.join(', ')}`;
+      try { await navigator.clipboard.writeText(text); } catch (_e) {}
+      if (typeof showToast === 'function') showToast(`Copied ${names.length} name(s) to clipboard.`);
+    });
+    document.getElementById('nudge-action-announce')?.addEventListener('click', async () => {
+      const msg = (document.getElementById('nudge-message')?.value || '').trim();
+      if (!msg) return;
+      if (typeof postSheetAction === 'function') {
+        await postSheetAction({ action: 'upsertRow', sheetName: 'Alerts', rowObj: { Title: `Reminder: ${_nudgeCtx.title}`, Message: msg, Audience: 'All Crew', Date: new Date().toISOString().slice(0, 10), Source: 'Nudge Unanswered' } });
+      }
+      if (typeof showToast === 'function') showToast('Posted reminder to in-app Announcements!');
+      document.getElementById('nudge-unanswered-modal')?.classList.add('hidden');
+    });
+    document.getElementById('nudge-action-email')?.addEventListener('click', async () => {
+      const optIn = document.getElementById('nudge-email-optin')?.checked;
+      if (!optIn) return;
+      const names = getSelectedNudgeNames();
+      const bcc = getEmailsForNames(names);
+      const body = (document.getElementById('nudge-message')?.value || '').trim();
+      if (!bcc.length) { if (typeof showToast === 'function') showToast('No email addresses found for selected members.', true); return; }
+      const res = (typeof postSheetAction === 'function') ? await postSheetAction({ action: 'sendNudgeEmail', bcc, subject: `MAGB Reminder: ${_nudgeCtx.title}`, body, targetTitle: _nudgeCtx.title }) : null;
+      if (res && res.ok === false) { if (typeof showToast === 'function') showToast(res.error || 'Could not send BCC email.', true); }
+      else { if (typeof showToast === 'function') showToast(`Sent BCC reminder to ${bcc.length} member(s).`); document.getElementById('nudge-unanswered-modal')?.classList.add('hidden'); }
+    });
+    document.getElementById('nudge-ai-draft-btn')?.addEventListener('click', async () => {
+      const btn = document.getElementById('nudge-ai-draft-btn');
+      if (btn) btn.textContent = 'Drafting...';
+      try {
+        const names = getSelectedNudgeNames();
+        const res = (typeof postSheetAction === 'function') ? await postSheetAction({ action: 'draftNudgeWithAi', title: _nudgeCtx.title, unansweredCount: names.length, channel: 'announcement/email' }) : null;
+        if (res && res.draft) document.getElementById('nudge-message').value = `${res.draft}\n\nMember Hub: ${HUB_URL}`;
+      } finally {
+        if (btn) btn.textContent = '✨ AI Draft';
+      }
+    });
+
+    window.magbCopyMemberInvite = async function(memberName) {
+      const msg = `Hi ${memberName || 'there'}, welcome to Massachusetts Ghostbusters! Open the Member Hub here: ${HUB_URL} — sign in with your email and we will send a one-time passcode (OTP) from app@maghostbusters.com. Questions? Email recruits@maghostbusters.com.`;
+      try { await navigator.clipboard.writeText(msg); } catch (_e) {}
+      if (typeof showToast === 'function') showToast('Copied Member Hub invite message!');
+    };
+
+    window.magbUseScannedReceipt = function() {
+      const r = window._magbLastScannedReceipt;
+      if (!r) return;
+      if (typeof openRecordModal === 'function') openRecordModal('expenses', -1);
+      setTimeout(() => {
+        const setVal = (col, val) => {
+          const el = document.querySelector(`#record-fields [data-col="${col}"]`);
+          if (el && val) el.value = val;
+        };
+        setVal('Vendor / Payee', r.vendor);
+        setVal('Amount', r.amount);
+        setVal('Expense Date', r.date);
+        setVal('Category', r.category);
+        if (typeof showToast === 'function') showToast('Pre-filled Expense from scanned receipt!');
+      }, 80);
+    };
+
+    window.renderActivityLog = function() {
+      const listEl = document.getElementById('approvals-list');
+      if (!listEl) return;
+      const items = (typeof state !== 'undefined' && Array.isArray(state.activityLog)) ? state.activityLog : [];
+      if (!items.length) {
+        listEl.innerHTML = '<div class="col-span-full bg-slate-900 border-2 border-slate-800 rounded-xl p-8 text-center text-slate-400 text-sm">No Activity Log entries yet. Changes made in the Executive Portal will appear here automatically.</div>';
+        return;
+      }
+      listEl.innerHTML = items.slice(0, 100).map((it) => `
+        <article class="bg-slate-900 border border-slate-800 rounded-xl p-3.5 space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-lime-300">${esc(it.Action || 'Action')}</span>
+            <span class="text-[10px] font-mono text-slate-400">${esc(it.Timestamp || '')}</span>
+          </div>
+          <p class="text-xs text-white font-semibold">${esc(it.Target || '—')}</p>
+          ${it.Detail ? `<p class="text-[11px] text-slate-300">${esc(it.Detail)}</p>` : ''}
+          <p class="text-[10px] text-slate-500">By ${esc(it.Actor || 'system')} • ${esc(it.Source || 'Executive Portal')}</p>
+        </article>
+      `).join('');
+    };
+  })();
+  </script>
+
 </body>
 </html>

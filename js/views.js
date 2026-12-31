@@ -851,7 +851,7 @@
                   <span class="flex items-center gap-1.5">
                     <span class="${met ? 'text-lime-300' : 'text-amber-200'}">${yesCnt} / ${needed} needed</span>
                     ${(met && isTent) ? `<button type="button" data-action="promote-confirmed" class="px-2 py-0.5 rounded bg-lime-400 hover:bg-lime-300 text-slate-950 font-extrabold text-[10px] cursor-pointer">✓ Confirm Event</button>` : ''}
-                    <button type="button" data-action="copy-unanswered-evt" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 font-bold text-[10px] cursor-pointer" title="Copy crew members who have not responded yet">📋 Copy Unanswered</button>
+                    <button type="button" data-action="copy-unanswered-evt" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 font-bold text-[10px] cursor-pointer" title="Open Nudge Unanswered chooser (Copy, Announce, or opt-in BCC Email)">📣 Nudge Unanswered</button>
                   </span>
                 </div>
                 <div class="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
@@ -1774,17 +1774,27 @@
 
       document.getElementById('btn-save-basket').onclick = async () => {
         const parts = [];
+        let summedVal = 0;
+        let hadDelim = false;
         state.raffles.forEach((r) => {
-          const name = r['Item Name'] || '';
-          if (selectedMap.has(name.toLowerCase())) {
-            parts.push(`${name}:${selectedMap.get(name.toLowerCase())}`);
+          const rawName = String(r['Item Name'] || '');
+          if (selectedMap.has(rawName.toLowerCase())) {
+            const qty = selectedMap.get(rawName.toLowerCase()) || 1;
+            const safeName = rawName.replace(/[|:]/g, '-').trim();
+            if (safeName !== rawName.trim()) hadDelim = true;
+            parts.push(`${safeName}:${qty}`);
+            const unitVal = parseFloat(String(r['Estimated Value'] || r['Value'] || 0).replace(/[^0-9.-]/g, '')) || 0;
+            summedVal += unitVal * qty;
           }
         });
         b['Included Items'] = parts.join('|');
+        const existingVal = parseFloat(String(b['Estimated Value'] || 0).replace(/[^0-9.-]/g, '')) || 0;
+        if (summedVal > 0) b['Estimated Value'] = String(Math.round(summedVal * 100) / 100);
+        else if (!existingVal) b['Estimated Value'] = '0';
         saveState();
         renderBaskets();
         document.getElementById('basket-modal').classList.add('hidden');
-        showToast('Saved Raffle Basket items!');
+        showToast(hadDelim ? 'Saved basket (replaced ":" or "|" in item names with "-").' : 'Saved Raffle Basket items & updated Estimated Value!');
         await postSheetAction({ action: 'upsertRow', sheetName: 'Raffle Packages', rowIndex: b._row || null, rowObj: b });
       };
     }
@@ -1793,6 +1803,18 @@
       const b = state.baskets[idx];
       if (!b) return;
       const items = parseBasketItems(b['Included Items']);
+      const bName = b['Package Name'] || 'Raffle Basket';
+      const msg = `Mark "${bName}" as Sold? This will deduct ${items.length} item(s) from Raffle Items inventory.`;
+      if (typeof requestConfirm === 'function' && !sellBasket._confirmed) {
+        requestConfirm({
+          title: 'Mark Basket Sold?',
+          message: msg,
+          confirmLabel: 'Yes, Mark Sold',
+          tone: 'primary',
+          onConfirm: () => { sellBasket._confirmed = true; try { sellBasket(idx); } finally { sellBasket._confirmed = false; } }
+        });
+        return;
+      }
       let deducted = 0;
       const updatedRaffles = [];
       items.forEach((it) => {
@@ -3109,7 +3131,7 @@
           if (!dSearchQ) return true;
           return `${d['Donor Name'] || ''} ${d['Associated Event'] || ''} ${d['Donation Method'] || ''} ${d['Designation'] || ''} ${d['Notes'] || ''}`.toLowerCase().includes(dSearchQ);
         });
-        const isOnlineMethod = (d) => /zeffy|online|website|paypal|zelle|benevity|corporate|stripe|venmo|square/i.test(String(d['Donation Method'] || ''));
+        const isOnlineMethod = (d) => /zeffy|online|website|paypal|zelle|benevity|corporate|stripe|square/i.test(String(d['Donation Method'] || ''));
         const cashRows = nonEtsyDons.filter((d) => !isOnlineMethod(d));
         const zeffyRows = nonEtsyDons.filter((d) => isOnlineMethod(d));
         const renderDonBucket = (listId, pagerKey, hdrId, rows, emptyMsg, accentCls) => {
@@ -3389,7 +3411,7 @@
         const title = String(p['Task'] || 'Untitled Project').trim();
         const dec = String(p['Funding Decision'] || 'Pending').trim();
         const alloc = parseFloat(String(p['Allocated Budget'] || 0).replace(/[^0-9.-]/g, '')) || 0;
-        const est = parseFloat(String(p['Estimated Cost'] || 0).replace(/[^0-9.-]/g, '')) || 0;
+        const est = parseFloat(String(p['Expected Cost'] || p['Estimated Cost'] || 0).replace(/[^0-9.-]/g, '')) || 0;
         const tagMatch = ('Project: ' + title).toLowerCase();
         const actual = allExpenses.filter((e) => String(e['Linked Event / Project'] || '').trim().toLowerCase() === tagMatch)
           .reduce((s, e) => s + (parseFloat(String(e['Amount'] || 0).replace(/[^0-9.-]/g, '')) || 0), 0);

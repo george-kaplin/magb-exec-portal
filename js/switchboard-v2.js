@@ -77,7 +77,7 @@
     { id:'docs',     bank:'firehouse', title:'Docs',      sub:"Tobin's Guide",       subtabs:[] },
     { id:'settings', bank:'firehouse', title:'Settings',  sub:'Skins & Layout',      subtabs:[] },
     { id:'treasury', bank:'command',   title:'Treasury',  sub:'Donations, Bank, Charity & Expenses',  subtabs:['Donations', 'Bank', 'Charity', 'Expenses'], treasurerOnly:true },
-    { id:'signoff',  bank:'command',   title:'Sign-Off',  sub:'Chief Approvals',     subtabs:[] },
+    { id:'signoff',  bank:'command',   title:'Activity Log', sub:'Who Changed What', subtabs:[] },
     { id:'reports',  bank:'command',   title:'Data & Reports', sub:'Imports, Exports & AI', subtabs:[], treasurerOnly:true }
   ];
 
@@ -85,7 +85,7 @@
     events:'Portals', rsvp:'Summons', photos:'Visions', dispatch:'Screams',
     janine:'Oracle', polls:'Omens', roster:'Acolytes', merch:'Relics',
     workshop:'Forge', expenses:'Tithes', docs:'Scrolls', settings:'Rituals',
-    treasury:'Vault', signoff:'Decrees', reports:'Chronicles'
+    treasury:'Vault', signoff:'Ledger', reports:'Chronicles'
   };
 
   const v2 = {
@@ -1198,7 +1198,7 @@
           </div>
           <div class="v2-janine-log" id="v2-janine-log">
             ${v2.janineMessages.map(m => m.role === 'bot'
-              ? `<div class="v2-msg-row bot"><img class="v2-msg-avatar" src="${repIcon}" alt="" /><div class="v2-msg bot">${String(m.text).replace(/</g, '&lt;').replace(/\n/g, '<br/>')}</div></div>`
+              ? `<div class="v2-msg-row bot"><img class="v2-msg-avatar" src="${repIcon}" alt="" /><div class="v2-msg bot">${String(m.text).replace(/</g, '&lt;').replace(/\n/g, '<br/>')}${m.actionLabel && m.actionFn ? `<div style="margin-top:6px;"><button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;border-color:#000;" onclick="window.${m.actionFn} && window.${m.actionFn}()">${String(m.actionLabel).replace(/</g,'&lt;')}</button></div>` : ''}</div></div>`
               : `<div class="v2-msg user">${String(m.text).replace(/</g, '&lt;').replace(/\n/g, '<br/>')}</div>`
             ).join('')}
             ${v2.janineThinking ? `
@@ -2749,7 +2749,8 @@
       } else if (tileId === 'signoff') {
         if (typeof commsSubTab !== 'undefined') commsSubTab = 'approvals';
         if (typeof switchTab === 'function') switchTab('approvals');
-        if (typeof renderApprovals === 'function') renderApprovals();
+        if (typeof renderActivityLog === 'function') renderActivityLog();
+        else if (typeof renderApprovals === 'function') renderApprovals();
       }
     } catch (err) {
       console.warn('v2 routeUnderlyingLivePanel:', err);
@@ -3085,12 +3086,23 @@
           dataUrl: drop.dataUrl
         });
         const p = (res && (res.parsed || res.data)) || {};
-        v2.janineMessages.push({
-          role: 'bot',
-          text: res && res.ok
-            ? `Receipt scanned! Vendor: ${p.vendor || p.Vendor || 'Unknown'} • Total: $${p.amount || p.Amount || '0.00'} • Date: ${p.date || p.Date || 'Today'}. Open the Expenses tile to finalize or attach.`
-            : 'Could not read that receipt — try a clearer photo or open Expenses directly.'
-        });
+        if (res && res.ok) {
+          window._magbLastScannedReceipt = {
+            vendor: p.vendor || p.Vendor || '',
+            amount: String(p.amount || p.Amount || '').replace(/[^0-9.]/g, ''),
+            date: p.date || p.Date || new Date().toISOString().slice(0, 10),
+            category: p.category || p.Category || '',
+            dataUrl: drop.dataUrl || ''
+          };
+          v2.janineMessages.push({
+            role: 'bot',
+            text: `Receipt scanned! Vendor: ${window._magbLastScannedReceipt.vendor || 'Unknown'} • Total: $${window._magbLastScannedReceipt.amount || '0.00'} • Date: ${window._magbLastScannedReceipt.date}. Open Expenses via the button below to save it pre-filled.`,
+            actionLabel: '+ Use for Expense',
+            actionFn: 'magbUseScannedReceipt'
+          });
+        } else {
+          v2.janineMessages.push({ role: 'bot', text: 'Could not read that receipt — try a clearer photo or open Expenses directly.' });
+        }
       }
     } catch (err) {
       v2.janineMessages.push({ role: 'bot', text: 'Drop error: ' + err.message });

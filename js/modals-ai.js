@@ -2271,7 +2271,7 @@ window.magbResolveMemberAlias = function(name, email) {
           : tx.type === 'deposit'
             ? ['Zeffy / Website', 'Cash / Check Deposit', 'Etsy Merch / Payout', 'Merchant Return', 'Square / Digital', 'Other']
             : tx.type === 'dues'
-              ? ['Zeffy', 'Cash / Check', 'Venmo', 'Dues']
+              ? ['Zeffy', 'Cash / Check', 'Dues']
               : ['General Fund', 'Zeffy / Online', 'Cash', 'Check', 'Square / Digital', 'Etsy Merch / Payout', 'Silent Auction', 'Double Good Popcorn Fundraiser', 'Other'];
         if (prefillCat && !baseCats.includes(prefillCat)) baseCats.unshift(prefillCat);
         const catOptions = baseCats.map((c) => `<option value="${escapeHtml(c)}"${c === prefillCat ? ' selected' : ''}>${escapeHtml(c)}</option>`).join('');
@@ -3686,7 +3686,7 @@ window.magbResolveMemberAlias = function(name, email) {
           </div>
           <div class="space-y-2 pt-2 border-t border-slate-800/80">
             ${p['Created Date'] ? `<span class="block text-[11px] text-slate-500">${escapeHtml(p['Created Date'])}</span>` : ''}
-            ${(!isClosed && pending.length) ? `<button type="button" data-action="copy-pending" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 text-[11px] font-bold cursor-pointer">📋 Copy Unanswered (${pending.length})</button>` : ''}
+            ${(!isClosed && pending.length) ? `<button type="button" data-action="copy-pending" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 text-[11px] font-bold cursor-pointer">📣 Nudge Unanswered (${pending.length})</button>` : ''}
             <div class="grid grid-cols-4 gap-1.5">
               <button type="button" data-action="toggle-share" class="merch-action-btn bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700">${isShared ? 'Unshare' : 'Share'}</button>
               <button type="button" data-action="toggle-poll" class="merch-action-btn bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700">${isClosed ? 'Reopen' : 'End Poll'}</button>

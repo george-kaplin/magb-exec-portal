@@ -1,4 +1,4 @@
-    const APP_VERSION = 'v2.2.136';
+    const APP_VERSION = 'v2.2.143';
     const CURRENT_YEAR = String(new Date().getFullYear());
     document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
     (() => {
@@ -1275,13 +1275,14 @@
       }
       items.forEach((v) => {
         const idx = state.vendors.indexOf(v);
-        const url = String(v['Website / Reorder URL'] || '').trim();
+        const rawUrl = String(v['Website / Reorder URL'] || '').trim();
+        const url = rawUrl ? (/^https?:\/\//i.test(rawUrl) ? rawUrl : 'https://' + rawUrl) : '';
         const card = document.createElement('div');
         card.className = 'bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col justify-between h-full gap-3';
         card.innerHTML = `
           <div class="space-y-1.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <p class="text-sm font-bold text-white">${escapeHtml(v['Vendor / Store Name'] || 'Unnamed Vendor')}</p>
+              <p class="text-sm font-bold text-white">${escapeHtml(v['Vendor / Store Name'] || 'Unnamed Vendor')}${v['Vendor ID'] ? ` <span class="ml-1 text-[10px] font-mono text-slate-400">${escapeHtml(v['Vendor ID'])}</span>` : ''}</p>
               ${v['Category'] ? `<span class="px-2 py-0.5 text-[11px] font-semibold bg-sky-400/15 text-sky-300 border border-sky-400/30">${escapeHtml(v['Category'])}</span>` : ''}
             </div>
             ${v['Items Ordered'] ? `<p class="text-xs text-slate-300">Items: <strong class="text-white">${escapeHtml(v['Items Ordered'])}</strong></p>` : ''}
@@ -1376,7 +1377,7 @@
           <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-800">
             ${inv['Doc URL']
               ? `<a href="${escapeHtml(inv['Doc URL'])}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 bg-lime-400/15 hover:bg-lime-400/25 text-lime-300 text-xs font-semibold border border-lime-400/30">Open Google Doc</a>`
-              : `<button type="button" data-action="gen-doc" class="px-2.5 py-1 bg-lime-400 hover:bg-lime-300 text-slate-950 text-xs font-bold">Generate Doc</button>`
+              : `<button type="button" data-action="gen-doc" class="px-2.5 py-1 bg-lime-400 hover:bg-lime-300 text-slate-950 text-xs font-bold">Generate Invoice</button>`
             }
             <button type="button" data-action="email-inv" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-semibold border border-slate-700">Email PDF</button>
             ${st.toLowerCase() !== 'paid' ? `<button type="button" data-action="mark-paid" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-emerald-300 text-xs font-semibold border border-slate-700">Mark Paid</button>` : ''}
@@ -1535,19 +1536,19 @@
       'Signed contract received',
       'Invoice sent (if applicable)',
       'Payment / deposit received',
-      'Confirmation email sent & Drive/Discord/Zeffy set up',
-      'Post-event closeout (photos, receipts & final financials)'
+      'Status → Booked; confirmation email, Sets & Props, Load-in/Parking Notes & Zeffy link (if fundraising) set up',
+      'Post-event closeout (photos, receipts, final financials & charity disbursement if applicable)'
     ];
     const MEMBER_ONBOARDING_STEPS = [
-      'Application received & receipt confirmed',
-      'Ongoing email follow-up (3-day check)',
+      'Application received & receipt confirmed (3-day email follow-up check)',
+      'Approved in Roster (no duplicates) & Member Hub login/OTP sent',
       'Google Meet interview scheduled (2+ Execs)',
       'Interview conducted & Rookie status approved',
       'Added to Discord with Rookie role',
       'Attended first official MAGB event (with buddy)',
       'Executive Board review completed',
-      '$100 annual dues collected & Discord role updated',
-      'Official membership patch distributed at 2nd event'
+      '$100 annual dues collected (check Dues Paid in Roster) & Discord role updated',
+      'Official membership patch distributed at 2nd event (check Member Patch (One-Time) in Roster)'
     ];
 
 
@@ -1567,7 +1568,7 @@
       if (m.includes('appearance')) {
         return { channel: 'appearance', field: 'Appearance Fee', suffix: 'APPEARANCE' };
       }
-      if (/zeffy|online|website|paypal|zelle|benevity|corporate|stripe|venmo|square/.test(m)) {
+      if (/zeffy|online|website|paypal|zelle|benevity|corporate|stripe|square/.test(m)) {
         return { channel: 'zeffy', field: 'Digital Donations', suffix: 'ZEFFY' };
       }
       if (m === 'cash' || m.includes('cash')) {

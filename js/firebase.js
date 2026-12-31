@@ -305,7 +305,11 @@
           const rsvpMap = {};
           body.entries.forEach((en) => {
             const mn = String((en && (en.memberName || en.name)) || '').trim();
-            if (mn) rsvpMap[mn] = String((en && (en.status || en.attendance)) || 'Attended').trim();
+            if (mn) {
+              const att = String((en && (en.attendance || en.status)) || 'Attended').trim();
+              const note = String((en && en.note) || '').trim();
+              rsvpMap[mn] = note ? { attendance: att, note } : att;
+            }
           });
           await window.magbDb.collection('meta').doc('appConfig').set({
             rsvps: { [ev]: rsvpMap },
