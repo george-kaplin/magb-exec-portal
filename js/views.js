@@ -626,11 +626,11 @@
     });
 
     function render() {
-      updatePipelineBadges();
-      renderPolls();
-      if (typeof renderExecTasks === 'function') renderExecTasks();
-      if (typeof renderApprovals === 'function') renderApprovals();
-      if (typeof updateExecAlertsBadge === 'function') updateExecAlertsBadge();
+      try { updatePipelineBadges(); } catch (e) { console.warn('render updatePipelineBadges:', e); }
+      try { renderPolls(); } catch (e) { console.warn('render renderPolls:', e); }
+      try { if (typeof renderExecTasks === 'function') renderExecTasks(); } catch (e) { console.warn('render renderExecTasks:', e); }
+      try { if (typeof renderApprovals === 'function') renderApprovals(); } catch (e) { console.warn('render renderApprovals:', e); }
+      try { if (typeof updateExecAlertsBadge === 'function') updateExecAlertsBadge(); } catch (e) { console.warn('render updateExecAlertsBadge:', e); }
       if (currentTab === 'events') { if (evtSubTab === 'intake') renderIntake(); else renderEvents(); }
       else if (currentTab === 'members') renderMembers();
       else if (currentTab === 'docs') renderDocs();
@@ -655,7 +655,7 @@
         else renderProjects();
       } else if (currentTab === 'finance') {
         if (finSubTab === 'expenses') renderExpenses();
-        else renderTreasury();
+        else { renderTreasury(); if (typeof renderInvoices === 'function') renderInvoices(); }
       }
     }
 

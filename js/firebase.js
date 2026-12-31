@@ -277,6 +277,18 @@
           if (typeof window.magbMarkDeleted === 'function') window.magbMarkDeleted(colName, docId);
           window.__lastLocalWriteAt = Date.now();
           await colRef.doc(docId).delete();
+          if (colName === 'members' && body.rowObj) {
+            const targetMid = String(body.rowObj['Member ID'] || body.idValue || '').trim().toLowerCase();
+            if (targetMid) {
+              colRef.get().then((snap) => (snap && snap.docs ? snap.docs : []).forEach((d) => {
+                const dm = String(((d.data && d.data()) || {})['Member ID'] || '').trim().toLowerCase();
+                if (dm && dm === targetMid && d.id !== docId) {
+                  if (typeof window.magbMarkDeleted === 'function') window.magbMarkDeleted('members', d.id);
+                  colRef.doc(d.id).delete().catch(() => {});
+                }
+              })).catch(() => {});
+            }
+          }
           if (colName === 'docs' && body.rowObj) {
             const nt = String(body.rowObj['Title'] || body.rowObj.title || '').trim().toLowerCase();
             if (nt) {

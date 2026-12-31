@@ -1195,9 +1195,52 @@ window.magbResolveMemberAlias = function(name, email) {
       if (typeof fn === 'function') fn();
     });
 
+    function _magbRenderBucketImmediate(bucket) {
+      const safeRun = (fn) => { try { if (typeof fn === 'function') fn(); } catch (e) { console.warn('delete render warn:', bucket, e); } };
+      if (bucket === 'members') { safeRun(renderMembers); safeRun(updatePipelineBadges); }
+      else if (bucket === 'events') { safeRun(renderEvents); safeRun(updatePipelineBadges); }
+      else if (bucket === 'intake') { safeRun(renderIntake); safeRun(updatePipelineBadges); }
+      else if (bucket === 'vendors') { safeRun(renderVendors); }
+      else if (bucket === 'inventory') { safeRun(renderMerch); }
+      else if (bucket === 'raffles') { safeRun(renderRaffles); }
+      else if (bucket === 'baskets') { safeRun(renderBaskets); }
+      else if (bucket === 'auctions') { safeRun(renderAuctions); }
+      else if (bucket === 'props') { safeRun(renderProps); }
+      else if (bucket === 'projects') { safeRun(renderProjects); }
+      else if (bucket === 'storageLocations') {
+        state.locations = Array.from(new Set((state.storageLocations || []).map((x) => String(x['Location Name'] || '').trim()).filter((n) => n && n !== '__ADD_NEW__'))).sort((a, b) => a.localeCompare(b));
+        safeRun(refreshDatalists);
+        safeRun(renderStorageLocations);
+      } else if (bucket === 'expenses') { safeRun(renderExpenses); safeRun(renderTreasury); }
+      else if (['donations', 'dues', 'deposits', 'disbursements', 'charities'].includes(bucket)) { safeRun(renderTreasury); }
+      else if (bucket === 'invoices') { safeRun(renderInvoices); }
+      else if (bucket === 'docs') { safeRun(renderDocs); }
+      else if (bucket === 'polls') { safeRun(renderPolls); }
+      else if (bucket === 'tasks') { safeRun(renderExecTasks); }
+      else if (bucket === 'alerts') { safeRun(renderExecAnnouncements); safeRun(updateExecAlertsBadge); }
+      safeRun(render);
+      safeRun(() => { if (typeof window.magbV2Refresh === 'function') window.magbV2Refresh(); });
+    }
+
     function deleteRecord(bucket, index) {
+      if (!state[bucket] || index < 0 || index >= state[bucket].length) return;
       const rec = state[bucket][index];
       if (!rec) return;
+      const BUCKET_ID_FIELD = {
+        members: 'Member ID', events: 'Event ID', intake: 'Intake ID',
+        vendors: 'Vendor ID', invoices: 'Invoice ID', expenses: 'Expense ID',
+        donations: 'Donation ID', dues: 'Dues ID', deposits: 'Deposit ID',
+        disbursements: 'Disbursement ID', charities: 'Charity Name',
+        inventory: 'Item ID', raffles: 'Item ID', baskets: 'Package ID',
+        auctions: 'Auction ID', props: 'Item ID', projects: 'Task',
+        storageLocations: 'Location Name', docs: 'Title', polls: 'Poll ID',
+        tasks: 'Task ID', alerts: 'Alert ID'
+      };
+      const idField = BUCKET_ID_FIELD[bucket] || '';
+      const idValue = idField ? String(rec[idField] || '').trim() : '';
+      const prevRowSnapshot = (state[bucket] || []).map((it) => (it && it._row) ? it._row : null);
+
+      // 1. Optimistic in-memory remove immediately
       state[bucket].splice(index, 1);
       if (rec._row) {
         (state[bucket] || []).forEach((item) => {
@@ -1206,26 +1249,61 @@ window.magbResolveMemberAlias = function(name, email) {
           }
         });
       }
-      saveState();
-      refreshDatalists();
-      if (window.magbDb && typeof window.magbFbIsLive === 'function' && window.magbFbIsLive() && typeof MAGB_SHEET_TO_COL !== 'undefined') {
-        const delCol = MAGB_SHEET_TO_COL[SHEET_MAP[bucket]];
-        if (delCol && typeof fbSafeDocId === 'function') {
-          const delDocId = fbSafeDocId(rec, delCol, rec._row || 0);
-          if (delDocId) window.magbDb.collection(delCol).doc(delDocId).delete().catch((_e) => console.warn('FB deleteRecord mirror:', _e));
+
+      // 2. Immediate tombstone so concurrent Firestore snapshots never resurrect it
+      const delCol = (typeof MAGB_SHEET_TO_COL !== 'undefined') ? MAGB_SHEET_TO_COL[SHEET_MAP[bucket]] : '';
+      let delDocId = '';
+      if (delCol) {
+        if (typeof fbSafeDocId === 'function') {
+          delDocId = fbSafeDocId(rec, delCol, rec._row || 0);
+        }
+        if (typeof window.magbMarkDeleted === 'function') {
+          if (delDocId) window.magbMarkDeleted(delCol, delDocId);
+          if (idValue) window.magbMarkDeleted(delCol, idValue.replace(/[\/#?\[%\]]+/g, '_').replace(/\s+/g, '_'));
+          if (bucket === 'members' && rec['Full Name']) {
+            const slugName = String(rec['Full Name']).trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+            if (slugName) window.magbMarkDeleted('members', slugName);
+          }
         }
       }
-      postSheetAction({ action: 'deleteRow', sheetName: SHEET_MAP[bucket], rowIndex: rec._row || null, rowObj: rec });
+
+      // 3. Persist local state & immediately re-render UI BEFORE network round-trip
+      saveState();
+      refreshDatalists();
       if (bucket === 'donations' && typeof magbSyncDonationChannelToEvent === 'function') {
-        magbSyncDonationChannelToEvent(rec['Associated Event'], rec['Event ID'], rec['Donation Method']);
+        try { magbSyncDonationChannelToEvent(rec['Associated Event'], rec['Event ID'], rec['Donation Method']); } catch (_e) {}
       }
-      if (bucket === 'storageLocations') {
-        state.locations = Array.from(new Set((state.storageLocations || []).map((x) => String(x['Location Name'] || '').trim()).filter((n) => n && n !== '__ADD_NEW__'))).sort((a, b) => a.localeCompare(b));
-        refreshDatalists();
-        if (typeof renderStorageLocations === 'function') renderStorageLocations();
-      }
+      _magbRenderBucketImmediate(bucket);
       showToast(`Deleted from ${SHEET_MAP[bucket]}.`);
-      render();
+
+      // 4. Direct Firestore delete (handles primary docId)
+      if (window.magbDb && typeof window.magbFbIsLive === 'function' && window.magbFbIsLive() && delCol && delDocId) {
+        window.magbDb.collection(delCol).doc(delDocId).delete().catch((_e) => console.warn('FB deleteRecord mirror:', _e));
+      }
+
+      // 5. Backend Sheet delete with explicit idField/idValue + rollback ONLY on hard failure
+      const req = postSheetAction({
+        action: 'deleteRow',
+        sheetName: SHEET_MAP[bucket],
+        rowIndex: rec._row || null,
+        rowObj: rec,
+        idField,
+        idValue
+      });
+      if (req && typeof req.then === 'function') {
+        req.then((res) => {
+          if (res && res.ok === false && res.error && res.reason !== 'unmapped_sheet') {
+            state[bucket].splice(index, 0, rec);
+            state[bucket].forEach((it, idx) => {
+              if (it && prevRowSnapshot[idx] !== undefined && prevRowSnapshot[idx] !== null) it._row = prevRowSnapshot[idx];
+            });
+            saveState();
+            refreshDatalists();
+            _magbRenderBucketImmediate(bucket);
+            showToast(`Delete failed: ${res.message || res.error}. Restored item.`, true);
+          }
+        }).catch(() => {});
+      }
     }
 
     function openSplitModal(bucket, index) {

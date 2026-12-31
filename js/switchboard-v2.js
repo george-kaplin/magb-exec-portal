@@ -1614,8 +1614,12 @@
       if (!mName) return;
       const status = String(row['Status'] || row.status || 'Active').trim();
       const stLow = status.toLowerCase();
-      if (stLow.indexOf('inactive') >= 0 || stLow.indexOf('retired') >= 0 || stLow.indexOf('former') >= 0 || stLow.indexOf('archived') >= 0) return;
+      if (stLow.indexOf('inactive') >= 0 || stLow.indexOf('retired') >= 0 || stLow.indexOf('former') >= 0 || stLow.indexOf('archived') >= 0 || stLow.indexOf('suspended') >= 0 || stLow.indexOf('disgraced') >= 0 || stLow.indexOf('removed') >= 0) return;
+      const memshipLow = String(row['Membership'] || row.membership || '').trim().toLowerCase();
+      if (memshipLow.indexOf('friend') >= 0 || memshipLow.indexOf('family') >= 0) return;
       const role = String(row['Operational Role'] || row['Role'] || row.role || 'Member').trim();
+      const roleLow = role.toLowerCase();
+      if (roleLow.indexOf('friend of magb') >= 0 || roleLow.indexOf('family member') >= 0) return;
       const em1 = String(row['Email Address'] || row['Email'] || row.email || '').trim().toLowerCase();
       const em2 = String(row['Secondary Email'] || row.secondaryEmail || '').trim().toLowerCase();
       if (em1) emailToName[em1] = mName;
@@ -2898,23 +2902,33 @@
   };
 
   window.magbV2ApproveRecruit = async (rowIndex, memberId, fullName) => {
+    const _st = getLiveState();
+    const m = Array.isArray(_st.members)
+      ? _st.members.find(x => (memberId && x['Member ID'] === memberId) || x._row === rowIndex)
+      : null;
+    const prevStatus = m ? m.Status : '';
+    if (m) {
+      m.Status = 'Rookie';
+      if (typeof saveState === 'function') try { saveState(); } catch (_e) {}
+    }
+    if (typeof renderMembers === 'function') try { renderMembers(); } catch (_e) {}
+    if (typeof updatePipelineBadges === 'function') try { updatePipelineBadges(); } catch (_e) {}
+    if (typeof renderV2 === 'function') try { renderV2(); } catch (_e) {}
+    if (typeof showToast === 'function') showToast(`Approved ${fullName} as Rookie!`);
     try {
       if (typeof postSheetAction === 'function') {
         const res = await postSheetAction({ action: 'approvePendingRecruit', rowIndex, memberId, fullName });
-        if (res && res.ok) {
-          const _st = getLiveState();
-          if (Array.isArray(_st.members)) {
-            const m = _st.members.find(x => (memberId && x['Member ID'] === memberId) || x._row === rowIndex);
-            if (m) m.Status = 'Rookie';
-          }
-          if (typeof showToast === 'function') showToast(`Approved ${fullName} as Rookie!`);
-          renderV2();
-          return;
+        if (res && res.ok === false) {
+          if (m) m.Status = prevStatus;
+          if (typeof saveState === 'function') try { saveState(); } catch (_e) {}
+          if (typeof renderMembers === 'function') try { renderMembers(); } catch (_e) {}
+          if (typeof updatePipelineBadges === 'function') try { updatePipelineBadges(); } catch (_e) {}
+          if (typeof renderV2 === 'function') try { renderV2(); } catch (_e) {}
+          if (typeof showToast === 'function') showToast(res.error || 'Could not approve recruit — reverted.', true);
         }
       }
-      if (typeof showToast === 'function') showToast('Could not approve recruit — check sync connection.', true);
     } catch (e) {
-      if (typeof showToast === 'function') showToast('Approve error: ' + e.message, true);
+      console.warn('approvePendingRecruit bg sync warn:', e);
     }
   };
 

@@ -1853,16 +1853,16 @@
         state.tasks = prevTasks.filter((t) => String(t['Group ID'] || '').trim() !== groupId);
         saveState();
         renderExecTasks();
+        docIds.forEach((id) => { if (typeof window.magbMarkDeleted === 'function') window.magbMarkDeleted('tasks', id); });
+        if (typeof window.magbV2Refresh === 'function') try { window.magbV2Refresh(); } catch (_e) {}
+        showToast(`Deleted group task (${removed.length} assignee row${removed.length === 1 ? '' : 's'}).`);
         const res = await postSheetAction({ action: 'deleteTaskGroup', groupId, taskIds, docIds });
-        const ok = Boolean(res && (res.ok === true || res.status === 'ok'));
-        if (ok) {
-          showToast(`Deleted group task (${removed.length} assignee row${removed.length === 1 ? '' : 's'}).`);
-        } else {
+        if (res && res.ok === false) {
           state.tasks = prevTasks;
           saveState();
           renderExecTasks();
-          const errMsg = (res && (res.message || res.error)) ? (res.message || res.error) : 'Could not delete group task — restored.';
-          showToast(errMsg, true);
+          if (typeof window.magbV2Refresh === 'function') try { window.magbV2Refresh(); } catch (_e) {}
+          showToast((res.message || res.error) || 'Could not delete group task — restored.', true);
         }
         return;
       }
@@ -1883,16 +1883,16 @@
         state.tasks = prevTasks.filter((t) => String(t['Task ID'] || '').trim() !== taskId);
         saveState();
         renderExecTasks();
+        if (docId && typeof window.magbMarkDeleted === 'function') window.magbMarkDeleted('tasks', docId);
+        if (typeof window.magbV2Refresh === 'function') try { window.magbV2Refresh(); } catch (_e) {}
+        showToast('Task deleted.');
         const res = await postSheetAction({ action: 'deleteTask', taskId, docId });
-        const ok = Boolean(res && (res.ok === true || res.status === 'ok'));
-        if (ok) {
-          showToast('Task deleted.');
-        } else {
+        if (res && res.ok === false) {
           state.tasks = prevTasks;
           saveState();
           renderExecTasks();
-          const errMsg = (res && (res.message || res.error)) ? (res.message || res.error) : 'Could not delete task — restored.';
-          showToast(errMsg, true);
+          if (typeof window.magbV2Refresh === 'function') try { window.magbV2Refresh(); } catch (_e) {}
+          showToast((res.message || res.error) || 'Could not delete task — restored.', true);
         }
       }
     });
