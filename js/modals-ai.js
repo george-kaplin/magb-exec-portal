@@ -228,7 +228,9 @@ window.magbResolveMemberAlias = function(name, email) {
       }
       if (bucket === 'donations') {
         if (colName === 'Donation Method') {
-          const baseMethods = ['Cash', 'Zeffy / Online', 'Appearance Fee', 'Etsy', 'Check', 'Square / Digital', 'Other'];
+          const baseMethods = (typeof getDonationMethodOptions === 'function')
+            ? getDonationMethodOptions()
+            : ['Cash', 'Zeffy / Online', 'Appearance Fee', 'Etsy', 'Check', 'Corporate Matching', 'Other'];
           return { key: 'donationMethods', options: baseMethods };
         }
         if (colName === 'Designation') {
@@ -749,6 +751,10 @@ window.magbResolveMemberAlias = function(name, email) {
               } else {
                 if (!Array.isArray(state.dropdowns[ddCfg.key])) state.dropdowns[ddCfg.key] = [];
                 if (!state.dropdowns[ddCfg.key].includes(newVal)) state.dropdowns[ddCfg.key].push(newVal);
+                if (ddCfg.key === 'donationMethods') {
+                  if (!Array.isArray(state.dropdowns.customDonationMethods)) state.dropdowns.customDonationMethods = [];
+                  if (!state.dropdowns.customDonationMethods.includes(newVal)) state.dropdowns.customDonationMethods.push(newVal);
+                }
               }
               saveState();
               refreshDatalists();
@@ -2347,10 +2353,10 @@ window.magbResolveMemberAlias = function(name, email) {
         const baseCats = tx.type === 'expense'
           ? ['Supplies', 'Printing & Merch', 'Booth & Logistics', 'Travel / Parking', 'Food / Crew', 'Software & Web', 'Website / Domain (Recurring / Annual)', 'Prop Maintenance & Supplies', 'Booth Graphics', 'Bank / Platform Fees', 'Advertising', 'Gov / Filing Fees (Recurring)', 'Merchandise Purchase', 'Other']
           : tx.type === 'deposit'
-            ? ['Zeffy / Website', 'Cash / Check Deposit', 'Etsy Merch / Payout', 'Merchant Return', 'Square / Digital', 'Other']
+            ? ['Zeffy / Website', 'Cash / Check Deposit', 'Etsy Merch / Payout', 'Merchant Return', 'Corporate Matching', 'Other']
             : tx.type === 'dues'
               ? ['Zeffy', 'Cash / Check', 'Dues']
-              : ['General Fund', 'Zeffy / Online', 'Cash', 'Check', 'Square / Digital', 'Etsy Merch / Payout', 'Silent Auction', 'Double Good Popcorn Fundraiser', 'Other'];
+              : ['General Fund', 'Zeffy / Online', 'Cash', 'Check', 'Corporate Matching', 'Etsy Merch / Payout', 'Silent Auction', 'Double Good Popcorn Fundraiser', 'Other'];
         if (prefillCat && !baseCats.includes(prefillCat)) baseCats.unshift(prefillCat);
         const catOptions = baseCats.map((c) => `<option value="${escapeHtml(c)}"${c === prefillCat ? ' selected' : ''}>${escapeHtml(c)}</option>`).join('');
         return `
@@ -4163,6 +4169,27 @@ window.magbResolveMemberAlias = function(name, email) {
 
 
 
+    // Shared donation type options (base list + user-added custom types + any custom types used in state.donations)
+    function getDonationMethodOptions() {
+      const base = ['Cash', 'Zeffy / Online', 'Appearance Fee', 'Etsy', 'Check', 'Corporate Matching', 'Other'];
+      const seen = new Set(base.map((x) => x.toLowerCase()));
+      const out = [...base];
+      const custom = (state.dropdowns && Array.isArray(state.dropdowns.customDonationMethods)) ? state.dropdowns.customDonationMethods : [];
+      custom.forEach((m) => {
+        const s = String(m || '').trim();
+        if (!s || s === '__ADD_NEW__' || s.toLowerCase() === 'square / digital' || seen.has(s.toLowerCase())) return;
+        seen.add(s.toLowerCase());
+        out.push(s);
+      });
+      (state.donations || []).forEach((d) => {
+        const s = String((d && d['Donation Method']) || '').trim();
+        if (!s || s === '__ADD_NEW__' || s.toLowerCase() === 'square / digital' || seen.has(s.toLowerCase())) return;
+        seen.add(s.toLowerCase());
+        out.push(s);
+      });
+      return out;
+    }
+
     // Quick Modal: Log Donation (Cash / Check vs Online / Zeffy)
     let qdChannel = 'cash';
     const setQdChannel = (ch) => {
@@ -4180,11 +4207,57 @@ window.magbResolveMemberAlias = function(name, email) {
       }
       const mSel = document.getElementById('qd-method');
       if (mSel) {
-        const qdOpts = ['Cash', 'Zeffy / Online', 'Appearance Fee', 'Etsy', 'Check', 'Square / Digital', 'Other'];
-        mSel.innerHTML = qdOpts.map((opt) => `<option value="${escapeHtml(opt)}">${escapeHtml(opt)}</option>`).join('');
+        const qdOpts = getDonationMethodOptions();
+        mSel.innerHTML = qdOpts.map((opt) => `<option value="${escapeHtml(opt)}">${escapeHtml(opt)}</option>`).join('')
+          + '<option value="__ADD_NEW__">+ Add new...</option>';
         mSel.value = qdChannel === 'zeffy' ? 'Zeffy / Online' : 'Cash';
       }
+      const addWrap = document.getElementById('qd-method-add-wrap');
+      const addInput = document.getElementById('qd-method-new-input');
+      if (addWrap) addWrap.classList.add('hidden');
+      if (addInput) addInput.value = '';
     };
+    const commitQdNewMethod = () => {
+      const mSel = document.getElementById('qd-method');
+      const addWrap = document.getElementById('qd-method-add-wrap');
+      const addInput = document.getElementById('qd-method-new-input');
+      const newVal = String((addInput && addInput.value) || '').trim();
+      if (!newVal || !mSel) return '';
+      if (!state.dropdowns || typeof state.dropdowns !== 'object') state.dropdowns = {};
+      if (!Array.isArray(state.dropdowns.donationMethods)) state.dropdowns.donationMethods = [];
+      if (!state.dropdowns.donationMethods.includes(newVal)) state.dropdowns.donationMethods.push(newVal);
+      if (!Array.isArray(state.dropdowns.customDonationMethods)) state.dropdowns.customDonationMethods = [];
+      if (!state.dropdowns.customDonationMethods.includes(newVal)) state.dropdowns.customDonationMethods.push(newVal);
+      saveState();
+      refreshDatalists();
+      const exists = Array.from(mSel.options).find((o) => o.value.toLowerCase() === newVal.toLowerCase() && o.value !== '__ADD_NEW__');
+      if (!exists) {
+        const newOpt = document.createElement('option');
+        newOpt.value = newVal;
+        newOpt.textContent = newVal;
+        mSel.insertBefore(newOpt, mSel.lastElementChild);
+        mSel.value = newVal;
+      } else {
+        mSel.value = exists.value;
+      }
+      if (addInput) addInput.value = '';
+      if (addWrap) addWrap.classList.add('hidden');
+      return mSel.value;
+    };
+    document.getElementById('qd-method')?.addEventListener('change', (e) => {
+      const addWrap = document.getElementById('qd-method-add-wrap');
+      const addInput = document.getElementById('qd-method-new-input');
+      if (e.target.value === '__ADD_NEW__') {
+        if (addWrap) addWrap.classList.remove('hidden');
+        if (addInput) addInput.focus();
+      } else if (addWrap) {
+        addWrap.classList.add('hidden');
+      }
+    });
+    document.getElementById('qd-method-add-btn')?.addEventListener('click', commitQdNewMethod);
+    document.getElementById('qd-method-new-input')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); commitQdNewMethod(); }
+    });
     document.getElementById('qd-tab-cash')?.addEventListener('click', () => setQdChannel('cash'));
     document.getElementById('qd-tab-zeffy')?.addEventListener('click', () => setQdChannel('zeffy'));
 
@@ -4221,7 +4294,12 @@ window.magbResolveMemberAlias = function(name, email) {
     document.getElementById('btn-save-qd')?.addEventListener('click', () => {
       const amt = parseFloat(document.getElementById('qd-amount')?.value || '0') || 0;
       const dt = (document.getElementById('qd-date')?.value || new Date().toISOString().slice(0, 10)).trim();
-      const method = (document.getElementById('qd-method')?.value || (qdChannel === 'zeffy' ? 'Zeffy / Online' : 'Cash')).trim();
+      let method = (document.getElementById('qd-method')?.value || (qdChannel === 'zeffy' ? 'Zeffy / Online' : 'Cash')).trim();
+      if (method === '__ADD_NEW__') {
+        const added = commitQdNewMethod();
+        if (!added) { showToast('Enter a new donation type and tap Add.', true); return; }
+        method = added;
+      }
       const evSel = document.getElementById('qd-event');
       const evName = (evSel?.value || '').trim();
       const selOpt = evSel && evSel.selectedOptions && evSel.selectedOptions[0];
