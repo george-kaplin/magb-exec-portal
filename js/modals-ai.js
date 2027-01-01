@@ -183,7 +183,7 @@ window.magbResolveMemberAlias = function(name, email) {
   return null;
 };
 
-    function getDropdownConfig(bucket, colName) {
+    function getDropdownConfig(bucket, colName, existing = null) {
       const dd = state.dropdowns || {};
       const evNames = Array.from(new Set((state.events || []).map((e) => String(e['Event Name'] || '').trim()).filter(Boolean)));
       const charityNames = Array.from(new Set((state.charities || []).map((c) => String(c['Charity Name'] || '').trim()).filter(Boolean))).sort();
@@ -261,16 +261,26 @@ window.magbResolveMemberAlias = function(name, email) {
         if (colName === 'State') return { key: 'states', options: dd.states };
       }
       if (bucket === 'inventory') {
-        if (colName === 'Category') return { key: 'itemCategories', options: dd.itemCategories };
+        if (colName === 'Category') {
+          if (existing && typeof isSlimeLabItem === 'function' && isSlimeLabItem(existing)) {
+            return { key: 'slimeLabCategories', options: typeof getSlimeLabCategories === 'function' ? getSlimeLabCategories() : (dd.slimeLabCategories || []) };
+          }
+          return { key: 'merchCategories', options: typeof getMerchCategories === 'function' ? getMerchCategories() : (dd.merchCategories || dd.itemCategories || []) };
+        }
         if (colName === 'Inventory Type') return { key: 'inventoryTypes', options: dd.inventoryTypes };
       }
       if (bucket === 'raffles' || bucket === 'baskets' || bucket === 'auctions') {
-        if (colName === 'Category') return { key: 'itemCategories', options: dd.itemCategories };
+        if (colName === 'Category') return { key: 'raffleCategories', options: typeof getRaffleCategories === 'function' ? getRaffleCategories() : (dd.raffleCategories || dd.itemCategories || []) };
         if (colName === 'Ticket Tier') return { key: 'ticketTiers', options: dd.ticketTiers };
         if (colName === 'Status') return { key: 'raffleStatuses', options: dd.raffleStatuses };
       }
       if (bucket === 'expenses') {
-        if (colName === 'Category') return { key: 'expenseCategories', options: Array.from(new Set([...(DEFAULT_DROPDOWNS.expenseCategories || []), ...(dd.expenseCategories || [])])) };
+        if (colName === 'Category') {
+          const hasSavedExp = Array.isArray(dd.expenseCategories) && dd.expenseCategories.length > 0;
+          const expBase = hasSavedExp ? dd.expenseCategories : (DEFAULT_DROPDOWNS.expenseCategories || []);
+          const expLive = (state.expenses || []).map((e) => String(e['Category'] || '').trim()).filter(Boolean);
+          return { key: 'expenseCategories', options: Array.from(new Set([...expBase, ...expLive])).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' })) };
+        }
         if (colName === 'Payment Method') return { key: 'paymentMethods', options: cleanPayMethods };
         if (colName === 'Vendor / Payee') return { key: 'expenseVendors', options: vendorNames };
         if (colName === 'Linked Event / Project') {
@@ -487,7 +497,7 @@ window.magbResolveMemberAlias = function(name, email) {
       modalCtx = { bucket, index: hasIdx ? index : -1, rowNum: hasIdx && existing ? existing._row : null };
 
       const labels = { events: 'Event', intake: 'Event Request', dues: 'Dues Payment', donations: 'Donation', polls: 'Executive Vote', inventory: 'Merch Item', raffles: 'Raffle Item', expenses: 'Expense', members: 'Member', docs: 'Document', deposits: 'Bank Deposit', disbursements: 'Charity Disbursement', charities: 'Charity', projects: 'Project', props: 'Booth Exhibit / Prop', storageLocations: 'Storage Location', baskets: 'Raffle Basket', auctions: 'Auction Item', vendors: 'Vendor', invoices: 'Invoice' };
-      document.getElementById('record-modal-title').textContent = hasIdx ? `Edit ${labels[bucket]}` : `Add ${labels[bucket]}`;
+      const _isSlimeInv = bucket === 'inventory' && typeof isSlimeLabItem === 'function' && isSlimeLabItem(existing); const _recLabel = _isSlimeInv ? 'Slime Lab Supply' : labels[bucket]; document.getElementById('record-modal-title').textContent = hasIdx ? `Edit ${_recLabel}` : `Add ${_recLabel}`;
       document.getElementById('record-modal-subtitle').textContent = hasIdx ? 'Update the details below and click Save.' : 'Fill out the details below and click Save.';
 
       const fieldsDiv = document.getElementById('record-fields');
@@ -635,7 +645,8 @@ window.magbResolveMemberAlias = function(name, email) {
           else if (low === 'false' || low === 'no') val = 'No';
         }
         const wrap = document.createElement('div');
-        const ddCfg = getDropdownConfig(bucket, h);
+        if ((bucket === 'inventory' || bucket === 'raffles' || bucket === 'baskets' || bucket === 'auctions') && h === 'Category' && typeof normalizeCategoryName === 'function') { val = normalizeCategoryName(val); }
+        const ddCfg = getDropdownConfig(bucket, h, existing);
 
         if (bucket === 'events' && h === 'Crew Needed') {
           const cnVal = String(val || '').trim();
@@ -1218,7 +1229,7 @@ window.magbResolveMemberAlias = function(name, email) {
       else if (bucket === 'events') { safeRun(renderEvents); safeRun(updatePipelineBadges); }
       else if (bucket === 'intake') { safeRun(renderIntake); safeRun(updatePipelineBadges); }
       else if (bucket === 'vendors') { safeRun(renderVendors); }
-      else if (bucket === 'inventory') { safeRun(renderMerch); }
+      else if (bucket === 'inventory') { safeRun(renderMerch); if (typeof renderSlimeLab === 'function') safeRun(renderSlimeLab); }
       else if (bucket === 'raffles') { safeRun(renderRaffles); }
       else if (bucket === 'baskets') { safeRun(renderBaskets); }
       else if (bucket === 'auctions') { safeRun(renderAuctions); }

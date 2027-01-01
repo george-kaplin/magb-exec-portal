@@ -1,4 +1,4 @@
-    const APP_VERSION = 'v2.2.155';
+    const APP_VERSION = 'v2.2.156';
     const CURRENT_YEAR = String(new Date().getFullYear());
     document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
     (() => {
@@ -35,7 +35,57 @@
     const PROJ_SEED = {"projects":[],"priorities":["I had a dream...","I'm working here!","It's on the list","TOP PRIORITY","Yay, Complete!"],"statuses":["Completed","In progress","Not started","On hold","Ongoing","Researching"],"helpOpts":["No, Thank you","Yes, Help!"]};
     const PROJ_HEADERS = ["Priority", "Task", "Description", "Status", "Location", "Owner", "Volunteers", "Help Wanted", "Help Details", "Due Date", "Projected Launch", "Notes", "Support Files", "Expected Cost", "Allocated Budget", "Funding Decision"];
     const TREASURY_SEED = {"headers":{"deposits":["Deposit ID","Date","Event Name","Bank","Year","Amount","Notes"],"disbursements":["Disbursement ID","Date","Charity Recipient","Associated Event","Disbursement Method","Amount","Notes","Check Number"],"charities":["Charity Name","Legal Status","Primary Contact","Contact Email","Website","Location","Default Disbursement Method","Notes","SONY Approved"]},"deposits":[],"disbursements":[],"charities":[]};
-    const DEFAULT_DROPDOWNS = {"eventStatuses": ["Booked", "Tentative", "Completed", "Cancelled", "In Progress", "Postponed"], "eventTypes": ["Comic Con & Expo", "Parade & Festival", "Haunt & Appearance", "Brewery Event", "Private Appearance", "Photoshoot", "Community Event", "Fundraiser"], "years": [String(Number(CURRENT_YEAR) - 1), CURRENT_YEAR, NEXT_YEAR], "donationMethods": ["Cash", "Zeffy", "Appearance Fee", "Benevity / Corporate Match", "Website Donation", "Fundraiser", "Etsy Merch / Payout", "PayPal / Zelle", "Physical Check"], "donationDesignations": ["General Fund", "Charity / Disbursement", "Equipment & Props", "Event Appearance"], "yesNo": ["Yes", "No"], "itemCategories": ["Pins & Badges", "Stickers & Prints", "Patches", "Collectibles", "Raffles & Tickets", "Raw Ingredients", "Interactive Samples", "Chemical Agents", "Packaging", "Kits", "Props & Set Pieces", "Plush & Toys", "Prop Replicas", "Apparel", "Art Prints", "Charity Swag", "Displays & Signage", "Additives", "Art & Prints", "Booth & Logistics", "Booth Graphics", "Interactive Booth Display", "Prop Maintenance & Supplies", "Props", "Signage", "Stage Backdrops", "Supplies", "Tickets"], "inventoryTypes": ["Merchandise", "Slime Lab"], "ticketTiers": ["Standard ($5)", "Wingspan ($25)"], "raffleStatuses": ["Out of Stock", "Ready"], "expenseCategories": ["Slime Lab Materials", "Project / Prop Build", "Show Food & Parking", "Merchandise Purchase", "Booth & Logistics", "Booth Graphics", "Software & Web", "Supplies", "Other"], "paymentMethods": ["Cash", "Rockland Trust Debit Card", "Rockland Trust Check", "Reimbursement", "ACH / Bank Transfer", "Credit Card", "None"], "memberStatuses": ["Active", "Applicant", "Rookie", "Trial Period", "Inactive", "Disgraced"], "memberships": ["Executive", "Member", "Family", "Friends"], "operationalRoles": ["CTO", "Member", "Event Coordinator", "Executive", "Family Member", "Friend of MAGB", "President / Treasurer / Prop Master"], "states": ["CT", "MA", "ME", "NH", "RI", "VT"], "docCategories": ["Agenda & Operations", "Financial", "Executive Responsibilities", "Procedural Documents", "Other"], "intakeStages": ["Wish List", "New Request", "Gathering Details", "Availability Check", "Contract / Invoice", "Ready to Book", "Promoted", "Declined"], "fundingDecisions": ["Approved / Pursue", "Under Review", "On Hold / Back Burner", "Funded / Complete"]};
+    const SLIME_LAB_CATEGORIES = ["Chemical Agents", "Raw Ingredients", "Additives", "Interactive Samples", "Packaging", "Kits"];
+    const SLIME_LAB_CAT_SET = new Set(SLIME_LAB_CATEGORIES.map((c) => c.toLowerCase()));
+    const DEFAULT_MERCH_CATEGORIES = ["Apparel", "Art & Prints", "Charity Swag", "Collectibles", "Displays & Signage", "Enamel Pins", "Patches", "Pins & Badges", "Raffles & Tickets", "Stickers & Prints"];
+    const DEFAULT_RAFFLE_CATEGORIES = ["Apparel", "Art & Prints", "Collectibles", "Patches", "Pins & Badges", "Plush & Toys", "Prop Replicas", "Raffles & Tickets", "Stickers & Prints"];
+    const DEFAULT_SLIME_LAB_CATEGORIES = ["Additives", "Chemical Agents", "Interactive Samples", "Kits", "Packaging", "Raw Ingredients"];
+    const DEFAULT_DROPDOWNS = {"eventStatuses": ["Booked", "Tentative", "Completed", "Cancelled", "In Progress", "Postponed"], "eventTypes": ["Comic Con & Expo", "Parade & Festival", "Haunt & Appearance", "Brewery Event", "Private Appearance", "Photoshoot", "Community Event", "Fundraiser"], "years": [String(Number(CURRENT_YEAR) - 1), CURRENT_YEAR, NEXT_YEAR], "donationMethods": ["Cash", "Zeffy", "Appearance Fee", "Benevity / Corporate Match", "Website Donation", "Fundraiser", "Etsy Merch / Payout", "PayPal / Zelle", "Physical Check"], "donationDesignations": ["General Fund", "Charity / Disbursement", "Equipment & Props", "Event Appearance"], "yesNo": ["Yes", "No"], "itemCategories": ["Apparel", "Art & Prints", "Charity Swag", "Collectibles", "Displays & Signage", "Enamel Pins", "Patches", "Pins & Badges", "Plush & Toys", "Prop Replicas", "Raffles & Tickets", "Stickers & Prints"], "merchCategories": DEFAULT_MERCH_CATEGORIES.slice(), "raffleCategories": DEFAULT_RAFFLE_CATEGORIES.slice(), "slimeLabCategories": DEFAULT_SLIME_LAB_CATEGORIES.slice(), "inventoryTypes": ["Merchandise", "Slime Lab"], "ticketTiers": ["Standard ($5)", "Wingspan ($25)"], "raffleStatuses": ["Out of Stock", "Ready"], "expenseCategories": ["Slime Lab Materials", "Project / Prop Build", "Show Food & Parking", "Merchandise Purchase", "Booth & Logistics", "Booth Graphics", "Software & Web", "Supplies", "Other"], "paymentMethods": ["Cash", "Rockland Trust Debit Card", "Rockland Trust Check", "Reimbursement", "ACH / Bank Transfer", "Credit Card", "None"], "memberStatuses": ["Active", "Applicant", "Rookie", "Trial Period", "Inactive", "Disgraced"], "memberships": ["Executive", "Member", "Family", "Friends"], "operationalRoles": ["CTO", "Member", "Event Coordinator", "Executive", "Family Member", "Friend of MAGB", "President / Treasurer / Prop Master"], "states": ["CT", "MA", "ME", "NH", "RI", "VT"], "docCategories": ["Agenda & Operations", "Financial", "Executive Responsibilities", "Procedural Documents", "Other"], "intakeStages": ["Wish List", "New Request", "Gathering Details", "Availability Check", "Contract / Invoice", "Ready to Book", "Promoted", "Declined"], "fundingDecisions": ["Approved / Pursue", "Under Review", "On Hold / Back Burner", "Funded / Complete"]};
+    function normalizeCategoryName(cat) {
+      const s = String(cat || '').trim();
+      if (!s) return '';
+      if (s.toLowerCase() === 'art prints') return 'Art & Prints';
+      return s;
+    }
+    function isSlimeLabItem(item) {
+      if (!item) return false;
+      const t = String(item['Inventory Type'] || '').trim().toLowerCase();
+      if (t === 'slime lab') return true;
+      const c = String(item['Category'] || '').trim().toLowerCase();
+      return SLIME_LAB_CAT_SET.has(c);
+    }
+    function _dedupeSortCats(arr) {
+      const map = new Map();
+      (arr || []).forEach((raw) => {
+        const norm = normalizeCategoryName(raw);
+        if (!norm) return;
+        const low = norm.toLowerCase();
+        if (!map.has(low)) map.set(low, norm);
+      });
+      return Array.from(map.values()).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+    }
+    function getMerchCategories() {
+      const dd = (state && state.dropdowns) || {};
+      const blocked = new Set(['props', 'signage', 'stage backdrops', 'tickets', 'booth & logistics', 'booth graphics', 'prop maintenance & supplies', 'supplies', 'props & set pieces', 'interactive booth display', 'plush & toys', 'prop replicas', ...SLIME_LAB_CAT_SET]);
+      const hasSaved = Array.isArray(dd.merchCategories) && dd.merchCategories.length > 0;
+      const source = hasSaved ? dd.merchCategories : DEFAULT_MERCH_CATEGORIES;
+      const live = (state.inventory || []).filter((m) => !isSlimeLabItem(m)).map((m) => m['Category']);
+      return _dedupeSortCats([...source, ...live]).filter((c) => !blocked.has(c.toLowerCase()));
+    }
+    function getRaffleCategories() {
+      const dd = (state && state.dropdowns) || {};
+      const hasSaved = Array.isArray(dd.raffleCategories) && dd.raffleCategories.length > 0;
+      const source = hasSaved ? dd.raffleCategories : DEFAULT_RAFFLE_CATEGORIES;
+      const live = [...(state.raffles || []), ...(state.baskets || []), ...(state.auctions || [])].map((r) => r['Category']);
+      return _dedupeSortCats([...source, ...live]);
+    }
+    function getSlimeLabCategories() {
+      const dd = (state && state.dropdowns) || {};
+      const hasSaved = Array.isArray(dd.slimeLabCategories) && dd.slimeLabCategories.length > 0;
+      const source = hasSaved ? dd.slimeLabCategories : DEFAULT_SLIME_LAB_CATEGORIES;
+      const live = (state.inventory || []).filter((m) => isSlimeLabItem(m)).map((m) => m['Category']);
+      return _dedupeSortCats([...source, ...live]);
+    }
     const INITIAL_DATA = {"headers":{"events":["Event ID","Event Name","Start Date","Status","Crew Needed","Year","Cashbox","Starting Cash","Cash Collected","Total Cash","Digital Donations","Appearance Fee","Lead Coordinator","Co-Coordinator","Event Type","Charity","Location","Notes","Appearance Paid?","End Date","Venue","Event Contact Name","Checklist","Street Address","City","State","Event Contact Phone","Event Contact Email","Additional Information","Event Group"],"inventory":["Item SKU","Item Name","Category","Inventory Type","Quantity in Stock","Unit Cost","Retail Price","Storage Location","Status & Notes","Inventory Value","Stock Status","Photo","Vendor / Store","Reorder URL"],"raffles":["Item Name","Category","Donor","Estimated Value","Ticket Tier","Quantity","Storage Location","Target Show","Status","Notes","Raffle ID","Photo"],"expenses":["Expense ID","Expense Date","Category","Vendor / Payee","Purpose / Event Description","Amount","Payment Method","Receipt & Reference","Photo"],"members":["Member ID","Full Name","Operational Role","Status","Membership","Email Address","Phone Number","Street Address","Town / City","State","Zip Code","Equipment & Pack","Patch Achievement","Year Joined","Notes & Specialization","Discord Name","Active RSVPs","Patch Name","Relationship","Sponsoring Member","Onboarding","Dues Paid","Secondary Email"]},"events":[],"inventory":[],"raffles":[],"expenses":[],"members":[],"locations":["Central HQ / Prop Storage","Jeff Etsy Store","Josh House","Brie House","Bluestreak's House","Jeff's House"],"rsvps":{}};
 
     const INITIAL_FEEDBACK = [];
@@ -1013,7 +1063,7 @@
       });
     }
     function switchInventorySubTab(sub) {
-      const isMerchKey = (v) => typeof v === 'string' && (['all','merchandise','patches','slimelab','lowstock'].includes(v) || v.startsWith('cat:'));
+      const isMerchKey = (v) => typeof v === 'string' && (['all','merchandise','patches','lowstock'].includes(v) || v.startsWith('cat:'));
       const mSel = document.getElementById('v2-merch-cat-filter');
       if (mSel && isMerchKey(sub)) mSel.value = sub;
       const rSel = document.getElementById('v2-raffle-view-filter');
@@ -1045,7 +1095,7 @@
     }
 
     function switchSetsProjectsSubTab(sub) {
-      spSubTab = (sub === 'props' || sub === 'projects' || sub === 'storage') ? sub : 'props';
+      spSubTab = (sub === 'props' || sub === 'projects' || sub === 'storage' || sub === 'slimelab') ? sub : 'props';
       try { localStorage.setItem('magb_exec_sp_sub', spSubTab); } catch (_e) {}
       document.querySelectorAll('[data-sp-sub]').forEach((b) => {
         const active = b.dataset.spSub === spSubTab;
@@ -1054,6 +1104,7 @@
       document.getElementById('panel-props')?.classList.toggle('hidden', spSubTab !== 'props');
       document.getElementById('panel-projects')?.classList.toggle('hidden', spSubTab !== 'projects');
       document.getElementById('panel-storage')?.classList.toggle('hidden', spSubTab !== 'storage');
+      document.getElementById('panel-slimelab')?.classList.toggle('hidden', spSubTab !== 'slimelab');
       const fullV = document.getElementById('projects-full-view');
       const budV = document.getElementById('projects-budget-view');
       if (fullV) fullV.classList.remove('hidden');
@@ -1061,6 +1112,7 @@
       try {
         if (spSubTab === 'props') renderProps();
         else if (spSubTab === 'storage') renderStorageLocations();
+        else if (spSubTab === 'slimelab') { if (typeof renderSlimeLab === 'function') renderSlimeLab(); }
         else renderProjects();
       } catch (err) {
         console.warn('switchSetsProjectsSubTab render:', err);
@@ -1143,7 +1195,7 @@
           ? 'nav-tab w-full xl:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap bg-lime-400 text-slate-950'
           : 'nav-tab w-full xl:w-auto inline-flex items-center justify-center px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap text-slate-200 hover:text-pink-300';
       });
-      ['events', 'merch', 'vendors', 'props', 'raffles', 'expenses', 'treasury', 'members', 'docs', 'announcements', 'polls', 'tasks', 'approvals', 'projects', 'storage'].forEach((name) => {
+      ['events', 'merch', 'vendors', 'props', 'raffles', 'expenses', 'treasury', 'members', 'docs', 'announcements', 'polls', 'tasks', 'approvals', 'projects', 'storage', 'slimelab'].forEach((name) => {
         document.getElementById('panel-' + name)?.classList.add('hidden');
       });
       if (typeof syncProtonTaskAlert === 'function') syncProtonTaskAlert();

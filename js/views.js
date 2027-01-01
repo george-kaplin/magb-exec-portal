@@ -1661,26 +1661,31 @@
       const sel = document.getElementById('v2-merch-cat-filter');
       if (!sel) return;
       const catMap = new Map();
-      let hasSlime = false;
+      const savedMerchCats = (state.dropdowns && Array.isArray(state.dropdowns.merchCategories)) ? state.dropdowns.merchCategories : [];
+      savedMerchCats.forEach((raw) => {
+        const normCat = typeof normalizeCategoryName === 'function' ? normalizeCategoryName(raw) : String(raw || '').trim();
+        if (normCat && !catMap.has(normCat.toLowerCase())) catMap.set(normCat.toLowerCase(), normCat);
+      });
       (state.inventory || []).forEach((m) => {
-        const rawCat = String(m['Category'] || '').trim();
-        if (rawCat) {
-          const low = rawCat.toLowerCase();
-          if (!catMap.has(low)) catMap.set(low, rawCat);
+        if (typeof isSlimeLabItem === 'function' && isSlimeLabItem(m)) return;
+        const normCat = typeof normalizeCategoryName === 'function' ? normalizeCategoryName(m['Category']) : String(m['Category'] || '').trim();
+        if (normCat) {
+          const low = normCat.toLowerCase();
+          if (!catMap.has(low)) catMap.set(low, normCat);
         }
-        if (String(m['Inventory Type'] || '').trim().toLowerCase() === 'slime lab') hasSlime = true;
       });
       const sortedCats = Array.from(catMap.entries()).sort((a, b) => a[1].localeCompare(b[1], undefined, { sensitivity: 'base' }));
       const opts = [{ val: 'all', label: 'Category: All' }];
       sortedCats.forEach(([low, display]) => opts.push({ val: 'cat:' + low, label: display }));
-      if (hasSlime && !catMap.has('slime lab')) opts.push({ val: 'slimelab', label: 'Slime Lab' });
       opts.push({ val: 'lowstock', label: 'Low Stock (≤5)' });
 
       let desired = String(merchSubTab || sel.value || 'all');
       if (desired === 'patches' && catMap.has('patches')) desired = 'cat:patches';
       else if (desired === 'merchandise' && catMap.has('merch')) desired = 'cat:merch';
+      else if (desired === 'cat:art prints' && catMap.has('art & prints')) desired = 'cat:art & prints';
+      else if (desired === 'slimelab') { desired = 'all'; merchSubTab = 'all'; }
       const validVals = new Set(opts.map((o) => o.val));
-      if (!validVals.has(desired) && desired !== 'merchandise' && desired !== 'patches' && desired !== 'slimelab') {
+      if (!validVals.has(desired) && desired !== 'merchandise' && desired !== 'patches') {
         desired = 'all';
         merchSubTab = 'all';
       }
@@ -1694,7 +1699,8 @@
 
     function renderMerch() {
       populateMerchCategoryFilter();
-      const lowCount = (state.inventory || []).filter((m) => (parseInt(m['Quantity in Stock'] || '0', 10) || 0) <= 5).length;
+      const nonSlimeAll = (state.inventory || []).filter((m) => !(typeof isSlimeLabItem === 'function' && isSlimeLabItem(m)));
+      const lowCount = nonSlimeAll.filter((m) => (parseInt(m['Quantity in Stock'] || '0', 10) || 0) <= 5).length;
       const lowPill = document.getElementById('merch-low-stock-alert');
       if (lowPill) {
         if (lowCount > 0) {
@@ -1705,14 +1711,16 @@
         }
       }
       const q = (document.getElementById('merch-search').value || '').trim().toLowerCase();
-      const items = state.inventory.filter((m) => {
-        const catLow = String(m['Category'] || '').trim().toLowerCase();
+      const items = nonSlimeAll.filter((m) => {
+        const normCat = typeof normalizeCategoryName === 'function' ? normalizeCategoryName(m['Category']) : String(m['Category'] || '').trim();
+        const catLow = normCat.toLowerCase();
         const isPatch = catLow === 'patches';
-        const isSlime = String(m['Inventory Type'] || '').trim().toLowerCase() === 'slime lab';
-        if (merchSubTab && merchSubTab.startsWith('cat:')) return catLow === merchSubTab.slice(4);
+        if (merchSubTab && merchSubTab.startsWith('cat:')) {
+          const want = merchSubTab.slice(4) === 'art prints' ? 'art & prints' : merchSubTab.slice(4);
+          return catLow === want;
+        }
         if (merchSubTab === 'patches' && !isPatch) return false;
-        if (merchSubTab === 'slimelab' && !isSlime) return false;
-        if (merchSubTab === 'merchandise' && (isPatch || isSlime)) return false;
+        if (merchSubTab === 'merchandise' && isPatch) return false;
         return true;
       }).filter((m) => (!merchLowOnly || (parseInt(m['Quantity in Stock'] || '0', 10) || 0) <= 5) && (
         !q || (m['Item Name'] || '').toLowerCase().includes(q) || (m['Storage Location'] || '').toLowerCase().includes(q) || (m['Category'] || '').toLowerCase().includes(q)
@@ -1722,7 +1730,8 @@
       const merchGroups = [];
       const merchMap = new Map();
       items.forEach((item) => {
-        const key = (item['Item Name'] || 'Unnamed Merch').trim().toLowerCase() + '||' + (item['Category'] || '').trim().toLowerCase();
+        const normCat = typeof normalizeCategoryName === 'function' ? normalizeCategoryName(item['Category']) : String(item['Category'] || '').trim();
+        const key = (item['Item Name'] || 'Unnamed Merch').trim().toLowerCase() + '||' + normCat.toLowerCase();
         if (!merchMap.has(key)) {
           const grp = { primary: item, rows: [] };
           merchMap.set(key, grp);
@@ -1744,7 +1753,7 @@
         const retailNum = parseFloat(String(primary['Retail Price'] || '0').replace(/[^0-9.-]/g, '')) || 0;
         const metaParts = [
           !isSplit ? escapeHtml(primary['Storage Location'] || 'Unassigned') : '',
-          escapeHtml(primary['Category'] || 'Merch'),
+          escapeHtml((typeof normalizeCategoryName === 'function' ? normalizeCategoryName(primary['Category']) : primary['Category']) || 'Merch'),
           retailNum > 0 ? `$${escapeHtml(String(primary['Retail Price']).replace(/^\$/, ''))}` : '',
           primary['Vendor / Store'] ? escapeHtml(primary['Vendor / Store']) : ''
         ].filter(Boolean);
@@ -1879,6 +1888,260 @@
         container.appendChild(card);
       });
     }
+
+
+    let slimeLabSubTab = 'all';
+    let slimeLabLowOnly = false;
+    function populateSlimeLabCategoryFilter() {
+      const sel = document.getElementById('v2-slimelab-cat-filter');
+      if (!sel) return;
+      const catMap = new Map();
+      const savedSlimeCats = (state.dropdowns && Array.isArray(state.dropdowns.slimeLabCategories)) ? state.dropdowns.slimeLabCategories : [];
+      savedSlimeCats.forEach((raw) => {
+        const c = String(raw || '').trim();
+        if (c && !catMap.has(c.toLowerCase())) catMap.set(c.toLowerCase(), c);
+      });
+      (state.inventory || []).forEach((m) => {
+        if (!(typeof isSlimeLabItem === 'function' && isSlimeLabItem(m))) return;
+        const c = String(m['Category'] || '').trim();
+        if (c && !catMap.has(c.toLowerCase())) catMap.set(c.toLowerCase(), c);
+      });
+      const sortedCats = Array.from(catMap.entries()).sort((a, b) => a[1].localeCompare(b[1], undefined, { sensitivity: 'base' }));
+      const opts = [{ val: 'all', label: 'Category: All' }];
+      sortedCats.forEach(([low, display]) => opts.push({ val: 'cat:' + low, label: display }));
+      opts.push({ val: 'lowstock', label: 'Low Stock (≤5)' });
+      const validVals = new Set(opts.map((o) => o.val));
+      if (!validVals.has(slimeLabSubTab)) slimeLabSubTab = 'all';
+      const nextHtml = opts.map((o) => `<option value="${escapeHtml(o.val)}">${escapeHtml(o.label)}</option>`).join('');
+      if (sel.dataset.optsSig !== nextHtml) {
+        sel.innerHTML = nextHtml;
+        sel.dataset.optsSig = nextHtml;
+      }
+      sel.value = slimeLabSubTab;
+    }
+
+    function renderSlimeLab() {
+      populateSlimeLabCategoryFilter();
+      const _slHdr = document.getElementById('slimelab-header-icon');
+      if (_slHdr && typeof window.magbSlimeLabIconSrc === 'function') _slHdr.src = window.magbSlimeLabIconSrc();
+      const container = document.getElementById('slimelab-list');
+      if (!container) return;
+      const allSlime = (state.inventory || []).filter((m) => typeof isSlimeLabItem === 'function' && isSlimeLabItem(m));
+      const lowCount = allSlime.filter((m) => (parseInt(m['Quantity in Stock'] || '0', 10) || 0) <= 5).length;
+      const lowPill = document.getElementById('slimelab-low-stock-alert');
+      if (lowPill) {
+        if (lowCount > 0) {
+          lowPill.classList.remove('hidden');
+          lowPill.textContent = slimeLabLowOnly ? `Showing ${lowCount} Low Stock (Clear)` : `! ${lowCount} Low Stock (≤5)`;
+        } else {
+          lowPill.classList.add('hidden');
+        }
+      }
+      const q = ((document.getElementById('slimelab-search')?.value) || '').trim().toLowerCase();
+      const items = allSlime.filter((m) => {
+        const catLow = String(m['Category'] || '').trim().toLowerCase();
+        if (slimeLabSubTab && slimeLabSubTab.startsWith('cat:')) return catLow === slimeLabSubTab.slice(4);
+        if (slimeLabSubTab === 'lowstock') return (parseInt(m['Quantity in Stock'] || '0', 10) || 0) <= 5;
+        return true;
+      }).filter((m) => (!slimeLabLowOnly || (parseInt(m['Quantity in Stock'] || '0', 10) || 0) <= 5) && (
+        !q || (m['Item Name'] || '').toLowerCase().includes(q) || (m['Storage Location'] || '').toLowerCase().includes(q) || (m['Category'] || '').toLowerCase().includes(q)
+      ));
+      container.innerHTML = '';
+      if (!items.length) {
+        container.innerHTML = `<div class="md:col-span-2 bg-slate-900/70 border border-slate-800 rounded-xl p-6 text-center text-xs text-slate-400">No Slime Lab supplies match your filter yet. Click <strong class="text-lime-300">+ Add Slime Lab Supply</strong> to add one.</div>`;
+        return;
+      }
+      const groups = [];
+      const grpMap = new Map();
+      items.forEach((item) => {
+        const key = (item['Item Name'] || 'Unnamed Supply').trim().toLowerCase() + '||' + (item['Category'] || '').trim().toLowerCase();
+        if (!grpMap.has(key)) {
+          const grp = { primary: item, rows: [] };
+          grpMap.set(key, grp);
+          groups.push(grp);
+        }
+        const grp = grpMap.get(key);
+        grp.rows.push(item);
+        if (!grp.primary['Photo'] && item['Photo']) grp.primary = item;
+      });
+      window.__openSlimeLocGroups = window.__openSlimeLocGroups || new Set();
+      paginateItems('slimelab', groups, container, renderSlimeLab).forEach((grp) => {
+        const primary = grp.primary;
+        const rows = grp.rows;
+        const totalQty = rows.reduce((s, r) => s + (parseInt(r['Quantity in Stock'] || '0', 10) || 0), 0);
+        const primaryIdx = state.inventory.indexOf(rows[0]);
+        const photoItem = rows.find((r) => r['Photo']) || primary;
+        const card = document.createElement('div');
+        card.className = 'bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col justify-between h-full gap-3';
+        const isSplit = rows.length > 1;
+        const retailNum = parseFloat(String(primary['Retail Price'] || '0').replace(/[^0-9.-]/g, '')) || 0;
+        const metaParts = [
+          !isSplit ? escapeHtml(primary['Storage Location'] || 'Unassigned') : '',
+          escapeHtml(primary['Category'] || 'Slime Lab'),
+          retailNum > 0 ? `$${escapeHtml(String(primary['Retail Price']).replace(/^\$/, ''))}` : '',
+          primary['Vendor / Store'] ? escapeHtml(primary['Vendor / Store']) : ''
+        ].filter(Boolean);
+        const groupKey = (primary['Item Name'] || 'Unnamed Supply').trim().toLowerCase();
+        const isLocOpen = window.__openSlimeLocGroups.has(groupKey);
+        const splitHtml = isSplit
+          ? `<details data-slime-loc-details${isLocOpen ? ' open' : ''} class="mt-1.5 bg-slate-950/70 border border-slate-800 rounded-lg px-2.5 py-1.5">
+              <summary class="text-[11px] font-semibold text-slate-300 cursor-pointer select-none">📦 ${rows.length} storage locations ▾</summary>
+              <div class="mt-1.5 pt-1.5 border-t border-slate-800/70 space-y-1.5">
+                ${rows.map((r) => {
+                  const rIdx = state.inventory.indexOf(r);
+                  const rq = parseInt(r['Quantity in Stock'] || '0', 10) || 0;
+                  return `<div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span class="text-slate-200 font-medium truncate">${escapeHtml(r['Storage Location'] || 'Unassigned')}</span>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button type="button" data-loc-dec="${rIdx}" class="px-1.5 py-0.5 bg-slate-800 hover:bg-red-950 text-red-300 text-[11px] font-bold border border-slate-700 whitespace-nowrap">-1</button>
+                      <span class="px-2 py-0.5 text-[11px] font-bold whitespace-nowrap ${rq <= 5 ? 'bg-amber-500/15 text-amber-300 border border-amber-500/40' : 'bg-lime-400/15 text-lime-300 border border-lime-400/30'}">${rq}</span>
+                      <button type="button" data-loc-inc="${rIdx}" class="px-1.5 py-0.5 bg-slate-800 hover:bg-lime-400 hover:text-slate-950 text-lime-300 text-[11px] font-bold border border-slate-700 whitespace-nowrap">+1</button>
+                      <details class="relative inline-block">
+                        <summary class="list-none cursor-pointer px-1.5 py-0.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] border border-slate-700 select-none">⋯</summary>
+                        <div class="mt-1 flex items-center gap-1 bg-slate-950 border border-slate-700 rounded p-1 shadow-lg">
+                          <button type="button" data-loc-split="${rIdx}" class="px-1.5 py-0.5 bg-slate-800 hover:bg-slate-700 text-amber-300 text-[10px] border border-slate-700 whitespace-nowrap">Split</button>
+                          <button type="button" data-loc-edit="${rIdx}" class="px-1.5 py-0.5 bg-slate-800 hover:bg-slate-700 text-lime-300 text-[10px] border border-slate-700 whitespace-nowrap">Edit</button>
+                          <button type="button" data-loc-del="${rIdx}" class="px-1.5 py-0.5 bg-slate-800 hover:bg-red-950 text-red-400 text-[10px] border border-slate-700 whitespace-nowrap">Del</button>
+                        </div>
+                      </details>
+                    </div>
+                  </div>`;
+                }).join('')}
+              </div>
+            </details>`
+          : '';
+        const qtyBadgeCls = totalQty <= 5
+          ? 'bg-amber-500/15 text-amber-300 border border-amber-500/40'
+          : 'bg-lime-400/15 text-lime-300 border border-lime-400/30';
+        card.innerHTML = `
+          <div class="flex items-start gap-3">
+            ${photoItem['Photo'] ? renderMediaThumb(photoItem['Photo'], primary['Item Name'] || 'Slime Lab') : `<div class="w-14 h-14 shrink-0 flex items-center justify-center bg-slate-950 border border-pink-500/40 rounded-lg"><img src="${escapeHtml(typeof window.magbSlimeLabIconSrc === 'function' ? window.magbSlimeLabIconSrc() : './icons/slime_gb.png?v=2.2.156')}" alt="Slime Lab" class="w-10 h-10 object-contain" /></div>`}
+            <div class="min-w-0 flex-1">
+              <div class="flex items-start justify-between gap-2">
+                <p class="text-sm font-bold text-white leading-snug break-words min-w-0">${escapeHtml(primary['Item Name'] || 'Unnamed Supply')}</p>
+                <span class="px-2 py-0.5 text-[10px] font-bold whitespace-nowrap shrink-0 ${qtyBadgeCls}">Qty: ${totalQty}</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">${metaParts.join(' • ')}${primary['Reorder URL'] ? ` • <a href="${escapeHtml(primary['Reorder URL'])}" target="_blank" rel="noopener noreferrer" class="text-lime-300 underline font-semibold">Reorder ↗</a>` : ''}</p>
+            </div>
+          </div>
+          ${isSplit
+            ? splitHtml
+            : `<div class="flex items-center justify-between gap-2 bg-slate-950/60 border border-slate-800 px-2.5 py-1.5">
+                <span class="text-[11px] font-semibold text-slate-400">Stock Adjust</span>
+                <div class="inline-flex items-center gap-1.5 shrink-0">
+                  <button type="button" data-action="qty-dec" title="Decrease stock by 1" class="merch-step-btn bg-slate-800 hover:bg-red-950 text-red-300 border border-slate-700">-1</button>
+                  <span class="min-w-[36px] text-center px-2 py-0.5 text-[11px] font-bold whitespace-nowrap ${qtyBadgeCls}">${totalQty}</span>
+                  <button type="button" data-action="qty-inc" title="Increase stock by 1" class="merch-step-btn bg-slate-800 hover:bg-lime-400 hover:text-slate-950 text-lime-300 border border-slate-700">+1</button>
+                </div>
+              </div>`
+          }
+          <div class="merch-action-row grid grid-cols-4 gap-1.5 pt-0.5">
+            <button type="button" data-action="edit" class="merch-action-btn bg-slate-800 hover:bg-slate-700 text-lime-300 border border-slate-700">Edit</button>
+            <button type="button" data-quick-photo-btn class="merch-action-btn bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 cursor-pointer" title="${photoItem['Photo'] ? 'Change Photo' : 'Upload Photo'}" aria-label="${photoItem['Photo'] ? 'Change Photo' : 'Upload Photo'}">📷</button>
+            <button type="button" data-action="split" class="merch-action-btn bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700">Split</button>
+            <button type="button" data-action="delete" class="merch-action-btn bg-slate-800 hover:bg-red-950 text-red-400 border border-slate-700">Delete</button>
+            <input type="file" accept="image/*" data-quick-photo class="hidden" />
+          </div>
+        `;
+        const vp = card.querySelector('[data-action="view-photo"]'); if (vp) vp.addEventListener('click', () => openPhotoModal(primary['Item Name'], getFullSrc(photoItem['Photo'])));
+        const qp = card.querySelector('[data-quick-photo]');
+        const qpBtn = card.querySelector('[data-quick-photo-btn]');
+        if (qpBtn && qp) qpBtn.addEventListener('click', () => qp.click());
+        if (qp) {
+          qp.addEventListener('change', async (e) => {
+            const f = e.target.files && e.target.files[0];
+            if (!f) return;
+            try {
+              showToast('Resizing & uploading photo to Slime Lab Drive folder...');
+              const dataUrl = await compressImageFile(f, 1200);
+              photoItem['Photo'] = dataUrl;
+              saveState();
+              const sy = window.scrollY;
+              renderSlimeLab();
+              window.scrollTo(0, sy);
+              await postSheetAction({ action: 'upsertRow', sheetName: 'Inventory', rowIndex: photoItem._row || null, rowObj: photoItem });
+              showToast(`Photo uploaded for ${primary['Item Name'] || 'Slime Lab supply'}!`);
+            } catch (err) {
+              showToast('Could not upload photo.', true);
+            }
+          });
+        }
+        window.__merchQtyTimers = window.__merchQtyTimers || {};
+        const adjustRowQty = (targetRow, delta) => {
+          if (!targetRow) return;
+          const sy = window.scrollY;
+          const curQ = parseInt(targetRow['Quantity in Stock'] || '0', 10) || 0;
+          const nextQ = Math.max(0, curQ + delta);
+          targetRow['Quantity in Stock'] = String(nextQ);
+          targetRow['Stock Status'] = nextQ <= 5 ? 'Low Stock - Reorder' : 'In Stock';
+          window.__lastLocalWriteAt = Date.now();
+          if (window.__pendingPostSyncTimer) clearTimeout(window.__pendingPostSyncTimer);
+          saveState();
+          renderSlimeLab();
+          window.scrollTo(0, sy);
+          requestAnimationFrame(() => window.scrollTo(0, sy));
+          showToast(`${targetRow['Item Name'] || 'Slime Lab'} (${targetRow['Storage Location'] || 'Unassigned'}): Qty ${nextQ}`);
+          const rowKey = String(targetRow._row || `${targetRow['Item Name']}|${targetRow['Storage Location']}`);
+          if (window.__merchQtyTimers[rowKey]) clearTimeout(window.__merchQtyTimers[rowKey]);
+          window.__merchQtyTimers[rowKey] = setTimeout(() => {
+            delete window.__merchQtyTimers[rowKey];
+            postSheetAction({ action: 'upsertRow', sheetName: 'Inventory', rowIndex: targetRow._row || null, rowObj: targetRow });
+          }, 700);
+        };
+        card.querySelector('[data-action="split"]').addEventListener('click', () => openSplitModal('inventory', primaryIdx));
+        card.querySelector('[data-action="edit"]').addEventListener('click', () => openRecordModal('inventory', primaryIdx));
+        card.querySelector('[data-action="delete"]').addEventListener('click', () => requestDelete('inventory', primaryIdx, primary['Item Name'] || 'Slime Lab supply'));
+        if (isSplit) {
+          const detEl = card.querySelector('[data-slime-loc-details]');
+          if (detEl) {
+            detEl.addEventListener('toggle', () => {
+              if (detEl.open) window.__openSlimeLocGroups.add(groupKey);
+              else window.__openSlimeLocGroups.delete(groupKey);
+            });
+          }
+          card.querySelectorAll('[data-loc-dec]').forEach((b) => b.addEventListener('click', () => adjustRowQty(state.inventory[parseInt(b.dataset.locDec, 10)], -1)));
+          card.querySelectorAll('[data-loc-inc]').forEach((b) => b.addEventListener('click', () => adjustRowQty(state.inventory[parseInt(b.dataset.locInc, 10)], 1)));
+          card.querySelectorAll('[data-loc-split]').forEach((b) => b.addEventListener('click', () => openSplitModal('inventory', parseInt(b.dataset.locSplit, 10))));
+          card.querySelectorAll('[data-loc-edit]').forEach((b) => b.addEventListener('click', () => openRecordModal('inventory', parseInt(b.dataset.locEdit, 10))));
+          card.querySelectorAll('[data-loc-del]').forEach((b) => b.addEventListener('click', () => { const rIdx = parseInt(b.dataset.locDel, 10); const r = state.inventory[rIdx]; requestDelete('inventory', rIdx, `${r['Item Name']} (${r['Storage Location']})`); }));
+        } else {
+          card.querySelector('[data-action="qty-dec"]').addEventListener('click', () => adjustRowQty(rows[0], -1));
+          card.querySelector('[data-action="qty-inc"]').addEventListener('click', () => adjustRowQty(rows[0], 1));
+        }
+        container.appendChild(card);
+      });
+    }
+    (() => {
+      const bindSlimeControls = () => {
+        const srch = document.getElementById('slimelab-search');
+        if (srch && !srch.dataset.bound) { srch.dataset.bound = '1'; srch.addEventListener('input', renderSlimeLab); }
+        const catSel = document.getElementById('v2-slimelab-cat-filter');
+        if (catSel && !catSel.dataset.bound) {
+          catSel.dataset.bound = '1';
+          catSel.addEventListener('change', () => {
+            slimeLabSubTab = catSel.value;
+            slimeLabLowOnly = (slimeLabSubTab === 'lowstock');
+            renderSlimeLab();
+          });
+        }
+        const lowBtn = document.getElementById('slimelab-low-stock-alert');
+        if (lowBtn && !lowBtn.dataset.bound) {
+          lowBtn.dataset.bound = '1';
+          lowBtn.addEventListener('click', () => {
+            slimeLabLowOnly = !slimeLabLowOnly;
+            slimeLabSubTab = slimeLabLowOnly ? 'lowstock' : 'all';
+            renderSlimeLab();
+          });
+        }
+        const addBtn = document.getElementById('btn-add-slimelab');
+        if (addBtn && !addBtn.dataset.bound) {
+          addBtn.dataset.bound = '1';
+          addBtn.addEventListener('click', () => openRecordModal('inventory', -1, { 'Inventory Type': 'Slime Lab' }));
+        }
+      };
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindSlimeControls);
+      else bindSlimeControls();
+    })();
 
     function renderRaffles() {
       const q = (document.getElementById('raffle-search').value || '').trim().toLowerCase();

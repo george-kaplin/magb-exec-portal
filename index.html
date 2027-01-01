@@ -9,16 +9,16 @@
   <meta name="apple-mobile-web-app-title" content="MAGB Exec" />
   <meta name="theme-color" content="#090d16" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="icon" type="image/png" href="./icons/exec-icon-512.png?v=2.2.155" />
-  <link rel="apple-touch-icon" href="./icons/exec-icon-512.png?v=2.2.155" />
+  <link rel="icon" type="image/png" href="./icons/exec-icon-512.png?v=2.2.156" />
+  <link rel="apple-touch-icon" href="./icons/exec-icon-512.png?v=2.2.156" />
   <title>Massachusetts Ghostbusters — Executive Portal</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Cinzel:wght@900&family=IBM+Plex+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Bungee&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=2.2.155" />
-  <link rel="stylesheet" href="./styles-v2.css?v=2.2.155" />
+  <link rel="stylesheet" href="./styles.css?v=2.2.156" />
+  <link rel="stylesheet" href="./styles-v2.css?v=2.2.156" />
   <!-- Firebase Firestore (Firestore + FCM Push Bridge v2.0.0) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -839,6 +839,26 @@
       </div>
       <div id="storage-locations-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
     </section>
+    <!-- EVENT SETUP SUBTAB: SLIME LAB SUPPLIES -->
+    <section id="panel-slimelab" class="hidden mt-4 space-y-3">
+      <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2 min-w-0">
+          <img id="slimelab-header-icon" src="./icons/slime_gb.png?v=2.2.156" alt="Slime Lab" class="w-6 h-6 object-contain shrink-0" />
+          <h2 class="text-base font-bold text-white shrink-0">Slime Lab Supplies</h2>
+          <button id="slimelab-low-stock-alert" type="button" class="hidden px-2 py-0.5 text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40 shrink-0"></button>
+          <div id="pager-bar-slimelab" data-inline="1" class="hidden flex flex-wrap items-center gap-1.5 text-[11px] bg-slate-900/70 border border-slate-800 rounded-lg px-2 py-0.5"></div>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 shrink-0 w-full xl:w-auto">
+          <select id="v2-slimelab-cat-filter" aria-label="Filter Slime Lab category" class="shrink-0 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-lime-300 font-semibold focus:outline-none focus:border-lime-400">
+            <option value="all" selected>Category: All</option>
+            <option value="lowstock">Low Stock (≤5)</option>
+          </select>
+          <input id="slimelab-search" type="search" placeholder="Search slime supplies or storage..." class="flex-1 min-w-[140px] sm:w-48 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" />
+          <button id="btn-add-slimelab" type="button" class="px-3 py-1.5 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs shrink-0">+ Add Slime Lab Supply</button>
+        </div>
+      </div>
+      <div id="slimelab-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch"></div>
+    </section>
 
   </div>
 
@@ -1251,7 +1271,7 @@
       <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-2">
         <div>
           <h3 class="text-base font-bold text-white">MAGB Executive Portal — Quick Manual</h3>
-          <p class="text-xs text-slate-400"><strong>v2.2.155</strong> (Backend <code>Code_Exec.gs v2.2.130</code>) • Role playbooks + exact tile map.</p>
+          <p class="text-xs text-slate-400"><strong>v2.2.156</strong> (Backend <code>Code_Exec.gs v2.2.130</code>) • Role playbooks + exact tile map.</p>
         </div>
         <button id="btn-close-guide" type="button" class="text-slate-400 hover:text-white text-sm px-2 py-1">✕</button>
       </div>
@@ -1311,8 +1331,8 @@
               <p class="font-bold text-lime-300">Step E: Assigning Sets/Props &amp; Checking Storage</p>
               <ol class="list-decimal pl-5 space-y-0.5 mt-1">
                 <li>Open the <strong>Sets Checklist</strong> drawer on the event card to assign MAGB-owned gear.</li>
-                <li>Check <strong>Workshop → Sets &amp; Props</strong> for <em>Operational Condition</em>, <em>Primary Handler</em>, and <em>Storage Location</em>.</li>
-                <li>Check <strong>Workshop → Storage Locations</strong> to coordinate pickup.</li>
+                <li>Check <strong>Event Setup → Sets &amp; Props</strong> for <em>Operational Condition</em>, <em>Primary Handler</em>, and <em>Storage Location</em>.</li>
+                <li>Check <strong>Event Setup → Storage Locations</strong> to coordinate pickup.</li>
               </ol>
             </div>
             <div>
@@ -1382,11 +1402,11 @@
         </details>
 
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-          <summary class="font-bold text-white cursor-pointer">3. Workshop / Props &amp; Merch Team</summary>
+          <summary class="font-bold text-white cursor-pointer">3. Event Setup / Props &amp; Merch Team</summary>
           <ul class="mt-2 space-y-1 text-[11px] text-slate-300 list-disc pl-4">
-            <li><strong>Workshop → Sets &amp; Props:</strong> Track <em>MAGB-owned</em> gear only (Equipment / Prop Name, Category, Primary Handler, Storage Location, Operational Condition, Notes).</li>
-            <li><strong>Workshop → Workshop Builds:</strong> Track troop projects (Priority, Status, Owner, Volunteers, Help Wanted, Due Date, Expected Cost, Allocated Budget, Funding Decision).</li>
-            <li><strong>Workshop → Storage Locations:</strong> Keep pickup locations current for coordinators.</li>
+            <li><strong>Event Setup → Sets &amp; Props:</strong> Track <em>MAGB-owned</em> gear only (Equipment / Prop Name, Category, Primary Handler, Storage Location, Operational Condition, Notes).</li>
+            <li><strong>Event Setup → Workshop Builds:</strong> Track troop projects (Priority, Status, Owner, Volunteers, Help Wanted, Due Date, Expected Cost, Allocated Budget, Funding Decision).</li>
+            <li><strong>Event Setup → Storage Locations:</strong> Keep pickup locations current for coordinators.</li>
             <li><strong>Merch → Merch Inventory &amp; Sales:</strong> Track Quantity in Stock, Unit Cost, Retail Price, Storage Location, Vendor / Store, and Reorder URL.</li>
             <li><strong>Merch → Raffles &amp; Prize Draws / Vendors:</strong> Manage raffle items, packages/baskets, auction items, and supplier reorder info.</li>
           </ul>
@@ -1464,7 +1484,7 @@
             <li><strong>Polls</strong> — Crew Voting &amp; write-in polls.</li>
             <li><strong>Roster</strong> — <em>Active &amp; Rookies</em> and <em>Pending Recruits</em>.</li>
             <li><strong>Merch</strong> — <em>Merch Inventory &amp; Sales</em>, <em>Raffles &amp; Prize Draws</em>, and <em>Vendors</em>.</li>
-            <li><strong>Workshop</strong> — <em>Sets &amp; Props</em>, <em>Workshop Builds</em>, and <em>Storage Locations</em>.</li>
+            <li><strong>Event Setup</strong> — <em>Sets &amp; Props</em>, <em>Workshop Builds</em>, <em>Storage Locations</em>, and <em>Slime Lab</em>.</li>
             <li><strong>Expenses</strong> — Submit receipts with AI scan &amp; reimbursement flag.</li>
             <li><strong>Docs</strong> — Tobin’s Guide &amp; SOP hub with Drive-permission auto-sync.</li>
             <li><strong>Settings</strong> — 5 skins, Firebase Fast Database, offline mode, Admin controls.</li>
@@ -1477,7 +1497,7 @@
             <li><strong>Treasury</strong> <em>(Treasurer-only)</em> — <em>Donations</em>, <em>Bank</em>, <em>Charity</em>, and <em>Expenses</em>.</li>
             <li><strong>Activity Log</strong> (PKE Meter icon) — Timestamped log of who changed what and when. Replaced Sign-Off / Chief Approvals.</li>
           <div class="bg-slate-950/90 border border-lime-400/35 rounded-xl p-3.5 space-y-2 text-xs text-slate-200">
-            <h3 class="text-sm font-bold text-lime-300">Updated Workflows &amp; Feature Reference (v2.2.155)</h3>
+            <h3 class="text-sm font-bold text-lime-300">Updated Workflows &amp; Feature Reference (v2.2.156)</h3>
             <ul class="list-disc pl-5 space-y-1.5 leading-relaxed">
               <li><strong>Exact Email Routing:</strong> Hire Us / Event Intake → <code>events@maghostbusters.com</code> | Join Us / Recruits → <code>recruits@maghostbusters.com</code> | Automated App, OTP &amp; BCC Nudge emails → <code>app@maghostbusters.com</code> (Welcome emails use <code>Reply-To: recruits@maghostbusters.com</code> if no Send-As alias).</li>
               <li><strong>Nudge Unanswered (Events, RSVP &amp; Polls):</strong> Click <strong>📣 Nudge Unanswered</strong> to open the chooser modal with checkboxes to exclude excused members, plus 3 actions: <strong>Copy Names</strong>, <strong>Post to Announcements</strong> (in-app only unless toggled), or opt-in <strong>Send BCC Email</strong> (via <code>app@maghostbusters.com</code>, unchecked by default) + <strong>✨ AI Draft</strong>.</li>
@@ -1845,12 +1865,12 @@
     </div>
   </div>
 
-  <script src="./js/core.js?v=2.2.155"></script>
-  <script src="./js/views.js?v=2.2.155"></script>
-  <script src="./js/modals-ai.js?v=2.2.155"></script>
-  <script src="./js/ops-tasks.js?v=2.2.155"></script>
-  <script src="./js/firebase.js?v=2.2.155"></script>
-  <script src="./js/switchboard-v2.js?v=2.2.155"></script>
+  <script src="./js/core.js?v=2.2.156"></script>
+  <script src="./js/views.js?v=2.2.156"></script>
+  <script src="./js/modals-ai.js?v=2.2.156"></script>
+  <script src="./js/ops-tasks.js?v=2.2.156"></script>
+  <script src="./js/firebase.js?v=2.2.156"></script>
+  <script src="./js/switchboard-v2.js?v=2.2.156"></script>
 <script>
 if ('serviceWorker' in navigator) {
   let _magbExecSwHadController = !!navigator.serviceWorker.controller;
