@@ -1710,8 +1710,11 @@
           retailNum > 0 ? `$${escapeHtml(String(primary['Retail Price']).replace(/^\$/, ''))}` : '',
           primary['Vendor / Store'] ? escapeHtml(primary['Vendor / Store']) : ''
         ].filter(Boolean);
+        window.__openMerchLocGroups = window.__openMerchLocGroups || new Set();
+        const merchGroupKey = (primary['Item Name'] || 'Unnamed Merch').trim().toLowerCase();
+        const isLocOpen = window.__openMerchLocGroups.has(merchGroupKey);
         const splitHtml = isSplit
-          ? `<details class="mt-1.5 bg-slate-950/70 border border-slate-800 rounded-lg px-2.5 py-1.5">
+          ? `<details data-merch-loc-details${isLocOpen ? ' open' : ''} class="mt-1.5 bg-slate-950/70 border border-slate-800 rounded-lg px-2.5 py-1.5">
               <summary class="text-[11px] font-semibold text-slate-300 cursor-pointer select-none">📦 ${rows.length} storage locations ▾</summary>
               <div class="mt-1.5 pt-1.5 border-t border-slate-800/70 space-y-1.5">
                 ${rows.map((r) => {
@@ -1819,6 +1822,13 @@
         card.querySelector('[data-action="edit"]').addEventListener('click', () => openRecordModal('inventory', primaryIdx));
         card.querySelector('[data-action="delete"]').addEventListener('click', () => requestDelete('inventory', primaryIdx, primary['Item Name'] || 'Merch item'));
         if (isSplit) {
+          const detEl = card.querySelector('[data-merch-loc-details]');
+          if (detEl) {
+            detEl.addEventListener('toggle', () => {
+              if (detEl.open) window.__openMerchLocGroups.add(merchGroupKey);
+              else window.__openMerchLocGroups.delete(merchGroupKey);
+            });
+          }
           card.querySelectorAll('[data-loc-dec]').forEach((b) => b.addEventListener('click', () => adjustRowQty(state.inventory[parseInt(b.dataset.locDec, 10)], -1)));
           card.querySelectorAll('[data-loc-inc]').forEach((b) => b.addEventListener('click', () => adjustRowQty(state.inventory[parseInt(b.dataset.locInc, 10)], 1)));
           card.querySelectorAll('[data-loc-split]').forEach((b) => b.addEventListener('click', () => openSplitModal('inventory', parseInt(b.dataset.locSplit, 10))));
