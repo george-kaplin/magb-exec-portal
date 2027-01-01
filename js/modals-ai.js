@@ -486,7 +486,7 @@ window.magbResolveMemberAlias = function(name, email) {
       const existing = hasIdx ? state[bucket][index] : prefillObj;
       modalCtx = { bucket, index: hasIdx ? index : -1, rowNum: hasIdx && existing ? existing._row : null };
 
-      const labels = { events: 'Event', intake: 'Event Request', dues: 'Dues Payment', donations: 'Donation', polls: 'Executive Vote', inventory: 'Merch Item', raffles: 'Raffle Item', expenses: 'Expense', members: 'Member', docs: 'Document', deposits: 'Bank Deposit', disbursements: 'Charity Disbursement', charities: 'Charity', projects: 'Project', props: 'Booth Exhibit / Prop', storageLocations: 'Storage Location' };
+      const labels = { events: 'Event', intake: 'Event Request', dues: 'Dues Payment', donations: 'Donation', polls: 'Executive Vote', inventory: 'Merch Item', raffles: 'Raffle Item', expenses: 'Expense', members: 'Member', docs: 'Document', deposits: 'Bank Deposit', disbursements: 'Charity Disbursement', charities: 'Charity', projects: 'Project', props: 'Booth Exhibit / Prop', storageLocations: 'Storage Location', baskets: 'Raffle Basket', auctions: 'Auction Item', vendors: 'Vendor', invoices: 'Invoice' };
       document.getElementById('record-modal-title').textContent = hasIdx ? `Edit ${labels[bucket]}` : `Add ${labels[bucket]}`;
       document.getElementById('record-modal-subtitle').textContent = hasIdx ? 'Update the details below and click Save.' : 'Fill out the details below and click Save.';
 
@@ -651,7 +651,7 @@ window.magbResolveMemberAlias = function(name, email) {
             <input type="date" data-col="${escapeHtml(h)}" value="${escapeHtml((() => { const s = String(val || '').trim(); if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10); const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); return m ? `${m[3]}-${m[1].padStart(2,'0')}-${m[2].padStart(2,'0')}` : ''; })())}" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-lime-400" />
           `;
         } else if (bucket === 'expenses' && h === 'Status') {
-          const curReimb = existing['Needs Reimbursement'] === true || /^(true|yes|1)$/i.test(String(existing['Needs Reimbursement'] || '').trim()) || /^needs reimbursement$/i.test(String(val || '').trim());
+          const curReimb = Boolean(existing && (existing['Needs Reimbursement'] === true || /^(true|yes|1)$/i.test(String(existing['Needs Reimbursement'] || '').trim()))) || /^needs reimbursement$/i.test(String(val || '').trim());
           wrap.className = 'sm:col-span-2';
           wrap.innerHTML = `
             <label class="flex items-start gap-2.5 p-2.5 bg-slate-950 border border-slate-700 rounded-lg cursor-pointer hover:border-rose-400/50">
@@ -662,7 +662,7 @@ window.magbResolveMemberAlias = function(name, email) {
               </span>
             </label>
           `;
-          container.appendChild(wrap);
+          fieldsDiv.appendChild(wrap);
           return;
         } else if (bucket === 'expenses' && h === 'Linked Event / Project') {
           wrap.className = 'sm:col-span-2';
@@ -1134,8 +1134,8 @@ window.magbResolveMemberAlias = function(name, email) {
         if (statusSel) statusSel.addEventListener('change', syncGaugeVis);
       }
 
-      if (bucket === 'expenses' && !container.querySelector('[data-exp-needs-reimb]')) {
-        const curReimb = existing['Needs Reimbursement'] === true || /^(true|yes|1)$/i.test(String(existing['Needs Reimbursement'] || '').trim()) || /^needs reimbursement$/i.test(String(existing['Status'] || '').trim());
+      if (bucket === 'expenses' && !fieldsDiv.querySelector('[data-exp-needs-reimb]')) {
+        const curReimb = Boolean(existing && (existing['Needs Reimbursement'] === true || /^(true|yes|1)$/i.test(String(existing['Needs Reimbursement'] || '').trim()) || /^needs reimbursement$/i.test(String(existing['Status'] || '').trim())));
         const rw = document.createElement('div');
         rw.className = 'sm:col-span-2';
         rw.setAttribute('data-exp-needs-reimb-fallback', '1');
@@ -1148,7 +1148,7 @@ window.magbResolveMemberAlias = function(name, email) {
             </span>
           </label>
         `;
-        container.appendChild(rw);
+        fieldsDiv.appendChild(rw);
       }
       document.getElementById('record-modal').classList.remove('hidden');
     }
