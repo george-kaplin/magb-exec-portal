@@ -15,11 +15,11 @@
   };
 
   const ECTO_SPRITES = {
-    gb1984:    './icons/ecto_1984_clean.png?v=2.2.156',
-    synthwave: './icons/ecto_synth_countach.png?v=2.2.156',
-    rgb:       './icons/ecto_rgb.png?v=2.2.156',
-    atc:       './icons/ecto_2016.png?v=2.2.156',
-    sumerian:  './icons/ecto_gozer_clean.png?v=2.2.156'
+    gb1984:    './icons/ecto_1984_clean.png?v=2.2.157',
+    synthwave: './icons/ecto_synth_countach.png?v=2.2.157',
+    rgb:       './icons/ecto_rgb.png?v=2.2.157',
+    atc:       './icons/ecto_2016.png?v=2.2.157',
+    sumerian:  './icons/ecto_gozer_clean.png?v=2.2.157'
   };
 
   const SKINS = [
@@ -278,7 +278,7 @@
   };
   const SYNTHWAVE_SUBNAV_SW = new Set(['1', '2', '5', '7', '9', '16', '18', '20', '32', '44', '45', '48']);
 
-  window.magbSlimeLabIconSrc = () => `./icons/${SLIME_LAB_ICONS[v2.skin] || 'slime_gb'}.png?v=2.2.156`;
+  window.magbSlimeLabIconSrc = () => `./icons/${SLIME_LAB_ICONS[v2.skin] || 'slime_gb'}.png?v=2.2.157`;
   function syncSlimeLabHeaderIcon() { const el = document.getElementById('slimelab-header-icon'); if (el) el.src = window.magbSlimeLabIconSrc(); }
   function subnavIconSrc(tileId, idx) {
     const mappedTile = SUBNAV_TILE_MAP[tileId] && SUBNAV_TILE_MAP[tileId][idx];
@@ -294,7 +294,7 @@
       return `./icons/${VENDOR_ICONS[v2.skin] || 'vendors_gb'}.png`;
     }
     if (tileId === 'workshop' && idx === 3) {
-      return `./icons/${SLIME_LAB_ICONS[v2.skin] || 'slime_gb'}.png?v=2.2.156`;
+      return `./icons/${SLIME_LAB_ICONS[v2.skin] || 'slime_gb'}.png?v=2.2.157`;
     }
     if (idx === 0) return iconSrc(tileId);
     const arr = SUBNAV_ICONS[tileId];
@@ -2491,8 +2491,10 @@
               <button id="v2-btn-fb-signin" type="button" class="hq-btn" style="display:${(typeof window.magbV2IsFbSignedIn === 'function' && window.magbV2IsFbSignedIn()) ? 'none' : 'inline-flex'};background:#38bdf8;color:#05060a;border-color:#000;" onclick="window.magbV2SignInFirestore && window.magbV2SignInFirestore(this)">🔐 Sign In to Firestore</button>
               <button id="v2-btn-fb-reload" type="button" class="hq-btn" onclick="window.magbV2ReloadFirestore && window.magbV2ReloadFirestore(this)">🔄 Reload Firestore</button>
               <button id="v2-btn-fb-backup" type="button" class="hq-btn" onclick="window.magbV2RunFirestoreBackup && window.magbV2RunFirestoreBackup(this)">☁️ Backup Firestore → Sheet Now</button>
+              <button id="v2-btn-fb-import" type="button" class="hq-btn" style="background:rgba(245,158,11,0.16);border-color:rgba(245,158,11,0.55);color:#fcd34d;" onclick="window.magbV2OpenSheetImportModal && window.magbV2OpenSheetImportModal()">⬆ Import Sheet → Firestore</button>
               <button type="button" class="hq-btn" onclick="window.magbV2RunAddToIntake(this)">📥 Sync Add-to-Intake Gmail Now</button>
             </div>
+            <div style="font-size:11px;color:#94a3b8;margin-bottom:8px;">Use <strong>⬆ Import Sheet → Firestore</strong> after editing rows directly in <em>MAGB Dashboard - 2026</em> (safe for single-tab updates like just <em>Inventory</em> without touching other tabs).</div>
             <div id="v2-fb-sync-status" style="display:block;font-size:11.5px;margin-bottom:10px;padding:6px 10px;background:rgba(0,0,0,0.35);border:1px solid var(--border-soft);color:${window.__magbLastFbStatusColor || '#94a3b8'};">${typeof window.magbV2FbStatusText === 'function' ? window.magbV2FbStatusText() : 'Firestore: Checking status...'}</div>
             <div style="font-size:11.5px;color:#cbd5e1;margin-bottom:8px;"><strong>Global Member Hub Tile Toggles</strong> (Treasury &amp; Admin Settings are permanently hard-locked out):</div>
             <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-bottom:10px;">
@@ -2613,7 +2615,7 @@
             </div>
           </div>
           <div class="home-footer-meta">
-            <button type="button" onclick="window.magbV2OpenWhatsNew()" style="background:rgba(132,204,22,0.12);border:1px solid rgba(132,204,22,0.38);color:#bef264;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;cursor:pointer;" title="See what's new">MAGB Executive Portal ${(typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v2.2.156')} • What's New</button>
+            <button type="button" onclick="window.magbV2OpenWhatsNew()" style="background:rgba(132,204,22,0.12);border:1px solid rgba(132,204,22,0.38);color:#bef264;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;cursor:pointer;" title="See what's new">MAGB Executive Portal ${(typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v2.2.157')} • What's New</button>
             <span style="display:inline-flex;align-items:center;gap:8px;"><span>501(c)(3) Nonprofit</span><span style="opacity:0.4;">•</span><button type="button" class="v2-bug-link" onclick="window.magbV2OpenBugModal()" title="Report a bug to the app team"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.3 3.8 1.9 3.8 4"/></svg>Report a bug</button></span>
           </div>
         </div>
@@ -2974,6 +2976,94 @@
     } finally {
       if (btn) { btn.disabled = false; btn.textContent = prev; }
     }
+  };
+
+
+  window.magbV2OpenSheetImportModal = function() {
+    const existing = document.getElementById('v2-sheet-import-modal');
+    if (existing) existing.remove();
+    const priorityTabs = ['Inventory', 'Set Inventory', 'Expenses'];
+    const otherTabs = [
+      'Alerts', 'Auctions', 'Bank Deposits', 'Charities', 'Charity Disbursements',
+      'Docs', 'Donations', 'Event Feedback', 'Event Intake', 'Events',
+      'Invoices', 'Members', 'Membership Dues', 'PROJECTS', 'Polls',
+      'Raffle Items', 'Raffle Packages', 'Storage Locations', 'Tasks', 'Vendors'
+    ];
+    const overlay = document.createElement('div');
+    overlay.id = 'v2-sheet-import-modal';
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,0.82);display:flex;align-items:center;justify-content:center;padding:16px;';
+    const optsHtml =
+      priorityTabs.map(t => `<option value="${t}">${t}</option>`).join('') +
+      '<option disabled>──────────</option>' +
+      otherTabs.map(t => `<option value="${t}">${t}</option>`).join('') +
+      '<option disabled>──────────</option>' +
+      '<option value="ALL">All Mapped Tabs (Full Restore)</option>';
+    overlay.innerHTML = `
+      <div style="width:100%;max-width:440px;background:#0f172a;border:2px solid #f59e0b;border-radius:12px;padding:18px;color:#e2e8f0;box-shadow:0 20px 50px rgba(0,0,0,0.65);">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+          <h3 style="margin:0;font-size:15px;font-weight:900;color:#fcd34d;">⬆ Import Sheet → Firestore</h3>
+          <button type="button" id="v2-si-close" style="background:transparent;border:1px solid #334155;color:#cbd5e1;padding:3px 8px;border-radius:6px;font-size:11px;cursor:pointer;">Close</button>
+        </div>
+        <div style="background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.5);border-radius:8px;padding:9px 11px;font-size:11.5px;color:#fde68a;margin-bottom:12px;line-height:1.45;">
+          <strong>Warning:</strong> This overwrites matching Firestore records for the selected tab(s) with the current Google Sheet rows. Empty tabs are safely skipped.
+        </div>
+        <label style="display:block;font-size:11.5px;font-weight:700;color:#cbd5e1;margin-bottom:5px;">Select Sheet Tab to Import</label>
+        <select id="v2-si-tab" style="width:100%;background:#020617;border:1px solid #475569;border-radius:8px;padding:8px 10px;color:#f8fafc;font-size:12.5px;margin-bottom:8px;">
+          ${optsHtml}
+        </select>
+        <p style="margin:0 0 12px;font-size:11px;color:#94a3b8;">Tip: Pick a single tab (like <em>Inventory</em>) to pull edits without touching <em>Events</em> or other sections.</p>
+        <div id="v2-si-result" style="display:none;font-size:11.5px;padding:8px 10px;border-radius:8px;margin-bottom:12px;background:#020617;border:1px solid #334155;max-height:160px;overflow:auto;"></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" id="v2-si-cancel" style="background:#1e293b;border:1px solid #475569;color:#e2e8f0;padding:7px 14px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">Cancel</button>
+          <button type="button" id="v2-si-confirm" style="background:#f59e0b;border:1px solid #000;color:#05060a;padding:7px 14px;border-radius:8px;font-size:12px;font-weight:900;cursor:pointer;">Confirm Import</button>
+        </div>
+      </div>`;
+    document.body.appendChild(overlay);
+    const close = () => overlay.remove();
+    overlay.querySelector('#v2-si-close').addEventListener('click', close);
+    overlay.querySelector('#v2-si-cancel').addEventListener('click', close);
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+    const confirmBtn = overlay.querySelector('#v2-si-confirm');
+    const resBox = overlay.querySelector('#v2-si-result');
+    confirmBtn.addEventListener('click', async () => {
+      const tabName = overlay.querySelector('#v2-si-tab').value;
+      const st = document.getElementById('v2-fb-sync-status');
+      confirmBtn.disabled = true;
+      confirmBtn.textContent = '⏳ Importing...';
+      resBox.style.display = 'block';
+      resBox.style.color = '#38bdf8';
+      resBox.textContent = `⏳ Reading "${tabName}" from Google Sheet and writing to Firestore...`;
+      if (st) { st.style.display = 'block'; st.style.color = '#38bdf8'; st.textContent = `⏳ Importing ${tabName} (Sheet → Firestore)...`; }
+      try {
+        if (typeof postSheetAction !== 'function') throw new Error('Backend sync not available.');
+        const res = await postSheetAction({ action: 'syncSheetToFirestore', tabName, confirm: 'CONFIRM_OVERWRITE_FIRESTORE' });
+        if (!res || res.ok === false) throw new Error((res && (res.message || res.error)) || 'Import failed.');
+        const entries = Object.entries(res.synced || {});
+        const lines = entries.map(([tab, info]) => {
+          if (info.skipped) return `• ${tab}: skipped (${info.reason || 'empty'})`;
+          return `• ${tab}: wrote ${info.written}/${info.read} rows${info.failed ? ` (${info.failed} failed)` : ''}`;
+        });
+        const warnLines = Array.isArray(res.warnings) && res.warnings.length ? ['Warnings:', ...res.warnings.map(w => '⚠ ' + w)] : [];
+        resBox.style.color = '#a3e635';
+        resBox.innerHTML = [...lines, ...warnLines].map(l => String(l).replace(/</g, '&lt;')).join('<br/>');
+        if (st) { st.style.color = '#a3e635'; st.textContent = `✓ Sheet → Firestore import complete (${res.totalWritten || 0} rows written).`; }
+        if (typeof showToast === 'function') showToast(`Imported ${res.totalWritten || 0} row(s) from Sheet → Firestore!`);
+        // Refresh local state immediately from Firestore (or Sheet fallback)
+        if (typeof window.magbV2ReloadFirestore === 'function') {
+          try { await window.magbV2ReloadFirestore(null); } catch (_rErr) {}
+        } else if (typeof syncFromSheet === 'function') {
+          try { await syncFromSheet(false); } catch (_sErr) {}
+        }
+        confirmBtn.textContent = '✓ Done';
+      } catch (err) {
+        const msg = '✕ Import failed: ' + (err && err.message ? err.message : String(err));
+        resBox.style.color = '#f87171';
+        resBox.textContent = msg;
+        if (st) { st.style.color = '#f87171'; st.textContent = msg; }
+        confirmBtn.disabled = false;
+        confirmBtn.textContent = 'Confirm Import';
+      }
+    });
   };
 
   window.magbV2RunFirestoreBackup = async function(btn) {
@@ -3570,7 +3660,7 @@
     wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,0.8);display:flex;align-items:center;justify-content:center;padding:16px;';
     wrap.innerHTML = `<div style="max-width:420px;width:100%;background:var(--surface,#0f172a);border:1.5px solid var(--accent,#84cc16);border-radius:14px;padding:18px;color:#f8fafc;box-shadow:0 20px 50px rgba(0,0,0,0.6);">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
-        <h3 style="margin:0;font-size:15px;font-weight:900;color:#bef264;">What's New — ${(typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v2.2.156')}</h3>
+        <h3 style="margin:0;font-size:15px;font-weight:900;color:#bef264;">What's New — ${(typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v2.2.157')}</h3>
         <button type="button" onclick="document.getElementById('magb-whats-new-modal')?.remove()" style="background:rgba(15,23,42,0.8);color:#cbd5e1;border:1px solid rgba(148,163,184,0.35);border-radius:6px;padding:3px 8px;font-size:12px;font-weight:800;cursor:pointer;">✕</button>
       </div>
       <ul style="margin:0 0 14px;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:12.5px;line-height:1.45;color:#e2e8f0;">
@@ -3695,7 +3785,7 @@
         action: 'reportAppBug',
         description: desc,
         appName: 'MAGB Executive Portal',
-        version: (typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v2.2.156'),
+        version: (typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v2.2.157'),
         skin: v2.skin,
         activeTile: v2.activeTile ? `${v2.activeTile} (sub ${v2.activeSubTab})` : 'Home',
         reporterName: (typeof getSignedInExecName === 'function' ? getSignedInExecName() : '') || role.email || 'Exec User',
