@@ -15,6 +15,13 @@
       'disbursements', 'charities', 'projects', 'props', 'baskets',
       'auctions', 'vendors', 'storageLocations', 'tasks', 'feedback', 'alerts'
     ];
+    // v2.2.149: Eager core cols paint Home/Events/Tasks/Polls/Roster fast; secondary cols hydrate right after first paint
+    const MAGB_FB_SECONDARY_SET = new Set([
+      'donations', 'deposits', 'expenses', 'invoices',
+      'charities', 'disbursements', 'auctions', 'vendors', 'dues'
+    ]);
+    const MAGB_FB_CORE_COLS = MAGB_FB_COLLECTIONS.filter((c) => !MAGB_FB_SECONDARY_SET.has(c));
+    const MAGB_FB_SECONDARY_COLS = MAGB_FB_COLLECTIONS.filter((c) => MAGB_FB_SECONDARY_SET.has(c));
 
     window.magbDb = null;
     (function initMagbFirebase() {
@@ -881,14 +888,14 @@
         const t0 = performance.now();
         let firstErr = null;
         const snaps = await Promise.all([
-          ...MAGB_FB_COLLECTIONS.map((c) => window.magbDb.collection(c).get().catch((err) => { if (!firstErr) firstErr = err; console.warn('FB load failed for ' + c + ':', err); return null; })),
+          ...MAGB_FB_CORE_COLS.map((c) => window.magbDb.collection(c).get().catch((err) => { if (!firstErr) firstErr = err; console.warn('FB load failed for ' + c + ':', err); return null; })),
           window.magbDb.collection('meta').doc('appConfig').get().catch((err) => { if (!firstErr) firstErr = err; console.warn('FB load failed for meta/appConfig:', err); return null; })
         ]);
         let total = 0;
         const pendingCols = {};
-        for (let i = 0; i < MAGB_FB_COLLECTIONS.length; i++) {
+        for (let i = 0; i < MAGB_FB_CORE_COLS.length; i++) {
           if (!snaps[i]) continue;
-          const colName = MAGB_FB_COLLECTIONS[i];
+          const colName = MAGB_FB_CORE_COLS[i];
           const rawRows = snaps[i].docs.map((d) => d.data());
           const rows = (typeof window.magbFilterTombstones === 'function') ? window.magbFilterTombstones(colName, rawRows) : rawRows;
           pendingCols[colName] = rows;
@@ -921,7 +928,7 @@
           if (!skipFallback && typeof syncFromSheet === 'function') syncFromSheet(false);
           return false;
         }
-        const metaDoc = snaps[MAGB_FB_COLLECTIONS.length];
+        const metaDoc = snaps[MAGB_FB_CORE_COLS.length];
         if (metaDoc && metaDoc.exists) {
           const meta = metaDoc.data() || {};
           if (meta.headers && Object.keys(meta.headers).length) state.headers = meta.headers;
@@ -942,9 +949,37 @@
         else if (typeof renderAll === 'function') renderAll();
         if (typeof renderExecTasks === 'function') renderExecTasks();
         if (typeof populateTaskDropdowns === 'function') populateTaskDropdowns();
+        // v2.2.149: Hydrate secondary Treasury/vendor/auction collections immediately after first paint
+        window.magbSecondaryLoadedPromise = new Promise((resolve) => {
+          setTimeout(async () => {
+            try {
+              const secSnaps = await Promise.all(
+                MAGB_FB_SECONDARY_COLS.map((c) => window.magbDb.collection(c).get().catch((err) => { console.warn('FB secondary load failed for ' + c + ':', err); return null; }))
+              );
+              let secTotal = 0;
+              for (let i = 0; i < MAGB_FB_SECONDARY_COLS.length; i++) {
+                if (!secSnaps[i]) continue;
+                const colName = MAGB_FB_SECONDARY_COLS[i];
+                const rawRows = secSnaps[i].docs.map((d) => d.data());
+                const rows = (typeof window.magbFilterTombstones === 'function') ? window.magbFilterTombstones(colName, rawRows) : rawRows;
+                state[colName] = rows;
+                secTotal += rows.length;
+              }
+              window.__magbLastFbDocCount = total + secTotal;
+              setV2FbStatus_(`Firestore: Connected (${total + secTotal} docs)`, '#a3e635');
+              if (typeof saveState === 'function') saveState();
+              if (typeof renderAllPanels === 'function') renderAllPanels();
+              else if (typeof render === 'function') render();
+              resolve(secTotal);
+            } catch (secErr) {
+              console.warn('FB secondary hydration error:', secErr);
+              resolve(0);
+            }
+          }, 0);
+        });
         if (!silent) {
-          fbLog(`⚡ App refreshed directly from Firestore (${total} docs) in ${ms} ms!`, false);
-          if (typeof showToast === 'function') showToast(`⚡ Loaded ${total} records from Firestore in ${ms} ms!`);
+          fbLog(`⚡ Core ready from Firestore (${total} docs) in ${ms} ms (secondary loading in background)...`, false);
+          if (typeof showToast === 'function') showToast(`⚡ Loaded ${total} core records in ${ms} ms!`);
         }
         return true;
       } catch (err) {

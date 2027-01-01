@@ -43,6 +43,158 @@
       return { complete: false, text, shortTitle: `${text} — tap to open Communications` };
     }
 
+    function parseCommsAttribution(raw) {
+      if (!raw) return {};
+      if (typeof raw === 'object' && !Array.isArray(raw)) {
+        return { ...raw };
+      }
+      const s = String(raw).trim();
+      if (!s || s === 'NONE') return {};
+      try {
+        const obj = JSON.parse(s);
+        return (obj && typeof obj === 'object' && !Array.isArray(obj)) ? obj : {};
+      } catch (_e) {
+        return {};
+      }
+    }
+    function formatShortExecName(fullName) {
+      const clean = String(fullName || '').trim().replace(/\s+/g, ' ');
+      if (!clean) return '';
+      const parts = clean.split(' ');
+      if (parts.length === 1) return parts[0];
+      return `${parts[0]} ${parts[parts.length - 1][0].toUpperCase()}.`;
+    }
+    function getInitialsFromName(name) {
+      const clean = String(name || '').trim().replace(/\s+/g, ' ');
+      if (!clean) return '';
+      const parts = clean.split(' ').filter(Boolean);
+      if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+      return clean.slice(0, 2).toUpperCase();
+    }
+    function getCurrentExecAttribution() {
+      let email = '';
+      try {
+        if (window.magbAuth && window.magbAuth.currentUser && window.magbAuth.currentUser.email) {
+          email = String(window.magbAuth.currentUser.email).trim().toLowerCase();
+        }
+      } catch (_e) {}
+      if (!email) {
+        try {
+          email = String(window.currentUserEmail || localStorage.getItem('magb_exec_user_email') || '').trim().toLowerCase();
+        } catch (_e) {}
+      }
+      const matched = email ? (state.members || []).find((m) => {
+        const e1 = String(m['Email Address'] || '').trim().toLowerCase();
+        const e2 = String(m['Secondary Email'] || '').trim().toLowerCase();
+        return e1 === email || e2 === email;
+      }) : null;
+      const fullName = matched ? String(matched['Full Name'] || '').trim() : '';
+      const fallbackLocal = email ? email.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()) : 'Exec';
+      const displayName = fullName ? formatShortExecName(fullName) : fallbackLocal;
+      const initials = getInitialsFromName(fullName || fallbackLocal);
+      return { by: initials || 'EX', name: displayName || 'Exec', at: new Date().toISOString() };
+    }
+    function getExecutiveAttributionChoices() {
+      const out = [];
+      const seen = new Set();
+      const pushChoice = (fullName) => {
+        const clean = String(fullName || '').trim();
+        if (!clean) return;
+        const shortName = formatShortExecName(clean);
+        const key = shortName.toLowerCase();
+        if (seen.has(key)) return;
+        seen.add(key);
+        out.push({ by: getInitialsFromName(clean), name: shortName, fullName: clean });
+      };
+      const cur = getCurrentExecAttribution();
+      if (cur && cur.name) {
+        seen.add(cur.name.toLowerCase());
+        out.push({ by: cur.by, name: cur.name, fullName: cur.name });
+      }
+      const execRe = /exec|officer|president|vice|treasurer|secretary|director|admin|board|lead|captain|coordinator/i;
+      const members = state.members || [];
+      const execs = members.filter((m) => {
+        const role = `${m['Operational Role'] || ''} ${m['Membership'] || ''}`;
+        const em = `${m['Email Address'] || ''} ${m['Secondary Email'] || ''}`.toLowerCase();
+        const active = !/inactive|former|declined|removed/i.test(String(m['Status'] || ''));
+        return active && (execRe.test(role) || em.includes('@maghostbusters.com'));
+      });
+      (execs.length ? execs : members.filter((m) => /active/i.test(String(m['Status'] || '')))).forEach((m) => {
+        pushChoice(m['Full Name'] || '');
+      });
+      return out.slice(0, 12);
+    }
+    function formatAttrDateShort(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return '';
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+    function formatAttrBadgeLabel(attr) {
+      if (!attr || (!attr.name && !attr.by)) return '';
+      const who = String(attr.name || attr.by || '').trim();
+      const dt = formatAttrDateShort(attr.at);
+      return dt ? `${who} • ${dt}` : who;
+    }
+    function getEventCommsAttribution(evt, linked) {
+      const fromEvt = parseCommsAttribution(evt && evt['Comms Attribution']);
+      const fromLinked = parseCommsAttribution(linked && linked['Approval Attribution']);
+      return Object.assign({}, fromEvt, fromLinked);
+    }
+    function persistEventCommsAndAttr(evt, encoded, attrMap) {
+      const attrJson = Object.keys(attrMap || {}).length ? JSON.stringify(attrMap) : '';
+      let linked = getEventCommsRecord(evt);
+      if (!linked) {
+        linked = {
+          'Intake ID': 'INT-' + String((state.intake || []).length + 1).padStart(3, '0'),
+          'Event Name': evt['Event Name'] || '',
+          'Proposed Date': evt['Start Date'] || '',
+          'Organizer / Contact': evt['Event Contact Name'] || '',
+          'Contact Email': evt['Event Contact Email'] || '',
+          'Contact Phone': evt['Event Contact Phone'] || '',
+          'Location / Venue': evt['Venue'] || evt['Location'] || '',
+          'Event Type': evt['Event Type'] || '',
+          'Estimated Fee / Donation': evt['Appearance Fee'] || '0',
+          'Lead Coordinator': evt['Lead Coordinator'] || '',
+          'Stage': 'Promoted',
+          'Approval Checklist': encoded,
+          'Approval Attribution': attrJson,
+          'Notes': evt['Notes'] || '',
+          'Target Event ID': evt['Event ID'] || ''
+        };
+        state.intake.unshift(linked);
+      } else {
+        linked['Approval Checklist'] = encoded;
+        linked['Approval Attribution'] = attrJson;
+      }
+      evt['Comms Checklist'] = encoded;
+      evt['Comms Attribution'] = attrJson;
+      saveState();
+      postSheetAction({ action: 'upsertRow', sheetName: 'Event Intake', rowIndex: linked._row || null, rowObj: linked });
+      postSheetAction({ action: 'upsertRow', sheetName: 'Events', rowIndex: evt._row || null, rowObj: evt });
+      return linked;
+    }
+    function buildCommsAttrPickerHtml(stepIdx, curAttr) {
+      const choices = getExecutiveAttributionChoices();
+      const curWho = String((curAttr && (curAttr.name || curAttr.by)) || '').trim().toLowerCase();
+      const chips = choices.map((c) => {
+        const isSel = curWho && (c.name.toLowerCase() === curWho || c.by.toLowerCase() === curWho);
+        return `<button type="button" data-attr-pick="${stepIdx}" data-attr-by="${escapeHtml(c.by)}" data-attr-name="${escapeHtml(c.name)}" class="px-2 py-0.5 rounded text-[11px] font-semibold border transition ${isSel ? 'bg-cyan-400/20 border-cyan-400 text-cyan-200' : 'bg-slate-800 border-slate-700 text-slate-200 hover:border-cyan-400/60'}">${escapeHtml(c.name)}</button>`;
+      }).join('');
+      const inpVal = curAttr ? (curAttr.name || curAttr.by || '') : '';
+      return `
+        <div data-attr-popover="${stepIdx}" class="mt-1.5 ml-6 p-2 bg-slate-950 border border-cyan-500/40 rounded-lg space-y-1.5">
+          <div class="text-[10px] uppercase tracking-wider text-cyan-300 font-semibold">Attributed to</div>
+          <div class="flex flex-wrap gap-1">${chips}</div>
+          <div class="flex items-center gap-1.5 pt-0.5">
+            <input type="text" data-attr-custom="${stepIdx}" maxlength="24" placeholder="Initials or name..." value="${escapeHtml(inpVal)}" class="flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-[11px] text-white focus:outline-none focus:border-cyan-400" />
+            <button type="button" data-attr-save="${stepIdx}" class="px-2 py-1 rounded bg-cyan-400 hover:bg-cyan-300 text-slate-950 text-[11px] font-bold">Set</button>
+            ${curAttr ? `<button type="button" data-attr-clear="${stepIdx}" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px]">Clear</button>` : ''}
+            <button type="button" data-attr-close="${stepIdx}" class="px-1.5 py-1 rounded text-slate-400 hover:text-white text-[11px]" title="Close">✕</button>
+          </div>
+        </div>`;
+    }
+
     let intakeFilter = 'all';
     function getWishListReminderInfo(r) {
       const stage = String(r['Stage'] || '').trim().toLowerCase();
@@ -299,13 +451,19 @@
       if (!rec) return;
       const defaults = getPipelineDefaults(kind);
       let raw = '';
-      if (kind === 'intake') raw = rec['Approval Checklist'];
-      else if (kind === 'event') {
+      let attrMap = {};
+      if (kind === 'intake') {
+        raw = rec['Approval Checklist'];
+        attrMap = parseCommsAttribution(rec['Approval Attribution']);
+      } else if (kind === 'event') {
         const linked = getEventCommsRecord(rec);
         raw = linked ? linked['Approval Checklist'] : (rec['Comms Checklist'] || '');
-      } else raw = rec['Onboarding'];
+        attrMap = getEventCommsAttribution(rec, linked);
+      } else {
+        raw = rec['Onboarding'];
+      }
       const items = parsePipelineSteps(raw, defaults);
-      pipelineCtx = { kind, idx, items };
+      pipelineCtx = { kind, idx, items, attrMap, editingAttrIdx: -1 };
       document.getElementById('pipeline-modal-title').textContent = kind === 'member' ? 'New Member Onboarding Checklist' : 'Event Communication & Approval Checklist';
       document.getElementById('pipeline-modal-subtitle').textContent = kind === 'intake'
         ? `${rec['Event Name'] || 'Event Request'} (${rec['Stage'] || 'New Request'})`
@@ -354,17 +512,98 @@
       }
       list.forEach((it, i) => {
         if (!pipelineEditMode) {
-          const row = document.createElement('label');
-          row.className = 'flex items-start gap-2.5 p-2.5 bg-slate-950 border border-slate-800 rounded-lg cursor-pointer hover:border-slate-600';
-          row.innerHTML = `
-            <input type="checkbox" ${it.done ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-lime-400 shrink-0" />
-            <span class="text-xs break-words ${it.done ? 'text-lime-300 line-through' : 'text-slate-200'}">${i + 1}. ${escapeHtml(it.label)}</span>
+          const showAttr = pipelineCtx && (pipelineCtx.kind === 'event' || pipelineCtx.kind === 'intake');
+          const attrMap = (pipelineCtx && pipelineCtx.attrMap) || {};
+          const curAttr = it.done ? attrMap[it.label] : null;
+          const wrap = document.createElement('div');
+          wrap.className = 'p-2.5 bg-slate-950 border border-slate-800 rounded-lg hover:border-slate-600';
+          const badgeHtml = (showAttr && it.done)
+            ? (curAttr
+                ? `<button type="button" data-modal-attr="${i}" title="Tap to change attribution" class="shrink-0 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-cyan-400/15 text-cyan-200 border border-cyan-400/40 hover:bg-cyan-400/25">👤 ${escapeHtml(formatAttrBadgeLabel(curAttr))}</button>`
+                : `<button type="button" data-modal-attr="${i}" title="Attribute who completed this step" class="shrink-0 inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-medium text-slate-400 border border-dashed border-slate-600 hover:border-cyan-400/60 hover:text-cyan-200">+ attr</button>`)
+            : '';
+          const popHtml = (showAttr && it.done && pipelineCtx.editingAttrIdx === i) ? buildCommsAttrPickerHtml(i, curAttr) : '';
+          wrap.innerHTML = `
+            <div class="flex items-start justify-between gap-2">
+              <label class="flex items-start gap-2.5 flex-1 min-w-0 cursor-pointer">
+                <input type="checkbox" ${it.done ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-lime-400 shrink-0" />
+                <span class="text-xs break-words ${it.done ? 'text-lime-300 line-through' : 'text-slate-200'}">${i + 1}. ${escapeHtml(it.label)}</span>
+              </label>
+              ${badgeHtml}
+            </div>
+            ${popHtml}
           `;
-          row.querySelector('input').addEventListener('change', (e) => {
+          wrap.querySelector('input').addEventListener('change', (e) => {
             it.done = e.target.checked;
+            if (showAttr) {
+              if (!pipelineCtx.attrMap) pipelineCtx.attrMap = {};
+              if (it.done) pipelineCtx.attrMap[it.label] = getCurrentExecAttribution();
+              else delete pipelineCtx.attrMap[it.label];
+              if (pipelineCtx.editingAttrIdx === i) pipelineCtx.editingAttrIdx = -1;
+            }
             renderPipelineModalItems();
           });
-          box.appendChild(row);
+          const attrBtn = wrap.querySelector(`[data-modal-attr="${i}"]`);
+          if (attrBtn) {
+            attrBtn.addEventListener('click', (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              pipelineCtx.editingAttrIdx = (pipelineCtx.editingAttrIdx === i) ? -1 : i;
+              renderPipelineModalItems();
+            });
+          }
+          wrap.querySelectorAll(`[data-attr-pick="${i}"]`).forEach((b) => {
+            b.addEventListener('click', (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              if (!pipelineCtx.attrMap) pipelineCtx.attrMap = {};
+              const prevAt = (pipelineCtx.attrMap[it.label] && pipelineCtx.attrMap[it.label].at) || new Date().toISOString();
+              pipelineCtx.attrMap[it.label] = { by: b.dataset.attrBy || '', name: b.dataset.attrName || '', at: prevAt };
+              pipelineCtx.editingAttrIdx = -1;
+              renderPipelineModalItems();
+            });
+          });
+          const saveAttrBtn = wrap.querySelector(`[data-attr-save="${i}"]`);
+          if (saveAttrBtn) {
+            const commitCustom = () => {
+              const inp = wrap.querySelector(`[data-attr-custom="${i}"]`);
+              const val = String((inp && inp.value) || '').trim();
+              if (!val) return;
+              if (!pipelineCtx.attrMap) pipelineCtx.attrMap = {};
+              const prevAt = (pipelineCtx.attrMap[it.label] && pipelineCtx.attrMap[it.label].at) || new Date().toISOString();
+              pipelineCtx.attrMap[it.label] = { by: getInitialsFromName(val), name: val, at: prevAt };
+              pipelineCtx.editingAttrIdx = -1;
+              renderPipelineModalItems();
+            };
+            saveAttrBtn.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); commitCustom(); });
+            const customInp = wrap.querySelector(`[data-attr-custom="${i}"]`);
+            if (customInp) {
+              customInp.addEventListener('keydown', (ev) => {
+                if (ev.key === 'Enter') { ev.preventDefault(); commitCustom(); }
+                if (ev.key === 'Escape') { pipelineCtx.editingAttrIdx = -1; renderPipelineModalItems(); }
+              });
+            }
+          }
+          const clrBtn = wrap.querySelector(`[data-attr-clear="${i}"]`);
+          if (clrBtn) {
+            clrBtn.addEventListener('click', (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              if (pipelineCtx.attrMap) delete pipelineCtx.attrMap[it.label];
+              pipelineCtx.editingAttrIdx = -1;
+              renderPipelineModalItems();
+            });
+          }
+          const clsBtn = wrap.querySelector(`[data-attr-close="${i}"]`);
+          if (clsBtn) {
+            clsBtn.addEventListener('click', (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              pipelineCtx.editingAttrIdx = -1;
+              renderPipelineModalItems();
+            });
+          }
+          box.appendChild(wrap);
           return;
         }
 
@@ -449,39 +688,18 @@
       if (!pipelineCtx) return;
       const { kind, idx, items } = pipelineCtx;
       const encoded = formatPipelineSteps(items);
+      const attrMap = pipelineCtx.attrMap || {};
+      const attrJson = Object.keys(attrMap).length ? JSON.stringify(attrMap) : '';
       if (kind === 'intake') {
         const rec = state.intake[idx];
         rec['Approval Checklist'] = encoded;
+        rec['Approval Attribution'] = attrJson;
         saveState();
         postSheetAction({ action: 'upsertRow', sheetName: 'Event Intake', rowIndex: rec._row || null, rowObj: rec });
         renderIntake();
       } else if (kind === 'event') {
         const evt = state.events[idx];
-        let linked = getEventCommsRecord(evt);
-        if (!linked) {
-          linked = {
-            'Intake ID': 'INT-' + String((state.intake || []).length + 1).padStart(3, '0'),
-            'Event Name': evt['Event Name'] || '',
-            'Proposed Date': evt['Start Date'] || '',
-            'Organizer / Contact': evt['Event Contact Name'] || '',
-            'Contact Email': evt['Event Contact Email'] || '',
-            'Contact Phone': evt['Event Contact Phone'] || '',
-            'Location / Venue': evt['Venue'] || evt['Location'] || '',
-            'Event Type': evt['Event Type'] || '',
-            'Estimated Fee / Donation': evt['Appearance Fee'] || '0',
-            'Lead Coordinator': evt['Lead Coordinator'] || '',
-            'Stage': 'Promoted',
-            'Approval Checklist': encoded,
-            'Notes': evt['Notes'] || '',
-            'Target Event ID': evt['Event ID'] || ''
-          };
-          state.intake.unshift(linked);
-        } else {
-          linked['Approval Checklist'] = encoded;
-        }
-        evt['Comms Checklist'] = encoded;
-        saveState();
-        postSheetAction({ action: 'upsertRow', sheetName: 'Event Intake', rowIndex: linked._row || null, rowObj: linked });
+        persistEventCommsAndAttr(evt, encoded, attrMap);
         renderEvents();
         renderIntake();
       } else {
@@ -563,8 +781,24 @@
           if (tplKind === 'member') {
             (state.members || []).forEach((m) => { m['Onboarding'] = rebuildLocal(m['Onboarding']); });
           } else {
-            (state.intake || []).forEach((r) => { r['Approval Checklist'] = rebuildLocal(r['Approval Checklist']); });
-            (state.events || []).forEach((ev) => { if (ev['Comms Checklist']) ev['Comms Checklist'] = rebuildLocal(ev['Comms Checklist']); });
+            const remapAttr = (rawAttr) => {
+              const obj = parseCommsAttribution(rawAttr);
+              const next = {};
+              Object.keys(obj).forEach((k) => {
+                if (pipelineDeleted.includes(k)) return;
+                const nk = pipelineRenames[k] || k;
+                next[nk] = obj[k];
+              });
+              return Object.keys(next).length ? JSON.stringify(next) : '';
+            };
+            (state.intake || []).forEach((r) => {
+              r['Approval Checklist'] = rebuildLocal(r['Approval Checklist']);
+              if (r['Approval Attribution']) r['Approval Attribution'] = remapAttr(r['Approval Attribution']);
+            });
+            (state.events || []).forEach((ev) => {
+              if (ev['Comms Checklist']) ev['Comms Checklist'] = rebuildLocal(ev['Comms Checklist']);
+              if (ev['Comms Attribution']) ev['Comms Attribution'] = remapAttr(ev['Comms Attribution']);
+            });
           }
           saveState();
           pipelineEditMode = false;
@@ -824,6 +1058,7 @@
 
         const rawComms = linkedComms ? linkedComms['Approval Checklist'] : (evt['Comms Checklist'] || '');
         const commsItems = parsePipelineSteps(rawComms, getPipelineDefaults('event'));
+        const commsAttrMap = getEventCommsAttribution(evt, linkedComms);
         const nxtComms = formatNextCommsStep(commsItems);
         const coordName = String(evt['Lead Coordinator'] || '').trim();
         const coCoordName = String(evt['Co-Coordinator'] || '').trim();
@@ -929,13 +1164,26 @@
 
                 <div data-sec-panel="comms" class="hidden bg-slate-950/75 border border-slate-800 rounded-lg px-3 py-2 space-y-2">
                   <div class="text-[11px] font-semibold text-lime-300" data-comms-summary>Communications (${cp.done}/${cp.total} complete)</div>
-                  <div class="space-y-1.5">
-                    ${commsItems.length ? commsItems.map((it, i) => `
-                      <label class="flex items-start gap-2.5 p-2 bg-slate-900/80 border border-slate-800 rounded-lg cursor-pointer hover:border-slate-600">
-                        <input type="checkbox" data-comms-chk="${i}" ${it.done ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-lime-400 shrink-0" />
-                        <span class="text-xs break-words ${it.done ? 'text-lime-300 line-through' : 'text-slate-200'}">${i + 1}. ${escapeHtml(it.label)}</span>
-                      </label>
-                    `).join('') : '<p class="text-xs text-slate-500 italic">No communication steps yet.</p>'}
+                  <div class="space-y-1.5" data-comms-list>
+                    ${commsItems.length ? commsItems.map((it, i) => {
+                      const a = it.done ? commsAttrMap[it.label] : null;
+                      const badge = it.done
+                        ? (a
+                            ? `<button type="button" data-comms-attr="${i}" title="Tap to change attribution" class="shrink-0 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-cyan-400/15 text-cyan-200 border border-cyan-400/40 hover:bg-cyan-400/25">👤 ${escapeHtml(formatAttrBadgeLabel(a))}</button>`
+                            : `<button type="button" data-comms-attr="${i}" title="Attribute who completed this step" class="shrink-0 inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-medium text-slate-400 border border-dashed border-slate-600 hover:border-cyan-400/60 hover:text-cyan-200">+ attr</button>`)
+                        : '';
+                      return `
+                      <div data-comms-row="${i}" class="p-2 bg-slate-900/80 border border-slate-800 rounded-lg hover:border-slate-600">
+                        <div class="flex items-start justify-between gap-2">
+                          <label class="flex items-start gap-2.5 flex-1 min-w-0 cursor-pointer">
+                            <input type="checkbox" data-comms-chk="${i}" ${it.done ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-lime-400 shrink-0" />
+                            <span class="text-xs break-words ${it.done ? 'text-lime-300 line-through' : 'text-slate-200'}">${i + 1}. ${escapeHtml(it.label)}</span>
+                          </label>
+                          ${badge}
+                        </div>
+                        <div data-comms-attr-slot="${i}"></div>
+                      </div>`;
+                    }).join('') : '<p class="text-xs text-slate-500 italic">No communication steps yet.</p>'}
                   </div>
                   <button type="button" data-action="comms-evt" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-semibold border border-sky-500/40">✏️ Edit Procedure</button>
                 </div>
@@ -1054,45 +1302,114 @@
             }
           });
         }
+        const refreshCardCommsRowAttr = (stepIdx, items, attrMap) => {
+          const rowEl = card.querySelector(`[data-comms-row="${stepIdx}"]`);
+          const it = items[stepIdx];
+          if (!rowEl || !it) return;
+          const topBar = rowEl.querySelector('.flex.items-start.justify-between');
+          const oldBtn = rowEl.querySelector(`[data-comms-attr="${stepIdx}"]`);
+          if (oldBtn) oldBtn.remove();
+          const slot = rowEl.querySelector(`[data-comms-attr-slot="${stepIdx}"]`);
+          if (slot) slot.innerHTML = '';
+          if (it.done && topBar) {
+            const a = attrMap[it.label] || null;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.dataset.commsAttr = String(stepIdx);
+            if (a) {
+              btn.title = 'Tap to change attribution';
+              btn.className = 'shrink-0 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-cyan-400/15 text-cyan-200 border border-cyan-400/40 hover:bg-cyan-400/25';
+              btn.textContent = '👤 ' + formatAttrBadgeLabel(a);
+            } else {
+              btn.title = 'Attribute who completed this step';
+              btn.className = 'shrink-0 inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-medium text-slate-400 border border-dashed border-slate-600 hover:border-cyan-400/60 hover:text-cyan-200';
+              btn.textContent = '+ attr';
+            }
+            btn.addEventListener('click', (ev) => {
+              ev.preventDefault();
+              ev.stopPropagation();
+              openCardAttrPopover(stepIdx);
+            });
+            topBar.appendChild(btn);
+          }
+        };
+        const openCardAttrPopover = (stepIdx) => {
+          const slot = card.querySelector(`[data-comms-attr-slot="${stepIdx}"]`);
+          if (!slot) return;
+          const alreadyOpen = slot.innerHTML.trim().length > 0;
+          card.querySelectorAll('[data-comms-attr-slot]').forEach((s) => { s.innerHTML = ''; });
+          if (alreadyOpen) return;
+          const linked = getEventCommsRecord(evt);
+          const raw = linked ? linked['Approval Checklist'] : (evt['Comms Checklist'] || '');
+          const items = parsePipelineSteps(raw, getPipelineDefaults('event'));
+          const it = items[stepIdx];
+          if (!it || !it.done) return;
+          const attrMap = getEventCommsAttribution(evt, linked);
+          const curAttr = attrMap[it.label] || null;
+          slot.innerHTML = buildCommsAttrPickerHtml(stepIdx, curAttr);
+          const saveAndClose = (nextAttrOrNull) => {
+            if (nextAttrOrNull) attrMap[it.label] = nextAttrOrNull;
+            else delete attrMap[it.label];
+            persistEventCommsAndAttr(evt, formatPipelineSteps(items), attrMap);
+            refreshCardCommsRowAttr(stepIdx, items, attrMap);
+            renderIntake();
+          };
+          slot.querySelectorAll(`[data-attr-pick="${stepIdx}"]`).forEach((b) => {
+            b.addEventListener('click', (ev) => {
+              ev.preventDefault();
+              ev.stopPropagation();
+              const prevAt = (curAttr && curAttr.at) || new Date().toISOString();
+              saveAndClose({ by: b.dataset.attrBy || '', name: b.dataset.attrName || '', at: prevAt });
+            });
+          });
+          const saveBtn = slot.querySelector(`[data-attr-save="${stepIdx}"]`);
+          const customInp = slot.querySelector(`[data-attr-custom="${stepIdx}"]`);
+          const commitCustom = () => {
+            const val = String((customInp && customInp.value) || '').trim();
+            if (!val) return;
+            const prevAt = (curAttr && curAttr.at) || new Date().toISOString();
+            saveAndClose({ by: getInitialsFromName(val), name: val, at: prevAt });
+          };
+          if (saveBtn) saveBtn.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); commitCustom(); });
+          if (customInp) {
+            customInp.addEventListener('keydown', (ev) => {
+              if (ev.key === 'Enter') { ev.preventDefault(); commitCustom(); }
+              if (ev.key === 'Escape') { slot.innerHTML = ''; }
+            });
+            setTimeout(() => customInp.focus(), 0);
+          }
+          const clrBtn = slot.querySelector(`[data-attr-clear="${stepIdx}"]`);
+          if (clrBtn) clrBtn.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); saveAndClose(null); });
+          const clsBtn = slot.querySelector(`[data-attr-close="${stepIdx}"]`);
+          if (clsBtn) clsBtn.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); slot.innerHTML = ''; });
+        };
+        card.querySelectorAll('[data-comms-attr]').forEach((btn) => {
+          btn.addEventListener('click', (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            openCardAttrPopover(Number(btn.dataset.commsAttr));
+          });
+        });
         card.querySelectorAll('[data-comms-chk]').forEach((chkEl) => {
           chkEl.addEventListener('change', (e) => {
             const stepIdx = Number(e.target.dataset.commsChk);
-            let linked = getEventCommsRecord(evt);
+            const linked = getEventCommsRecord(evt);
             const raw = linked ? linked['Approval Checklist'] : (evt['Comms Checklist'] || '');
             const items = parsePipelineSteps(raw, getPipelineDefaults('event'));
             if (!items[stepIdx]) return;
             items[stepIdx].done = e.target.checked;
+            const attrMap = getEventCommsAttribution(evt, linked);
+            if (e.target.checked) attrMap[items[stepIdx].label] = getCurrentExecAttribution();
+            else delete attrMap[items[stepIdx].label];
             const encoded = formatPipelineSteps(items);
-            if (!linked) {
-              linked = {
-                'Intake ID': 'INT-' + String((state.intake || []).length + 1).padStart(3, '0'),
-                'Event Name': evt['Event Name'] || '',
-                'Proposed Date': evt['Start Date'] || '',
-                'Organizer / Contact': evt['Event Contact Name'] || '',
-                'Contact Email': evt['Event Contact Email'] || '',
-                'Contact Phone': evt['Event Contact Phone'] || '',
-                'Location / Venue': evt['Venue'] || evt['Location'] || '',
-                'Event Type': evt['Event Type'] || '',
-                'Estimated Fee / Donation': evt['Appearance Fee'] || '0',
-                'Lead Coordinator': evt['Lead Coordinator'] || '',
-                'Stage': 'Promoted',
-                'Approval Checklist': encoded,
-                'Notes': evt['Notes'] || '',
-                'Target Event ID': evt['Event ID'] || ''
-              };
-              state.intake.unshift(linked);
-            } else {
-              linked['Approval Checklist'] = encoded;
-            }
-            evt['Comms Checklist'] = encoded;
-            saveState();
-            postSheetAction({ action: 'upsertRow', sheetName: 'Event Intake', rowIndex: linked._row || null, rowObj: linked });
+            persistEventCommsAndAttr(evt, encoded, attrMap);
             const lblSpan = e.target.nextElementSibling;
             if (lblSpan) {
               lblSpan.classList.toggle('text-lime-300', e.target.checked);
               lblSpan.classList.toggle('line-through', e.target.checked);
               lblSpan.classList.toggle('text-slate-200', !e.target.checked);
             }
+            refreshCardCommsRowAttr(stepIdx, items, attrMap);
             const doneCnt = items.filter((x) => x.done).length;
             const totCnt = items.length;
             const cntEl = card.querySelector('[data-comms-count]');

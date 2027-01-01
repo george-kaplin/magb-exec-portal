@@ -57,7 +57,7 @@
             <span class="text-[11px] text-slate-500">${escapeHtml(String(a['Timestamp'] || '').slice(0, 16))}</span>
           </div>
           <h4 class="text-sm font-bold text-white">${escapeHtml(a['Title'] || 'Alert')}</h4>
-          <p class="text-xs text-slate-300 whitespace-pre-wrap">${escapeHtml(a['Message'] || '')}</p>
+          <p class="text-xs text-slate-300 whitespace-pre-wrap">${escapeHtml(decodeHtmlEntitiesOnce(a['Message'] || ''))}</p>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-slate-400">
             <span>Posted by ${escapeHtml(a['Posted By'] || 'Exec Board')}${a['Expires'] ? ' • Expires ' + escapeHtml(a['Expires']) : ''}</span>
             <div class="flex items-center gap-1.5">
@@ -96,16 +96,24 @@
         wrap.appendChild(card);
       });
     }
+    function decodeHtmlEntitiesOnce(s) {
+      return String(s || '')
+        .replace(/&amp;/g, '&')
+        .replace(/&#39;|&#x27;|&apos;/gi, "'")
+        .replace(/&quot;/g, '"')
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>');
+    }
     function sanitizeAnnouncementHtml(raw) {
       const str = String(raw || '').trim();
       if (!str) return '';
       if (!/<[a-z][\s\S]*>/i.test(str)) {
-        return escapeHtml(str).replace(/\n/g, '<br>');
+        return escapeHtml(decodeHtmlEntitiesOnce(str)).replace(/\n/g, '<br>');
       }
       const allowed = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'H3', 'P', 'BR', 'UL', 'OL', 'LI', 'A', 'DIV', 'SPAN']);
       const doc = new DOMParser().parseFromString('<div>' + str + '</div>', 'text/html');
       const walk = (node) => {
-        if (node.nodeType === 3) return escapeHtml(node.nodeValue || '');
+        if (node.nodeType === 3) return escapeHtml(decodeHtmlEntitiesOnce(node.nodeValue || ''));
         if (node.nodeType !== 1) return '';
         const tag = node.tagName.toUpperCase();
         const inner = Array.from(node.childNodes).map(walk).join('');
