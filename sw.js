@@ -1,18 +1,18 @@
-// MAGB Offline Service Worker (magb-exec-v2.2.154)
-const CACHE_NAME = 'magb-exec-v2.2.154';
+// MAGB Offline Service Worker (magb-exec-v2.2.155)
+const CACHE_NAME = 'magb-exec-v2.2.155';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=2.2.154',
-  './styles-v2.css?v=2.2.154',
-  './js/core.js?v=2.2.154',
-  './js/views.js?v=2.2.154',
-  './js/modals-ai.js?v=2.2.154',
-  './js/ops-tasks.js?v=2.2.154',
-  './js/firebase.js?v=2.2.154',
-  './js/switchboard-v2.js?v=2.2.154',
+  './styles.css?v=2.2.155',
+  './styles-v2.css?v=2.2.155',
+  './js/core.js?v=2.2.155',
+  './js/views.js?v=2.2.155',
+  './js/modals-ai.js?v=2.2.155',
+  './js/ops-tasks.js?v=2.2.155',
+  './js/firebase.js?v=2.2.155',
+  './js/switchboard-v2.js?v=2.2.155',
   './icons/exec-icon-192.png',
-  './icons/exec-icon-512.png?v=2.2.154',
+  './icons/exec-icon-512.png?v=2.2.155',
   './manifest.webmanifest'
 ];
 self.addEventListener('install', (event) => {

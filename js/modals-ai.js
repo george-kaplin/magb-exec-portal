@@ -579,6 +579,11 @@ window.magbResolveMemberAlias = function(name, email) {
       };
       function getFieldCatKey(col) {
         const s = String(col || '').toLowerCase();
+        if (bucket === 'inventory') {
+          if (s === 'category' || s === 'item name') return 'core';
+          if (s === 'reorder url' || s === 'vendor / store') return 'people';
+          if (s === 'quantity in stock' || s === 'storage location') return 'gear';
+        }
         if (/(amount|fee|cash|donation|cost|budget|price|value|paid|funding|invoice|zeffy|tax|ein)/.test(s)) return 'finance';
         if (/(coordinator|organizer|contact|full name|email|phone|discord|role|owner|lead|assigned|client|bill to|member name|payer|charity name|vendor|payee)/.test(s)) return 'people';
         if (/(notes|description|summary|purpose|url|photo|receipt|ref|contract|doc|share|sony)/.test(s)) return 'notes';
@@ -587,11 +592,16 @@ window.magbResolveMemberAlias = function(name, email) {
       }
       const catBuckets = { core: [], people: [], finance: [], gear: [], notes: [] };
       const catGridMap = {};
+      const MERCH_SECTION_TITLES = {
+        people: '🏪 Vendor Information',
+        gear: '📦 Storage'
+      };
       Object.keys(CAT_DEFS).forEach((k) => {
         const cfg = CAT_DEFS[k];
+        const title = (bucket === 'inventory' && MERCH_SECTION_TITLES[k]) ? MERCH_SECTION_TITLES[k] : cfg.title;
         const sec = document.createElement('div');
         sec.className = `hidden rounded-xl border ${cfg.card} p-3.5 space-y-2.5`;
-        sec.innerHTML = `<div class="text-[11px] font-bold uppercase tracking-wider pb-1.5 border-b ${cfg.hdr}">${cfg.title}</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>`;
+        sec.innerHTML = `<div class="text-[11px] font-bold uppercase tracking-wider pb-1.5 border-b ${cfg.hdr}">${title}</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>`;
         fieldsDiv.appendChild(sec);
         catGridMap[k] = { sec, grid: sec.lastElementChild, cfg };
       });
@@ -610,10 +620,11 @@ window.magbResolveMemberAlias = function(name, email) {
       modalHeaders.forEach((h) => {
         if (AUTO_ID_COLS.has(h)) return;
         if (bucket === 'members' && ['Active RSVPs', 'Onboarding'].includes(h)) return;
+        if (bucket === 'inventory' && ['Inventory Type', 'Item SKU', 'Stock Status'].includes(h)) return;
         if (bucket === 'intake' && ['Approval Checklist', 'Target Event ID', 'Payment Date'].includes(h)) return;
         if (bucket === 'events' && ['Cashbox', 'Starting Cash', 'Cash Collected', 'Total Cash', 'Digital Donations', 'Zeffy Donations', 'Checklist', 'Location'].includes(h)) return;
         const isLockedFin = bucket === 'events' && currentRole !== 'treasurer' && ['Total Cash', 'Digital Donations', 'Appearance Fee', 'Appearance Paid?'].includes(h);
-        const baseLabel = (bucket === 'events' && h === 'Appearance Fee') ? 'Est. Appearance Fee ($)' : ((bucket === 'donations' && h === 'Donation Method') ? 'Donation Type / Method' : h);
+        const baseLabel = (bucket === 'events' && h === 'Appearance Fee') ? 'Est. Appearance Fee ($)' : ((bucket === 'donations' && h === 'Donation Method') ? 'Donation Type / Method' : ((bucket === 'inventory' && h === 'Status & Notes') ? 'Notes' : h));
         const labelText = isLockedFin ? `${baseLabel} (Treasurer Only)` : baseLabel;
         let val = existing ? (existing[h] || '') : '';
         if (bucket === 'intake' && h === 'Event Date Start' && !val && existing) val = existing['Proposed Date'] || existing['Start Date'] || '';
