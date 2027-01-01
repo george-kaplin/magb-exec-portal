@@ -1657,7 +1657,43 @@
     }
 
     let merchLowOnly = false;
+    function populateMerchCategoryFilter() {
+      const sel = document.getElementById('v2-merch-cat-filter');
+      if (!sel) return;
+      const catMap = new Map();
+      let hasSlime = false;
+      (state.inventory || []).forEach((m) => {
+        const rawCat = String(m['Category'] || '').trim();
+        if (rawCat) {
+          const low = rawCat.toLowerCase();
+          if (!catMap.has(low)) catMap.set(low, rawCat);
+        }
+        if (String(m['Inventory Type'] || '').trim().toLowerCase() === 'slime lab') hasSlime = true;
+      });
+      const sortedCats = Array.from(catMap.entries()).sort((a, b) => a[1].localeCompare(b[1], undefined, { sensitivity: 'base' }));
+      const opts = [{ val: 'all', label: 'Category: All' }];
+      sortedCats.forEach(([low, display]) => opts.push({ val: 'cat:' + low, label: display }));
+      if (hasSlime && !catMap.has('slime lab')) opts.push({ val: 'slimelab', label: 'Slime Lab' });
+      opts.push({ val: 'lowstock', label: 'Low Stock (≤5)' });
+
+      let desired = String(merchSubTab || sel.value || 'all');
+      if (desired === 'patches' && catMap.has('patches')) desired = 'cat:patches';
+      else if (desired === 'merchandise' && catMap.has('merch')) desired = 'cat:merch';
+      const validVals = new Set(opts.map((o) => o.val));
+      if (!validVals.has(desired) && desired !== 'merchandise' && desired !== 'patches' && desired !== 'slimelab') {
+        desired = 'all';
+        merchSubTab = 'all';
+      }
+      const nextHtml = opts.map((o) => `<option value="${escapeHtml(o.val)}">${escapeHtml(o.label)}</option>`).join('');
+      if (sel.dataset.optsSig !== nextHtml) {
+        sel.innerHTML = nextHtml;
+        sel.dataset.optsSig = nextHtml;
+      }
+      if (validVals.has(desired)) sel.value = desired;
+    }
+
     function renderMerch() {
+      populateMerchCategoryFilter();
       const lowCount = (state.inventory || []).filter((m) => (parseInt(m['Quantity in Stock'] || '0', 10) || 0) <= 5).length;
       const lowPill = document.getElementById('merch-low-stock-alert');
       if (lowPill) {
@@ -1670,8 +1706,10 @@
       }
       const q = (document.getElementById('merch-search').value || '').trim().toLowerCase();
       const items = state.inventory.filter((m) => {
-        const isPatch = (m['Category'] || '').trim().toLowerCase() === 'patches';
-        const isSlime = (m['Inventory Type'] || '').trim().toLowerCase() === 'slime lab';
+        const catLow = String(m['Category'] || '').trim().toLowerCase();
+        const isPatch = catLow === 'patches';
+        const isSlime = String(m['Inventory Type'] || '').trim().toLowerCase() === 'slime lab';
+        if (merchSubTab && merchSubTab.startsWith('cat:')) return catLow === merchSubTab.slice(4);
         if (merchSubTab === 'patches' && !isPatch) return false;
         if (merchSubTab === 'slimelab' && !isSlime) return false;
         if (merchSubTab === 'merchandise' && (isPatch || isSlime)) return false;

@@ -1,4 +1,4 @@
-    const APP_VERSION = 'v2.2.153';
+    const APP_VERSION = 'v2.2.154';
     const CURRENT_YEAR = String(new Date().getFullYear());
     document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
     (() => {
@@ -1013,8 +1013,9 @@
       });
     }
     function switchInventorySubTab(sub) {
+      const isMerchKey = (v) => typeof v === 'string' && (['all','merchandise','patches','slimelab','lowstock'].includes(v) || v.startsWith('cat:'));
       const mSel = document.getElementById('v2-merch-cat-filter');
-      if (mSel && ['all','merchandise','patches','slimelab','lowstock'].includes(sub)) mSel.value = sub;
+      if (mSel && isMerchKey(sub)) mSel.value = sub;
       const rSel = document.getElementById('v2-raffle-view-filter');
       if (rSel && ['raffle-items','raffle-baskets','auctions'].includes(sub)) rSel.value = sub;
       const isRaffleGroup = ['raffles', 'raffle-items', 'raffle-baskets', 'auctions'].includes(sub);
@@ -1022,7 +1023,7 @@
       const rRev = { 'items': 'raffle-items', 'baskets': 'raffle-baskets', 'auctions': 'auctions' };
       const activeKey = isRaffleGroup
         ? (rMap[sub] ? sub : (rRev[raffleSubTab] || 'raffle-items'))
-        : (['all', 'merchandise', 'patches', 'slimelab', 'lowstock'].includes(sub) ? sub : (merchSubTab || 'all'));
+        : (isMerchKey(sub) ? sub : (merchSubTab || 'all'));
       invSubTab = activeKey;
       try { localStorage.setItem('magb_exec_inv_sub', activeKey); } catch (_e) {}
       updateUnifiedInvButtons(activeKey);
