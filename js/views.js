@@ -172,6 +172,26 @@
       saveState();
       postSheetAction({ action: 'upsertRow', sheetName: 'Event Intake', rowIndex: linked._row || null, rowObj: linked });
       postSheetAction({ action: 'upsertRow', sheetName: 'Events', rowIndex: evt._row || null, rowObj: evt });
+      if (sendEmail && typeof window.magbResolveMeetingRecipients === 'function') {
+        const recips = window.magbResolveMeetingRecipients(evt);
+        if (recips.emails.length) {
+          postSheetAction({
+            action: 'sendMeetingInviteEmail',
+            mode: 'reschedule',
+            recipients: recips.emails,
+            title: evt['Event Name'] || 'MAGB Meeting',
+            startDate: evt['Start Date'] || '',
+            previousStartDate: evt['Previous Start Date'] || '',
+            audience: recips.audience,
+            location: evt['Location'] || '',
+            meetLink: evt['Meet Link'] || '',
+            agendaUrl: evt['Agenda URL'] || '',
+            notes: evt['Meeting Notes'] || ''
+          }).then((eRes) => {
+            if (typeof showToast === 'function') showToast(eRes && eRes.ok ? (eRes.message || 'Reschedule email sent!') : ((eRes && eRes.message) || 'Reschedule email failed.'), !(eRes && eRes.ok));
+          });
+        }
+      }
       return linked;
     }
     function buildCommsAttrPickerHtml(stepIdx, curAttr) {
@@ -953,7 +973,55 @@
     }
     window.magbParseSuggestedTimes = parseSuggestedTimesList;
 
-    window.magbRescheduleMeeting = async function magbRescheduleMeeting(evIdx, newDate, newTime, acceptSugIdx) {
+    window.magbOpenEmailMeetingConfirm = function magbOpenEmailMeetingConfirm(evIdx) {
+      const evt = state.events && state.events[evIdx];
+      if (!evt) return;
+      const recips = typeof window.magbResolveMeetingRecipients === 'function' ? window.magbResolveMeetingRecipients(evt) : { emails: [], names: [], audience: evt['Meeting Audience'] || 'Exec Only' };
+      const title = String(evt['Event Name'] || 'MAGB Meeting');
+      const startDate = String(evt['Start Date'] || 'TBD');
+      const subject = `MAGB Meeting: ${title} (${startDate})`;
+      const namesPreview = recips.names.slice(0, 8).join(', ') + (recips.names.length > 8 ? ` + ${recips.names.length - 8} more` : '');
+      const box = document.createElement('div');
+      box.className = 'fixed inset-0 z-[70] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4';
+      box.innerHTML = `<div class="w-full max-w-md bg-slate-900 border border-sky-500/50 rounded-2xl p-5 space-y-3 text-xs shadow-2xl">
+        <h4 class="text-sm font-bold text-white">📧 Email Meeting Invitees</h4>
+        <div class="space-y-1.5 bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-[11px]">
+          <p><strong class="text-slate-400">Subject:</strong> <span class="text-white">${escapeHtml(subject)}</span></p>
+          <p><strong class="text-slate-400">Audience:</strong> <span class="text-sky-300 font-bold">${escapeHtml(recips.audience)}</span> (${recips.emails.length} recipient${recips.emails.length === 1 ? '' : 's'}, sent via BCC)</p>
+          ${namesPreview ? `<p class="text-slate-300"><strong class="text-slate-400">To:</strong> ${escapeHtml(namesPreview)}</p>` : '<p class="text-rose-300">No valid recipient emails found for this meeting.</p>'}
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" data-em-cancel class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold cursor-pointer">Cancel</button>
+          <button type="button" data-em-send ${recips.emails.length ? '' : 'disabled'} class="px-3.5 py-1.5 rounded-lg bg-sky-400 hover:bg-sky-300 disabled:opacity-40 text-slate-950 font-extrabold cursor-pointer">Send Email Now</button>
+        </div>
+      </div>`;
+      document.body.appendChild(box);
+      box.querySelector('[data-em-cancel]').addEventListener('click', () => box.remove());
+      box.querySelector('[data-em-send]').addEventListener('click', async (ev) => {
+        ev.currentTarget.disabled = true;
+        ev.currentTarget.textContent = 'Sending...';
+        try {
+          const res = await postSheetAction({
+            action: 'sendMeetingInviteEmail',
+            mode: 'invite',
+            recipients: recips.emails,
+            title,
+            startDate,
+            audience: recips.audience,
+            location: evt['Location'] || '',
+            meetLink: evt['Meet Link'] || '',
+            agendaUrl: evt['Agenda URL'] || '',
+            notes: evt['Meeting Notes'] || ''
+          });
+          box.remove();
+          if (typeof showToast === 'function') showToast(res && res.ok ? (res.message || 'Invite email sent!') : ((res && res.message) || 'Email failed.'), !(res && res.ok));
+        } catch (err) {
+          box.remove();
+          if (typeof showToast === 'function') showToast('Email failed: ' + (err && err.message || err), true);
+        }
+      });
+    };
+    window.magbRescheduleMeeting = async function magbRescheduleMeeting(evIdx, newDate, newTime, acceptSugIdx, sendEmail) {
       const evt = state.events && state.events[evIdx];
       if (!evt) return false;
       const cleanDate = String(newDate || '').trim();
@@ -1209,7 +1277,7 @@
                 <span class="evt-status-pill px-2 py-0.5 text-[10px] font-semibold ${evt['Status'] === 'Cancelled' ? 'bg-red-500/20 text-red-300 border border-red-500/50' : (['Tentative','Postponed'].includes(evt['Status']) ? 'bg-yellow-400/15 text-yellow-300 border border-yellow-400/40' : 'bg-lime-400/15 text-lime-300 border border-lime-400/30')}">${escapeHtml(evt['Status'] || 'Booked')}</span>
               </div>
             </div>
-            ${evtSubTab !== 'feedback' ? `<button type="button" data-action="open-comms-next" data-comms-next title="${escapeHtml(nxtComms.shortTitle)}" class="evt-next-banner ${nxtComms.complete ? 'is-complete' : ''}"><span class="evt-next-dot" aria-hidden="true"></span><span data-comms-next-text class="truncate">${escapeHtml(nxtComms.text)}</span></button>` : ''}
+            ${!isMtg && evtSubTab !== 'feedback' ? `<button type="button" data-action="open-comms-next" data-comms-next title="${escapeHtml(nxtComms.shortTitle)}" class="evt-next-banner ${nxtComms.complete ? 'is-complete' : ''}"><span class="evt-next-dot" aria-hidden="true"></span><span data-comms-next-text class="truncate">${escapeHtml(nxtComms.text)}</span></button>` : ''}
             <p class="text-xs text-slate-300 mt-1.5 leading-snug">${escapeHtml(metaLineParts.join(' • '))}</p>
             ${(coordName || showCoCoord || moneyPills) ? `<div class="flex flex-wrap items-center gap-x-2 gap-y-1 mt-0.5 text-[11px] text-slate-300">${coordName ? `<span>Lead: <strong class="text-white">${escapeHtml(coordName)}</strong></span>` : ''}${showCoCoord ? `<span>Co: <strong class="text-slate-200">${escapeHtml(coCoordName)}</strong></span>` : ''}${moneyPills}</div>` : ''}
             ${(() => {
@@ -1270,12 +1338,30 @@
           bodyHtml = `
             <div class="pt-2 border-t border-slate-800/80 space-y-2">
 
-              <div class="grid grid-cols-4 gap-1">
+              ${isMtg ? (() => {
+                const _recips = typeof window.magbResolveMeetingRecipients === 'function'
+                  ? window.magbResolveMeetingRecipients(evt)
+                  : { emails: [], names: [], audience: mtgAud };
+                const _invCnt = _recips.emails.length;
+                const _invSummary = /^specific\s+people$/i.test(mtgAud)
+                  ? (_recips.names.length ? _recips.names.join(', ') : 'None selected')
+                  : (/^all\s+members$/i.test(mtgAud) ? 'All Members' : 'All Executives');
+                return `<p class="text-[11px] text-slate-300 px-0.5"><strong class="text-fuchsia-300">Invited:</strong> ${escapeHtml(_invSummary)}</p>
+              <div class="grid grid-cols-3 gap-1">
+                <button type="button" data-sec-pill="info" class="px-1.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-950/80 hover:bg-slate-800 text-sky-300 border border-slate-700/80 text-center leading-tight">Info</button>
+                <button type="button" data-sec-pill="invitees" class="px-1.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-950/80 hover:bg-slate-800 text-fuchsia-300 border border-slate-700/80 text-center leading-tight">Invitees (${_invCnt})</button>
+                <button type="button" data-sec-pill="rsvps" class="px-1.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-950/80 hover:bg-slate-800 text-pink-300 border border-slate-700/80 text-center leading-tight">RSVP ${going.length}</button>
+              </div>
+              <div data-sec-panel="invitees" class="hidden bg-slate-950/75 border border-fuchsia-500/35 rounded-lg p-2.5 text-[11px] space-y-1.5">
+                <div class="font-bold text-fuchsia-200">${escapeHtml(mtgAud)} • ${_invCnt} invited</div>
+                <div class="flex flex-wrap gap-1">${_recips.names.length ? _recips.names.map((nm, ni) => `<span class="px-2 py-0.5 rounded-full bg-slate-900 border border-slate-700 text-slate-200 text-[10.5px]" title="${escapeHtml(_recips.emails[ni] || '')}">${escapeHtml(nm)}</span>`).join('') : '<span class="text-slate-500 italic">No invitees resolved yet.</span>'}</div>
+              </div>`;
+              })() : `<div class="grid grid-cols-4 gap-1">
                 <button type="button" data-sec-pill="info" class="px-1.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-950/80 hover:bg-slate-800 text-sky-300 border border-slate-700/80 text-center leading-tight">Info</button>
                 <button type="button" data-sec-pill="comms" class="px-1.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-950/80 hover:bg-slate-800 text-lime-300 border border-slate-700/80 text-center leading-tight">Comms <span data-comms-count>${cp.done}/${cp.total}</span></button>
                 <button type="button" data-sec-pill="rsvps" class="px-1.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-950/80 hover:bg-slate-800 text-pink-300 border border-slate-700/80 text-center leading-tight">RSVP ${going.length}</button>
                 <button type="button" data-sec-pill="sets" class="px-1.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-950/80 hover:bg-slate-800 text-amber-300 border border-slate-700/80 text-center leading-tight">Sets ${chkPacked}/${chkItems.length}</button>
-              </div>
+              </div>`}
 
               <div class="space-y-1.5">
                 ${isMtg ? (() => {
@@ -1289,17 +1375,19 @@
                     ${mtgAgenda ? `<a href="${escapeHtml(mtgAgenda)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/40 text-xs font-semibold">📄 Agenda</a>` : ''}
                   </div>
                   ${mtgNotes ? `<p class="text-[11.5px] text-slate-300 bg-slate-950/60 border border-slate-800 rounded-lg px-2.5 py-1.5 whitespace-pre-line">${escapeHtml(mtgNotes)}</p>` : ''}
+                  <div class="flex flex-wrap gap-1.5"><button type="button" onclick="window.magbOpenEmailMeetingConfirm(${evIdx})" class="px-2 py-0.5 rounded bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 border border-sky-400/45 text-[11px] font-bold cursor-pointer">📧 Email Invitees</button></div>
                   <details class="bg-slate-950/70 border border-amber-500/35 rounded-lg px-2.5 py-1.5">
                     <summary class="text-[11px] font-bold text-amber-300 cursor-pointer select-none">🕒 Reschedule In Place (Keep Meet Link &amp; RSVPs) ▾</summary>
                     <div class="mt-2 flex flex-wrap items-end gap-2">
                       <div><label class="block text-[10px] text-slate-400 mb-0.5">New Date</label><input type="date" id="resched-date-${evIdx}" value="${escapeHtml(curDatePart)}" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs text-white" /></div>
                       <div><label class="block text-[10px] text-slate-400 mb-0.5">New Time</label><input type="time" id="resched-time-${evIdx}" value="${escapeHtml(curTimePart)}" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs text-white" /></div>
-                      <button type="button" onclick="window.magbRescheduleMeeting(${evIdx}, document.getElementById('resched-date-${evIdx}').value, document.getElementById('resched-time-${evIdx}').value)" class="px-3 py-1 rounded bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold">Save New Time</button>
+                      <label class="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer select-none"><input type="checkbox" id="resched-email-${evIdx}" class="accent-amber-400" /> 📧 Email updated time to invitees</label>
+                      <button type="button" onclick="window.magbRescheduleMeeting(${evIdx}, document.getElementById('resched-date-${evIdx}').value, document.getElementById('resched-time-${evIdx}').value, undefined, document.getElementById('resched-email-${evIdx}')?.checked)" class="px-3 py-1 rounded bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold">Save New Time</button>
                     </div>
                   </details>
                   <details class="bg-slate-950/70 border border-violet-500/35 rounded-lg px-2.5 py-1.5" ${sugList.length ? 'open' : ''}>
                     <summary class="text-[11px] font-bold text-violet-300 cursor-pointer select-none">💡 Suggested Times (${sugList.length}) ▾</summary>
-                    <div class="mt-2 space-y-1.5">
+                    <div class="mt-2 space-y-1.5"><label class="flex items-center gap-1.5 text-[10.5px] text-slate-300 cursor-pointer select-none"><input type="checkbox" id="sug-email-${evIdx}" class="accent-lime-400" /> 📧 Email updated time to invitees when accepting</label>
                       ${sugList.length ? sugList.map((s, si) => `
                         <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 rounded px-2 py-1.5 text-[11px]">
                           <div class="min-w-0 flex-1">
@@ -1307,7 +1395,7 @@
                             ${s.note ? `<span class="text-slate-400"> — ${escapeHtml(s.note)}</span>` : ''}
                           </div>
                           <div class="flex gap-1 shrink-0">
-                            <button type="button" onclick="window.magbRescheduleMeeting(${evIdx}, '${escapeHtml(s.date || '').replace(/'/g, '')}', '${escapeHtml(s.time || '').replace(/'/g, '')}', ${si})" class="px-2 py-0.5 rounded bg-lime-400 hover:bg-lime-300 text-slate-950 text-[10px] font-extrabold">Accept &amp; Reschedule</button>
+                            <button type="button" onclick="window.magbRescheduleMeeting(${evIdx}, '${escapeHtml(s.date || '').replace(/'/g, '')}', '${escapeHtml(s.time || '').replace(/'/g, '')}', ${si}, document.getElementById('sug-email-${evIdx}')?.checked)" class="px-2 py-0.5 rounded bg-lime-400 hover:bg-lime-300 text-slate-950 text-[10px] font-extrabold">Accept &amp; Reschedule</button>
                             <button type="button" onclick="window.magbDismissSuggestedTime(${evIdx}, ${si})" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-red-950 text-red-300 border border-slate-700 text-[10px] font-semibold">Dismiss</button>
                           </div>
                         </div>`).join('') : '<p class="text-[11px] text-slate-500 italic">No alternative times suggested yet.</p>'}
@@ -1409,7 +1497,7 @@
 
               <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
                 <button type="button" data-action="edit-evt" class="px-3 py-1 bg-lime-400 hover:bg-lime-300 text-slate-950 text-xs font-bold">Edit</button>
-                <button type="button" data-action="photos-evt" class="px-2.5 py-1 bg-amber-400/15 hover:bg-amber-400/25 text-amber-300 text-xs font-semibold border border-amber-400/40 cursor-pointer">📸 Photos</button>
+                ${isMtg ? '' : `<button type="button" data-action="photos-evt" class="px-2.5 py-1 bg-amber-400/15 hover:bg-amber-400/25 text-amber-300 text-xs font-semibold border border-amber-400/40 cursor-pointer">📸 Photos</button>`}
                 <details class="relative inline-block">
                   <summary class="list-none cursor-pointer px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 select-none">⋯ More</summary>
                   <div class="mt-1 flex flex-wrap gap-1.5 bg-slate-950 border border-slate-700 rounded-lg p-1.5 shadow-lg">
@@ -2227,7 +2315,7 @@
           : 'bg-lime-400/15 text-lime-300 border border-lime-400/30';
         card.innerHTML = `
           <div class="flex items-start gap-3">
-            ${photoItem['Photo'] ? renderMediaThumb(photoItem['Photo'], primary['Item Name'] || 'Slime Lab') : `<div class="w-14 h-14 shrink-0 flex items-center justify-center bg-slate-950 border border-pink-500/40 rounded-lg"><img src="${escapeHtml(typeof window.magbSlimeLabIconSrc === 'function' ? window.magbSlimeLabIconSrc() : './icons/slime_gb.png?v=2.2.165')}" alt="Slime Lab" class="w-10 h-10 object-contain" /></div>`}
+            ${photoItem['Photo'] ? renderMediaThumb(photoItem['Photo'], primary['Item Name'] || 'Slime Lab') : `<div class="w-14 h-14 shrink-0 flex items-center justify-center bg-slate-950 border border-pink-500/40 rounded-lg"><img src="${escapeHtml(typeof window.magbSlimeLabIconSrc === 'function' ? window.magbSlimeLabIconSrc() : './icons/slime_gb.png?v=2.2.167')}" alt="Slime Lab" class="w-10 h-10 object-contain" /></div>`}
             <div class="min-w-0 flex-1">
               <div class="flex items-start justify-between gap-2">
                 <p class="text-sm font-bold text-white leading-snug break-words min-w-0">${escapeHtml(primary['Item Name'] || 'Unnamed Supply')}</p>

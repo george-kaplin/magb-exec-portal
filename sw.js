@@ -1,23 +1,23 @@
-// MAGB Offline Service Worker (magb-exec-v2.2.165)
-const CACHE_NAME = 'magb-exec-v2.2.165';
+// MAGB Offline Service Worker (magb-exec-v2.2.167)
+const CACHE_NAME = 'magb-exec-v2.2.167';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=2.2.165',
-  './styles-v2.css?v=2.2.165',
-  './js/core.js?v=2.2.165',
-  './js/views.js?v=2.2.165',
-  './js/modals-ai.js?v=2.2.165',
-  './js/ops-tasks.js?v=2.2.165',
-  './js/firebase.js?v=2.2.165',
-  './js/switchboard-v2.js?v=2.2.165',
+  './styles.css?v=2.2.167',
+  './styles-v2.css?v=2.2.167',
+  './js/core.js?v=2.2.167',
+  './js/views.js?v=2.2.167',
+  './js/modals-ai.js?v=2.2.167',
+  './js/ops-tasks.js?v=2.2.167',
+  './js/firebase.js?v=2.2.167',
+  './js/switchboard-v2.js?v=2.2.167',
   './icons/exec-icon-192.png',
-  './icons/exec-icon-512.png?v=2.2.165',
-  './icons/slime_gb.png?v=2.2.165',
-  './icons/slime_sw.png?v=2.2.165',
-  './icons/slime_rgb.png?v=2.2.165',
-  './icons/slime_atc.png?v=2.2.165',
-  './icons/slime_sumerian.png?v=2.2.165',
+  './icons/exec-icon-512.png?v=2.2.167',
+  './icons/slime_gb.png?v=2.2.167',
+  './icons/slime_sw.png?v=2.2.167',
+  './icons/slime_rgb.png?v=2.2.167',
+  './icons/slime_atc.png?v=2.2.167',
+  './icons/slime_sumerian.png?v=2.2.167',
   './manifest.webmanifest'
 ];
 self.addEventListener('install', (event) => {

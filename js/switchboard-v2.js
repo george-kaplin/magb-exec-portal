@@ -15,11 +15,11 @@
   };
 
   const ECTO_SPRITES = {
-    gb1984:    './icons/ecto_1984_clean.png?v=2.2.165',
-    synthwave: './icons/ecto_synth_countach.png?v=2.2.165',
-    rgb:       './icons/ecto_rgb.png?v=2.2.165',
-    atc:       './icons/ecto_2016.png?v=2.2.165',
-    sumerian:  './icons/ecto_gozer_clean.png?v=2.2.165'
+    gb1984:    './icons/ecto_1984_clean.png?v=2.2.167',
+    synthwave: './icons/ecto_synth_countach.png?v=2.2.167',
+    rgb:       './icons/ecto_rgb.png?v=2.2.167',
+    atc:       './icons/ecto_2016.png?v=2.2.167',
+    sumerian:  './icons/ecto_gozer_clean.png?v=2.2.167'
   };
 
   const SKINS = [
@@ -278,7 +278,7 @@
   };
   const SYNTHWAVE_SUBNAV_SW = new Set(['1', '2', '5', '7', '9', '16', '18', '20', '32', '44', '45', '48']);
 
-  window.magbSlimeLabIconSrc = () => `./icons/${SLIME_LAB_ICONS[v2.skin] || 'slime_gb'}.png?v=2.2.165`;
+  window.magbSlimeLabIconSrc = () => `./icons/${SLIME_LAB_ICONS[v2.skin] || 'slime_gb'}.png?v=2.2.167`;
   function syncSlimeLabHeaderIcon() { const el = document.getElementById('slimelab-header-icon'); if (el) el.src = window.magbSlimeLabIconSrc(); }
   function subnavIconSrc(tileId, idx) {
     const mappedTile = SUBNAV_TILE_MAP[tileId] && SUBNAV_TILE_MAP[tileId][idx];
@@ -294,7 +294,7 @@
       return `./icons/${VENDOR_ICONS[v2.skin] || 'vendors_gb'}.png`;
     }
     if (tileId === 'workshop' && idx === 3) {
-      return `./icons/${SLIME_LAB_ICONS[v2.skin] || 'slime_gb'}.png?v=2.2.165`;
+      return `./icons/${SLIME_LAB_ICONS[v2.skin] || 'slime_gb'}.png?v=2.2.167`;
     }
     if (idx === 0) return iconSrc(tileId);
     const arr = SUBNAV_ICONS[tileId];
@@ -2593,16 +2593,19 @@
         const bgCol = isSpecM ? 'rgba(112,26,117,0.32)' : (isExecM ? 'rgba(88,28,135,0.32)' : 'rgba(12,74,110,0.32)');
         const badgeStyle = isSpecM ? 'background:rgba(232,121,249,0.28);color:#fae8ff;' : (isExecM ? 'background:rgba(167,139,250,0.28);color:#ede9fe;' : 'background:rgba(56,189,248,0.28);color:#e0f2fe;');
         const badgeTxt = isSpecM ? 'INVITE ONLY' : (isExecM ? 'EXEC ONLY' : 'ALL MEMBERS');
-        return `<div class="dispatch-pinned-meeting" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid ${borderCol};background:${bgCol};border-radius:8px;">
-          <div style="min-width:0;flex:1;">
-            <span style="display:inline-block;padding:1px 6px;font-size:9px;font-weight:900;letter-spacing:.04em;border-radius:4px;margin-right:6px;${badgeStyle}">${badgeTxt}</span>
-            ${/^(true|yes|1)$/i.test(String(m['Rescheduled'] || '').trim()) ? `<span style="display:inline-block;padding:1px 6px;font-size:9px;font-weight:900;letter-spacing:.04em;border-radius:4px;margin-right:6px;background:rgba(245,158,11,0.28);color:#fde68a;">RESCHEDULED</span>` : ''}
-            <strong style="font-size:12.5px;color:#f8fafc;">📅 ${mTitle}</strong>
-            <span style="font-size:11px;color:#cbd5e1;margin-left:6px;">${mDate}</span>
-          </div>
-          <div style="display:flex;gap:6px;align-items:center;flex-shrink:0;">
-            ${mLink ? `<a href="${mLink.replace(/"/g,'&quot;')}" target="_blank" rel="noopener noreferrer" style="padding:4px 9px;font-size:11px;font-weight:900;background:#a3e635;color:#05060a;border-radius:5px;text-decoration:none;">Join Meet</a>` : ''}
-            <button type="button" onclick="window.magbV2OpenTile('events', 3);" style="padding:4px 9px;font-size:11px;font-weight:800;background:rgba(15,23,42,.85);color:#e2e8f0;border:1px solid rgba(148,163,184,.45);border-radius:5px;cursor:pointer;">RSVP</button>
+        return `<div class="dispatch-pinned-meeting" style="display:flex;align-items:center;gap:6px;border-top:1px solid rgba(255,255,255,.12);padding-top:6px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;flex:1;min-width:0;padding:6px 8px;background:rgba(2,6,23,.55);border:1px solid ${borderCol};border-radius:6px;">
+            <span style="min-width:0;flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+              <span style="display:inline-block;padding:1px 5px;font-size:9px;font-weight:800;letter-spacing:.03em;border-radius:4px;${badgeStyle}">MEETING • ${badgeTxt}</span>
+              ${/^(true|yes|1)$/i.test(String(m['Rescheduled'] || '').trim()) ? `<span style="display:inline-block;padding:1px 5px;font-size:9px;font-weight:800;letter-spacing:.03em;border-radius:4px;background:rgba(245,158,11,0.28);color:#fde68a;">RESCHEDULED</span>` : ''}
+              <strong style="font-size:12px;color:#f8fafc;">📅 ${mTitle}</strong>
+              <span style="font-size:10.5px;color:#94a3b8;">${mDate}</span>
+            </span>
+            <span style="display:flex;gap:5px;align-items:center;flex-shrink:0;">
+              ${mLink ? `<a href="${mLink.replace(/"/g,'&quot;')}" target="_blank" rel="noopener noreferrer" style="padding:3px 8px;font-size:10.5px;font-weight:900;background:#a3e635;color:#05060a;border-radius:5px;text-decoration:none;">Join Meet</a>` : ''}
+              <button type="button" onclick="window.magbV2OpenTile('events', 3);" style="padding:3px 8px;font-size:10.5px;font-weight:800;background:rgba(15,23,42,.85);color:#e2e8f0;border:1px solid rgba(148,163,184,.45);border-radius:5px;cursor:pointer;">RSVP</button>
+              <span title="Pinned until meeting starts" style="font-size:12px;padding:0 2px;opacity:.85;">🔒</span>
+            </span>
           </div>
         </div>`;
       }).join('');
@@ -2614,14 +2617,15 @@
             <span class="role-badge">EDIT MODE — Tap ◀ ▶ to reorder, − to hide</span>
             <button type="button" class="hq-btn" style="background:var(--accent);color:#05060a;" onclick="window.magbV2StopJiggle()">✓ Done</button>
           </div>` : ''}
-${pinnedMeetingsHtml}
-                <div class="dispatch-banner" style="flex-direction:column;align-items:stretch;gap:8px;cursor:default;">
+<div class="dispatch-banner" style="flex-direction:column;align-items:stretch;gap:8px;cursor:default;">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
             <button type="button" onclick="window.magbV2ToggleDispatch()" style="flex:1;min-width:0;display:flex;align-items:center;gap:6px;text-align:left;background:none;border:0;color:inherit;cursor:pointer;padding:0;font-size:12.5px;">
               <span><span class="alert-led"></span><strong>FIREHOUSE DISPATCH:</strong> ${(() => {
+                const mtgCnt = upcomingMeetingsPinned.length;
                 const actCnt = (counts.rsvp || 0) + (counts.tasksOpen || 0) + (counts.polls || 0);
                 const noticeCnt = Math.max(0, dispatchFeed.length - ((counts.tasksOpen || 0) + (counts.polls || 0)));
                 const parts = [];
+                if (mtgCnt > 0) parts.push(`${mtgCnt} meeting${mtgCnt === 1 ? '' : 's'}`);
                 if (actCnt > 0) parts.push(`${actCnt} action item${actCnt === 1 ? '' : 's'}`);
                 if (noticeCnt > 0) parts.push(`${noticeCnt} notice${noticeCnt === 1 ? '' : 's'}`);
                 return parts.length ? parts.join(' • ') : 'All clear';
@@ -2630,6 +2634,7 @@ ${pinnedMeetingsHtml}
             </button>
             ${dispatchFeed.length ? `<button type="button" onclick="window.magbV2ClearAllDispatch(event)" style="padding:3px 7px;font-size:10px;font-weight:800;background:rgba(15,23,42,.7);color:#cbd5e1;border:1px solid rgba(148,163,184,.35);border-radius:4px;cursor:pointer;white-space:nowrap;">Clear All</button>` : ''}
           </div>
+          ${pinnedMeetingsHtml}
           ${dispatchFeed.length && !dispatchExpanded && dispatchFeed.some(it => String(it.key || '').startsWith('alt:')) ? (() => {
             const topAnn = dispatchFeed.find(it => String(it.key || '').startsWith('alt:'));
             return `<div style="display:flex;align-items:center;gap:6px;border-top:1px solid rgba(255,255,255,.12);padding-top:6px;">
@@ -2683,7 +2688,7 @@ ${pinnedMeetingsHtml}
             </div>
           </div>
           <div class="home-footer-meta">
-            <button type="button" onclick="window.magbV2OpenWhatsNew()" style="background:rgba(132,204,22,0.12);border:1px solid rgba(132,204,22,0.38);color:#bef264;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;cursor:pointer;" title="See what's new">MAGB Executive Portal ${(typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v2.2.165')} • What's New</button>
+            <button type="button" onclick="window.magbV2OpenWhatsNew()" style="background:rgba(132,204,22,0.12);border:1px solid rgba(132,204,22,0.38);color:#bef264;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;cursor:pointer;" title="See what's new">MAGB Executive Portal ${(typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v2.2.167')} • What's New</button>
             <span style="display:inline-flex;align-items:center;gap:8px;"><span>501(c)(3) Nonprofit</span><span style="opacity:0.4;">•</span><button type="button" class="v2-bug-link" onclick="window.magbV2OpenBugModal()" title="Report a bug to the app team"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.3 3.8 1.9 3.8 4"/></svg>Report a bug</button></span>
           </div>
         </div>
@@ -3730,7 +3735,7 @@ ${pinnedMeetingsHtml}
     wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,0.8);display:flex;align-items:center;justify-content:center;padding:16px;';
     wrap.innerHTML = `<div style="max-width:420px;width:100%;background:var(--surface,#0f172a);border:1.5px solid var(--accent,#84cc16);border-radius:14px;padding:18px;color:#f8fafc;box-shadow:0 20px 50px rgba(0,0,0,0.6);">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
-        <h3 style="margin:0;font-size:15px;font-weight:900;color:#bef264;">What's New — ${(typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v2.2.165')}</h3>
+        <h3 style="margin:0;font-size:15px;font-weight:900;color:#bef264;">What's New — ${(typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v2.2.167')}</h3>
         <button type="button" onclick="document.getElementById('magb-whats-new-modal')?.remove()" style="background:rgba(15,23,42,0.8);color:#cbd5e1;border:1px solid rgba(148,163,184,0.35);border-radius:6px;padding:3px 8px;font-size:12px;font-weight:800;cursor:pointer;">✕</button>
       </div>
       <ul style="margin:0 0 14px;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:12.5px;line-height:1.45;color:#e2e8f0;">
@@ -3855,7 +3860,7 @@ ${pinnedMeetingsHtml}
         action: 'reportAppBug',
         description: desc,
         appName: 'MAGB Executive Portal',
-        version: (typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v2.2.165'),
+        version: (typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v2.2.167'),
         skin: v2.skin,
         activeTile: v2.activeTile ? `${v2.activeTile} (sub ${v2.activeSubTab})` : 'Home',
         reporterName: (typeof getSignedInExecName === 'function' ? getSignedInExecName() : '') || role.email || 'Exec User',

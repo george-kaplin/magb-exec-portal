@@ -2049,6 +2049,8 @@ Sanitized preview sent: ${cleaned.slice(0, 140)}`;
       const q = (document.getElementById('mtg-invite-search')?.value || '').trim().toLowerCase();
       const people = getMeetingInvitablePeople();
       if (cntEl) cntEl.textContent = `${_mtgSelectedEmails.size} selected`;
+      const emCntEl = document.getElementById('mtg-email-count');
+      if (emCntEl) emCntEl.textContent = `${_mtgSelectedEmails.size} recipient${_mtgSelectedEmails.size === 1 ? '' : 's'}`;
       const shown = q ? people.filter((p) => p.name.toLowerCase().includes(q) || p.email.includes(q)) : people;
       if (!shown.length) {
         listEl.innerHTML = '<span class="text-[11px] text-slate-500 italic">No matching active members.</span>';
@@ -2088,6 +2090,21 @@ Sanitized preview sent: ${cleaned.slice(0, 140)}`;
       }
       renderMeetingInvitePicker();
     }
+    window.magbResolveMeetingRecipients = function magbResolveMeetingRecipients(evt) {
+      const people = getMeetingInvitablePeople();
+      const aud = String((evt && evt['Meeting Audience']) || 'Exec Only').trim();
+      if (/^specific\s+people$/i.test(aud)) {
+        const inv = String((evt && evt['Invited Emails']) || '').split(/[,;\n]+/).map((s) => s.trim().toLowerCase()).filter(Boolean);
+        const byEm = new Map(people.map((p) => [p.email, p.name]));
+        const uniq = [...new Set(inv.filter((e) => e.includes('@')))];
+        return { emails: uniq, names: uniq.map((e) => byEm.get(e) || e), audience: 'Specific People' };
+      }
+      if (/^all\s+members$/i.test(aud)) {
+        return { emails: people.map((p) => p.email), names: people.map((p) => p.name), audience: 'All Members' };
+      }
+      const execs = people.filter((p) => p.isExec);
+      return { emails: execs.map((p) => p.email), names: execs.map((p) => p.name), audience: 'Exec Only' };
+    };
     function getSelectedMeetingInvitePayload() {
       const people = getMeetingInvitablePeople();
       const byEm = new Map(people.map((p) => [p.email, p.name]));
@@ -2209,6 +2226,8 @@ Sanitized preview sent: ${cleaned.slice(0, 140)}`;
       }
       const invSearch = document.getElementById('mtg-invite-search');
       if (invSearch) invSearch.value = '';
+      const emChk = document.getElementById('mtg-email-invitees');
+      if (emChk) emChk.checked = false;
       renderMeetingInvitePicker();
       const stVal = String(rec['Status'] || 'Scheduled').trim();
       const stEl = document.getElementById('mtg-status');
@@ -2355,6 +2374,25 @@ Sanitized preview sent: ${cleaned.slice(0, 140)}`;
             await postSheetAction({ action: 'upsertRow', sheetName: 'Events', rowIndex: null, rowObj: o });
           }
           if (typeof showToast === 'function') showToast(`Created ${createdObjs.length} recurring meetings!`);
+          if (document.getElementById('mtg-email-invitees')?.checked && createdObjs.length) {
+            const firstObj = createdObjs[0];
+            const recips = window.magbResolveMeetingRecipients(firstObj);
+            if (recips.emails.length) {
+              const eRes = await postSheetAction({
+                action: 'sendMeetingInviteEmail',
+                mode: 'invite',
+                recipients: recips.emails,
+                title: firstObj['Event Name'] + (firstObj['Recurrence'] ? ' (' + firstObj['Recurrence'] + ')' : ''),
+                startDate: firstObj['Start Date'],
+                audience: recips.audience,
+                location: firstObj['Location'],
+                meetLink: firstObj['Meet Link'],
+                agendaUrl: firstObj['Agenda URL'],
+                notes: firstObj['Meeting Notes']
+              });
+              if (typeof showToast === 'function') showToast(eRes && eRes.ok ? (eRes.message || 'Invites emailed!') : ((eRes && eRes.message) || 'Email failed.'), !(eRes && eRes.ok));
+            }
+          }
         } catch (err) {
           if (typeof showToast === 'function') showToast('Some occurrences failed to save: ' + (err && err.message || err), true);
         } finally {
@@ -2375,6 +2413,24 @@ Sanitized preview sent: ${cleaned.slice(0, 140)}`;
           if (typeof showToast === 'function') showToast(res.error || 'Could not save meeting.', true);
         } else {
           if (typeof showToast === 'function') showToast(isEdit ? 'Meeting updated!' : 'Meeting added!');
+          if (document.getElementById('mtg-email-invitees')?.checked) {
+            const recips = window.magbResolveMeetingRecipients(rowObj);
+            if (recips.emails.length) {
+              const eRes = await postSheetAction({
+                action: 'sendMeetingInviteEmail',
+                mode: 'invite',
+                recipients: recips.emails,
+                title: rowObj['Event Name'],
+                startDate: rowObj['Start Date'],
+                audience: recips.audience,
+                location: rowObj['Location'],
+                meetLink: rowObj['Meet Link'],
+                agendaUrl: rowObj['Agenda URL'],
+                notes: rowObj['Meeting Notes']
+              });
+              if (typeof showToast === 'function') showToast(eRes && eRes.ok ? (eRes.message || 'Invites emailed!') : ((eRes && eRes.message) || 'Email failed.'), !(eRes && eRes.ok));
+            }
+          }
         }
       } catch (err) {
         if (typeof showToast === 'function') showToast('Save failed: ' + (err && err.message || err), true);
