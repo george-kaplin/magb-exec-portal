@@ -64,7 +64,7 @@
 
   const SUBNAV_ICONS = {
     events:   ['15', '58', '20', 'sw_20'],
-    dispatch: ['7', '9', '17'],
+    dispatch: ['7', '9', '17', 'sw_20'],
     roster:   ['16', 'recruits_badge', '27'],
     merch:    ['21', '12', 'vendors_gb'],
     workshop: ['5', 'build_gb', '49', 'slime_gb'],
@@ -75,7 +75,7 @@
     { id:'events',   bank:'field',     title:'Events',    sub:'Calendar, Intake & Meetings',   subtabs:['Troop Calendar & Details', 'Event Intake & Leads', 'Event Feedback', 'Meetings'] },
     { id:'rsvp',     bank:'field',     title:'RSVP',      sub:'In / Maybe / Out',    subtabs:[] },
     { id:'photos',   bank:'field',     title:'Photos',    sub:'Shared Drive',        subtabs:[] },
-    { id:'dispatch', bank:'firehouse', title:'Dispatch',  sub:'Announcements, Polls & Work Orders', subtabs:['Announcements', 'Polls', 'Work Orders'] },
+    { id:'dispatch', bank:'firehouse', title:'Dispatch',  sub:'Announcements, Polls, Work Orders & Meetings', subtabs:['Announcements', 'Polls', 'Work Orders', 'Meetings'] },
     { id:'janine',   bank:'firehouse', title:'Ask Janine',sub:'AI Help & Drop',      subtabs:[] },
     { id:'polls',    bank:'firehouse', title:'Polls',     sub:'Crew Voting',         subtabs:[] },
     { id:'roster',   bank:'firehouse', title:'Roster',    sub:'Crew & Recruits',     subtabs:['Active & Rookies', 'Pending Recruits'] },
@@ -487,6 +487,17 @@
       ? st.polls.filter(p => !/closed|ended/i.test(String(p.Status || '')) && !hasExecVotedPoll(p, idInfo)).length
       : 0;
     const unrsvpdEvents = getUnrsvpdConfirmedEventsCount(st, idInfo);
+    const upcomingMeetingsCount = (hydrated && Array.isArray(st.events))
+      ? st.events.filter(e => {
+          if (String((e && e['Event Type']) || '').trim().toLowerCase() !== 'meeting') return false;
+          if (/cancel/i.test(String((e && e['Status']) || ''))) return false;
+          const raw = String((e && e['Start Date']) || '').trim();
+          if (!raw) return false;
+          const norm = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(raw) ? raw.replace(' ', 'T') : (/^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw + 'T23:59:59' : raw);
+          const ms = Date.parse(norm);
+          return !isNaN(ms) && ms > Date.now();
+        }).length
+      : 0;
     const approvals = hydrated && Array.isArray(st.pendingUpdates) ? st.pendingUpdates.filter(x => String(x.Status || 'Pending').trim().toLowerCase() === 'pending').length : 0;
     const totalActionable = tasksOpen + polls + unrsvpdEvents;
     const total = totalActionable + intakes + recruits + unreadAlerts + approvals;
@@ -506,6 +517,7 @@
       unreadAnns: unreadAlerts,
       polls,
       unrsvpdEvents,
+      upcomingMeetings: upcomingMeetingsCount,
       roster: recruits,
       signoff: approvals,
       totalActionable,
@@ -2712,6 +2724,8 @@
             const urg = (counts.tasksOverdue || 0) > 0;
             subPulse = urg ? 'has-urgent-pulse' : 'has-action-pulse';
             subBadge = `<span class="subtab-badge ${urg ? 'urgent' : ''}">${urg ? counts.tasksOverdue + ' DUE' : counts.tasksOpen + ' OPEN'}</span>`;
+          } else if (t.id === 'dispatch' && i === 3 && (counts.upcomingMeetings || 0) > 0) {
+            subBadge = `<span class="subtab-badge">${counts.upcomingMeetings}</span>`;
           }
           return `
           <button type="button" class="subtab ${v2.activeSubTab === i ? 'active' : ''} ${subPulse}" data-subtab-tint="${String(lbl || '').toLowerCase().replace(/[^a-z0-9]+/g, '-')}" onclick="window.magbV2SelectSubTab(${i})">
@@ -2729,6 +2743,67 @@
         </div>
       </div>` : '';
 
+  function renderDispatchMeetingsPanel() {
+    const st = getLiveState();
+    const evs = Array.isArray(st.events) ? st.events : [];
+    const nowMs = Date.now();
+    const upcoming = evs.filter((e) => {
+      if (String((e && e['Event Type']) || '').trim().toLowerCase() !== 'meeting') return false;
+      if (/cancel/i.test(String((e && e['Status']) || ''))) return false;
+      const raw = String((e && e['Start Date']) || '').trim();
+      if (!raw) return false;
+      const norm = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(raw) ? raw.replace(' ', 'T') : (/^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw + 'T23:59:59' : raw);
+      const ms = Date.parse(norm);
+      return !isNaN(ms) && ms > nowMs;
+    }).sort((a, b) => Date.parse(String(a['Start Date'] || '').replace(' ', 'T')) - Date.parse(String(b['Start Date'] || '').replace(' ', 'T')));
+    const esc = (s) => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const rowsHtml = upcoming.length ? upcoming.map((m) => {
+      const mTitle = esc(m['Event Name'] || 'Meeting');
+      const mDate = esc(m['Start Date'] || '');
+      const mAud = String(m['Meeting Audience'] || 'Exec Only').trim() || 'Exec Only';
+      const isSpec = /^specific\s+people$/i.test(mAud);
+      const isExec = !isSpec && mAud.toLowerCase() !== 'all members';
+      const badgeStyle = isSpec
+        ? 'background:rgba(232,121,249,0.22);color:#fae8ff;border:1px solid rgba(232,121,249,0.45);'
+        : (isExec
+          ? 'background:rgba(167,139,250,0.22);color:#ede9fe;border:1px solid rgba(167,139,250,0.45);'
+          : 'background:rgba(56,189,248,0.22);color:#e0f2fe;border:1px solid rgba(56,189,248,0.45);');
+      const badgeTxt = isSpec ? 'INVITE ONLY' : (isExec ? 'EXEC ONLY' : 'ALL MEMBERS');
+      const invitedSummary = isSpec
+        ? esc(m['Invited Names'] || m['Invited Emails'] || 'No invitees listed')
+        : (isExec ? 'All Executives' : 'All Members');
+      const mLink = String(m['Meet Link'] || '').trim();
+      const safeMeet = /^https?:\/\//i.test(mLink) ? mLink.replace(/"/g,'&quot;') : '';
+      return `
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;background:rgba(2,6,23,.62);border:1px solid rgba(148,163,184,.25);border-radius:10px;">
+          <div style="min-width:0;flex:1 1 220px;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:4px;">
+              <span style="display:inline-block;padding:2px 6px;font-size:9.5px;font-weight:800;letter-spacing:.04em;border-radius:4px;${badgeStyle}">${badgeTxt}</span>
+              ${/^(true|yes|1)$/i.test(String(m['Rescheduled'] || '').trim()) ? `<span style="display:inline-block;padding:2px 6px;font-size:9.5px;font-weight:800;border-radius:4px;background:rgba(245,158,11,0.25);color:#fde68a;border:1px solid rgba(245,158,11,0.45);">RESCHEDULED</span>` : ''}
+              <strong style="font-size:13.5px;color:#f8fafc;">📅 ${mTitle}</strong>
+            </div>
+            <div style="font-size:12px;color:#94a3b8;">${mDate}</div>
+            <div style="font-size:11.5px;color:#c4b5fd;margin-top:3px;"><strong>Invited:</strong> ${invitedSummary}</div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+            ${safeMeet ? `<a href="${safeMeet}" target="_blank" rel="noopener noreferrer" style="padding:6px 11px;font-size:11.5px;font-weight:900;background:#a3e635;color:#05060a;border-radius:6px;text-decoration:none;">Join Meet</a>` : ''}
+            <button type="button" onclick="window.magbV2OpenTile('events', 3);" style="padding:6px 11px;font-size:11.5px;font-weight:800;background:rgba(30,41,59,.9);color:#e2e8f0;border:1px solid rgba(148,163,184,.4);border-radius:6px;cursor:pointer;">RSVP</button>
+          </div>
+        </div>`;
+    }).join('') : `<div style="padding:18px;text-align:center;color:#94a3b8;font-size:13px;background:rgba(2,6,23,.45);border:1px dashed rgba(148,163,184,.3);border-radius:10px;">No upcoming meetings scheduled right now.</div>`;
+    return `
+      <div class="v2-custom-panel" style="display:flex;flex-direction:column;gap:12px;">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+          <div>
+            <div style="font-size:14px;font-weight:800;color:#f8fafc;">Upcoming Meetings (${upcoming.length})</div>
+            <div style="font-size:11.5px;color:#94a3b8;">Quick view from Dispatch — manage edits, invites, reschedules, and recurring series in Events.</div>
+          </div>
+          <button type="button" onclick="window.magbV2OpenTile('events', 3);" style="padding:7px 13px;font-size:12px;font-weight:900;background:#a3e635;color:#05060a;border:0;border-radius:7px;cursor:pointer;white-space:nowrap;">Manage in Events →</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">${rowsHtml}</div>
+      </div>`;
+  }
+
     let customBody = '';
     if (t.id === 'janine') customBody = renderJaninePanel();
     else if (t.id === 'settings') customBody = renderSettingsPanel();
@@ -2738,6 +2813,7 @@
     else if (t.id === 'expenses') customBody = renderExpensesPanel(false);
     else if (t.id === 'treasury' && v2.activeSubTab === 3) customBody = renderExpensesPanel(true);
     else if (t.id === 'rsvp') customBody = renderRsvpPanel();
+    else if (t.id === 'dispatch' && v2.activeSubTab === 3) customBody = renderDispatchMeetingsPanel();
 
     mount.innerHTML = `
       <div class="tool-topbar">
@@ -2754,6 +2830,7 @@
     if (tileId === 'photos') { loadExecPhotoCounts(); return; }
     if (tileId === 'janine' || tileId === 'settings' || tileId === 'reports' || tileId === 'expenses' || tileId === 'rsvp') return;
     if (tileId === 'roster' && subIdx === 1) return; // native Pending Recruits panel
+    if (tileId === 'dispatch' && subIdx === 3) { document.getElementById('panel-announcements')?.classList.add('hidden'); document.getElementById('panel-polls')?.classList.add('hidden'); document.getElementById('panel-approvals')?.classList.add('hidden'); document.getElementById('panel-tasks')?.classList.add('hidden'); return; } // native Dispatch Meetings panel
     try {
       if (tileId === 'events' || tileId === 'rsvp') {
         const evSub = tileId === 'events' ? (subIdx === 1 ? 'intake' : (subIdx === 2 ? 'feedback' : (subIdx === 3 ? 'meetings' : 'official'))) : 'official';

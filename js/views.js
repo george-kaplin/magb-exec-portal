@@ -1502,15 +1502,17 @@
                   <summary class="list-none cursor-pointer px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 select-none">⋯ More</summary>
                   <div class="mt-1 flex flex-wrap gap-1.5 bg-slate-950 border border-slate-700 rounded-lg p-1.5 shadow-lg">
                     <a href="${buildCalUrl(title, evt['Start Date'], mapLoc)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 bg-lime-400/10 hover:bg-lime-400/20 text-lime-300 text-xs font-semibold border border-lime-400/30">+ Cal</a>
+                    ${isMtg ? '' : `
                     <a href="${buildMapUrl(mapLoc)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 bg-sky-400/10 hover:bg-sky-400/20 text-sky-300 text-xs font-semibold border border-sky-400/30">Map</a>
                     <button type="button" data-action="ai-draft-evt" class="px-2.5 py-1 bg-sky-400/15 hover:bg-sky-400/25 text-sky-300 text-xs font-semibold border border-sky-400/40">✨ Draft Post</button>
                     ${evt['Contract URL']
                       ? `<a href="${escapeHtml(evt['Contract URL'])}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 bg-lime-400/15 hover:bg-lime-400/25 text-lime-300 text-xs font-semibold border border-lime-400/30">Contract</a>`
                       : `<button type="button" data-action="contract-evt" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-emerald-300 text-xs font-semibold border border-slate-700">+ Contract</button>`}
-                    <button type="button" data-action="invoice-evt" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-pink-300 text-xs font-semibold border border-slate-700">+ Invoice</button>
+                    <button type="button" data-action="invoice-evt" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-pink-300 text-xs font-semibold border border-slate-700">+ Invoice</button>`}
                     <button type="button" data-action="notify-crew-evt" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-lime-300 text-xs font-semibold border border-slate-700">📣 Notify Crew</button>
+                    ${isMtg ? '' : `
                     <button type="button" data-action="copy-evt" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-semibold border border-slate-700">Copy</button>
-                    <button type="button" data-action="wishlist-evt" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-sky-200 text-xs font-semibold border border-slate-700">+1 Yr Wish List</button>
+                    <button type="button" data-action="wishlist-evt" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-sky-200 text-xs font-semibold border border-slate-700">+1 Yr Wish List</button>`}
                     <button type="button" data-action="delete-evt" class="px-2.5 py-1 bg-slate-800 hover:bg-red-950 text-red-400 text-xs font-medium border border-slate-700">Delete</button>
                   </div>
                 </details>
@@ -1760,14 +1762,38 @@
               box.querySelector('[data-del-one]').addEventListener('click', () => { box.remove(); requestDelete('events', idx, title); });
               box.querySelector('[data-del-future]').addEventListener('click', async () => {
                 box.remove();
-                const toRemove = (state.events || []).filter((x) => String(x['Series ID'] || '').trim() === sId && String(x['Start Date'] || '').trim() >= curStart);
-                state.events = (state.events || []).filter((x) => !(String(x['Series ID'] || '').trim() === sId && String(x['Start Date'] || '').trim() >= curStart));
+                const prevEvents = (state.events || []).slice();
+                const toRemove = prevEvents
+                  .filter((x) => String(x['Series ID'] || '').trim() === sId && String(x['Start Date'] || '').trim() >= curStart)
+                  .sort((a, b) => (Number(b._row) || 0) - (Number(a._row) || 0));
+                state.events = prevEvents.filter((x) => !(String(x['Series ID'] || '').trim() === sId && String(x['Start Date'] || '').trim() >= curStart));
                 renderEvents();
                 if (typeof window.magbV2RefreshHome === 'function') window.magbV2RefreshHome();
+                let failedCount = 0;
+                const deletedIds = new Set();
                 for (const rec of toRemove) {
-                  await postSheetAction({ action: 'deleteRow', sheetName: 'Events', rowIndex: rec._row || null, docId: rec._docId || null, idValue: rec['Event ID'] || rec['Event Name'] || '' });
+                  const res = await postSheetAction({
+                    action: 'deleteRow',
+                    sheetName: 'Events',
+                    rowIndex: rec._row || null,
+                    docId: rec._docId || null,
+                    idField: 'Event ID',
+                    idValue: rec['Event ID'] || rec['Event Name'] || ''
+                  });
+                  if (!res || res.ok === false) {
+                    failedCount++;
+                  } else {
+                    deletedIds.add(String(rec['Event ID'] || rec['Event Name'] || ''));
+                  }
                 }
-                if (typeof showToast === 'function') showToast(`Deleted ${toRemove.length} recurring meetings.`);
+                if (failedCount > 0) {
+                  state.events = prevEvents.filter((x) => !deletedIds.has(String(x['Event ID'] || x['Event Name'] || '')));
+                  renderEvents();
+                  if (typeof window.magbV2RefreshHome === 'function') window.magbV2RefreshHome();
+                  if (typeof showToast === 'function') showToast(`Failed to delete ${failedCount} of ${toRemove.length} recurring meetings — restored failed entries.`, true);
+                } else {
+                  if (typeof showToast === 'function') showToast(`Deleted ${toRemove.length} recurring meetings.`);
+                }
               });
               return;
             }

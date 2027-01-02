@@ -597,53 +597,101 @@ window.magbResolveMemberAlias = function(name, email) {
         });
       }
 
+      const isFinPrimaryBucket = /^(expenses|deposits|disbursements|donations|invoices|dues)$/.test(String(bucket || ''));
       const CAT_DEFS = {
         core: {
-          title: bucket === 'events' || bucket === 'intake' ? '📅 Schedule, Venue & Event Info' : '📌 Core Details & Identity',
+          title: bucket === 'events' || bucket === 'intake' ? '📅 Schedule & Venue' : (bucket === 'members' ? '👤 Identity & Contact' : '📌 Core Details'),
           card: 'border-sky-500/40 bg-sky-950/20',
           hdr: 'text-sky-300 border-sky-500/30',
           lbl: 'text-sky-200/90',
-          inp: 'border-sky-500/40 focus:border-sky-400'
+          inp: 'border-sky-500/40 focus:border-sky-400',
+          openByDefault: true,
+          colsClass: 'grid-cols-1 sm:grid-cols-2'
         },
         people: {
-          title: '👥 People, Coordinators & Contacts',
+          title: '👥 People & Contact',
           card: 'border-violet-500/40 bg-violet-950/20',
           hdr: 'text-violet-300 border-violet-500/30',
           lbl: 'text-violet-200/90',
-          inp: 'border-violet-500/40 focus:border-violet-400'
+          inp: 'border-violet-500/40 focus:border-violet-400',
+          openByDefault: false,
+          colsClass: 'grid-cols-1 sm:grid-cols-2'
         },
-        finance: {
-          title: '💰 Financials, Pricing & Budget',
+        address: {
+          title: '📍 Address',
+          card: 'border-slate-600/50 bg-slate-950/40',
+          hdr: 'text-slate-200 border-slate-700/60',
+          lbl: 'text-slate-300',
+          inp: 'border-slate-600/60 focus:border-sky-400',
+          openByDefault: false,
+          colsClass: 'grid-cols-1 sm:grid-cols-3'
+        },
+        dues: {
+          title: '💳 Dues',
           card: 'border-amber-500/40 bg-amber-950/20',
           hdr: 'text-amber-300 border-amber-500/30',
           lbl: 'text-amber-200/90',
-          inp: 'border-amber-500/40 focus:border-amber-400'
+          inp: 'border-amber-500/40 focus:border-amber-400',
+          openByDefault: false,
+          colsClass: 'grid-cols-1 sm:grid-cols-2'
+        },
+        finance: {
+          title: '💰 Financials',
+          card: 'border-amber-500/40 bg-amber-950/20',
+          hdr: 'text-amber-300 border-amber-500/30',
+          lbl: 'text-amber-200/90',
+          inp: 'border-amber-500/40 focus:border-amber-400',
+          openByDefault: isFinPrimaryBucket,
+          colsClass: 'grid-cols-1 sm:grid-cols-2'
         },
         gear: {
-          title: '🎒 Gear, Stock, Storage & Status',
+          title: bucket === 'members' ? '🎒 Gear & Equipment' : '🎒 Gear & Status',
           card: 'border-emerald-500/40 bg-emerald-950/20',
           hdr: 'text-emerald-300 border-emerald-500/30',
           lbl: 'text-emerald-200/90',
-          inp: 'border-emerald-500/40 focus:border-emerald-400'
+          inp: 'border-emerald-500/40 focus:border-emerald-400',
+          openByDefault: false,
+          colsClass: 'grid-cols-1 sm:grid-cols-2'
         },
         notes: {
-          title: '📝 Links, Media & Notes',
+          title: '📝 Links & Notes',
           card: 'border-pink-500/40 bg-pink-950/20',
           hdr: 'text-pink-300 border-pink-500/30',
           lbl: 'text-pink-200/90',
-          inp: 'border-pink-500/40 focus:border-pink-400'
+          inp: 'border-pink-500/40 focus:border-pink-400',
+          openByDefault: false,
+          colsClass: 'grid-cols-1 sm:grid-cols-2'
         },
         interview: {
-          title: '🕵️ Interview Notes (Exec-Only — Never Visible to Members)',
+          title: '🕵️ Interview Notes (Exec-Only)',
           card: 'border-violet-500/45 bg-violet-950/25',
           hdr: 'text-violet-300 border-violet-500/35',
           lbl: 'text-violet-200/90',
-          inp: 'border-violet-500/45 focus:border-violet-400'
+          inp: 'border-violet-500/45 focus:border-violet-400',
+          openByDefault: false,
+          colsClass: 'grid-cols-1 sm:grid-cols-2'
+        },
+        other: {
+          title: '⚙️ Other & Overrides',
+          card: 'border-slate-600/50 bg-slate-950/40',
+          hdr: 'text-slate-300 border-slate-700/60',
+          lbl: 'text-slate-300',
+          inp: 'border-slate-600/60 focus:border-sky-400',
+          openByDefault: false,
+          colsClass: 'grid-cols-1 sm:grid-cols-2'
         }
       };
       function getFieldCatKey(col) {
         const s = String(col || '').toLowerCase();
-        if (bucket === 'members' && /^(interviewer|interview date|interview notes|interview decision)$/.test(s)) return 'interview';
+        if (bucket === 'members') {
+          if (/^(full name|status|email address|phone number|discord name|operational role|relationship|sponsoring member)$/.test(s)) return 'core';
+          if (/^(street address|town \/ city|city|state|zip code|zip)$/.test(s)) return 'address';
+          if (/dues/.test(s)) return 'dues';
+          if (/^(interviewer|interview date|interview notes|interview decision)$/.test(s)) return 'interview';
+          if (/^(secondary email|year joined|membership)$/.test(s)) return 'other';
+          if (/(gear|equipment|uniform|patch|chevron|specialty|specialization|notes)/.test(s)) return 'gear';
+          return 'other';
+        }
         if (bucket === 'inventory') {
           if (s === 'category' || s === 'item name') return 'core';
           if (s === 'reorder url' || s === 'vendor / store') return 'people';
@@ -655,7 +703,6 @@ window.magbResolveMemberAlias = function(name, email) {
         if (/(quantity|stock|sku|storage|uniform|gear|equipment|prop|specialty|patch|chevron|dues|reorder|reminder|category|priority|help wanted)/.test(s)) return 'gear';
         return 'core';
       }
-      const catBuckets = { core: [], people: [], finance: [], gear: [], notes: [] };
       const catGridMap = {};
       const MERCH_SECTION_TITLES = {
         people: '🏪 Vendor Information',
@@ -664,14 +711,28 @@ window.magbResolveMemberAlias = function(name, email) {
       Object.keys(CAT_DEFS).forEach((k) => {
         const cfg = CAT_DEFS[k];
         const title = (bucket === 'inventory' && MERCH_SECTION_TITLES[k]) ? MERCH_SECTION_TITLES[k] : cfg.title;
-        const sec = document.createElement('div');
-        sec.className = `hidden rounded-xl border ${cfg.card} p-3.5 space-y-2.5`;
-        sec.innerHTML = `<div class="text-[11px] font-bold uppercase tracking-wider pb-1.5 border-b ${cfg.hdr}">${title}</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>`;
-        fieldsDiv.appendChild(sec);
-        catGridMap[k] = { sec, grid: sec.lastElementChild, cfg };
+        if (cfg.openByDefault) {
+          const sec = document.createElement('div');
+          sec.className = `hidden rounded-xl border ${cfg.card} p-3.5 space-y-2.5`;
+          sec.setAttribute('data-modal-sec', k);
+          sec.innerHTML = `<div class="text-[11px] font-bold uppercase tracking-wider pb-1.5 border-b ${cfg.hdr}">${title}</div><div class="grid ${cfg.colsClass || 'grid-cols-1 sm:grid-cols-2'} gap-3"></div>`;
+          fieldsDiv.appendChild(sec);
+          catGridMap[k] = { sec, grid: sec.lastElementChild, cfg };
+        } else {
+          const sec = document.createElement('details');
+          sec.className = `hidden rounded-xl border ${cfg.card} overflow-hidden`;
+          sec.setAttribute('data-modal-sec', k);
+          sec.innerHTML = `<summary class="cursor-pointer select-none px-3.5 py-2.5 flex items-center justify-between text-[11px] font-bold uppercase tracking-wider ${cfg.hdr} hover:bg-white/5"><span>${title}</span><span class="text-[10px] font-semibold text-slate-400 normal-case tracking-normal">Expand ▾</span></summary><div class="p-3.5 pt-2.5 grid ${cfg.colsClass || 'grid-cols-1 sm:grid-cols-2'} gap-3"></div>`;
+          fieldsDiv.appendChild(sec);
+          catGridMap[k] = { sec, grid: sec.lastElementChild, cfg };
+        }
       });
       let modalHeaders = [...headers];
-      if (bucket === 'events') {
+      if (bucket === 'members') {
+        const mPref = ['Full Name', 'Status', 'Email Address', 'Phone Number', 'Discord Name', 'Operational Role', 'Relationship', 'Sponsoring Member', 'Street Address', 'Town / City', 'City', 'State', 'Zip Code', 'Dues Paid', 'Equipment & Pack', 'Notes & Specialization', 'Patch Name', 'Patch Achievement', 'Interviewer', 'Interview Date', 'Interview Decision', 'Interview Notes', 'Secondary Email', 'Year Joined', 'Membership'];
+        const mSet = new Set(mPref);
+        modalHeaders = [...mPref.filter((x) => modalHeaders.includes(x)), ...modalHeaders.filter((x) => !mSet.has(x))];
+      } else if (bucket === 'events') {
         const prefOrder = ['Event Name', 'Start Date', 'End Date', 'Status', 'Crew Needed', 'Gauge Interest', 'Year', 'Event Type', 'Venue', 'Street Address', 'City', 'State'];
         const prefSet = new Set(prefOrder);
         modalHeaders = [...prefOrder.filter((x) => modalHeaders.includes(x)), ...modalHeaders.filter((x) => !prefSet.has(x))];
@@ -1283,7 +1344,7 @@ Sanitized preview sent: ${cleaned.slice(0, 140)}`;
         const ck = getFieldCatKey(h);
         const target = catGridMap[ck];
         target.sec.classList.remove('hidden');
-        if (/(notes|description|summary|purpose|venue|address|photo|url|receipt|ref|uniform|gear|specialty|items)/i.test(h)) {
+        if (!(bucket === 'members' && /^(city|town \/ city|state|zip code|zip)$/i.test(h)) && /(notes|description|summary|purpose|venue|address|photo|url|receipt|ref|uniform|gear|specialty|items)/i.test(h)) {
           wrap.classList.add('sm:col-span-2');
         }
         wrap.querySelectorAll('label').forEach((lb) => {
@@ -1294,6 +1355,83 @@ Sanitized preview sent: ${cleaned.slice(0, 140)}`;
         });
         target.grid.appendChild(wrap);
       });
+
+      if (bucket === 'members') {
+        const mStatusSel = fieldsDiv.querySelector('[data-col="Status"]');
+        const mMembSel = fieldsDiv.querySelector('[data-col="Membership"]');
+        const mRoleEl = fieldsDiv.querySelector('[data-col="Operational Role"]');
+        const mRoleWrap = mRoleEl ? mRoleEl.closest('div') : null;
+        const relEl = fieldsDiv.querySelector('[data-col="Relationship"]');
+        const relWrap = relEl ? relEl.closest('div') : null;
+        const sponEl = fieldsDiv.querySelector('[data-col="Sponsoring Member"]');
+        const sponWrap = sponEl ? sponEl.closest('div') : null;
+        const otherGrid = catGridMap.other ? catGridMap.other.grid : null;
+        const coreGrid = catGridMap.core ? catGridMap.core.grid : null;
+        const streetEl = fieldsDiv.querySelector('[data-col="Street Address"]');
+        if (streetEl && streetEl.closest('div')) streetEl.closest('div').classList.add('sm:col-span-3');
+        const mapStatusToMembership = (stVal) => {
+          const low = String(stVal || '').trim().toLowerCase();
+          if (low.includes('pending') || low === 'recruit') return 'Recruit';
+          if (low.includes('friend') || low.includes('family')) return 'Friends & Family';
+          if (low === 'inactive') return 'Inactive';
+          if (low === 'active') return 'Active';
+          return '';
+        };
+        const syncMemberSmartUi = (fromUserChange) => {
+          const stVal = String((mStatusSel && mStatusSel.value) || '').trim();
+          const stLow = stVal.toLowerCase();
+          const isFF = /friends?\s*(&|and)\s*family/i.test(stVal);
+          const isPending = /pending|recruit/i.test(stLow);
+          const hasRel = !!(relEl && String(relEl.value || '').trim());
+          const hasSpon = !!(sponEl && String(sponEl.value || '').trim());
+          if (relWrap) relWrap.classList.toggle('hidden', !(isFF || hasRel));
+          if (sponWrap) sponWrap.classList.toggle('hidden', !(isFF || hasSpon));
+          if (mRoleWrap && otherGrid && coreGrid) {
+            const roleValLow = String((mRoleEl && mRoleEl.value) || '').trim().toLowerCase();
+            if (isPending && (!roleValLow || roleValLow === 'recruit')) {
+              otherGrid.appendChild(mRoleWrap);
+              if (catGridMap.other) catGridMap.other.sec.classList.remove('hidden');
+            } else {
+              coreGrid.appendChild(mRoleWrap);
+            }
+          }
+          if (fromUserChange && mMembSel) {
+            const mapped = mapStatusToMembership(stVal);
+            if (mapped) {
+              const curMembLow = String(mMembSel.value || '').trim().toLowerCase();
+              const preserveCustom = mapped === 'Active' && curMembLow && !['recruit', 'pending recruit', 'friends & family', 'inactive'].includes(curMembLow);
+              if (!preserveCustom) {
+                if (mMembSel.tagName === 'SELECT') {
+                  let opt = Array.from(mMembSel.options).find((o) => String(o.value || '').toLowerCase() === mapped.toLowerCase());
+                  if (!opt) {
+                    opt = document.createElement('option');
+                    opt.value = mapped;
+                    opt.textContent = mapped;
+                    mMembSel.appendChild(opt);
+                  }
+                  mMembSel.value = opt.value;
+                } else {
+                  mMembSel.value = mapped;
+                }
+              }
+            }
+          }
+        };
+        if (mStatusSel) {
+          mStatusSel.addEventListener('change', () => syncMemberSmartUi(true));
+        }
+        syncMemberSmartUi(false);
+      }
+
+      // Auto-open any collapsed <details> section containing an invalid field on submit
+      const recFormEl = document.getElementById('record-form');
+      if (recFormEl && !recFormEl.dataset.detailsInvalidBound) {
+        recFormEl.dataset.detailsInvalidBound = '1';
+        recFormEl.addEventListener('invalid', (ev) => {
+          const det = ev.target && ev.target.closest ? ev.target.closest('details') : null;
+          if (det) det.open = true;
+        }, true);
+      }
 
       if (bucket === 'events') {
         const evTypeSel = fieldsDiv.querySelector('[data-col="Event Type"]');
@@ -2328,15 +2466,21 @@ Sanitized preview sent: ${cleaned.slice(0, 140)}`;
       const idx = parseInt(document.getElementById('mtg-edit-idx').value, 10);
       const isEdit = !isNaN(idx) && idx >= 0 && state.events && state.events[idx];
       const existing = isEdit ? state.events[idx] : {};
+      const selectedAudience = document.getElementById('mtg-audience').value || 'Exec Only';
+      const selectedInvitePayload = getSelectedMeetingInvitePayload();
+      if (/^specific\s+people$/i.test(selectedAudience) && !String(selectedInvitePayload.emailsStr || '').trim()) {
+        if (typeof showToast === 'function') showToast('Please pick at least one person for a Specific People meeting.', true);
+        return;
+      }
       const rowObj = Object.assign({}, existing, {
         'Event ID': existing['Event ID'] || ('MTG-' + Date.now().toString(36).toUpperCase()),
         'Event Type': 'Meeting',
         'Event Name': title,
         'Start Date': startStr,
         'End Date': endStr,
-        'Meeting Audience': document.getElementById('mtg-audience').value || 'Exec Only',
-        'Invited Emails': getSelectedMeetingInvitePayload().emailsStr,
-        'Invited Names': getSelectedMeetingInvitePayload().namesStr,
+        'Meeting Audience': selectedAudience,
+        'Invited Emails': selectedInvitePayload.emailsStr,
+        'Invited Names': selectedInvitePayload.namesStr,
         'Status': document.getElementById('mtg-status').value || 'Scheduled',
         'Location': (document.getElementById('mtg-location')?.value || '').trim(),
         'Meet Link': (document.getElementById('mtg-meet-link')?.value || '').trim(),
