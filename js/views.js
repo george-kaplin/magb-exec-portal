@@ -3300,6 +3300,7 @@
             <div class="flex flex-wrap items-center justify-between gap-1.5">
               <div class="flex flex-wrap items-center gap-1.5 min-w-0">
                 <p class="text-sm font-bold text-white leading-tight">${escapeHtml(m['Full Name'] || 'Unnamed')}</p>
+                ${String(m['Legal / Dues Name (Alias)'] || '').trim() ? `<span class="text-[10.5px] text-sky-300/80 italic">(a.k.a. ${escapeHtml(String(m['Legal / Dues Name (Alias)']).trim())})</span>` : ''}
                 ${roleTxt ? `<span class="text-[11px] text-slate-400">${escapeHtml(roleTxt)}</span>` : ''}
               </div>
               <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold whitespace-nowrap ${m['Status'] === 'Active' ? 'bg-lime-400/15 text-lime-300 border border-lime-400/30' : (['Trial Period', 'Applicant', 'Rookie'].includes(m['Status']) ? 'bg-yellow-400/15 text-yellow-300 border border-yellow-400/40' : 'bg-red-500/20 text-red-300 border border-red-500/50')}">${escapeHtml(m['Status'] || 'Active')}</span>

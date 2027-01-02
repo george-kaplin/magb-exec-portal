@@ -1,4 +1,4 @@
-    const APP_VERSION = 'v2.2.173';
+    const APP_VERSION = 'v2.2.175';
     const CURRENT_YEAR = String(new Date().getFullYear());
     document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
     (() => {
@@ -168,6 +168,7 @@
       if (!Array.isArray(base.invoices)) base.invoices = [];
       if (!base.headers.invoices) base.headers.invoices = ['Invoice ID', 'Invoice Date', 'Due Date', 'Linked Event', 'Client / Bill To', 'Client Email', 'Client Phone', 'Summary / Line Items', 'Amount', 'Status', 'Doc URL', 'Notes'];
       if (base.headers.members && !base.headers.members.includes('Dues Paid')) base.headers.members.push('Dues Paid');
+      if (base.headers.members && !base.headers.members.includes('Legal / Dues Name (Alias)')) base.headers.members.push('Legal / Dues Name (Alias)');
       if (!base.headers.intake) base.headers.intake = ['Intake ID', 'Event Name', 'Event Date Start', 'Event Date End', 'Organizer / Contact', 'Contact Email', 'Contact Phone', 'Location / Venue', 'Event Type', 'Estimated Fee / Donation', 'Lead Coordinator', 'Stage', 'Approval Checklist', 'Notes', 'Target Event ID'];
       if (base.headers.members && !base.headers.members.includes('Onboarding')) base.headers.members.push('Onboarding');
       ['Expected Cost', 'Allocated Budget', 'Funding Decision'].forEach((c) => {

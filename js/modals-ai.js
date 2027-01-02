@@ -686,7 +686,7 @@ window.magbResolveMemberAlias = function(name, email) {
         if (bucket === 'members') {
           if (/^(full name|status|email address|phone number|discord name|operational role|relationship|sponsoring member)$/.test(s)) return 'core';
           if (/^(street address|town \/ city|city|state|zip code|zip)$/.test(s)) return 'address';
-          if (/dues/.test(s)) return 'dues';
+          if (/dues|legal \/ dues name|alias/.test(s)) return 'dues';
           if (/^(interviewer|interview date|interview notes|interview decision)$/.test(s)) return 'interview';
           if (/^(secondary email|year joined|membership)$/.test(s)) return 'other';
           if (/(gear|equipment|uniform|patch|chevron|specialty|specialization|notes)/.test(s)) return 'gear';
@@ -729,7 +729,7 @@ window.magbResolveMemberAlias = function(name, email) {
       });
       let modalHeaders = [...headers];
       if (bucket === 'members') {
-        const mPref = ['Full Name', 'Status', 'Email Address', 'Phone Number', 'Discord Name', 'Operational Role', 'Relationship', 'Sponsoring Member', 'Street Address', 'Town / City', 'City', 'State', 'Zip Code', 'Dues Paid', 'Equipment & Pack', 'Notes & Specialization', 'Patch Name', 'Patch Achievement', 'Interviewer', 'Interview Date', 'Interview Decision', 'Interview Notes', 'Secondary Email', 'Year Joined', 'Membership'];
+        const mPref = ['Full Name', 'Status', 'Email Address', 'Phone Number', 'Discord Name', 'Operational Role', 'Relationship', 'Sponsoring Member', 'Street Address', 'Town / City', 'City', 'State', 'Zip Code', 'Dues Paid', 'Legal / Dues Name (Alias)', 'Equipment & Pack', 'Notes & Specialization', 'Patch Name', 'Patch Achievement', 'Interviewer', 'Interview Date', 'Interview Decision', 'Interview Notes', 'Secondary Email', 'Year Joined', 'Membership'];
         const mSet = new Set(mPref);
         modalHeaders = [...mPref.filter((x) => modalHeaders.includes(x)), ...modalHeaders.filter((x) => !mSet.has(x))];
       } else if (bucket === 'events') {
@@ -1315,6 +1315,7 @@ Sanitized preview sent: ${cleaned.slice(0, 140)}`;
             'Discord Name': 'e.g., Venkman84',
             'Patch Name': 'Name on uniform patch',
             'Year Joined': `e.g., ${CURRENT_YEAR}`,
+            'Legal / Dues Name (Alias)': 'e.g., Kevin Heim (comma-separated legal/payer names)',
             'Equipment & Pack': 'e.g., HasLab Proton Pack, flight suit, PKE meter',
             'Notes & Specialization': 'e.g., Prop building, event lead, electronics',
             'Relationship': 'e.g., Spouse, Child, Friend',
@@ -3404,6 +3405,14 @@ Sanitized preview sent: ${cleaned.slice(0, 140)}`;
         if (!memHit && dNm) {
           memHit = allMembers.find((mm) => norm(mm['Full Name']) === dNm);
           if (memHit) how = 'name';
+        }
+        if (!memHit && dNm) {
+          memHit = allMembers.find((mm) => {
+            const rawAlias = String(mm['Legal / Dues Name (Alias)'] || mm['Legal Name'] || mm['Dues Alias'] || mm['Alias'] || '');
+            if (!rawAlias.trim()) return false;
+            return rawAlias.split(/[,;\n]+/).map(norm).filter(Boolean).includes(dNm);
+          });
+          if (memHit) how = 'alias';
         }
         const targetName = memHit ? String(memHit['Full Name'] || '').trim() : (aliasHit ? aliasHit.canonicalName : '');
         const isDup = matchedRows.some((md) => {
