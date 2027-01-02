@@ -499,6 +499,14 @@
         }).length
       : 0;
     const approvals = hydrated && Array.isArray(st.pendingUpdates) ? st.pendingUpdates.filter(x => String(x.Status || 'Pending').trim().toLowerCase() === 'pending').length : 0;
+    const pendingExpenses = hydrated && Array.isArray(st.expenses)
+      ? st.expenses.filter(x => {
+          if (!x) return false;
+          const nr = x['Needs Reimbursement'];
+          const stStr = String(x.Status || '').trim().toLowerCase();
+          return nr === true || /^(true|yes|1)$/i.test(String(nr || '').trim()) || stStr === 'needs reimbursement' || stStr === 'pending';
+        }).length
+      : 0;
     const totalActionable = tasksOpen + polls + unrsvpdEvents;
     const total = totalActionable + intakes + recruits + unreadAlerts + approvals;
     try {
@@ -518,6 +526,7 @@
       polls,
       unrsvpdEvents,
       upcomingMeetings: upcomingMeetingsCount,
+      pendingExpenses,
       roster: recruits,
       signoff: approvals,
       totalActionable,
@@ -594,9 +603,9 @@
     const isRsvp = t.id === 'rsvp';
     const isPolls = t.id === 'polls';
     const hasSoftNew = isDispatch && (counts.tasksOpen || 0) === 0 && (counts.unreadAnns || 0) > 0;
-    const hasTileAction = (isDispatch && (counts.tasksOpen || 0) > 0) || (isRsvp && (counts.rsvp || 0) > 0) || (isPolls && (counts.polls || 0) > 0);
+    const hasTileAction = hasBadge || (isDispatch && (counts.tasksOpen || 0) > 0) || (isRsvp && (counts.rsvp || 0) > 0) || (isPolls && (counts.polls || 0) > 0);
     const isUrgent = isDispatch && (counts.tasksOverdue || 0) > 0;
-    let badgeText = String(badge);
+    let badgeText = badge > 0 ? `${badge} OPEN` : '';
     if (isDispatch && (counts.tasksOpen || 0) > 0) {
       badgeText = (counts.tasksOverdue || 0) > 0 ? `${counts.tasksOverdue} DUE` : `${counts.tasksOpen} OPEN`;
     } else if (hasSoftNew) {
@@ -604,7 +613,15 @@
     } else if (isRsvp && (counts.rsvp || 0) > 0) {
       badgeText = `${counts.rsvp} RSVP`;
     } else if (isPolls && (counts.polls || 0) > 0) {
-      badgeText = `${counts.polls} POLL`;
+      badgeText = `${counts.polls} ${counts.polls === 1 ? 'POLL' : 'POLLS'}`;
+    } else if (t.id === 'roster' && badge > 0) {
+      badgeText = `${badge} ${badge === 1 ? 'RECRUIT' : 'RECRUITS'}`;
+    } else if (t.id === 'events' && badge > 0) {
+      badgeText = `${badge} ${badge === 1 ? 'LEAD' : 'LEADS'}`;
+    } else if ((t.id === 'signoff' || t.id === 'expenses') && badge > 0) {
+      badgeText = `${badge} PENDING`;
+    } else if (t.id === 'janine' && badge > 0) {
+      badgeText = `${badge} NEW`;
     }
     const showBadge = hasBadge || hasSoftNew;
     const pulseCls = isUrgent ? 'has-urgent-pulse' : (hasTileAction ? 'has-action-pulse' : (hasSoftNew ? 'has-new-notice' : ''));
@@ -2717,15 +2734,31 @@
         ${t.subtabs.map((lbl, i) => {
           let subPulse = '';
           let subBadge = '';
-          if (t.id === 'dispatch' && i === 1 && (counts.polls || 0) > 0) {
+          if (t.id === 'events' && i === 1 && (counts.intakes || 0) > 0) {
             subPulse = 'has-action-pulse';
-            subBadge = `<span class="subtab-badge">${counts.polls} POLL</span>`;
+            subBadge = `<span class="subtab-badge">${counts.intakes} ${counts.intakes === 1 ? 'LEAD' : 'LEADS'}</span>`;
+          } else if (t.id === 'events' && i === 3 && (counts.upcomingMeetings || 0) > 0) {
+            subPulse = 'has-action-pulse';
+            subBadge = `<span class="subtab-badge">${counts.upcomingMeetings} ${counts.upcomingMeetings === 1 ? 'MTG' : 'MTGS'}</span>`;
+          } else if (t.id === 'dispatch' && i === 0 && (counts.unreadAnns || 0) > 0) {
+            subPulse = 'has-action-pulse';
+            subBadge = `<span class="subtab-badge">${counts.unreadAnns} NEW</span>`;
+          } else if (t.id === 'dispatch' && i === 1 && (counts.polls || 0) > 0) {
+            subPulse = 'has-action-pulse';
+            subBadge = `<span class="subtab-badge">${counts.polls} ${counts.polls === 1 ? 'POLL' : 'POLLS'}</span>`;
           } else if (t.id === 'dispatch' && i === 2 && (counts.tasksOpen || 0) > 0) {
             const urg = (counts.tasksOverdue || 0) > 0;
             subPulse = urg ? 'has-urgent-pulse' : 'has-action-pulse';
             subBadge = `<span class="subtab-badge ${urg ? 'urgent' : ''}">${urg ? counts.tasksOverdue + ' DUE' : counts.tasksOpen + ' OPEN'}</span>`;
           } else if (t.id === 'dispatch' && i === 3 && (counts.upcomingMeetings || 0) > 0) {
-            subBadge = `<span class="subtab-badge">${counts.upcomingMeetings}</span>`;
+            subPulse = 'has-action-pulse';
+            subBadge = `<span class="subtab-badge">${counts.upcomingMeetings} ${counts.upcomingMeetings === 1 ? 'MTG' : 'MTGS'}</span>`;
+          } else if (t.id === 'roster' && i === 1 && (counts.roster || 0) > 0) {
+            subPulse = 'has-action-pulse';
+            subBadge = `<span class="subtab-badge">${counts.roster} ${counts.roster === 1 ? 'RECRUIT' : 'RECRUITS'}</span>`;
+          } else if (t.id === 'treasury' && i === 3 && (counts.pendingExpenses || 0) > 0) {
+            subPulse = 'has-action-pulse';
+            subBadge = `<span class="subtab-badge">${counts.pendingExpenses} PENDING</span>`;
           }
           return `
           <button type="button" class="subtab ${v2.activeSubTab === i ? 'active' : ''} ${subPulse}" data-subtab-tint="${String(lbl || '').toLowerCase().replace(/[^a-z0-9]+/g, '-')}" onclick="window.magbV2SelectSubTab(${i})">

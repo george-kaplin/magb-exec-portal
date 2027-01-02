@@ -3309,7 +3309,7 @@
               ${ach.giveBack ? '<span class="px-1.5 py-0.5 text-[10px] font-semibold bg-sky-400/15 text-sky-300 border border-sky-400/30 whitespace-nowrap">✓ Give Back</span>' : ''}
               ${ach.chevron ? `<span class="px-1.5 py-0.5 text-[10px] font-semibold bg-amber-400/15 text-amber-300 border border-amber-400/30 whitespace-nowrap">✓ ${escapeHtml(memYear)} Chev</span>` : ''}
               ${isDuesExempt(m) ? '' : (duesPaidYear
-                ? `<span class="px-1.5 py-0.5 text-[10px] font-semibold bg-sky-400/15 text-sky-300 border border-sky-400/30 whitespace-nowrap">✓ ${escapeHtml(memYear)} Dues</span>`
+                ? `<span class="px-1.5 py-0.5 text-[10px] font-semibold bg-sky-400/15 text-sky-300 border border-sky-400/30 whitespace-nowrap">✓ ${escapeHtml(memYear)} Dues Paid</span>`
                 : `<span class="px-1.5 py-0.5 text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/40 whitespace-nowrap">${escapeHtml(memYear)} Dues Due</span>`
               )}
               ${(() => {
