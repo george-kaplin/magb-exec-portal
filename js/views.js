@@ -1191,6 +1191,7 @@
                   ? `<span class="px-2 py-0.5 text-[10px] font-extrabold tracking-wide bg-violet-500/25 text-violet-200 border border-violet-400/55 rounded">EXEC ONLY</span>`
                   : `<span class="px-2 py-0.5 text-[10px] font-extrabold tracking-wide bg-sky-500/25 text-sky-200 border border-sky-400/55 rounded">ALL MEMBERS</span>`) : ''}
                 ${isMtg && /^(true|yes|1)$/i.test(String(evt['Rescheduled'] || '').trim()) ? `<span class="px-2 py-0.5 text-[10px] font-extrabold tracking-wide bg-amber-500/25 text-amber-200 border border-amber-400/55 rounded">RESCHEDULED</span>` : ''}
+                ${isMtg && (evt['Series ID'] || evt['Recurrence']) ? `<span class="px-2 py-0.5 text-[10px] font-extrabold tracking-wide bg-violet-500/20 text-violet-200 border border-violet-400/50 rounded" title="${escapeHtml(evt['Recurrence'] || 'Recurring meeting')}">${/month/i.test(String(evt['Recurrence'] || '')) ? 'MONTHLY' : 'RECURRING'}</span>` : ''}
                 ${(() => {
                   const isTent = /tentative/i.test(String(evt['Status'] || '').trim());
                   const isGauge = evt['Gauge Interest'] === true || /^(yes|true|1)$/i.test(String(evt['Gauge Interest'] || '').trim());
@@ -1637,7 +1638,43 @@
           if (typeof window.magbCopyUnanswered === 'function') window.magbCopyUnanswered(unans, title);
         });
         const delBtn = card.querySelector('[data-action="delete-evt"]');
-        if (delBtn) delBtn.addEventListener('click', () => requestDelete('events', state.events.indexOf(evt), title));
+        if (delBtn) delBtn.addEventListener('click', () => {
+          const idx = state.events.indexOf(evt);
+          const sId = String(evt['Series ID'] || '').trim();
+          const curStart = String(evt['Start Date'] || '').trim();
+          if (isMeetingRecord(evt) && sId) {
+            const futureMatches = (state.events || []).filter((x) => String(x['Series ID'] || '').trim() === sId && String(x['Start Date'] || '').trim() >= curStart);
+            if (futureMatches.length > 1) {
+              const box = document.createElement('div');
+              box.className = 'fixed inset-0 z-[70] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4';
+              box.innerHTML = `<div class="w-full max-w-sm bg-slate-900 border border-violet-500/50 rounded-2xl p-5 space-y-3 text-xs shadow-2xl">
+                <h4 class="text-sm font-bold text-white">Delete Recurring Meeting</h4>
+                <p class="text-slate-300"><strong>${escapeHtml(title)}</strong> is part of a recurring series (${futureMatches.length} upcoming/current occurrences from ${escapeHtml(curStart)}).</p>
+                <div class="flex flex-col gap-2 pt-1">
+                  <button type="button" data-del-one class="w-full px-3 py-2 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 border border-rose-500/50 font-bold cursor-pointer">Delete Just This Occurrence</button>
+                  <button type="button" data-del-future class="w-full px-3 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-extrabold cursor-pointer">Delete This + ${futureMatches.length - 1} Future Occurrences</button>
+                  <button type="button" data-del-cancel class="w-full px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold cursor-pointer">Cancel</button>
+                </div>
+              </div>`;
+              document.body.appendChild(box);
+              box.querySelector('[data-del-cancel]').addEventListener('click', () => box.remove());
+              box.querySelector('[data-del-one]').addEventListener('click', () => { box.remove(); requestDelete('events', idx, title); });
+              box.querySelector('[data-del-future]').addEventListener('click', async () => {
+                box.remove();
+                const toRemove = (state.events || []).filter((x) => String(x['Series ID'] || '').trim() === sId && String(x['Start Date'] || '').trim() >= curStart);
+                state.events = (state.events || []).filter((x) => !(String(x['Series ID'] || '').trim() === sId && String(x['Start Date'] || '').trim() >= curStart));
+                renderEvents();
+                if (typeof window.magbV2RefreshHome === 'function') window.magbV2RefreshHome();
+                for (const rec of toRemove) {
+                  await postSheetAction({ action: 'deleteRow', sheetName: 'Events', rowIndex: rec._row || null, docId: rec._docId || null, idValue: rec['Event ID'] || rec['Event Name'] || '' });
+                }
+                if (typeof showToast === 'function') showToast(`Deleted ${toRemove.length} recurring meetings.`);
+              });
+              return;
+            }
+          }
+          requestDelete('events', idx, title);
+        });
 
         const form = card.querySelector('[data-rsvp-form]');
         if (form) {
@@ -2179,7 +2216,7 @@
           : 'bg-lime-400/15 text-lime-300 border border-lime-400/30';
         card.innerHTML = `
           <div class="flex items-start gap-3">
-            ${photoItem['Photo'] ? renderMediaThumb(photoItem['Photo'], primary['Item Name'] || 'Slime Lab') : `<div class="w-14 h-14 shrink-0 flex items-center justify-center bg-slate-950 border border-pink-500/40 rounded-lg"><img src="${escapeHtml(typeof window.magbSlimeLabIconSrc === 'function' ? window.magbSlimeLabIconSrc() : './icons/slime_gb.png?v=2.2.163')}" alt="Slime Lab" class="w-10 h-10 object-contain" /></div>`}
+            ${photoItem['Photo'] ? renderMediaThumb(photoItem['Photo'], primary['Item Name'] || 'Slime Lab') : `<div class="w-14 h-14 shrink-0 flex items-center justify-center bg-slate-950 border border-pink-500/40 rounded-lg"><img src="${escapeHtml(typeof window.magbSlimeLabIconSrc === 'function' ? window.magbSlimeLabIconSrc() : './icons/slime_gb.png?v=2.2.164')}" alt="Slime Lab" class="w-10 h-10 object-contain" /></div>`}
             <div class="min-w-0 flex-1">
               <div class="flex items-start justify-between gap-2">
                 <p class="text-sm font-bold text-white leading-snug break-words min-w-0">${escapeHtml(primary['Item Name'] || 'Unnamed Supply')}</p>

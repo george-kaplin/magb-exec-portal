@@ -2018,6 +2018,89 @@ Sanitized preview sent: ${cleaned.slice(0, 140)}`;
     document.getElementById('btn-add-event').addEventListener('click', () => openRecordModal('events', -1));
 
     // Dedicated Lean Add / Edit Meeting Modal (#52 UX refinement)
+    // Recurring meeting helpers (#52)
+    function _nthLabel(n) {
+      return ['', '1st', '2nd', '3rd', '4th', '5th'][n] || (n + 'th');
+    }
+    const _WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const _BYDAY = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+    function getMeetingNthInfo(dateStr) {
+      const m = String(dateStr || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return { nth: 1, weekday: 0, label: '1st Sunday', byDay: '1SU' };
+      const y = parseInt(m[1], 10), mo = parseInt(m[2], 10) - 1, d = parseInt(m[3], 10);
+      const dt = new Date(y, mo, d);
+      const wd = dt.getDay();
+      const nth = Math.floor((d - 1) / 7) + 1;
+      const byDay = (nth >= 5 ? '-1' : String(nth)) + _BYDAY[wd];
+      return { nth, weekday: wd, label: `${nth >= 5 ? 'Last' : _nthLabel(nth)} ${_WEEKDAYS[wd]}`, byDay };
+    }
+    function computeRecurringDates(startDateStr, repeatMode, occurrences) {
+      const m = String(startDateStr || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return startDateStr ? [startDateStr] : [];
+      if (!repeatMode || repeatMode === 'none') return [startDateStr];
+      const count = Math.max(2, Math.min(24, parseInt(occurrences, 10) || 6));
+      const y0 = parseInt(m[1], 10), m0 = parseInt(m[2], 10) - 1, d0 = parseInt(m[3], 10);
+      const pad = (n) => String(n).padStart(2, '0');
+      const fmt = (dt) => `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
+      const out = [];
+      const nthInfo = getMeetingNthInfo(startDateStr);
+      for (let i = 0; i < count; i++) {
+        if (repeatMode === 'monthly_date') {
+          const tYear = y0 + Math.floor((m0 + i) / 12);
+          const tMonth = (m0 + i) % 12;
+          const daysInMonth = new Date(tYear, tMonth + 1, 0).getDate();
+          out.push(fmt(new Date(tYear, tMonth, Math.min(d0, daysInMonth))));
+        } else if (repeatMode === 'monthly_nth') {
+          const tYear = y0 + Math.floor((m0 + i) / 12);
+          const tMonth = (m0 + i) % 12;
+          const daysInMonth = new Date(tYear, tMonth + 1, 0).getDate();
+          const firstWd = new Date(tYear, tMonth, 1).getDay();
+          let targetDay = 1 + ((nthInfo.weekday - firstWd + 7) % 7) + (nthInfo.nth - 1) * 7;
+          while (targetDay > daysInMonth) targetDay -= 7; // clamp 5th weekday safely to last in month
+          out.push(fmt(new Date(tYear, tMonth, targetDay)));
+        } else if (repeatMode === 'biweekly') {
+          const dt = new Date(y0, m0, d0 + i * 14);
+          out.push(fmt(dt));
+        } else if (repeatMode === 'weekly') {
+          const dt = new Date(y0, m0, d0 + i * 7);
+          out.push(fmt(dt));
+        }
+      }
+      return out;
+    }
+    function buildRecurrenceMeta(startDateStr, repeatMode, occurrences) {
+      const n = Math.max(2, Math.min(24, parseInt(occurrences, 10) || 6));
+      if (repeatMode === 'monthly_date') return { label: 'Monthly (same date)', rrule: `RRULE:FREQ=MONTHLY;COUNT=${n}`, short: 'monthly' };
+      if (repeatMode === 'monthly_nth') {
+        const info = getMeetingNthInfo(startDateStr);
+        return { label: `Monthly (${info.label})`, rrule: `RRULE:FREQ=MONTHLY;BYDAY=${info.byDay};COUNT=${n}`, short: 'monthly' };
+      }
+      if (repeatMode === 'biweekly') return { label: 'Every 2 weeks', rrule: `RRULE:FREQ=WEEKLY;INTERVAL=2;COUNT=${n}`, short: 'bi-weekly' };
+      if (repeatMode === 'weekly') return { label: 'Weekly', rrule: `RRULE:FREQ=WEEKLY;COUNT=${n}`, short: 'weekly' };
+      return { label: '', rrule: '', short: '' };
+    }
+    function refreshMeetingRepeatUI() {
+      const dVal = (document.getElementById('mtg-date')?.value || '').trim();
+      const nthOpt = document.getElementById('mtg-repeat-nth-opt');
+      if (nthOpt && dVal) {
+        nthOpt.textContent = `Monthly — ${getMeetingNthInfo(dVal).label}`;
+      }
+      const mode = document.getElementById('mtg-repeat')?.value || 'none';
+      const occWrap = document.getElementById('mtg-occurrences-wrap');
+      const prev = document.getElementById('mtg-repeat-preview');
+      if (occWrap) occWrap.classList.toggle('hidden', mode === 'none');
+      if (prev) {
+        if (mode === 'none') {
+          prev.classList.add('hidden');
+        } else {
+          const occ = Math.max(2, Math.min(24, parseInt(document.getElementById('mtg-occurrences')?.value, 10) || 6));
+          const meta = buildRecurrenceMeta(dVal, mode, occ);
+          const dates = computeRecurringDates(dVal, mode, occ);
+          prev.textContent = `Creates ${dates.length} ${meta.short} meetings sharing the same Meet link` + (dates.length ? ` (${dates[0]} → ${dates[dates.length - 1]})` : '');
+          prev.classList.remove('hidden');
+        }
+      }
+    }
     function splitMeetingDateTime(raw) {
       const s = String(raw || '').trim();
       const m = s.match(/^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2}))?/);
@@ -2049,6 +2132,13 @@ Sanitized preview sent: ${cleaned.slice(0, 140)}`;
       document.getElementById('mtg-notes').value = String(rec['Meeting Notes'] || '').trim();
       const stBox = document.getElementById('mtg-meet-status');
       if (stBox) { stBox.classList.add('hidden'); stBox.textContent = ''; }
+      const repWrap = document.getElementById('mtg-repeat-wrap');
+      const repSel = document.getElementById('mtg-repeat');
+      const occInp = document.getElementById('mtg-occurrences');
+      if (repWrap) repWrap.classList.toggle('hidden', isEdit);
+      if (repSel) repSel.value = 'none';
+      if (occInp) occInp.value = '6';
+      refreshMeetingRepeatUI();
       modal.classList.remove('hidden');
       setTimeout(() => document.getElementById('mtg-title')?.focus(), 40);
     };
@@ -2058,6 +2148,9 @@ Sanitized preview sent: ${cleaned.slice(0, 140)}`;
     document.getElementById('btn-add-meeting')?.addEventListener('click', () => window.openMeetingModal(-1));
     document.getElementById('btn-close-meeting-modal')?.addEventListener('click', closeMeetingModal);
     document.getElementById('btn-cancel-meeting-modal')?.addEventListener('click', closeMeetingModal);
+    document.getElementById('mtg-repeat')?.addEventListener('change', refreshMeetingRepeatUI);
+    document.getElementById('mtg-occurrences')?.addEventListener('input', refreshMeetingRepeatUI);
+    document.getElementById('mtg-date')?.addEventListener('change', refreshMeetingRepeatUI);
     document.getElementById('btn-mtg-auto-gen-meet')?.addEventListener('click', async () => {
       const btn = document.getElementById('btn-mtg-auto-gen-meet');
       const stBox = document.getElementById('mtg-meet-status');
@@ -2080,7 +2173,8 @@ Sanitized preview sent: ${cleaned.slice(0, 140)}`;
           startIso,
           endIso,
           audience: audVal,
-          description: descVal
+          description: descVal,
+          recurrence: buildRecurrenceMeta(dVal, document.getElementById('mtg-repeat')?.value || 'none', document.getElementById('mtg-occurrences')?.value || 6).rrule
         });
         if (res && res.ok && res.meetLink) {
           linkInp.value = res.meetLink;
@@ -2137,6 +2231,37 @@ Sanitized preview sent: ${cleaned.slice(0, 140)}`;
         Object.defineProperty(rowObj, '_docId', { value: existing._docId, enumerable: false, configurable: true, writable: true });
       }
       if (!Array.isArray(state.events)) state.events = [];
+      const repeatMode = (!isEdit && document.getElementById('mtg-repeat')?.value) || 'none';
+      const occCount = Math.max(2, Math.min(24, parseInt(document.getElementById('mtg-occurrences')?.value, 10) || 6));
+      if (!isEdit && repeatMode !== 'none') {
+        const seriesId = 'SER-' + Date.now().toString(36).toUpperCase();
+        const meta = buildRecurrenceMeta(date, repeatMode, occCount);
+        const dates = computeRecurringDates(date, repeatMode, occCount);
+        const createdObjs = dates.map((dStr, i) => Object.assign({}, rowObj, {
+          'Event ID': 'MTG-' + Date.now().toString(36).toUpperCase() + '-' + String(i + 1).padStart(2, '0'),
+          'Start Date': `${dStr} ${startTime}`,
+          'End Date': endTime ? `${dStr} ${endTime}` : '',
+          'Series ID': seriesId,
+          'Recurrence': meta.label
+        }));
+        createdObjs.forEach((o) => state.events.push(o));
+        closeMeetingModal();
+        renderEvents();
+        if (typeof window.magbV2RefreshHome === 'function') window.magbV2RefreshHome();
+        const saveBtn = document.getElementById('btn-save-meeting-modal');
+        if (saveBtn) saveBtn.disabled = true;
+        try {
+          for (const o of createdObjs) {
+            await postSheetAction({ action: 'upsertRow', sheetName: 'Events', rowIndex: null, rowObj: o });
+          }
+          if (typeof showToast === 'function') showToast(`Created ${createdObjs.length} recurring meetings!`);
+        } catch (err) {
+          if (typeof showToast === 'function') showToast('Some occurrences failed to save: ' + (err && err.message || err), true);
+        } finally {
+          if (saveBtn) saveBtn.disabled = false;
+        }
+        return;
+      }
       if (isEdit) state.events[idx] = rowObj;
       else state.events.push(rowObj);
       closeMeetingModal();

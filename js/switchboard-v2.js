@@ -15,11 +15,11 @@
   };
 
   const ECTO_SPRITES = {
-    gb1984:    './icons/ecto_1984_clean.png?v=2.2.163',
-    synthwave: './icons/ecto_synth_countach.png?v=2.2.163',
-    rgb:       './icons/ecto_rgb.png?v=2.2.163',
-    atc:       './icons/ecto_2016.png?v=2.2.163',
-    sumerian:  './icons/ecto_gozer_clean.png?v=2.2.163'
+    gb1984:    './icons/ecto_1984_clean.png?v=2.2.164',
+    synthwave: './icons/ecto_synth_countach.png?v=2.2.164',
+    rgb:       './icons/ecto_rgb.png?v=2.2.164',
+    atc:       './icons/ecto_2016.png?v=2.2.164',
+    sumerian:  './icons/ecto_gozer_clean.png?v=2.2.164'
   };
 
   const SKINS = [
@@ -278,7 +278,7 @@
   };
   const SYNTHWAVE_SUBNAV_SW = new Set(['1', '2', '5', '7', '9', '16', '18', '20', '32', '44', '45', '48']);
 
-  window.magbSlimeLabIconSrc = () => `./icons/${SLIME_LAB_ICONS[v2.skin] || 'slime_gb'}.png?v=2.2.163`;
+  window.magbSlimeLabIconSrc = () => `./icons/${SLIME_LAB_ICONS[v2.skin] || 'slime_gb'}.png?v=2.2.164`;
   function syncSlimeLabHeaderIcon() { const el = document.getElementById('slimelab-header-icon'); if (el) el.src = window.magbSlimeLabIconSrc(); }
   function subnavIconSrc(tileId, idx) {
     const mappedTile = SUBNAV_TILE_MAP[tileId] && SUBNAV_TILE_MAP[tileId][idx];
@@ -294,7 +294,7 @@
       return `./icons/${VENDOR_ICONS[v2.skin] || 'vendors_gb'}.png`;
     }
     if (tileId === 'workshop' && idx === 3) {
-      return `./icons/${SLIME_LAB_ICONS[v2.skin] || 'slime_gb'}.png?v=2.2.163`;
+      return `./icons/${SLIME_LAB_ICONS[v2.skin] || 'slime_gb'}.png?v=2.2.164`;
     }
     if (idx === 0) return iconSrc(tileId);
     const arr = SUBNAV_ICONS[tileId];
@@ -2559,14 +2559,28 @@
         const st = getLiveState();
         const evs = Array.isArray(st.events) ? st.events : [];
         const nowMs = Date.now();
-        return evs.filter((e) => {
+        const sorted = evs.filter((e) => {
           if (String((e && e['Event Type']) || '').trim().toLowerCase() !== 'meeting') return false;
+          if (/cancel/i.test(String((e && e['Status']) || ''))) return false;
           const raw = String((e && e['Start Date']) || '').trim();
           if (!raw) return false;
           const norm = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(raw) ? raw.replace(' ', 'T') : (/^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw + 'T23:59:59' : raw);
           const ms = Date.parse(norm);
           return !isNaN(ms) && ms > nowMs;
-        }).sort((a, b) => Date.parse(String(a['Start Date'] || '')) - Date.parse(String(b['Start Date'] || '')));
+        }).sort((a, b) => {
+          const sa = String(a['Start Date'] || '').replace(' ', 'T');
+          const sb = String(b['Start Date'] || '').replace(' ', 'T');
+          return Date.parse(sa) - Date.parse(sb);
+        });
+        const seenKeys = new Set();
+        return sorted.filter((m) => {
+          const aud = String(m['Meeting Audience'] || 'Exec Only').trim().toLowerCase() === 'all members' ? 'all' : 'exec';
+          const sid = String(m['Series ID'] || '').trim();
+          const k = sid ? ('ser:' + sid) : ('aud:' + aud + ':' + String(m['Event ID'] || m['Event Name'] || ''));
+          if (seenKeys.has(k)) return false;
+          seenKeys.add(k);
+          return true;
+        });
       })();
       const pinnedMeetingsHtml = upcomingMeetingsPinned.map((m) => {
         const mTitle = String(m['Event Name'] || 'Meeting').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -2667,7 +2681,7 @@ ${pinnedMeetingsHtml}
             </div>
           </div>
           <div class="home-footer-meta">
-            <button type="button" onclick="window.magbV2OpenWhatsNew()" style="background:rgba(132,204,22,0.12);border:1px solid rgba(132,204,22,0.38);color:#bef264;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;cursor:pointer;" title="See what's new">MAGB Executive Portal ${(typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v2.2.163')} • What's New</button>
+            <button type="button" onclick="window.magbV2OpenWhatsNew()" style="background:rgba(132,204,22,0.12);border:1px solid rgba(132,204,22,0.38);color:#bef264;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;cursor:pointer;" title="See what's new">MAGB Executive Portal ${(typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v2.2.164')} • What's New</button>
             <span style="display:inline-flex;align-items:center;gap:8px;"><span>501(c)(3) Nonprofit</span><span style="opacity:0.4;">•</span><button type="button" class="v2-bug-link" onclick="window.magbV2OpenBugModal()" title="Report a bug to the app team"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.3 3.8 1.9 3.8 4"/></svg>Report a bug</button></span>
           </div>
         </div>
@@ -3714,7 +3728,7 @@ ${pinnedMeetingsHtml}
     wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,0.8);display:flex;align-items:center;justify-content:center;padding:16px;';
     wrap.innerHTML = `<div style="max-width:420px;width:100%;background:var(--surface,#0f172a);border:1.5px solid var(--accent,#84cc16);border-radius:14px;padding:18px;color:#f8fafc;box-shadow:0 20px 50px rgba(0,0,0,0.6);">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
-        <h3 style="margin:0;font-size:15px;font-weight:900;color:#bef264;">What's New — ${(typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v2.2.163')}</h3>
+        <h3 style="margin:0;font-size:15px;font-weight:900;color:#bef264;">What's New — ${(typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v2.2.164')}</h3>
         <button type="button" onclick="document.getElementById('magb-whats-new-modal')?.remove()" style="background:rgba(15,23,42,0.8);color:#cbd5e1;border:1px solid rgba(148,163,184,0.35);border-radius:6px;padding:3px 8px;font-size:12px;font-weight:800;cursor:pointer;">✕</button>
       </div>
       <ul style="margin:0 0 14px;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:12.5px;line-height:1.45;color:#e2e8f0;">
@@ -3839,7 +3853,7 @@ ${pinnedMeetingsHtml}
         action: 'reportAppBug',
         description: desc,
         appName: 'MAGB Executive Portal',
-        version: (typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v2.2.163'),
+        version: (typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v2.2.164'),
         skin: v2.skin,
         activeTile: v2.activeTile ? `${v2.activeTile} (sub ${v2.activeSubTab})` : 'Home',
         reporterName: (typeof getSignedInExecName === 'function' ? getSignedInExecName() : '') || role.email || 'Exec User',
