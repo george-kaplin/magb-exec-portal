@@ -937,11 +937,110 @@
         `<option value="ALL" ${eventYear === 'ALL' ? 'selected' : ''}>All Years</option>`;
     }
 
+    let eventTypeSubTab = 'public';
+    function isMeetingRecord(e) {
+      return String((e && e['Event Type']) || '').trim().toLowerCase() === 'meeting';
+    }
+    window.magbIsMeetingRecord = isMeetingRecord;
+    function parseSuggestedTimesList(raw) {
+      if (Array.isArray(raw)) return raw;
+      const s = String(raw || '').trim();
+      if (!s) return [];
+      try {
+        const parsed = JSON.parse(s);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_e) { return []; }
+    }
+    window.magbParseSuggestedTimes = parseSuggestedTimesList;
+
+    window.magbRescheduleMeeting = async function magbRescheduleMeeting(evIdx, newDate, newTime, acceptSugIdx) {
+      const evt = state.events && state.events[evIdx];
+      if (!evt) return false;
+      const cleanDate = String(newDate || '').trim();
+      const cleanTime = String(newTime || '').trim();
+      if (!cleanDate) { if (typeof showToast === 'function') showToast('Pick a new date first.', true); return false; }
+      const newStart = cleanTime ? `${cleanDate}T${cleanTime}` : cleanDate;
+      const prevStart = String(evt['Start Date'] || '').trim();
+      evt['Previous Start Date'] = prevStart;
+      evt['Start Date'] = newStart;
+      if (evt['End Date'] && String(evt['End Date']).slice(0, 10) < cleanDate) evt['End Date'] = cleanDate;
+      evt['Rescheduled'] = 'true';
+      if (typeof acceptSugIdx === 'number' && acceptSugIdx >= 0) {
+        const list = parseSuggestedTimesList(evt['Suggested Times']);
+        if (acceptSugIdx < list.length) {
+          list.splice(acceptSugIdx, 1);
+          evt['Suggested Times'] = JSON.stringify(list);
+        }
+      }
+      if (typeof saveState === 'function') saveState();
+      renderEvents();
+      if (typeof window.magbV2Refresh === 'function') window.magbV2Refresh();
+      if (typeof showToast === 'function') showToast(`Meeting rescheduled to ${newStart.replace('T', ' ')} — Meet link & RSVPs preserved!`);
+      postSheetAction({ action: 'upsertRow', sheetName: 'Events', rowIndex: evt._row || null, rowObj: evt });
+      if (evt['Calendar Event ID']) {
+        postSheetAction({
+          action: 'updateMeetingTime',
+          calendarEventId: evt['Calendar Event ID'],
+          title: evt['Event Name'] || 'MAGB Meeting',
+          startIso: newStart
+        }).then((r) => {
+          if (r && r.ok && typeof showToast === 'function') showToast('Google Calendar event updated (same Meet link)!');
+        }).catch(() => {});
+      }
+      return true;
+    };
+
+    window.magbDismissSuggestedTime = function magbDismissSuggestedTime(evIdx, sugIdx) {
+      const evt = state.events && state.events[evIdx];
+      if (!evt) return;
+      const list = parseSuggestedTimesList(evt['Suggested Times']);
+      if (sugIdx < 0 || sugIdx >= list.length) return;
+      list.splice(sugIdx, 1);
+      evt['Suggested Times'] = JSON.stringify(list);
+      if (typeof saveState === 'function') saveState();
+      renderEvents();
+      postSheetAction({ action: 'upsertRow', sheetName: 'Events', rowIndex: evt._row || null, rowObj: evt });
+      if (typeof showToast === 'function') showToast('Suggested time dismissed.');
+    };
+
+    window.magbAddExecSuggestedTime = function magbAddExecSuggestedTime(evIdx, dateVal, timeVal, noteVal) {
+      const evt = state.events && state.events[evIdx];
+      if (!evt || !String(dateVal || '').trim()) { if (typeof showToast === 'function') showToast('Enter a suggested date.', true); return false; }
+      const list = parseSuggestedTimesList(evt['Suggested Times']);
+      const who = (typeof currentUserEmail !== 'undefined' && currentUserEmail) ? String(currentUserEmail).split('@')[0] : 'Exec';
+      list.push({
+        member: who,
+        date: String(dateVal).trim(),
+        time: String(timeVal || '').trim(),
+        note: String(noteVal || '').trim(),
+        submittedAt: new Date().toISOString()
+      });
+      evt['Suggested Times'] = JSON.stringify(list);
+      if (typeof saveState === 'function') saveState();
+      renderEvents();
+      postSheetAction({ action: 'upsertRow', sheetName: 'Events', rowIndex: evt._row || null, rowObj: evt });
+      if (typeof showToast === 'function') showToast('Suggested time saved!');
+      return true;
+    };
+    window.setEventTypeSubTab = function setEventTypeSubTab(val) {
+      eventTypeSubTab = val === 'meetings' ? 'meetings' : 'public';
+      const pubBtn = document.getElementById('evt-type-tab-public');
+      const mtgBtn = document.getElementById('evt-type-tab-meetings');
+      if (pubBtn) pubBtn.className = eventTypeSubTab === 'public'
+        ? 'px-3 py-1.5 text-xs font-bold rounded-md bg-lime-400 text-slate-950 whitespace-nowrap'
+        : 'px-3 py-1.5 text-xs font-bold rounded-md text-slate-400 hover:text-white whitespace-nowrap';
+      if (mtgBtn) mtgBtn.className = eventTypeSubTab === 'meetings'
+        ? 'px-3 py-1.5 text-xs font-bold rounded-md bg-violet-400 text-slate-950 whitespace-nowrap'
+        : 'px-3 py-1.5 text-xs font-bold rounded-md text-slate-400 hover:text-white whitespace-nowrap';
+      renderEvents();
+    };
+
     function renderEvents() {
       const q = (document.getElementById('event-search').value || '').trim().toLowerCase();
-      let list = eventFilter === 'upcoming'
-        ? state.events.filter((e) => { const ed = normIsoDate(e['End Date'] || e['Start Date']); return !ed || ed >= TODAY_ISO; })
-        : state.events;
+      let list = (state.events || []).filter((e) => eventTypeSubTab === 'meetings' ? isMeetingRecord(e) : !isMeetingRecord(e));
+      if (eventFilter === 'upcoming') {
+        list = list.filter((e) => { const ed = normIsoDate(e['End Date'] || e['Start Date']); return !ed || ed >= TODAY_ISO; });
+      }
       if (eventYear !== 'ALL') {
         list = list.filter((e) => { const sd = normIsoDate(e && e['Start Date']) || String((e && e['Start Date']) || ''); return !sd || sd.startsWith(eventYear); });
       }
@@ -962,7 +1061,7 @@
         if (evSort === 'date-desc') return (normIsoDate(b['Start Date']) || '0000-00-00').localeCompare(normIsoDate(a['Start Date']) || '0000-00-00') || na.localeCompare(nb);
         return da.localeCompare(db) || na.localeCompare(nb);
       });
-      document.getElementById('events-count-label').textContent = `${list.length} event${list.length === 1 ? '' : 's'}`;
+      document.getElementById('events-count-label').textContent = eventTypeSubTab === 'meetings' ? `${list.length} meeting${list.length === 1 ? '' : 's'}` : `${list.length} event${list.length === 1 ? '' : 's'}`;
 
       const container = document.getElementById('events-list');
       container.innerHTML = '';
@@ -1030,8 +1129,18 @@
         const entries = Array.isArray(_rsvpMap[title]) ? _rsvpMap[title] : [];
         const going = entries.filter((r) => r.status === 'Yes' || r.status === 'Tentative');
 
+        const isMtg = isMeetingRecord(evt);
+        const mtgAud = String(evt['Meeting Audience'] || 'Exec Only').trim() || 'Exec Only';
+        const isExecMtg = isMtg && mtgAud.toLowerCase() !== 'all members';
+        const mtgLink = String(evt['Meet Link'] || '').trim();
+        const mtgAgenda = String(evt['Agenda URL'] || '').trim();
+        const mtgNotes = String(evt['Meeting Notes'] || '').trim();
         const card = document.createElement('article');
-        card.className = 'bg-slate-900 border border-slate-800 rounded-2xl p-3.5 sm:p-4 space-y-2.5';
+        card.className = isMtg
+          ? (isExecMtg
+              ? 'bg-violet-950/25 border border-violet-500/45 rounded-2xl p-3.5 sm:p-4 space-y-2.5'
+              : 'bg-sky-950/25 border border-sky-500/45 rounded-2xl p-3.5 sm:p-4 space-y-2.5')
+          : 'bg-slate-900 border border-slate-800 rounded-2xl p-3.5 sm:p-4 space-y-2.5';
         const chkItems = parseEventChecklist(evt['Checklist']);
         const chkPacked = chkItems.filter((x) => x.packed).length;
         const appFee = parseFloat(String(evt['Appearance Fee'] || '0').replace(/[^0-9.-]/g, '')) || 0;
@@ -1078,6 +1187,10 @@
             <div class="flex flex-wrap items-start justify-between gap-1.5">
               <h3 class="text-[15px] font-bold text-white leading-snug break-words">${escapeHtml(title)}</h3>
               <div class="flex flex-wrap items-center gap-1 shrink-0">
+                ${isMtg ? (isExecMtg
+                  ? `<span class="px-2 py-0.5 text-[10px] font-extrabold tracking-wide bg-violet-500/25 text-violet-200 border border-violet-400/55 rounded">EXEC ONLY</span>`
+                  : `<span class="px-2 py-0.5 text-[10px] font-extrabold tracking-wide bg-sky-500/25 text-sky-200 border border-sky-400/55 rounded">ALL MEMBERS</span>`) : ''}
+                ${isMtg && /^(true|yes|1)$/i.test(String(evt['Rescheduled'] || '').trim()) ? `<span class="px-2 py-0.5 text-[10px] font-extrabold tracking-wide bg-amber-500/25 text-amber-200 border border-amber-400/55 rounded">RESCHEDULED</span>` : ''}
                 ${(() => {
                   const isTent = /tentative/i.test(String(evt['Status'] || '').trim());
                   const isGauge = evt['Gauge Interest'] === true || /^(yes|true|1)$/i.test(String(evt['Gauge Interest'] || '').trim());
@@ -1157,6 +1270,48 @@
               </div>
 
               <div class="space-y-1.5">
+                ${isMtg ? (() => {
+                  const evIdx = state.events.indexOf(evt);
+                  const sugList = parseSuggestedTimesList(evt['Suggested Times']);
+                  const curDatePart = String(evt['Start Date'] || '').slice(0, 10);
+                  const curTimeMatch = String(evt['Start Date'] || '').match(/[T ](\d{2}:\d{2})/);
+                  const curTimePart = curTimeMatch ? curTimeMatch[1] : '19:00';
+                  return `<div class="flex flex-wrap items-center gap-2 pt-0.5">
+                    ${mtgLink ? `<a href="${escapeHtml(mtgLink)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 text-xs font-extrabold">🎥 Join Meet</a>` : `<span class="text-[11px] text-slate-400 italic">No Meet link set yet</span>`}
+                    ${mtgAgenda ? `<a href="${escapeHtml(mtgAgenda)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/40 text-xs font-semibold">📄 Agenda</a>` : ''}
+                  </div>
+                  ${mtgNotes ? `<p class="text-[11.5px] text-slate-300 bg-slate-950/60 border border-slate-800 rounded-lg px-2.5 py-1.5 whitespace-pre-line">${escapeHtml(mtgNotes)}</p>` : ''}
+                  <details class="bg-slate-950/70 border border-amber-500/35 rounded-lg px-2.5 py-1.5">
+                    <summary class="text-[11px] font-bold text-amber-300 cursor-pointer select-none">🕒 Reschedule In Place (Keep Meet Link &amp; RSVPs) ▾</summary>
+                    <div class="mt-2 flex flex-wrap items-end gap-2">
+                      <div><label class="block text-[10px] text-slate-400 mb-0.5">New Date</label><input type="date" id="resched-date-${evIdx}" value="${escapeHtml(curDatePart)}" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs text-white" /></div>
+                      <div><label class="block text-[10px] text-slate-400 mb-0.5">New Time</label><input type="time" id="resched-time-${evIdx}" value="${escapeHtml(curTimePart)}" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs text-white" /></div>
+                      <button type="button" onclick="window.magbRescheduleMeeting(${evIdx}, document.getElementById('resched-date-${evIdx}').value, document.getElementById('resched-time-${evIdx}').value)" class="px-3 py-1 rounded bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold">Save New Time</button>
+                    </div>
+                  </details>
+                  <details class="bg-slate-950/70 border border-violet-500/35 rounded-lg px-2.5 py-1.5" ${sugList.length ? 'open' : ''}>
+                    <summary class="text-[11px] font-bold text-violet-300 cursor-pointer select-none">💡 Suggested Times (${sugList.length}) ▾</summary>
+                    <div class="mt-2 space-y-1.5">
+                      ${sugList.length ? sugList.map((s, si) => `
+                        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 rounded px-2 py-1.5 text-[11px]">
+                          <div class="min-w-0 flex-1">
+                            <strong class="text-white">${escapeHtml(s.member || 'Member')}</strong>: <span class="text-sky-300 font-semibold">${escapeHtml(s.date || '')}${s.time ? ' ' + escapeHtml(s.time) : ''}</span>
+                            ${s.note ? `<span class="text-slate-400"> — ${escapeHtml(s.note)}</span>` : ''}
+                          </div>
+                          <div class="flex gap-1 shrink-0">
+                            <button type="button" onclick="window.magbRescheduleMeeting(${evIdx}, '${escapeHtml(s.date || '').replace(/'/g, '')}', '${escapeHtml(s.time || '').replace(/'/g, '')}', ${si})" class="px-2 py-0.5 rounded bg-lime-400 hover:bg-lime-300 text-slate-950 text-[10px] font-extrabold">Accept &amp; Reschedule</button>
+                            <button type="button" onclick="window.magbDismissSuggestedTime(${evIdx}, ${si})" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-red-950 text-red-300 border border-slate-700 text-[10px] font-semibold">Dismiss</button>
+                          </div>
+                        </div>`).join('') : '<p class="text-[11px] text-slate-500 italic">No alternative times suggested yet.</p>'}
+                      <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-800/80">
+                        <input type="date" id="exsug-date-${evIdx}" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-[11px] text-white" />
+                        <input type="time" id="exsug-time-${evIdx}" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-[11px] text-white" />
+                        <input type="text" id="exsug-note-${evIdx}" placeholder="Optional note..." class="flex-1 min-w-[110px] bg-slate-900 border border-slate-700 rounded px-2 py-1 text-[11px] text-white" />
+                        <button type="button" onclick="window.magbAddExecSuggestedTime(${evIdx}, document.getElementById('exsug-date-${evIdx}').value, document.getElementById('exsug-time-${evIdx}').value, document.getElementById('exsug-note-${evIdx}').value)" class="px-2.5 py-1 rounded bg-violet-500/25 hover:bg-violet-500/40 text-violet-200 border border-violet-400/45 text-[10.5px] font-bold">+ Suggest</button>
+                      </div>
+                    </div>
+                  </details>`;
+                })() : ''}
                 <div data-sec-panel="info" class="hidden bg-slate-950/75 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 space-y-1.5">
                   ${fullLoc !== 'Location TBD' ? `<p class="text-slate-300"><strong class="text-slate-400">Address:</strong> ${escapeHtml(fullLoc)}</p>` : ''}
                   ${(evt['Event Contact Name'] || evt['Event Contact Email'] || evt['Event Contact Phone']) ? `<p class="text-slate-300"><strong class="text-slate-400">Organizer:</strong> ${escapeHtml([evt['Event Contact Name'], evt['Event Contact Email'], evt['Event Contact Phone']].filter(Boolean).join(' • '))}</p>` : ''}
@@ -1625,6 +1780,10 @@
         const handlerTxt = String(p['Primary Handler'] || '').trim() || 'TBD';
         const assignedTxt = String(p['Assigned Event'] || '').trim();
         const notesTxt = String(p['Notes & Specifications'] || '').trim();
+        const rawQty = String(p['Quantity'] ?? '').trim();
+        const qtyBadgeHtml = rawQty !== '' && !isNaN(Number(rawQty))
+          ? `<span class="px-1.5 py-0.5 text-[10px] font-bold border shrink-0 whitespace-nowrap bg-sky-500/15 text-sky-300 border-sky-500/40">Qty: ${escapeHtml(rawQty)}</span>`
+          : '';
         const thumbHtml = p['Photo'] ? renderMediaThumb(p['Photo'], p['Equipment / Prop Name'] || 'Prop') : '';
         const card = document.createElement('div');
         card.className = 'bg-slate-900 border border-slate-800 rounded-xl p-3 space-y-2';
@@ -1637,7 +1796,10 @@
                 <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">${catTxt ? `<span class="text-sky-300 font-semibold">${escapeHtml(catTxt)}</span> • ` : ''}${escapeHtml(locTxt)} • ${escapeHtml(handlerTxt)}${assignedTxt ? ` • <strong class="text-pink-300">${escapeHtml(assignedTxt)}</strong>` : ''}</p>
               </div>
             </div>
-            <span class="px-1.5 py-0.5 text-[10px] font-bold border shrink-0 whitespace-nowrap ${needsRepair ? 'bg-red-500/20 text-red-300 border-red-500/50' : 'bg-lime-400/15 text-lime-300 border-lime-400/30'}">${escapeHtml(p['Operational Condition'] || 'Excellent')}</span>
+            <div class="flex items-center gap-1 shrink-0">
+              ${qtyBadgeHtml}
+              <span class="px-1.5 py-0.5 text-[10px] font-bold border shrink-0 whitespace-nowrap ${needsRepair ? 'bg-red-500/20 text-red-300 border-red-500/50' : 'bg-lime-400/15 text-lime-300 border-lime-400/30'}">${escapeHtml(p['Operational Condition'] || 'Excellent')}</span>
+            </div>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-1.5">
             ${notesTxt ? `
@@ -2017,7 +2179,7 @@
           : 'bg-lime-400/15 text-lime-300 border border-lime-400/30';
         card.innerHTML = `
           <div class="flex items-start gap-3">
-            ${photoItem['Photo'] ? renderMediaThumb(photoItem['Photo'], primary['Item Name'] || 'Slime Lab') : `<div class="w-14 h-14 shrink-0 flex items-center justify-center bg-slate-950 border border-pink-500/40 rounded-lg"><img src="${escapeHtml(typeof window.magbSlimeLabIconSrc === 'function' ? window.magbSlimeLabIconSrc() : './icons/slime_gb.png?v=2.2.160')}" alt="Slime Lab" class="w-10 h-10 object-contain" /></div>`}
+            ${photoItem['Photo'] ? renderMediaThumb(photoItem['Photo'], primary['Item Name'] || 'Slime Lab') : `<div class="w-14 h-14 shrink-0 flex items-center justify-center bg-slate-950 border border-pink-500/40 rounded-lg"><img src="${escapeHtml(typeof window.magbSlimeLabIconSrc === 'function' ? window.magbSlimeLabIconSrc() : './icons/slime_gb.png?v=2.2.162')}" alt="Slime Lab" class="w-10 h-10 object-contain" /></div>`}
             <div class="min-w-0 flex-1">
               <div class="flex items-start justify-between gap-2">
                 <p class="text-sm font-bold text-white leading-snug break-words min-w-0">${escapeHtml(primary['Item Name'] || 'Unnamed Supply')}</p>
@@ -3016,6 +3178,27 @@
                 ${(m['Equipment & Pack'] || m['Notes & Specialization']) ? `<p class="text-sky-300">${m['Equipment & Pack'] ? `<strong>Gear:</strong> ${escapeHtml(m['Equipment & Pack'])}` : ''}${(m['Equipment & Pack'] && m['Notes & Specialization']) ? ' • ' : ''}${m['Notes & Specialization'] ? `<strong>Specialty:</strong> ${escapeHtml(m['Notes & Specialization'])}` : ''}</p>` : ''}
               </div>
             </details>
+            ${(() => {
+              const iWho = String(m['Interviewer'] || '').trim();
+              const iDate = String(m['Interview Date'] || '').trim();
+              const iNotes = String(m['Interview Notes'] || '').trim();
+              const iDec = String(m['Interview Decision'] || '').trim();
+              const isOnb = memSubTab === 'onboarding' || ['applicant', 'rookie', 'trial period'].includes((m['Status'] || '').toLowerCase());
+              if (!iWho && !iDate && !iNotes && !iDec && !isOnb) return '';
+              const decCls = iDec === 'Approve' ? 'bg-lime-400/15 text-lime-300 border-lime-400/40'
+                : (iDec === 'Decline' ? 'bg-red-500/20 text-red-300 border-red-500/50'
+                : (iDec === 'Hold' ? 'bg-amber-400/15 text-amber-300 border-amber-400/40' : 'bg-slate-800 text-slate-400 border-slate-700'));
+              return `<details class="bg-violet-950/25 border border-violet-500/30 rounded-lg px-2.5 py-1.5">
+                <summary class="text-[11px] font-semibold text-violet-300 cursor-pointer select-none flex items-center justify-between gap-2">
+                  <span>Interview Notes <span class="text-[9px] font-bold uppercase px-1 py-0.5 rounded bg-violet-500/20 text-violet-200 border border-violet-400/30 ml-1">Exec Only</span> ▾</span>
+                  ${iDec ? `<span class="px-1.5 py-0.5 text-[9.5px] font-bold border rounded ${decCls}">${escapeHtml(iDec)}</span>` : ''}
+                </summary>
+                <div class="mt-1.5 pt-1.5 border-t border-violet-500/20 space-y-1 text-[11px] text-slate-300">
+                  ${(iWho || iDate) ? `<p class="text-slate-400">${iWho ? `<strong>Interviewer:</strong> ${escapeHtml(iWho)}` : ''}${(iWho && iDate) ? ' • ' : ''}${iDate ? `<strong>Date:</strong> ${escapeHtml(iDate)}` : ''}</p>` : ''}
+                  ${iNotes ? `<p class="whitespace-pre-line leading-relaxed text-slate-200">${escapeHtml(iNotes)}</p>` : '<p class="text-slate-500 italic">No interview notes logged yet — click Edit to add.</p>'}
+                </div>
+              </details>`;
+            })()}
           </div>
         `;
         const obBtn = card.querySelector('[data-action="onboarding"]');
@@ -4343,5 +4526,5 @@
       storageLocations: 'Storage Locations'
     };
 
-    const DATE_FIELDS = new Set(['Start Date', 'End Date', 'Event Date Start', 'Event Date End', 'Expense Date', 'Date', 'Donation Date', 'Due Date', 'Proposed Date', 'Payment Date']);
+    const DATE_FIELDS = new Set(['Start Date', 'End Date', 'Event Date Start', 'Event Date End', 'Expense Date', 'Date', 'Donation Date', 'Due Date', 'Proposed Date', 'Payment Date', 'Interview Date']);
 

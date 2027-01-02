@@ -9,16 +9,16 @@
   <meta name="apple-mobile-web-app-title" content="MAGB Exec" />
   <meta name="theme-color" content="#090d16" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="icon" type="image/png" href="./icons/exec-icon-512.png?v=2.2.160" />
-  <link rel="apple-touch-icon" href="./icons/exec-icon-512.png?v=2.2.160" />
+  <link rel="icon" type="image/png" href="./icons/exec-icon-512.png?v=2.2.162" />
+  <link rel="apple-touch-icon" href="./icons/exec-icon-512.png?v=2.2.162" />
   <title>Massachusetts Ghostbusters — Executive Portal</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Cinzel:wght@900&family=IBM+Plex+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Bungee&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=2.2.160" />
-  <link rel="stylesheet" href="./styles-v2.css?v=2.2.160" />
+  <link rel="stylesheet" href="./styles.css?v=2.2.162" />
+  <link rel="stylesheet" href="./styles-v2.css?v=2.2.162" />
   <!-- Firebase Firestore (Firestore + FCM Push Bridge v2.0.0) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -67,6 +67,10 @@
       <div id="subpanel-evt-official" class="space-y-4">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex flex-wrap rounded-lg bg-slate-900 p-1 border border-sky-500/40 max-w-full">
+            <button id="evt-type-tab-public" type="button" onclick="window.setEventTypeSubTab && window.setEventTypeSubTab('public')" class="px-3 py-1.5 text-xs font-bold rounded-md bg-lime-400 text-slate-950 whitespace-nowrap">Public Events</button>
+            <button id="evt-type-tab-meetings" type="button" onclick="window.setEventTypeSubTab && window.setEventTypeSubTab('meetings')" class="px-3 py-1.5 text-xs font-bold rounded-md text-slate-400 hover:text-white whitespace-nowrap">Meetings</button>
+          </div>
           <div class="inline-flex flex-wrap rounded-lg bg-slate-900 p-1 border border-slate-800 max-w-full">
             <button id="filter-upcoming" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-slate-800 text-white whitespace-nowrap">Upcoming</button>
             <button id="filter-all" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-md text-slate-400 hover:text-white whitespace-nowrap">All Events</button>
@@ -843,7 +847,7 @@
     <section id="panel-slimelab" class="hidden mt-4 space-y-3">
       <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2 min-w-0">
-          <img id="slimelab-header-icon" src="./icons/slime_gb.png?v=2.2.160" alt="Slime Lab" class="w-6 h-6 object-contain shrink-0" />
+          <img id="slimelab-header-icon" src="./icons/slime_gb.png?v=2.2.162" alt="Slime Lab" class="w-6 h-6 object-contain shrink-0" />
           <h2 class="text-base font-bold text-white shrink-0">Slime Lab Supplies</h2>
           <button id="slimelab-low-stock-alert" type="button" class="hidden px-2 py-0.5 text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40 shrink-0"></button>
           <div id="pager-bar-slimelab" data-inline="1" class="hidden flex flex-wrap items-center gap-1.5 text-[11px] bg-slate-900/70 border border-slate-800 rounded-lg px-2 py-0.5"></div>
@@ -1271,7 +1275,7 @@
       <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-2">
         <div>
           <h3 class="text-base font-bold text-white">MAGB Executive Portal — Quick Manual</h3>
-          <p class="text-xs text-slate-400"><strong>v2.2.160</strong> (Backend <code>Code_Exec.gs v2.2.130</code>) • Role playbooks + exact tile map.</p>
+          <p class="text-xs text-slate-400"><strong>v2.2.162</strong> (Backend <code>Code_Exec.gs v2.2.130</code>) • Role playbooks + exact tile map.</p>
         </div>
         <button id="btn-close-guide" type="button" class="text-slate-400 hover:text-white text-sm px-2 py-1">✕</button>
       </div>
@@ -1355,6 +1359,18 @@
           </div>
         </details>
 
+        <details class="bg-slate-950 border border-violet-500/40 rounded-xl p-3">
+          <summary class="font-bold text-violet-300 cursor-pointer">Meetings &amp; Auto Google Meet Links (#52)</summary>
+          <ol class="mt-2 space-y-1.5 text-[11px] text-slate-300 list-decimal pl-5">
+            <li><strong>Schedule an Exec Only vs. All Members Meeting:</strong> Open <strong>Events → Meetings → + New Event</strong>. Set <strong>Event Type</strong> to <code>Meeting</code> (show-only clutter like contracts/billing automatically hides). Choose <strong>Meeting Audience</strong>: <code>Exec Only</code> (hidden from Member Hub everywhere) or <code>All Members</code> (shared with the crew).</li>
+            <li><strong>Enable Google Calendar Advanced Service (one-time, 15 seconds):</strong> Open the <code>Code_Exec</code> Apps Script project → click <strong>Services (+)</strong> in the left sidebar → select <strong>Google Calendar API</strong> → click <strong>Add</strong> → redeploy. Once enabled, click <strong>⚡ Auto-Generate Meet Link</strong> inside the meeting modal (you can always paste a Meet link manually as a fallback).</li>
+            <li><strong>Pinned Firehouse Dispatch Reminder:</strong> Any upcoming meeting whose start date/time is in the future automatically pins to the top of <strong>Firehouse Dispatch</strong> with <strong>no dismiss/close button</strong>, showing <strong>Join Meet</strong> and <strong>RSVP</strong> buttons. It auto-clears once the meeting start time passes.</li>
+            <li><strong>Reschedule In Place (No Deleting!):</strong> On any meeting card, open <strong>🕒 Reschedule In Place</strong>, pick the new date/time, and click <strong>Save New Time</strong> — it keeps the exact same record, Meet link, Agenda URL, Notes, and RSVPs, tags the pinned Dispatch banner <strong>RESCHEDULED</strong>, and updates Google Calendar if linked.</li>
+            <li><strong>Reviewing Suggested Times:</strong> Members (and execs) can propose alternative times right on the meeting card. Click <strong>Accept &amp; Reschedule</strong> to move the meeting immediately, or <strong>Dismiss</strong> to clear a suggestion.</li>
+            <li><strong>RSVP, Nudge &amp; Follow-Up:</strong> Reuse the existing <strong>RSVP</strong> and <strong>Nudge Unanswered</strong> buttons on each meeting card, and paste links or action items into <strong>Agenda URL</strong> and <strong>Meeting Notes</strong>.</li>
+          </ol>
+        </details>
+
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2">
           <summary class="font-bold text-white cursor-pointer">2. Member Onboarding &amp; Roster Team — Playbook (Steps A–E)</summary>
           <div class="pt-1 space-y-2.5 text-[11px] text-slate-300">
@@ -1395,7 +1411,16 @@
               </ol>
             </div>
             <div>
-              <p class="font-bold text-lime-300">Step E: Ongoing Milestone Follow-Ups</p>
+              <p class="font-bold text-lime-300">Step E: Exec-Only Interview Notes (#51)</p>
+              <ol class="list-decimal pl-5 space-y-0.5 mt-1">
+                <li>Open <strong>Roster → Pending Recruits</strong> and tap <strong>👁 View / Edit</strong> on an applicant (or open any Member card → <strong>Edit</strong>).</li>
+                <li>Scroll to <strong>🕵️ Interview Notes (Exec-Only — Never Visible to Members)</strong> and fill in <strong>Interviewer</strong>, <strong>Interview Date</strong>, <strong>Interview Notes</strong>, and <strong>Interview Decision</strong> (<code>Approve</code> / <code>Hold</code> / <code>Decline</code>).</li>
+                <li>Optional: tap <strong>✨ Recap Notes</strong> to generate a 2-line exec huddle recap (names, emails, phones, and addresses are automatically stripped before calling the Gemini API).</li>
+                <li>When you approve a Pending Recruit → <strong>Rookie</strong>, all 4 fields carry over automatically and stay hidden from Member Hub.</li>
+              </ol>
+            </div>
+            <div>
+              <p class="font-bold text-lime-300">Step F: Ongoing Milestone Follow-Ups</p>
               <p class="mt-0.5">Pair Rookies with a buddy at their 1st event (convention passes not guaranteed) → Board review after 1st event → confirm $100 dues &amp; Discord role → hand out official Member Patch in person at 2nd event (left arm) and check <em>Member Patch (One-Time)</em>.</p>
             </div>
           </div>
@@ -1404,7 +1429,7 @@
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
           <summary class="font-bold text-white cursor-pointer">3. Event Setup / Props &amp; Merch Team</summary>
           <ul class="mt-2 space-y-1 text-[11px] text-slate-300 list-disc pl-4">
-            <li><strong>Event Setup → Sets &amp; Props:</strong> Track <em>MAGB-owned</em> gear only (Equipment / Prop Name, Category, Primary Handler, Storage Location, Operational Condition, Notes).</li>
+            <li><strong>Event Setup → Sets &amp; Props (#50):</strong> Track <em>MAGB-owned</em> gear only. To track counts (folding tables, banners, stanchions): (1) Open <strong>Edit</strong> (or <strong>+ Add</strong>), (2) enter an optional whole number in <strong>Quantity</strong>, and (3) click <strong>Save Changes</strong> — cards show a compact <strong>Qty: N</strong> badge and sync to the <code>Quantity</code> column in <code>Set Inventory</code>.</li>
             <li><strong>Event Setup → Workshop Builds:</strong> Track troop projects (Priority, Status, Owner, Volunteers, Help Wanted, Due Date, Expected Cost, Allocated Budget, Funding Decision).</li>
             <li><strong>Event Setup → Storage Locations:</strong> Keep pickup locations current for coordinators.</li>
             <li><strong>Merch → Merch Inventory &amp; Sales:</strong> Track Quantity in Stock, Unit Cost, Retail Price, Storage Location, Vendor / Store, and Reorder URL.</li>
@@ -1413,7 +1438,16 @@
         </details>
 
         <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-          <summary class="font-bold text-white cursor-pointer">4. Comms / Dispatch &amp; Work Orders</summary>
+          <summary class="font-bold text-white cursor-pointer">4. Comms / Dispatch, Work Orders &amp; <code>events@maghostbusters.com</code> Email Procedures (#48)</summary>
+          <div class="mt-2 space-y-2 text-[11px] text-slate-300">
+            <p class="font-bold text-lime-300">Setting Up &amp; Replying as <code>events@maghostbusters.com</code></p>
+            <ol class="list-decimal pl-5 space-y-1">
+              <li><strong>Add &ldquo;Send mail as&rdquo; alias:</strong> In Gmail click <strong>⚙ Settings → See all settings → Accounts and Import → Send mail as → Add another email address</strong>. Enter Name: <code>Massachusetts Ghostbusters Events</code>, Email: <code>events@maghostbusters.com</code>, keep <em>Treat as an alias</em> checked, and verify via the confirmation email.</li>
+              <li><strong>Enable &ldquo;Reply from the same address&rdquo;:</strong> In that same <strong>Send mail as</strong> section, select <strong>&ldquo;Reply from the same address the message was sent to&rdquo;</strong> and save changes. That stops replies from accidentally leaking from your personal inbox.</li>
+              <li><strong>Sign your name for attribution:</strong> When replying on behalf of the team, end every message with your first name (e.g., <em>&mdash; David, MAGB Events Team</em>) so fellow execs instantly know who answered.</li>
+              <li><strong>Use Collaborative Inbox as backup:</strong> If multiple execs coordinate a busy thread, open <strong>Google Groups → <code>events@maghostbusters.com</code></strong> to <strong>Assign</strong> an owner, add internal notes, and mark the conversation <strong>Complete / Resolved</strong> so nothing gets double-replied or dropped.</li>
+            </ol>
+          </div>
           <ul class="mt-2 space-y-1 text-[11px] text-slate-300 list-disc pl-4">
             <li><strong>Alerted Tiles:</strong> Active tiles show a reverse yellow fill, animated rotating glow border, and top-right badge (no small top-left green dot).</li>
             <li><strong>Announcements:</strong> Post rich-text Standard Bulletins or <em>Code Red</em> notices. Choose <em>Post in App Only</em> or <em>Post &amp; Email</em> (sends from <code>app@maghostbusters.com</code>, BCC Exec primary).</li>
@@ -1497,7 +1531,7 @@
             <li><strong>Treasury</strong> <em>(Treasurer-only)</em> — <em>Donations</em>, <em>Bank</em>, <em>Charity</em>, and <em>Expenses</em>.</li>
             <li><strong>Activity Log</strong> (PKE Meter icon) — Timestamped log of who changed what and when. Replaced Sign-Off / Chief Approvals.</li>
           <div class="bg-slate-950/90 border border-lime-400/35 rounded-xl p-3.5 space-y-2 text-xs text-slate-200">
-            <h3 class="text-sm font-bold text-lime-300">Updated Workflows &amp; Feature Reference (v2.2.160)</h3>
+            <h3 class="text-sm font-bold text-lime-300">Updated Workflows &amp; Feature Reference (v2.2.162)</h3>
             <ul class="list-disc pl-5 space-y-1.5 leading-relaxed">
               <li><strong>Exact Email Routing:</strong> Hire Us / Event Intake → <code>events@maghostbusters.com</code> | Join Us / Recruits → <code>recruits@maghostbusters.com</code> | Automated App, OTP &amp; BCC Nudge emails → <code>app@maghostbusters.com</code> (Welcome emails use <code>Reply-To: recruits@maghostbusters.com</code> if no Send-As alias).</li>
               <li><strong>Nudge Unanswered (Events, RSVP &amp; Polls):</strong> Click <strong>📣 Nudge Unanswered</strong> to open the chooser modal with checkboxes to exclude excused members, plus 3 actions: <strong>Copy Names</strong>, <strong>Post to Announcements</strong> (in-app only unless toggled), or opt-in <strong>Send BCC Email</strong> (via <code>app@maghostbusters.com</code>, unchecked by default) + <strong>✨ AI Draft</strong>.</li>
@@ -1865,12 +1899,12 @@
     </div>
   </div>
 
-  <script src="./js/core.js?v=2.2.160"></script>
-  <script src="./js/views.js?v=2.2.160"></script>
-  <script src="./js/modals-ai.js?v=2.2.160"></script>
-  <script src="./js/ops-tasks.js?v=2.2.160"></script>
-  <script src="./js/firebase.js?v=2.2.160"></script>
-  <script src="./js/switchboard-v2.js?v=2.2.160"></script>
+  <script src="./js/core.js?v=2.2.162"></script>
+  <script src="./js/views.js?v=2.2.162"></script>
+  <script src="./js/modals-ai.js?v=2.2.162"></script>
+  <script src="./js/ops-tasks.js?v=2.2.162"></script>
+  <script src="./js/firebase.js?v=2.2.162"></script>
+  <script src="./js/switchboard-v2.js?v=2.2.162"></script>
 <script>
 if ('serviceWorker' in navigator) {
   let _magbExecSwHadController = !!navigator.serviceWorker.controller;

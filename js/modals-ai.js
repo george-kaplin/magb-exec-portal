@@ -254,7 +254,8 @@ window.magbResolveMemberAlias = function(name, email) {
       }
       if (bucket === 'events') {
         if (colName === 'Status') return { key: 'eventStatuses', options: dd.eventStatuses };
-        if (colName === 'Event Type') return { key: 'eventTypes', options: dd.eventTypes };
+        if (colName === 'Event Type') return { key: 'eventTypes', options: Array.from(new Set([...(dd.eventTypes || []), 'Public Event', 'Meeting'])) };
+        if (colName === 'Meeting Audience') return { key: null, options: ['Exec Only', 'All Members'] };
         if (colName === 'Year') return { key: 'years', options: (dd.years || [String(Number(CURRENT_YEAR) - 1), CURRENT_YEAR, NEXT_YEAR]) };
         if (colName === 'Cashbox') return { key: null, options: ['Cashbox 1', 'Cashbox 2', 'None'] };
         if (colName === 'Appearance Paid?') return { key: null, options: dd.yesNo };
@@ -338,7 +339,34 @@ window.magbResolveMemberAlias = function(name, email) {
         }
         if (colName === 'Operational Condition') return { key: null, options: ['Excellent', 'Good', 'Needs Repair'] };
       }
+      if (bucket === 'members' && colName === 'Interview Decision') {
+        return { key: null, options: ['Approve', 'Hold', 'Decline'] };
+      }
       return null;
+    }
+
+    function magbStripInterviewPII(rawText, memberRec) {
+      let out = String(rawText || '');
+      out = out.replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[email]');
+      out = out.replace(/\b\d{1,5}\s+[A-Za-z0-9.'-]+\s+(?:St|Street|Ave|Avenue|Rd|Road|Blvd|Boulevard|Ln|Lane|Dr|Drive|Ct|Court|Way|Pl|Place|Pkwy|Parkway|Hwy|Highway)\b\.?/gi, '[address]');
+      out = out.replace(/\b\d{5}(?:-\d{4})?\b/g, '[zip]');
+      out = out.replace(/(?<!\d)(\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}(?!\d)/g, '[phone]');
+      out = out.replace(/@[a-z0-9._-]{2,}/gi, '[handle]');
+      const stripVals = [];
+      if (memberRec && typeof memberRec === 'object') {
+        ['Full Name', 'Email Address', 'Secondary Email', 'Phone Number', 'Street Address', 'Discord Name', 'Interviewer'].forEach((k) => {
+          const v = String(memberRec[k] || '').trim();
+          if (v && v.length >= 2) stripVals.push(v);
+          if (k === 'Full Name' && v) {
+            v.split(/\s+/).forEach((part) => { if (part.length >= 2) stripVals.push(part); });
+          }
+        });
+      }
+      stripVals.sort((a, b) => b.length - a.length).forEach((v) => {
+        const escRe = v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        out = out.replace(new RegExp('\\b' + escRe + '\\b', 'gi'), '[redacted]');
+      });
+      return out.replace(/\s+/g, ' ').trim();
     }
 
     function openPhotoModal(title, src) {
@@ -484,12 +512,31 @@ window.magbResolveMemberAlias = function(name, email) {
           if (cnIdx >= 0) copy.splice(cnIdx + 1, 0, 'Gauge Interest');
           else copy.push('Gauge Interest');
         }
+        ['Meeting Audience', 'Meet Link', 'Agenda URL', 'Meeting Notes', 'Calendar Event ID'].forEach((c) => {
+          if (!copy.includes(c)) copy.push(c);
+        });
         state.headers.events = copy;
       }
       if (bucket === 'storageLocations') {
         const base = ['Location ID', 'Location Name', 'Address', 'Contact / Handler', 'Notes'];
         const existingCols = Array.isArray(state.headers.storageLocations) ? state.headers.storageLocations : [];
         state.headers.storageLocations = Array.from(new Set([...base, ...existingCols]));
+      }
+      if (bucket === 'props') {
+        const copy = (Array.isArray(state.headers.props) ? state.headers.props : []).slice();
+        if (!copy.includes('Quantity')) {
+          const catIdx = copy.indexOf('Category');
+          if (catIdx >= 0) copy.splice(catIdx + 1, 0, 'Quantity');
+          else copy.push('Quantity');
+        }
+        state.headers.props = copy;
+      }
+      if (bucket === 'members') {
+        const copy = (Array.isArray(state.headers.members) ? state.headers.members : []).slice();
+        ['Interviewer', 'Interview Date', 'Interview Notes', 'Interview Decision'].forEach((col) => {
+          if (!copy.includes(col)) copy.push(col);
+        });
+        state.headers.members = copy;
       }
       const headers = state.headers[bucket];
       const hasIdx = index !== null && index !== undefined && index >= 0;
@@ -585,10 +632,18 @@ window.magbResolveMemberAlias = function(name, email) {
           hdr: 'text-pink-300 border-pink-500/30',
           lbl: 'text-pink-200/90',
           inp: 'border-pink-500/40 focus:border-pink-400'
+        },
+        interview: {
+          title: '🕵️ Interview Notes (Exec-Only — Never Visible to Members)',
+          card: 'border-violet-500/45 bg-violet-950/25',
+          hdr: 'text-violet-300 border-violet-500/35',
+          lbl: 'text-violet-200/90',
+          inp: 'border-violet-500/45 focus:border-violet-400'
         }
       };
       function getFieldCatKey(col) {
         const s = String(col || '').toLowerCase();
+        if (bucket === 'members' && /^(interviewer|interview date|interview notes|interview decision)$/.test(s)) return 'interview';
         if (bucket === 'inventory') {
           if (s === 'category' || s === 'item name') return 'core';
           if (s === 'reorder url' || s === 'vendor / store') return 'people';
@@ -1039,6 +1094,116 @@ window.magbResolveMemberAlias = function(name, email) {
               showToast('Could not read document file.', true);
             }
           });
+        } else if (bucket === 'props' && h === 'Quantity') {
+          const numVal = String(val || '').replace(/[^0-9]/g, '');
+          wrap.innerHTML = `
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">${escapeHtml(labelText)}</label>
+            <input type="number" step="1" min="0" inputmode="numeric" placeholder="Optional (e.g., 2)" data-col="${escapeHtml(h)}" value="${escapeHtml(numVal)}" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" />
+          `;
+        } else if (bucket === 'members' && h === 'Interview Notes') {
+          wrap.className = 'sm:col-span-2';
+          wrap.innerHTML = `
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <label class="block text-[11px] font-medium text-slate-400">${escapeHtml(labelText)} (Exec-only)</label>
+              <button type="button" data-action="ai-recap-interview" class="px-2.5 py-1 rounded bg-violet-500/20 hover:bg-violet-500/35 text-violet-200 border border-violet-400/45 text-[10.5px] font-bold">✨ Recap Notes</button>
+            </div>
+            <textarea rows="3" data-col="${escapeHtml(h)}" placeholder="Bullet points from interview (strictly Exec-only — never shown in Member Hub)..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-violet-400">${escapeHtml(val)}</textarea>
+            <div data-recap-status class="hidden mt-1.5 text-[11px] text-violet-200 bg-violet-950/50 border border-violet-500/35 rounded-lg p-2 whitespace-pre-line"></div>
+          `;
+          const recapBtn = wrap.querySelector('[data-action="ai-recap-interview"]');
+          const recapTa = wrap.querySelector('textarea[data-col="Interview Notes"]');
+          const recapOut = wrap.querySelector('[data-recap-status]');
+          recapBtn.addEventListener('click', async () => {
+            const raw = String(recapTa.value || '').trim();
+            if (!raw) { showToast('Enter rough interview notes first.', true); return; }
+            const cleaned = magbStripInterviewPII(raw, existing);
+            const origLbl = recapBtn.textContent;
+            recapBtn.disabled = true;
+            recapBtn.textContent = '⏳ Recapping...';
+            recapOut.classList.remove('hidden');
+            recapOut.textContent = 'Stripping names, emails, phones & addresses, then asking Gemini for a 2-line exec huddle recap...';
+            try {
+              const res = await runAiActionWithTimeout({
+                action: 'askJanine',
+                persona: 'janine',
+                prompt: `Summarize these anonymized volunteer interview notes into exactly 2 concise lines for an executive huddle (no names/PII): ${cleaned}`,
+                contextSummary: 'Exec-only interview note recap. PII already stripped. Output 2 crisp lines only.'
+              }, 15000);
+              const reply = (res && typeof res.reply === 'string' && res.reply.trim())
+                ? res.reply.trim()
+                : ((res && res.reply && res.reply.text) ? String(res.reply.text).trim() : (res && res.text ? String(res.text).trim() : ''));
+              if (!reply) throw new Error((res && (res.message || res.error)) || 'Gemini API key not configured or unavailable.');
+              recapOut.textContent = `✨ Exec Huddle Recap (PII stripped):
+${reply}`;
+              if (typeof showToast === 'function') showToast('Recap ready (PII stripped before sending).');
+            } catch (err) {
+              const msg = (err && err.message) ? err.message : 'AI recap unavailable.';
+              recapOut.textContent = `⚠ Could not generate AI recap: ${msg}
+Sanitized preview sent: ${cleaned.slice(0, 140)}`;
+              if (typeof showToast === 'function') showToast('AI recap unavailable — check Gemini API key in Backend Admin Settings.', true);
+            } finally {
+              recapBtn.disabled = false;
+              recapBtn.textContent = origLbl;
+            }
+          });
+        } else if (bucket === 'events' && h === 'Meet Link') {
+          wrap.className = 'sm:col-span-2';
+          wrap.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <label class="block text-[11px] font-medium text-slate-400">Google Meet Link</label>
+              <button type="button" data-action="auto-gen-meet" class="px-2.5 py-1 rounded bg-sky-400 hover:bg-sky-300 text-slate-950 text-[10.5px] font-bold">⚡ Auto-Generate Meet Link</button>
+            </div>
+            <input type="url" data-col="Meet Link" value="${escapeHtml(val)}" placeholder="https://meet.google.com/..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400" />
+            <div data-meet-status class="hidden mt-1 text-[11px] text-amber-300"></div>
+          `;
+          const genBtn = wrap.querySelector('[data-action="auto-gen-meet"]');
+          const linkInp = wrap.querySelector('input[data-col="Meet Link"]');
+          const stBox = wrap.querySelector('[data-meet-status]');
+          genBtn.addEventListener('click', async () => {
+            const titleVal = (fieldsDiv.querySelector('[data-col="Event Name"]')?.value || '').trim() || 'MAGB Meeting';
+            const startVal = (fieldsDiv.querySelector('[data-col="Start Date"]')?.value || '').trim();
+            const endVal = (fieldsDiv.querySelector('[data-col="End Date"]')?.value || '').trim();
+            const audVal = (fieldsDiv.querySelector('[data-col="Meeting Audience"]')?.value || '').trim() || 'Exec Only';
+            const descVal = (fieldsDiv.querySelector('[data-col="Meeting Notes"]')?.value || '').trim();
+            const orig = genBtn.textContent;
+            genBtn.disabled = true; genBtn.textContent = '⏳ Creating...';
+            stBox.classList.add('hidden');
+            try {
+              const res = await postSheetAction({
+                action: 'createMeetingWithMeet',
+                title: titleVal,
+                startIso: startVal,
+                endIso: endVal,
+                audience: audVal,
+                description: descVal
+              });
+              if (res && res.ok && res.meetLink) {
+                linkInp.value = res.meetLink;
+                const calInp = fieldsDiv.querySelector('[data-col="Calendar Event ID"]');
+                if (calInp && res.calendarEventId) calInp.value = res.calendarEventId;
+                stBox.className = 'mt-1 text-[11px] text-lime-300';
+                stBox.textContent = '✓ Meet link generated and filled! Click Save Changes to persist.';
+                stBox.classList.remove('hidden');
+                if (typeof showToast === 'function') showToast('Google Meet link created!');
+              } else {
+                stBox.className = 'mt-1 text-[11px] text-amber-300';
+                stBox.textContent = (res && res.message) ? res.message : 'Could not auto-generate Meet link — paste one manually.';
+                stBox.classList.remove('hidden');
+              }
+            } catch (err) {
+              stBox.className = 'mt-1 text-[11px] text-red-300';
+              stBox.textContent = 'Error: ' + ((err && err.message) ? err.message : String(err));
+              stBox.classList.remove('hidden');
+            } finally {
+              genBtn.disabled = false; genBtn.textContent = orig;
+            }
+          });
+        } else if (bucket === 'events' && h === 'Meeting Notes') {
+          wrap.className = 'sm:col-span-2';
+          wrap.innerHTML = `
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Meeting Notes / Action Items</label>
+            <textarea rows="3" data-col="Meeting Notes" placeholder="Agenda talking points, decisions, action items..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-violet-400">${escapeHtml(val)}</textarea>
+          `;
         } else if (h === 'Additional Information') {
           wrap.className = 'sm:col-span-2';
           wrap.innerHTML = `
@@ -1131,6 +1296,26 @@ window.magbResolveMemberAlias = function(name, email) {
       });
 
       if (bucket === 'events') {
+        const evTypeSel = fieldsDiv.querySelector('[data-col="Event Type"]');
+        const showOnlyCols = ['Crew Needed', 'Gauge Interest', 'Event Group', 'Contract URL', 'Venue', 'Street Address', 'City', 'State', 'Event Contact Name', 'Event Contact Phone', 'Event Contact Email', 'Appearance Fee', 'Appearance Paid?', 'Charity'];
+        const mtgOnlyCols = ['Meeting Audience', 'Meet Link', 'Agenda URL', 'Meeting Notes', 'Calendar Event ID'];
+        const syncMtgMode = () => {
+          const isM = String((evTypeSel && evTypeSel.value) || '').trim().toLowerCase() === 'meeting';
+          showOnlyCols.forEach((col) => {
+            const el = fieldsDiv.querySelector(`[data-col="${col}"]`);
+            const box = el ? el.closest('div') : null;
+            if (box) box.classList.toggle('hidden', isM);
+          });
+          mtgOnlyCols.forEach((col) => {
+            const el = fieldsDiv.querySelector(`[data-col="${col}"]`);
+            const box = el ? el.closest('div') : null;
+            if (box) box.classList.toggle('hidden', !isM);
+          });
+        };
+        if (evTypeSel) {
+          evTypeSel.addEventListener('change', syncMtgMode);
+          syncMtgMode();
+        }
         const feeInp = fieldsDiv.querySelector('[data-col="Appearance Fee"]');
         const paidSel = fieldsDiv.querySelector('[data-col="Appearance Paid?"]');
         const paidWrap = paidSel ? paidSel.closest('div') : null;

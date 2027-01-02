@@ -1,4 +1,4 @@
-    const APP_VERSION = 'v2.2.160';
+    const APP_VERSION = 'v2.2.162';
     const CURRENT_YEAR = String(new Date().getFullYear());
     document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
     (() => {
@@ -652,7 +652,7 @@
     }, { passive: true });
     topBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
-    const EXEC_LIVE_ONLY_ACTIONS = new Set(['generateDoc', 'emailDoc', 'scanRocklandEmails', 'setupRocklandTrigger', 'testWeeklyUsageReportNow', 'askJanine', 'scanReceiptWithGemini', 'syncAddToIntake', 'saveMemberTileConfig', 'approvePendingRecruit', 'uploadEventPhoto']);
+    const EXEC_LIVE_ONLY_ACTIONS = new Set(['generateDoc', 'emailDoc', 'scanRocklandEmails', 'setupRocklandTrigger', 'testWeeklyUsageReportNow', 'askJanine', 'scanReceiptWithGemini', 'syncAddToIntake', 'saveMemberTileConfig', 'approvePendingRecruit', 'uploadEventPhoto', 'createMeetingWithMeet', 'updateMeetingTime']);
     const EXEC_READONLY_ACTIONS = new Set(['askJanine', 'scanReceiptWithGemini', 'listEventPhotos', 'logUsage', 'getUsageAnalytics', 'reportAppBug']);
     let execQueueFlushing = false;
     async function queueExecOfflineAction(body) {
