@@ -334,9 +334,6 @@ body.synthwave-mode .slime-drops { display: none !important; }
       position: relative;
       z-index: 2;
     }
-    body.synthwave-mode .fixed {
-      z-index: 60 !important;
-    }
 
     .synth-grid-top {
       position: absolute;

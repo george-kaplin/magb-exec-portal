@@ -1,23 +1,23 @@
-// MAGB Offline Service Worker (magb-exec-v2.2.175)
-const CACHE_NAME = 'magb-exec-v2.2.175';
+// MAGB Offline Service Worker (magb-exec-v2.2.176)
+const CACHE_NAME = 'magb-exec-v2.2.176';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=2.2.175',
-  './styles-v2.css?v=2.2.175',
-  './js/core.js?v=2.2.175',
-  './js/views.js?v=2.2.175',
-  './js/modals-ai.js?v=2.2.175',
-  './js/ops-tasks.js?v=2.2.175',
-  './js/firebase.js?v=2.2.175',
-  './js/switchboard-v2.js?v=2.2.175',
+  './styles.css?v=2.2.176',
+  './styles-v2.css?v=2.2.176',
+  './js/core.js?v=2.2.176',
+  './js/views.js?v=2.2.176',
+  './js/modals-ai.js?v=2.2.176',
+  './js/ops-tasks.js?v=2.2.176',
+  './js/firebase.js?v=2.2.176',
+  './js/switchboard-v2.js?v=2.2.176',
   './icons/exec-icon-192.png',
-  './icons/exec-icon-512.png?v=2.2.175',
-  './icons/slime_gb.png?v=2.2.175',
-  './icons/slime_sw.png?v=2.2.175',
-  './icons/slime_rgb.png?v=2.2.175',
-  './icons/slime_atc.png?v=2.2.175',
-  './icons/slime_sumerian.png?v=2.2.175',
+  './icons/exec-icon-512.png?v=2.2.176',
+  './icons/slime_gb.png?v=2.2.176',
+  './icons/slime_sw.png?v=2.2.176',
+  './icons/slime_rgb.png?v=2.2.176',
+  './icons/slime_atc.png?v=2.2.176',
+  './icons/slime_sumerian.png?v=2.2.176',
   './manifest.webmanifest'
 ];
 self.addEventListener('install', (event) => {
@@ -30,7 +30,7 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = req.url || '';
-  if (url.includes('script.google.com') || url.includes('script.googleusercontent.com') || url.includes('accounts.google.com') || url.includes('firestore.googleapis.com') || url.includes('fcmregistrations.googleapis.com')) return;
+  if (url.includes('script.google.com') || url.includes('script.googleusercontent.com') || url.includes('accounts.google.com') || url.includes('firestore.googleapis.com') || url.includes('fcmregistrations.googleapis.com') || url.includes('fcm.googleapis.com') || url.includes('firebaseinstallations.googleapis.com') || url.includes('identitytoolkit.googleapis.com') || url.includes('securetoken.googleapis.com')) return;
   const isCodeOrDoc = req.mode === 'navigate' || /\.(js|css|html|webmanifest)(\?|$)/i.test(url);
   if (isCodeOrDoc) {
     event.respondWith(
