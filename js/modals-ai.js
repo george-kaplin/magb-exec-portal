@@ -2018,6 +2018,83 @@ Sanitized preview sent: ${cleaned.slice(0, 140)}`;
     document.getElementById('btn-add-event').addEventListener('click', () => openRecordModal('events', -1));
 
     // Dedicated Lean Add / Edit Meeting Modal (#52 UX refinement)
+    // Specific People / Audience Invite Picker (#52)
+    let _mtgSelectedEmails = new Set();
+    function isMtgExecRecord(m) {
+      if (!m || typeof m !== 'object') return false;
+      const roleBlob = [m['Membership'], m['Operational Role'], m['Role'], m['Title'], m['Exec Role'], m['Permissions']].map((x) => String(x || '')).join(' ');
+      return /\b(exec|executive|board|officer|president|vice president|vp|treasurer|secretary|admin|captain|director)\b/i.test(roleBlob);
+    }
+    function getMeetingInvitablePeople() {
+      const mems = Array.isArray(state.members) ? state.members : [];
+      return mems.filter((m) => {
+        if (!m || typeof m !== 'object') return false;
+        const em = String(m['Email Address'] || m.email || '').trim().toLowerCase();
+        if (!em || !em.includes('@')) return false;
+        const st = String(m['Status'] || '').trim().toLowerCase();
+        if (/pending|applicant|recruit|inactive|declined|former|alumni|friend|family/i.test(st)) return false;
+        const memType = String(m['Membership'] || m['Operational Role'] || '').trim().toLowerCase();
+        if (/friend|family/i.test(memType)) return false;
+        return true;
+      }).map((m) => ({
+        name: String(m['Full Name'] || m.name || '').trim() || String(m['Email Address'] || ''),
+        email: String(m['Email Address'] || m.email || '').trim().toLowerCase(),
+        isExec: isMtgExecRecord(m)
+      })).sort((a, b) => (b.isExec - a.isExec) || a.name.localeCompare(b.name));
+    }
+    function renderMeetingInvitePicker() {
+      const listEl = document.getElementById('mtg-invite-list');
+      const cntEl = document.getElementById('mtg-invited-count');
+      if (!listEl) return;
+      const q = (document.getElementById('mtg-invite-search')?.value || '').trim().toLowerCase();
+      const people = getMeetingInvitablePeople();
+      if (cntEl) cntEl.textContent = `${_mtgSelectedEmails.size} selected`;
+      const shown = q ? people.filter((p) => p.name.toLowerCase().includes(q) || p.email.includes(q)) : people;
+      if (!shown.length) {
+        listEl.innerHTML = '<span class="text-[11px] text-slate-500 italic">No matching active members.</span>';
+        return;
+      }
+      listEl.innerHTML = shown.map((p) => {
+        const checked = _mtgSelectedEmails.has(p.email);
+        const cls = checked
+          ? 'bg-fuchsia-500/25 text-fuchsia-100 border-fuchsia-400/70'
+          : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-slate-500';
+        const tag = p.isExec ? ' <span class="text-[9px] font-black text-violet-300">EXEC</span>' : '';
+        return `<button type="button" data-mtg-inv-email="${escapeHtml(p.email)}" class="inline-flex items-center gap-1 px-2 py-1 rounded-full border text-[11px] font-semibold cursor-pointer ${cls}">${checked ? '✓ ' : ''}${escapeHtml(p.name)}${tag}</button>`;
+      }).join('');
+      listEl.querySelectorAll('[data-mtg-inv-email]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const em = btn.getAttribute('data-mtg-inv-email');
+          if (!em) return;
+          if (_mtgSelectedEmails.has(em)) _mtgSelectedEmails.delete(em);
+          else _mtgSelectedEmails.add(em);
+          const audEl = document.getElementById('mtg-audience');
+          if (audEl) audEl.value = 'Specific People';
+          renderMeetingInvitePicker();
+        });
+      });
+    }
+    function applyMeetingInviteShortcut(mode) {
+      const people = getMeetingInvitablePeople();
+      const audEl = document.getElementById('mtg-audience');
+      if (mode === 'execs') {
+        _mtgSelectedEmails = new Set(people.filter((p) => p.isExec).map((p) => p.email));
+        if (audEl) audEl.value = 'Exec Only';
+      } else if (mode === 'members') {
+        _mtgSelectedEmails = new Set(people.map((p) => p.email));
+        if (audEl) audEl.value = 'All Members';
+      } else {
+        _mtgSelectedEmails = new Set();
+      }
+      renderMeetingInvitePicker();
+    }
+    function getSelectedMeetingInvitePayload() {
+      const people = getMeetingInvitablePeople();
+      const byEm = new Map(people.map((p) => [p.email, p.name]));
+      const emails = [..._mtgSelectedEmails].filter((e) => e && e.includes('@')).sort();
+      const names = emails.map((e) => byEm.get(e) || e);
+      return { emails, names, emailsStr: emails.join(', '), namesStr: names.join(', ') };
+    }
     // Recurring meeting helpers (#52)
     function _nthLabel(n) {
       return ['', '1st', '2nd', '3rd', '4th', '5th'][n] || (n + 'th');
@@ -2122,7 +2199,17 @@ Sanitized preview sent: ${cleaned.slice(0, 140)}`;
       document.getElementById('mtg-start-time').value = sd.time || '19:00';
       document.getElementById('mtg-end-time').value = ed.time || '';
       const audVal = String(rec['Meeting Audience'] || 'Exec Only').trim();
-      document.getElementById('mtg-audience').value = /^all\s+members$/i.test(audVal) ? 'All Members' : 'Exec Only';
+      const normAud = /^all\s+members$/i.test(audVal) ? 'All Members' : (/^specific\s+people$/i.test(audVal) ? 'Specific People' : 'Exec Only');
+      document.getElementById('mtg-audience').value = normAud;
+      const savedEmails = String(rec['Invited Emails'] || '').split(/[,;\n]+/).map((s) => s.trim().toLowerCase()).filter(Boolean);
+      _mtgSelectedEmails = new Set(savedEmails);
+      if (!isEdit && _mtgSelectedEmails.size === 0) {
+        const peopleInit = getMeetingInvitablePeople();
+        _mtgSelectedEmails = new Set(normAud === 'All Members' ? peopleInit.map((p) => p.email) : peopleInit.filter((p) => p.isExec).map((p) => p.email));
+      }
+      const invSearch = document.getElementById('mtg-invite-search');
+      if (invSearch) invSearch.value = '';
+      renderMeetingInvitePicker();
       const stVal = String(rec['Status'] || 'Scheduled').trim();
       const stEl = document.getElementById('mtg-status');
       stEl.value = ['Scheduled', 'Completed', 'Cancelled'].includes(stVal) ? stVal : 'Scheduled';
@@ -2151,6 +2238,16 @@ Sanitized preview sent: ${cleaned.slice(0, 140)}`;
     document.getElementById('mtg-repeat')?.addEventListener('change', refreshMeetingRepeatUI);
     document.getElementById('mtg-occurrences')?.addEventListener('input', refreshMeetingRepeatUI);
     document.getElementById('mtg-date')?.addEventListener('change', refreshMeetingRepeatUI);
+    document.getElementById('btn-mtg-inv-execs')?.addEventListener('click', () => applyMeetingInviteShortcut('execs'));
+    document.getElementById('btn-mtg-inv-members')?.addEventListener('click', () => applyMeetingInviteShortcut('members'));
+    document.getElementById('btn-mtg-inv-clear')?.addEventListener('click', () => applyMeetingInviteShortcut('clear'));
+    document.getElementById('mtg-invite-search')?.addEventListener('input', renderMeetingInvitePicker);
+    document.getElementById('mtg-audience')?.addEventListener('change', (e) => {
+      const v = e.target.value;
+      if (v === 'Exec Only') applyMeetingInviteShortcut('execs');
+      else if (v === 'All Members') applyMeetingInviteShortcut('members');
+      else renderMeetingInvitePicker();
+    });
     document.getElementById('btn-mtg-auto-gen-meet')?.addEventListener('click', async () => {
       const btn = document.getElementById('btn-mtg-auto-gen-meet');
       const stBox = document.getElementById('mtg-meet-status');
@@ -2173,6 +2270,7 @@ Sanitized preview sent: ${cleaned.slice(0, 140)}`;
           startIso,
           endIso,
           audience: audVal,
+          attendees: getSelectedMeetingInvitePayload().emails,
           description: descVal,
           recurrence: buildRecurrenceMeta(dVal, document.getElementById('mtg-repeat')?.value || 'none', document.getElementById('mtg-occurrences')?.value || 6).rrule
         });
@@ -2218,6 +2316,8 @@ Sanitized preview sent: ${cleaned.slice(0, 140)}`;
         'Start Date': startStr,
         'End Date': endStr,
         'Meeting Audience': document.getElementById('mtg-audience').value || 'Exec Only',
+        'Invited Emails': getSelectedMeetingInvitePayload().emailsStr,
+        'Invited Names': getSelectedMeetingInvitePayload().namesStr,
         'Status': document.getElementById('mtg-status').value || 'Scheduled',
         'Location': (document.getElementById('mtg-location')?.value || '').trim(),
         'Meet Link': (document.getElementById('mtg-meet-link')?.value || '').trim(),

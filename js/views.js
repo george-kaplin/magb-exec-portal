@@ -1187,9 +1187,16 @@
             <div class="flex flex-wrap items-start justify-between gap-1.5">
               <h3 class="text-[15px] font-bold text-white leading-snug break-words">${escapeHtml(title)}</h3>
               <div class="flex flex-wrap items-center gap-1 shrink-0">
-                ${isMtg ? (isExecMtg
-                  ? `<span class="px-2 py-0.5 text-[10px] font-extrabold tracking-wide bg-violet-500/25 text-violet-200 border border-violet-400/55 rounded">EXEC ONLY</span>`
-                  : `<span class="px-2 py-0.5 text-[10px] font-extrabold tracking-wide bg-sky-500/25 text-sky-200 border border-sky-400/55 rounded">ALL MEMBERS</span>`) : ''}
+                ${isMtg ? (() => {
+                  const _audRaw = String(evt['Meeting Audience'] || 'Exec Only').trim();
+                  if (/^specific\s+people$/i.test(_audRaw)) {
+                    const _invCnt = String(evt['Invited Emails'] || '').split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean).length;
+                    return `<span class="px-2 py-0.5 text-[10px] font-extrabold tracking-wide bg-fuchsia-500/25 text-fuchsia-200 border border-fuchsia-400/55 rounded">INVITE ONLY (${_invCnt})</span>`;
+                  }
+                  return isExecMtg
+                    ? `<span class="px-2 py-0.5 text-[10px] font-extrabold tracking-wide bg-violet-500/25 text-violet-200 border border-violet-400/55 rounded">EXEC ONLY</span>`
+                    : `<span class="px-2 py-0.5 text-[10px] font-extrabold tracking-wide bg-sky-500/25 text-sky-200 border border-sky-400/55 rounded">ALL MEMBERS</span>`;
+                })() : ''}
                 ${isMtg && /^(true|yes|1)$/i.test(String(evt['Rescheduled'] || '').trim()) ? `<span class="px-2 py-0.5 text-[10px] font-extrabold tracking-wide bg-amber-500/25 text-amber-200 border border-amber-400/55 rounded">RESCHEDULED</span>` : ''}
                 ${isMtg && (evt['Series ID'] || evt['Recurrence']) ? `<span class="px-2 py-0.5 text-[10px] font-extrabold tracking-wide bg-violet-500/20 text-violet-200 border border-violet-400/50 rounded" title="${escapeHtml(evt['Recurrence'] || 'Recurring meeting')}">${/month/i.test(String(evt['Recurrence'] || '')) ? 'MONTHLY' : 'RECURRING'}</span>` : ''}
                 ${(() => {
@@ -1633,7 +1640,11 @@
             if (ta.join(' ') === tb.join(' ')) return true;
             return ta.length >= 2 && tb.length >= 2 && ta[0] === tb[0] && ta[ta.length - 1] === tb[tb.length - 1];
           };
-          const crew = (state.members || []).filter((m) => ['active', 'rookie'].includes(String(m['Status'] || '').trim().toLowerCase()));
+          let crew = (state.members || []).filter((m) => ['active', 'rookie'].includes(String(m['Status'] || '').trim().toLowerCase()));
+          if (isMeetingRecord(evt) && /^specific\s+people$/i.test(String(evt['Meeting Audience'] || '').trim())) {
+            const invEmails = new Set(String(evt['Invited Emails'] || '').split(/[,;\n]+/).map((s) => s.trim().toLowerCase()).filter(Boolean));
+            crew = crew.filter((m) => invEmails.has(String(m['Email Address'] || m.email || '').trim().toLowerCase()));
+          }
           const unans = crew.filter((m) => !entries.some((r) => String(r.status || '').trim() && sameName(r.name, m['Full Name']))).map((m) => m['Full Name']).filter(Boolean);
           if (typeof window.magbCopyUnanswered === 'function') window.magbCopyUnanswered(unans, title);
         });
@@ -2216,7 +2227,7 @@
           : 'bg-lime-400/15 text-lime-300 border border-lime-400/30';
         card.innerHTML = `
           <div class="flex items-start gap-3">
-            ${photoItem['Photo'] ? renderMediaThumb(photoItem['Photo'], primary['Item Name'] || 'Slime Lab') : `<div class="w-14 h-14 shrink-0 flex items-center justify-center bg-slate-950 border border-pink-500/40 rounded-lg"><img src="${escapeHtml(typeof window.magbSlimeLabIconSrc === 'function' ? window.magbSlimeLabIconSrc() : './icons/slime_gb.png?v=2.2.164')}" alt="Slime Lab" class="w-10 h-10 object-contain" /></div>`}
+            ${photoItem['Photo'] ? renderMediaThumb(photoItem['Photo'], primary['Item Name'] || 'Slime Lab') : `<div class="w-14 h-14 shrink-0 flex items-center justify-center bg-slate-950 border border-pink-500/40 rounded-lg"><img src="${escapeHtml(typeof window.magbSlimeLabIconSrc === 'function' ? window.magbSlimeLabIconSrc() : './icons/slime_gb.png?v=2.2.165')}" alt="Slime Lab" class="w-10 h-10 object-contain" /></div>`}
             <div class="min-w-0 flex-1">
               <div class="flex items-start justify-between gap-2">
                 <p class="text-sm font-bold text-white leading-snug break-words min-w-0">${escapeHtml(primary['Item Name'] || 'Unnamed Supply')}</p>
