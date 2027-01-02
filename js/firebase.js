@@ -1004,7 +1004,17 @@
       }
       setV2FbStatus_('Firestore: Reloading...', '#fbbf24');
       try {
-        await window.magbLoadFromFirestore({ silent: false, user: res.user });
+        const curUser = (window.magbAuth && window.magbAuth.currentUser) || null;
+        const ok = await window.magbLoadFromFirestore({ silent: false, user: curUser });
+        if (ok && window.magbSecondaryLoadedPromise) {
+          await window.magbSecondaryLoadedPromise;
+        }
+        return ok;
+      } catch (err) {
+        console.error('magbV2ReloadFirestore error:', err);
+        setV2FbStatus_('Firestore: Reload failed — ' + (err && err.message ? err.message : String(err)), '#f87171');
+        if (typeof showToast === 'function') showToast('Firestore reload failed.', true);
+        return false;
       } finally {
         if (target) {
           target.disabled = false;

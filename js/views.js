@@ -886,6 +886,7 @@
       } else if (currentTab === 'setsprojects') {
         if (spSubTab === 'props') renderProps();
         else if (spSubTab === 'storage' && typeof renderStorageLocations === 'function') renderStorageLocations();
+        else if (spSubTab === 'slimelab' && typeof renderSlimeLab === 'function') renderSlimeLab();
         else renderProjects();
       } else if (currentTab === 'finance') {
         if (finSubTab === 'expenses') renderExpenses();
@@ -913,6 +914,7 @@
         () => { if (typeof renderProps === 'function') renderProps(); },
         () => { if (typeof renderProjects === 'function') renderProjects(); },
         () => { if (typeof renderStorageLocations === 'function') renderStorageLocations(); },
+        () => { if (typeof renderSlimeLab === 'function') renderSlimeLab(); },
         () => { if (typeof renderExpenses === 'function') renderExpenses(); },
         () => { if (typeof renderTreasury === 'function') renderTreasury(); },
         () => { if (typeof renderInvoices === 'function') renderInvoices(); },
@@ -1911,7 +1913,7 @@
       sortedCats.forEach(([low, display]) => opts.push({ val: 'cat:' + low, label: display }));
       opts.push({ val: 'lowstock', label: 'Low Stock (≤5)' });
       const validVals = new Set(opts.map((o) => o.val));
-      if (!validVals.has(slimeLabSubTab)) slimeLabSubTab = 'all';
+      if (!slimeLabSubTab || !validVals.has(slimeLabSubTab)) slimeLabSubTab = 'all';
       const nextHtml = opts.map((o) => `<option value="${escapeHtml(o.val)}">${escapeHtml(o.label)}</option>`).join('');
       if (sel.dataset.optsSig !== nextHtml) {
         sel.innerHTML = nextHtml;
@@ -2015,7 +2017,7 @@
           : 'bg-lime-400/15 text-lime-300 border border-lime-400/30';
         card.innerHTML = `
           <div class="flex items-start gap-3">
-            ${photoItem['Photo'] ? renderMediaThumb(photoItem['Photo'], primary['Item Name'] || 'Slime Lab') : `<div class="w-14 h-14 shrink-0 flex items-center justify-center bg-slate-950 border border-pink-500/40 rounded-lg"><img src="${escapeHtml(typeof window.magbSlimeLabIconSrc === 'function' ? window.magbSlimeLabIconSrc() : './icons/slime_gb.png?v=2.2.157')}" alt="Slime Lab" class="w-10 h-10 object-contain" /></div>`}
+            ${photoItem['Photo'] ? renderMediaThumb(photoItem['Photo'], primary['Item Name'] || 'Slime Lab') : `<div class="w-14 h-14 shrink-0 flex items-center justify-center bg-slate-950 border border-pink-500/40 rounded-lg"><img src="${escapeHtml(typeof window.magbSlimeLabIconSrc === 'function' ? window.magbSlimeLabIconSrc() : './icons/slime_gb.png?v=2.2.159')}" alt="Slime Lab" class="w-10 h-10 object-contain" /></div>`}
             <div class="min-w-0 flex-1">
               <div class="flex items-start justify-between gap-2">
                 <p class="text-sm font-bold text-white leading-snug break-words min-w-0">${escapeHtml(primary['Item Name'] || 'Unnamed Supply')}</p>
