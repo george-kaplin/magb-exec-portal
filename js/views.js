@@ -2017,7 +2017,7 @@
           : 'bg-lime-400/15 text-lime-300 border border-lime-400/30';
         card.innerHTML = `
           <div class="flex items-start gap-3">
-            ${photoItem['Photo'] ? renderMediaThumb(photoItem['Photo'], primary['Item Name'] || 'Slime Lab') : `<div class="w-14 h-14 shrink-0 flex items-center justify-center bg-slate-950 border border-pink-500/40 rounded-lg"><img src="${escapeHtml(typeof window.magbSlimeLabIconSrc === 'function' ? window.magbSlimeLabIconSrc() : './icons/slime_gb.png?v=2.2.159')}" alt="Slime Lab" class="w-10 h-10 object-contain" /></div>`}
+            ${photoItem['Photo'] ? renderMediaThumb(photoItem['Photo'], primary['Item Name'] || 'Slime Lab') : `<div class="w-14 h-14 shrink-0 flex items-center justify-center bg-slate-950 border border-pink-500/40 rounded-lg"><img src="${escapeHtml(typeof window.magbSlimeLabIconSrc === 'function' ? window.magbSlimeLabIconSrc() : './icons/slime_gb.png?v=2.2.160')}" alt="Slime Lab" class="w-10 h-10 object-contain" /></div>`}
             <div class="min-w-0 flex-1">
               <div class="flex items-start justify-between gap-2">
                 <p class="text-sm font-bold text-white leading-snug break-words min-w-0">${escapeHtml(primary['Item Name'] || 'Unnamed Supply')}</p>

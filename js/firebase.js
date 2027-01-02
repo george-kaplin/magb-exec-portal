@@ -896,7 +896,7 @@
         for (let i = 0; i < MAGB_FB_CORE_COLS.length; i++) {
           if (!snaps[i]) continue;
           const colName = MAGB_FB_CORE_COLS[i];
-          const rawRows = snaps[i].docs.map((d) => d.data());
+          const rawRows = snaps[i].docs.map((d) => { const data = d.data() || {}; try { Object.defineProperty(data, '_docId', { value: d.id, enumerable: false, configurable: true }); } catch (_e) {} return data; });
           const rows = (typeof window.magbFilterTombstones === 'function') ? window.magbFilterTombstones(colName, rawRows) : rawRows;
           pendingCols[colName] = rows;
           total += rows.length;
@@ -960,7 +960,7 @@
               for (let i = 0; i < MAGB_FB_SECONDARY_COLS.length; i++) {
                 if (!secSnaps[i]) continue;
                 const colName = MAGB_FB_SECONDARY_COLS[i];
-                const rawRows = secSnaps[i].docs.map((d) => d.data());
+                const rawRows = secSnaps[i].docs.map((d) => { const data = d.data() || {}; try { Object.defineProperty(data, '_docId', { value: d.id, enumerable: false, configurable: true }); } catch (_e) {} return data; });
                 const rows = (typeof window.magbFilterTombstones === 'function') ? window.magbFilterTombstones(colName, rawRows) : rawRows;
                 state[colName] = rows;
                 secTotal += rows.length;

@@ -15,11 +15,11 @@
   };
 
   const ECTO_SPRITES = {
-    gb1984:    './icons/ecto_1984_clean.png?v=2.2.159',
-    synthwave: './icons/ecto_synth_countach.png?v=2.2.159',
-    rgb:       './icons/ecto_rgb.png?v=2.2.159',
-    atc:       './icons/ecto_2016.png?v=2.2.159',
-    sumerian:  './icons/ecto_gozer_clean.png?v=2.2.159'
+    gb1984:    './icons/ecto_1984_clean.png?v=2.2.160',
+    synthwave: './icons/ecto_synth_countach.png?v=2.2.160',
+    rgb:       './icons/ecto_rgb.png?v=2.2.160',
+    atc:       './icons/ecto_2016.png?v=2.2.160',
+    sumerian:  './icons/ecto_gozer_clean.png?v=2.2.160'
   };
 
   const SKINS = [
@@ -278,7 +278,7 @@
   };
   const SYNTHWAVE_SUBNAV_SW = new Set(['1', '2', '5', '7', '9', '16', '18', '20', '32', '44', '45', '48']);
 
-  window.magbSlimeLabIconSrc = () => `./icons/${SLIME_LAB_ICONS[v2.skin] || 'slime_gb'}.png?v=2.2.159`;
+  window.magbSlimeLabIconSrc = () => `./icons/${SLIME_LAB_ICONS[v2.skin] || 'slime_gb'}.png?v=2.2.160`;
   function syncSlimeLabHeaderIcon() { const el = document.getElementById('slimelab-header-icon'); if (el) el.src = window.magbSlimeLabIconSrc(); }
   function subnavIconSrc(tileId, idx) {
     const mappedTile = SUBNAV_TILE_MAP[tileId] && SUBNAV_TILE_MAP[tileId][idx];
@@ -294,7 +294,7 @@
       return `./icons/${VENDOR_ICONS[v2.skin] || 'vendors_gb'}.png`;
     }
     if (tileId === 'workshop' && idx === 3) {
-      return `./icons/${SLIME_LAB_ICONS[v2.skin] || 'slime_gb'}.png?v=2.2.159`;
+      return `./icons/${SLIME_LAB_ICONS[v2.skin] || 'slime_gb'}.png?v=2.2.160`;
     }
     if (idx === 0) return iconSrc(tileId);
     const arr = SUBNAV_ICONS[tileId];
@@ -2615,7 +2615,7 @@
             </div>
           </div>
           <div class="home-footer-meta">
-            <button type="button" onclick="window.magbV2OpenWhatsNew()" style="background:rgba(132,204,22,0.12);border:1px solid rgba(132,204,22,0.38);color:#bef264;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;cursor:pointer;" title="See what's new">MAGB Executive Portal ${(typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v2.2.159')} • What's New</button>
+            <button type="button" onclick="window.magbV2OpenWhatsNew()" style="background:rgba(132,204,22,0.12);border:1px solid rgba(132,204,22,0.38);color:#bef264;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;cursor:pointer;" title="See what's new">MAGB Executive Portal ${(typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v2.2.160')} • What's New</button>
             <span style="display:inline-flex;align-items:center;gap:8px;"><span>501(c)(3) Nonprofit</span><span style="opacity:0.4;">•</span><button type="button" class="v2-bug-link" onclick="window.magbV2OpenBugModal()" title="Report a bug to the app team"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.3 3.8 1.9 3.8 4"/></svg>Report a bug</button></span>
           </div>
         </div>
@@ -3041,13 +3041,15 @@
         const entries = Object.entries(res.synced || {});
         const lines = entries.map(([tab, info]) => {
           if (info.skipped) return `• ${tab}: skipped (${info.reason || 'empty'})`;
-          return `• ${tab}: wrote ${info.written}/${info.read} rows${info.failed ? ` (${info.failed} failed)` : ''}`;
+          const delNote = info.deleted ? ` (removed ${info.deleted} duplicate${info.deleted === 1 ? '' : 's'})` : '';
+          return `• ${tab}: wrote ${info.written}/${info.read} rows${delNote}${info.failed ? ` (${info.failed} failed)` : ''}`;
         });
         const warnLines = Array.isArray(res.warnings) && res.warnings.length ? ['Warnings:', ...res.warnings.map(w => '⚠ ' + w)] : [];
         resBox.style.color = '#a3e635';
         resBox.innerHTML = [...lines, ...warnLines].map(l => String(l).replace(/</g, '&lt;')).join('<br/>');
-        if (st) { st.style.color = '#a3e635'; st.textContent = `✓ Sheet → Firestore import complete (${res.totalWritten || 0} rows written).`; }
-        if (typeof showToast === 'function') showToast(`Imported ${res.totalWritten || 0} row(s) from Sheet → Firestore!`);
+        const totDelNote = res.totalDeleted ? `, ${res.totalDeleted} duplicate${res.totalDeleted === 1 ? '' : 's'} removed` : '';
+        if (st) { st.style.color = '#a3e635'; st.textContent = `✓ Sheet → Firestore import complete (${res.totalWritten || 0} rows written${totDelNote}).`; }
+        if (typeof showToast === 'function') showToast(`Imported ${res.totalWritten || 0} row(s) from Sheet → Firestore${totDelNote}!`);
         // Refresh local state immediately from Firestore (or Sheet fallback)
         if (typeof window.magbV2ReloadFirestore === 'function') {
           try { await window.magbV2ReloadFirestore(null); } catch (_rErr) {}
@@ -3660,7 +3662,7 @@
     wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,0.8);display:flex;align-items:center;justify-content:center;padding:16px;';
     wrap.innerHTML = `<div style="max-width:420px;width:100%;background:var(--surface,#0f172a);border:1.5px solid var(--accent,#84cc16);border-radius:14px;padding:18px;color:#f8fafc;box-shadow:0 20px 50px rgba(0,0,0,0.6);">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
-        <h3 style="margin:0;font-size:15px;font-weight:900;color:#bef264;">What's New — ${(typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v2.2.159')}</h3>
+        <h3 style="margin:0;font-size:15px;font-weight:900;color:#bef264;">What's New — ${(typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v2.2.160')}</h3>
         <button type="button" onclick="document.getElementById('magb-whats-new-modal')?.remove()" style="background:rgba(15,23,42,0.8);color:#cbd5e1;border:1px solid rgba(148,163,184,0.35);border-radius:6px;padding:3px 8px;font-size:12px;font-weight:800;cursor:pointer;">✕</button>
       </div>
       <ul style="margin:0 0 14px;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:12.5px;line-height:1.45;color:#e2e8f0;">
@@ -3785,7 +3787,7 @@
         action: 'reportAppBug',
         description: desc,
         appName: 'MAGB Executive Portal',
-        version: (typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v2.2.159'),
+        version: (typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v2.2.160'),
         skin: v2.skin,
         activeTile: v2.activeTile ? `${v2.activeTile} (sub ${v2.activeSubTab})` : 'Home',
         reporterName: (typeof getSignedInExecName === 'function' ? getSignedInExecName() : '') || role.email || 'Exec User',

@@ -1259,8 +1259,8 @@ window.magbResolveMemberAlias = function(name, email) {
         vendors: 'Vendor ID', invoices: 'Invoice ID', expenses: 'Expense ID',
         donations: 'Donation ID', dues: 'Dues ID', deposits: 'Deposit ID',
         disbursements: 'Disbursement ID', charities: 'Charity Name',
-        inventory: 'Item ID', raffles: 'Item ID', baskets: 'Package ID',
-        auctions: 'Auction ID', props: 'Item ID', projects: 'Task',
+        inventory: 'Item SKU', raffles: 'Raffle ID', baskets: 'Package ID',
+        auctions: 'Auction ID', props: 'Prop ID', projects: 'Task',
         storageLocations: 'Location Name', docs: 'Title', polls: 'Poll ID',
         tasks: 'Task ID', alerts: 'Alert ID'
       };
@@ -1281,14 +1281,21 @@ window.magbResolveMemberAlias = function(name, email) {
       // 2. Immediate tombstone so concurrent Firestore snapshots never resurrect it
       const delCol = (typeof MAGB_SHEET_TO_COL !== 'undefined') ? MAGB_SHEET_TO_COL[SHEET_MAP[bucket]] : '';
       let delDocId = '';
+      const hasDuplicateRemaining = Boolean(
+        idField && idValue && (state[bucket] || []).some((it) => it && String(it[idField] || '').trim() === idValue)
+      );
       if (delCol) {
-        if (typeof fbSafeDocId === 'function') {
+        if (rec._docId) {
+          delDocId = String(rec._docId);
+        } else if (typeof fbSafeDocId === 'function') {
           delDocId = fbSafeDocId(rec, delCol, rec._row || 0);
         }
         if (typeof window.magbMarkDeleted === 'function') {
           if (delDocId) window.magbMarkDeleted(delCol, delDocId);
-          if (idValue) window.magbMarkDeleted(delCol, idValue.replace(/[\/#?\[%\]]+/g, '_').replace(/\s+/g, '_'));
-          if (bucket === 'members' && rec['Full Name']) {
+          if (idValue && !hasDuplicateRemaining) {
+            window.magbMarkDeleted(delCol, idValue.replace(/[\/#?\[%\]]+/g, '_').replace(/\s+/g, '_'));
+          }
+          if (bucket === 'members' && rec['Full Name'] && !hasDuplicateRemaining) {
             const slugName = String(rec['Full Name']).trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
             if (slugName) window.magbMarkDeleted('members', slugName);
           }
@@ -1318,19 +1325,24 @@ window.magbResolveMemberAlias = function(name, email) {
         idField,
         idValue
       });
+      const rollbackDelete = (msg) => {
+        state[bucket].splice(index, 0, rec);
+        state[bucket].forEach((it, idx) => {
+          if (it && prevRowSnapshot[idx] !== undefined && prevRowSnapshot[idx] !== null) it._row = prevRowSnapshot[idx];
+        });
+        saveState();
+        refreshDatalists();
+        _magbRenderBucketImmediate(bucket);
+        showToast(`Delete failed: ${msg}. Restored item.`, true);
+      };
       if (req && typeof req.then === 'function') {
         req.then((res) => {
           if (res && res.ok === false && res.error && res.reason !== 'unmapped_sheet') {
-            state[bucket].splice(index, 0, rec);
-            state[bucket].forEach((it, idx) => {
-              if (it && prevRowSnapshot[idx] !== undefined && prevRowSnapshot[idx] !== null) it._row = prevRowSnapshot[idx];
-            });
-            saveState();
-            refreshDatalists();
-            _magbRenderBucketImmediate(bucket);
-            showToast(`Delete failed: ${res.message || res.error}. Restored item.`, true);
+            rollbackDelete(res.message || res.error);
           }
-        }).catch(() => {});
+        }).catch((err) => {
+          rollbackDelete((err && err.message) ? err.message : 'network error');
+        });
       }
     }
 
