@@ -1,4 +1,4 @@
-    const APP_VERSION = 'v2.2.162';
+    const APP_VERSION = 'v2.2.163';
     const CURRENT_YEAR = String(new Date().getFullYear());
     document.querySelectorAll('.footer-current-year').forEach((el) => { el.textContent = CURRENT_YEAR; });
     (() => {
@@ -1272,8 +1272,15 @@
       });
       document.getElementById('subpanel-evt-official').classList.toggle('hidden', sub === 'intake');
       document.getElementById('subpanel-evt-intake').classList.toggle('hidden', sub !== 'intake');
-      if (sub === 'intake') renderIntake();
-      else renderEvents();
+      if (sub === 'intake') {
+        renderIntake();
+      } else {
+        if (typeof window.setEventTypeSubTab === 'function') {
+          window.setEventTypeSubTab(sub === 'meetings' ? 'meetings' : 'public');
+        } else {
+          renderEvents();
+        }
+      }
     }
     document.querySelectorAll('[data-evt-sub]').forEach((b) => {
       b.addEventListener('click', () => { play8BitBeep(660, 0.05); switchEventSubTab(b.dataset.evtSub); });

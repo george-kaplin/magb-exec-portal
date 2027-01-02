@@ -9,16 +9,16 @@
   <meta name="apple-mobile-web-app-title" content="MAGB Exec" />
   <meta name="theme-color" content="#090d16" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="icon" type="image/png" href="./icons/exec-icon-512.png?v=2.2.162" />
-  <link rel="apple-touch-icon" href="./icons/exec-icon-512.png?v=2.2.162" />
+  <link rel="icon" type="image/png" href="./icons/exec-icon-512.png?v=2.2.163" />
+  <link rel="apple-touch-icon" href="./icons/exec-icon-512.png?v=2.2.163" />
   <title>Massachusetts Ghostbusters — Executive Portal</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Cinzel:wght@900&family=IBM+Plex+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Bungee&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=2.2.162" />
-  <link rel="stylesheet" href="./styles-v2.css?v=2.2.162" />
+  <link rel="stylesheet" href="./styles.css?v=2.2.163" />
+  <link rel="stylesheet" href="./styles-v2.css?v=2.2.163" />
   <!-- Firebase Firestore (Firestore + FCM Push Bridge v2.0.0) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -67,10 +67,6 @@
       <div id="subpanel-evt-official" class="space-y-4">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
-          <div class="inline-flex flex-wrap rounded-lg bg-slate-900 p-1 border border-sky-500/40 max-w-full">
-            <button id="evt-type-tab-public" type="button" onclick="window.setEventTypeSubTab && window.setEventTypeSubTab('public')" class="px-3 py-1.5 text-xs font-bold rounded-md bg-lime-400 text-slate-950 whitespace-nowrap">Public Events</button>
-            <button id="evt-type-tab-meetings" type="button" onclick="window.setEventTypeSubTab && window.setEventTypeSubTab('meetings')" class="px-3 py-1.5 text-xs font-bold rounded-md text-slate-400 hover:text-white whitespace-nowrap">Meetings</button>
-          </div>
           <div class="inline-flex flex-wrap rounded-lg bg-slate-900 p-1 border border-slate-800 max-w-full">
             <button id="filter-upcoming" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-slate-800 text-white whitespace-nowrap">Upcoming</button>
             <button id="filter-all" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-md text-slate-400 hover:text-white whitespace-nowrap">All Events</button>
@@ -82,6 +78,7 @@
         <div class="flex flex-wrap items-center gap-2 shrink-0 w-full lg:w-auto">
           <input id="event-search" type="search" placeholder="Search events..." class="flex-1 min-w-[150px] sm:w-52 bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" />
           <button id="btn-add-event" type="button" class="px-3.5 py-2 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs shrink-0">+ New Event</button>
+          <button id="btn-add-meeting" type="button" class="hidden px-3.5 py-2 rounded-lg bg-violet-400 hover:bg-violet-300 text-slate-950 font-bold text-xs shrink-0">+ Add Meeting</button>
         </div>
       </div>
 
@@ -847,7 +844,7 @@
     <section id="panel-slimelab" class="hidden mt-4 space-y-3">
       <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2 min-w-0">
-          <img id="slimelab-header-icon" src="./icons/slime_gb.png?v=2.2.162" alt="Slime Lab" class="w-6 h-6 object-contain shrink-0" />
+          <img id="slimelab-header-icon" src="./icons/slime_gb.png?v=2.2.163" alt="Slime Lab" class="w-6 h-6 object-contain shrink-0" />
           <h2 class="text-base font-bold text-white shrink-0">Slime Lab Supplies</h2>
           <button id="slimelab-low-stock-alert" type="button" class="hidden px-2 py-0.5 text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40 shrink-0"></button>
           <div id="pager-bar-slimelab" data-inline="1" class="hidden flex flex-wrap items-center gap-1.5 text-[11px] bg-slate-900/70 border border-slate-800 rounded-lg px-2 py-0.5"></div>
@@ -1275,7 +1272,7 @@
       <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-2">
         <div>
           <h3 class="text-base font-bold text-white">MAGB Executive Portal — Quick Manual</h3>
-          <p class="text-xs text-slate-400"><strong>v2.2.162</strong> (Backend <code>Code_Exec.gs v2.2.130</code>) • Role playbooks + exact tile map.</p>
+          <p class="text-xs text-slate-400"><strong>v2.2.163</strong> (Backend <code>Code_Exec.gs v2.2.133</code>) • Role playbooks + exact tile map.</p>
         </div>
         <button id="btn-close-guide" type="button" class="text-slate-400 hover:text-white text-sm px-2 py-1">✕</button>
       </div>
@@ -1362,7 +1359,7 @@
         <details class="bg-slate-950 border border-violet-500/40 rounded-xl p-3">
           <summary class="font-bold text-violet-300 cursor-pointer">Meetings &amp; Auto Google Meet Links (#52)</summary>
           <ol class="mt-2 space-y-1.5 text-[11px] text-slate-300 list-decimal pl-5">
-            <li><strong>Schedule an Exec Only vs. All Members Meeting:</strong> Open <strong>Events → Meetings → + New Event</strong>. Set <strong>Event Type</strong> to <code>Meeting</code> (show-only clutter like contracts/billing automatically hides). Choose <strong>Meeting Audience</strong>: <code>Exec Only</code> (hidden from Member Hub everywhere) or <code>All Members</code> (shared with the crew).</li>
+            <li><strong>Schedule an Exec Only vs. All Members Meeting:</strong> Open the 4th sub-tab <strong>Events → Meetings</strong> and click <strong>+ Add Meeting</strong>. Fill out the compact meeting form (Title, Date, Start/End Time, Audience: <code>Exec Only</code> or <code>All Members</code>, Status, Location/Format, Meet Link, Agenda Doc Link, and Notes — no show/venue clutter!).</li>
             <li><strong>Enable Google Calendar Advanced Service (one-time, 15 seconds):</strong> Open the <code>Code_Exec</code> Apps Script project → click <strong>Services (+)</strong> in the left sidebar → select <strong>Google Calendar API</strong> → click <strong>Add</strong> → redeploy. Once enabled, click <strong>⚡ Auto-Generate Meet Link</strong> inside the meeting modal (you can always paste a Meet link manually as a fallback).</li>
             <li><strong>Pinned Firehouse Dispatch Reminder:</strong> Any upcoming meeting whose start date/time is in the future automatically pins to the top of <strong>Firehouse Dispatch</strong> with <strong>no dismiss/close button</strong>, showing <strong>Join Meet</strong> and <strong>RSVP</strong> buttons. It auto-clears once the meeting start time passes.</li>
             <li><strong>Reschedule In Place (No Deleting!):</strong> On any meeting card, open <strong>🕒 Reschedule In Place</strong>, pick the new date/time, and click <strong>Save New Time</strong> — it keeps the exact same record, Meet link, Agenda URL, Notes, and RSVPs, tags the pinned Dispatch banner <strong>RESCHEDULED</strong>, and updates Google Calendar if linked.</li>
@@ -1531,7 +1528,7 @@
             <li><strong>Treasury</strong> <em>(Treasurer-only)</em> — <em>Donations</em>, <em>Bank</em>, <em>Charity</em>, and <em>Expenses</em>.</li>
             <li><strong>Activity Log</strong> (PKE Meter icon) — Timestamped log of who changed what and when. Replaced Sign-Off / Chief Approvals.</li>
           <div class="bg-slate-950/90 border border-lime-400/35 rounded-xl p-3.5 space-y-2 text-xs text-slate-200">
-            <h3 class="text-sm font-bold text-lime-300">Updated Workflows &amp; Feature Reference (v2.2.162)</h3>
+            <h3 class="text-sm font-bold text-lime-300">Updated Workflows &amp; Feature Reference (v2.2.163)</h3>
             <ul class="list-disc pl-5 space-y-1.5 leading-relaxed">
               <li><strong>Exact Email Routing:</strong> Hire Us / Event Intake → <code>events@maghostbusters.com</code> | Join Us / Recruits → <code>recruits@maghostbusters.com</code> | Automated App, OTP &amp; BCC Nudge emails → <code>app@maghostbusters.com</code> (Welcome emails use <code>Reply-To: recruits@maghostbusters.com</code> if no Send-As alias).</li>
               <li><strong>Nudge Unanswered (Events, RSVP &amp; Polls):</strong> Click <strong>📣 Nudge Unanswered</strong> to open the chooser modal with checkboxes to exclude excused members, plus 3 actions: <strong>Copy Names</strong>, <strong>Post to Announcements</strong> (in-app only unless toggled), or opt-in <strong>Send BCC Email</strong> (via <code>app@maghostbusters.com</code>, unchecked by default) + <strong>✨ AI Draft</strong>.</li>
@@ -1879,6 +1876,82 @@
     </div>
   </div>
 
+  <!-- Dedicated Lean Add / Edit Meeting Modal -->
+  <div id="meeting-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="meeting-modal-title">
+    <div class="w-full max-w-lg bg-slate-900 border border-violet-500/50 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-2">
+        <div>
+          <h3 id="meeting-modal-title" class="text-base font-bold text-white">Add Meeting</h3>
+          <p class="text-[11px] text-slate-400">Compact meeting scheduler — no show/venue clutter.</p>
+        </div>
+        <button id="btn-close-meeting-modal" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold cursor-pointer">Close</button>
+      </div>
+      <form id="meeting-modal-form" class="p-5 overflow-y-auto space-y-3 text-xs">
+        <input type="hidden" id="mtg-edit-idx" value="-1" />
+        <input type="hidden" id="mtg-cal-event-id" value="" />
+        <div>
+          <label for="mtg-title" class="block text-[11px] font-bold text-slate-300 mb-1">Meeting Title <span class="text-rose-400">*</span></label>
+          <input id="mtg-title" type="text" required placeholder="e.g., Monthly Board Sync" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-violet-400" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label for="mtg-date" class="block text-[11px] font-bold text-slate-300 mb-1">Date <span class="text-rose-400">*</span></label>
+            <input id="mtg-date" type="date" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-violet-400" />
+          </div>
+          <div>
+            <label for="mtg-start-time" class="block text-[11px] font-bold text-slate-300 mb-1">Start Time <span class="text-rose-400">*</span></label>
+            <input id="mtg-start-time" type="time" required value="19:00" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-violet-400" />
+          </div>
+          <div>
+            <label for="mtg-end-time" class="block text-[11px] font-bold text-slate-300 mb-1">End Time</label>
+            <input id="mtg-end-time" type="time" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-violet-400" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="mtg-audience" class="block text-[11px] font-bold text-slate-300 mb-1">Audience</label>
+            <select id="mtg-audience" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-violet-400">
+              <option value="Exec Only">Exec Only</option>
+              <option value="All Members">All Members</option>
+            </select>
+          </div>
+          <div>
+            <label for="mtg-status" class="block text-[11px] font-bold text-slate-300 mb-1">Status</label>
+            <select id="mtg-status" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-violet-400">
+              <option value="Scheduled">Scheduled</option>
+              <option value="Completed">Completed</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="mtg-location" class="block text-[11px] font-bold text-slate-300 mb-1">Location / Format <span class="text-slate-500 font-normal">(optional)</span></label>
+          <input id="mtg-location" type="text" placeholder="e.g., Online / Josh's House / Central HQ" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-violet-400" />
+        </div>
+        <div>
+          <label for="mtg-meet-link" class="block text-[11px] font-bold text-slate-300 mb-1">Google Meet Link</label>
+          <div class="flex flex-wrap gap-2">
+            <input id="mtg-meet-link" type="url" placeholder="https://meet.google.com/..." class="flex-1 min-w-[180px] bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-violet-400" />
+            <button id="btn-mtg-auto-gen-meet" type="button" class="px-3 py-2 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-extrabold text-[11px] shrink-0 cursor-pointer">⚡ Auto-Generate Meet Link</button>
+          </div>
+          <p id="mtg-meet-status" class="hidden mt-1 text-[11px]"></p>
+        </div>
+        <div>
+          <label for="mtg-agenda-url" class="block text-[11px] font-bold text-slate-300 mb-1">Agenda Doc Link <span class="text-slate-500 font-normal">(optional)</span></label>
+          <input id="mtg-agenda-url" type="url" placeholder="https://docs.google.com/..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-violet-400" />
+        </div>
+        <div>
+          <label for="mtg-notes" class="block text-[11px] font-bold text-slate-300 mb-1">Meeting Notes / Action Items <span class="text-slate-500 font-normal">(optional)</span></label>
+          <textarea id="mtg-notes" rows="3" placeholder="Agenda topics, decisions, or action items..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-violet-400"></textarea>
+        </div>
+        <div class="pt-2 border-t border-slate-800 flex items-center justify-end gap-2">
+          <button id="btn-cancel-meeting-modal" type="button" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs cursor-pointer">Cancel</button>
+          <button id="btn-save-meeting-modal" type="submit" class="px-4 py-2 rounded-lg bg-violet-400 hover:bg-violet-300 text-slate-950 font-extrabold text-xs cursor-pointer">Save Meeting</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Event Photo Full-Screen Lightbox -->
   <div id="event-photo-lightbox" class="hidden fixed inset-0 z-[60] bg-black/95 flex flex-col items-center justify-center p-4" role="dialog" aria-modal="true">
     <div class="w-full max-w-5xl flex items-center justify-between gap-3 mb-3 text-xs">
@@ -1899,12 +1972,12 @@
     </div>
   </div>
 
-  <script src="./js/core.js?v=2.2.162"></script>
-  <script src="./js/views.js?v=2.2.162"></script>
-  <script src="./js/modals-ai.js?v=2.2.162"></script>
-  <script src="./js/ops-tasks.js?v=2.2.162"></script>
-  <script src="./js/firebase.js?v=2.2.162"></script>
-  <script src="./js/switchboard-v2.js?v=2.2.162"></script>
+  <script src="./js/core.js?v=2.2.163"></script>
+  <script src="./js/views.js?v=2.2.163"></script>
+  <script src="./js/modals-ai.js?v=2.2.163"></script>
+  <script src="./js/ops-tasks.js?v=2.2.163"></script>
+  <script src="./js/firebase.js?v=2.2.163"></script>
+  <script src="./js/switchboard-v2.js?v=2.2.163"></script>
 <script>
 if ('serviceWorker' in navigator) {
   let _magbExecSwHadController = !!navigator.serviceWorker.controller;

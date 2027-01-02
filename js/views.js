@@ -1024,14 +1024,14 @@
     };
     window.setEventTypeSubTab = function setEventTypeSubTab(val) {
       eventTypeSubTab = val === 'meetings' ? 'meetings' : 'public';
-      const pubBtn = document.getElementById('evt-type-tab-public');
-      const mtgBtn = document.getElementById('evt-type-tab-meetings');
-      if (pubBtn) pubBtn.className = eventTypeSubTab === 'public'
-        ? 'px-3 py-1.5 text-xs font-bold rounded-md bg-lime-400 text-slate-950 whitespace-nowrap'
-        : 'px-3 py-1.5 text-xs font-bold rounded-md text-slate-400 hover:text-white whitespace-nowrap';
-      if (mtgBtn) mtgBtn.className = eventTypeSubTab === 'meetings'
-        ? 'px-3 py-1.5 text-xs font-bold rounded-md bg-violet-400 text-slate-950 whitespace-nowrap'
-        : 'px-3 py-1.5 text-xs font-bold rounded-md text-slate-400 hover:text-white whitespace-nowrap';
+      const addEvtBtn = document.getElementById('btn-add-event');
+      const addMtgBtn = document.getElementById('btn-add-meeting');
+      const yrSel = document.getElementById('event-year-select');
+      const srch = document.getElementById('event-search');
+      if (addEvtBtn) addEvtBtn.classList.toggle('hidden', eventTypeSubTab === 'meetings');
+      if (addMtgBtn) addMtgBtn.classList.toggle('hidden', eventTypeSubTab !== 'meetings');
+      if (yrSel) yrSel.classList.toggle('hidden', eventTypeSubTab === 'meetings');
+      if (srch) srch.placeholder = eventTypeSubTab === 'meetings' ? 'Search meetings...' : 'Search events...';
       renderEvents();
     };
 
@@ -1599,7 +1599,7 @@
         const chkBtn = card.querySelector('[data-action="checklist-evt"]');
         if (chkBtn) chkBtn.addEventListener('click', () => openChecklistModal(state.events.indexOf(evt)));
         const edBtn = card.querySelector('[data-action="edit-evt"]');
-        if (edBtn) edBtn.addEventListener('click', () => openRecordModal('events', state.events.indexOf(evt)));
+        if (edBtn) edBtn.addEventListener('click', () => { const _i = state.events.indexOf(evt); if (isMeetingRecord(evt) && typeof window.openMeetingModal === 'function') window.openMeetingModal(_i); else openRecordModal('events', _i); });
         const recBtn = card.querySelector('[data-action="reconcile-evt"]');
         if (recBtn) recBtn.addEventListener('click', () => openReconcileModal(title));
         const draftBtn = card.querySelector('[data-action="ai-draft-evt"]');
@@ -2179,7 +2179,7 @@
           : 'bg-lime-400/15 text-lime-300 border border-lime-400/30';
         card.innerHTML = `
           <div class="flex items-start gap-3">
-            ${photoItem['Photo'] ? renderMediaThumb(photoItem['Photo'], primary['Item Name'] || 'Slime Lab') : `<div class="w-14 h-14 shrink-0 flex items-center justify-center bg-slate-950 border border-pink-500/40 rounded-lg"><img src="${escapeHtml(typeof window.magbSlimeLabIconSrc === 'function' ? window.magbSlimeLabIconSrc() : './icons/slime_gb.png?v=2.2.162')}" alt="Slime Lab" class="w-10 h-10 object-contain" /></div>`}
+            ${photoItem['Photo'] ? renderMediaThumb(photoItem['Photo'], primary['Item Name'] || 'Slime Lab') : `<div class="w-14 h-14 shrink-0 flex items-center justify-center bg-slate-950 border border-pink-500/40 rounded-lg"><img src="${escapeHtml(typeof window.magbSlimeLabIconSrc === 'function' ? window.magbSlimeLabIconSrc() : './icons/slime_gb.png?v=2.2.163')}" alt="Slime Lab" class="w-10 h-10 object-contain" /></div>`}
             <div class="min-w-0 flex-1">
               <div class="flex items-start justify-between gap-2">
                 <p class="text-sm font-bold text-white leading-snug break-words min-w-0">${escapeHtml(primary['Item Name'] || 'Unnamed Supply')}</p>

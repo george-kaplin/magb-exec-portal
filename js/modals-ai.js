@@ -2016,6 +2016,147 @@ Sanitized preview sent: ${cleaned.slice(0, 140)}`;
     document.getElementById('docs-search').addEventListener('input', renderDocs);
 
     document.getElementById('btn-add-event').addEventListener('click', () => openRecordModal('events', -1));
+
+    // Dedicated Lean Add / Edit Meeting Modal (#52 UX refinement)
+    function splitMeetingDateTime(raw) {
+      const s = String(raw || '').trim();
+      const m = s.match(/^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2}))?/);
+      if (m) return { date: m[1], time: m[2] || '' };
+      return { date: '', time: '' };
+    }
+    window.openMeetingModal = function openMeetingModal(idx) {
+      const modal = document.getElementById('meeting-modal');
+      if (!modal) return;
+      const isEdit = typeof idx === 'number' && idx >= 0 && state.events && state.events[idx];
+      const rec = isEdit ? state.events[idx] : {};
+      document.getElementById('meeting-modal-title').textContent = isEdit ? 'Edit Meeting' : 'Add Meeting';
+      document.getElementById('mtg-edit-idx').value = isEdit ? String(idx) : '-1';
+      document.getElementById('mtg-cal-event-id').value = String(rec['Calendar Event ID'] || '').trim();
+      document.getElementById('mtg-title').value = String(rec['Event Name'] || '').trim();
+      const sd = splitMeetingDateTime(rec['Start Date']);
+      const ed = splitMeetingDateTime(rec['End Date']);
+      document.getElementById('mtg-date').value = sd.date || new Date().toISOString().slice(0, 10);
+      document.getElementById('mtg-start-time').value = sd.time || '19:00';
+      document.getElementById('mtg-end-time').value = ed.time || '';
+      const audVal = String(rec['Meeting Audience'] || 'Exec Only').trim();
+      document.getElementById('mtg-audience').value = /^all\s+members$/i.test(audVal) ? 'All Members' : 'Exec Only';
+      const stVal = String(rec['Status'] || 'Scheduled').trim();
+      const stEl = document.getElementById('mtg-status');
+      stEl.value = ['Scheduled', 'Completed', 'Cancelled'].includes(stVal) ? stVal : 'Scheduled';
+      document.getElementById('mtg-location').value = String(rec['Location'] || rec['Venue'] || '').trim();
+      document.getElementById('mtg-meet-link').value = String(rec['Meet Link'] || '').trim();
+      document.getElementById('mtg-agenda-url').value = String(rec['Agenda URL'] || '').trim();
+      document.getElementById('mtg-notes').value = String(rec['Meeting Notes'] || '').trim();
+      const stBox = document.getElementById('mtg-meet-status');
+      if (stBox) { stBox.classList.add('hidden'); stBox.textContent = ''; }
+      modal.classList.remove('hidden');
+      setTimeout(() => document.getElementById('mtg-title')?.focus(), 40);
+    };
+    function closeMeetingModal() {
+      document.getElementById('meeting-modal')?.classList.add('hidden');
+    }
+    document.getElementById('btn-add-meeting')?.addEventListener('click', () => window.openMeetingModal(-1));
+    document.getElementById('btn-close-meeting-modal')?.addEventListener('click', closeMeetingModal);
+    document.getElementById('btn-cancel-meeting-modal')?.addEventListener('click', closeMeetingModal);
+    document.getElementById('btn-mtg-auto-gen-meet')?.addEventListener('click', async () => {
+      const btn = document.getElementById('btn-mtg-auto-gen-meet');
+      const stBox = document.getElementById('mtg-meet-status');
+      const linkInp = document.getElementById('mtg-meet-link');
+      const titleVal = (document.getElementById('mtg-title')?.value || '').trim() || 'MAGB Meeting';
+      const dVal = (document.getElementById('mtg-date')?.value || '').trim();
+      const tStart = (document.getElementById('mtg-start-time')?.value || '').trim() || '19:00';
+      const tEnd = (document.getElementById('mtg-end-time')?.value || '').trim();
+      const startIso = dVal ? `${dVal}T${tStart}` : '';
+      const endIso = (dVal && tEnd) ? `${dVal}T${tEnd}` : '';
+      const audVal = (document.getElementById('mtg-audience')?.value || 'Exec Only').trim();
+      const descVal = (document.getElementById('mtg-notes')?.value || '').trim();
+      const orig = btn.textContent;
+      btn.disabled = true; btn.textContent = '⏳ Creating...';
+      if (stBox) stBox.classList.add('hidden');
+      try {
+        const res = await postSheetAction({
+          action: 'createMeetingWithMeet',
+          title: titleVal,
+          startIso,
+          endIso,
+          audience: audVal,
+          description: descVal
+        });
+        if (res && res.ok && res.meetLink) {
+          linkInp.value = res.meetLink;
+          if (res.calendarEventId) document.getElementById('mtg-cal-event-id').value = res.calendarEventId;
+          stBox.className = 'mt-1 text-[11px] text-lime-300';
+          stBox.textContent = '✓ Meet link generated! Click Save Meeting to persist.';
+          stBox.classList.remove('hidden');
+          if (typeof showToast === 'function') showToast('Google Meet link created!');
+        } else {
+          stBox.className = 'mt-1 text-[11px] text-amber-300';
+          stBox.textContent = (res && res.message) || 'Could not auto-generate Meet link — paste one manually or enable Google Calendar API in Apps Script.';
+          stBox.classList.remove('hidden');
+        }
+      } catch (err) {
+        stBox.className = 'mt-1 text-[11px] text-rose-300';
+        stBox.textContent = 'Error creating Meet link: ' + (err && err.message || err);
+        stBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false; btn.textContent = orig;
+      }
+    });
+    document.getElementById('meeting-modal-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = (document.getElementById('mtg-title')?.value || '').trim();
+      const date = (document.getElementById('mtg-date')?.value || '').trim();
+      const startTime = (document.getElementById('mtg-start-time')?.value || '').trim();
+      if (!title || !date || !startTime) {
+        if (typeof showToast === 'function') showToast('Please enter a Meeting Title, Date, and Start Time.', true);
+        return;
+      }
+      const endTime = (document.getElementById('mtg-end-time')?.value || '').trim();
+      const startStr = `${date} ${startTime}`;
+      const endStr = endTime ? `${date} ${endTime}` : '';
+      const idx = parseInt(document.getElementById('mtg-edit-idx').value, 10);
+      const isEdit = !isNaN(idx) && idx >= 0 && state.events && state.events[idx];
+      const existing = isEdit ? state.events[idx] : {};
+      const rowObj = Object.assign({}, existing, {
+        'Event ID': existing['Event ID'] || ('MTG-' + Date.now().toString(36).toUpperCase()),
+        'Event Type': 'Meeting',
+        'Event Name': title,
+        'Start Date': startStr,
+        'End Date': endStr,
+        'Meeting Audience': document.getElementById('mtg-audience').value || 'Exec Only',
+        'Status': document.getElementById('mtg-status').value || 'Scheduled',
+        'Location': (document.getElementById('mtg-location')?.value || '').trim(),
+        'Meet Link': (document.getElementById('mtg-meet-link')?.value || '').trim(),
+        'Agenda URL': (document.getElementById('mtg-agenda-url')?.value || '').trim(),
+        'Meeting Notes': (document.getElementById('mtg-notes')?.value || '').trim(),
+        'Calendar Event ID': (document.getElementById('mtg-cal-event-id')?.value || '').trim(),
+        'Suggested Times': existing['Suggested Times'] || '[]'
+      });
+      // Preserve non-enumerable _docId if present on edit
+      if (isEdit && existing._docId) {
+        Object.defineProperty(rowObj, '_docId', { value: existing._docId, enumerable: false, configurable: true, writable: true });
+      }
+      if (!Array.isArray(state.events)) state.events = [];
+      if (isEdit) state.events[idx] = rowObj;
+      else state.events.push(rowObj);
+      closeMeetingModal();
+      renderEvents();
+      if (typeof window.magbV2RefreshHome === 'function') window.magbV2RefreshHome();
+      const saveBtn = document.getElementById('btn-save-meeting-modal');
+      if (saveBtn) saveBtn.disabled = true;
+      try {
+        const res = await postSheetAction({ action: 'upsertRow', sheetName: 'Events', rowIndex: existing._row || null, rowObj });
+        if (res && res.ok === false) {
+          if (typeof showToast === 'function') showToast(res.error || 'Could not save meeting.', true);
+        } else {
+          if (typeof showToast === 'function') showToast(isEdit ? 'Meeting updated!' : 'Meeting added!');
+        }
+      } catch (err) {
+        if (typeof showToast === 'function') showToast('Save failed: ' + (err && err.message || err), true);
+      } finally {
+        if (saveBtn) saveBtn.disabled = false;
+      }
+    });
     document.getElementById('btn-add-merch').addEventListener('click', () => openRecordModal('inventory', -1));
     document.getElementById('btn-add-raffle').addEventListener('click', () => openRecordModal('raffles', -1));
     document.getElementById('btn-add-basket').addEventListener('click', () => openRecordModal('baskets', -1));
